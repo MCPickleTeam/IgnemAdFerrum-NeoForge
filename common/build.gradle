@@ -12,6 +12,7 @@ java {
 
 repositories {
     mavenCentral()
+    maven { url 'https://maven.theroer.dev/releases' }
 }
 
 dependencies {
@@ -19,7 +20,7 @@ dependencies {
     api files('../libs/datacraft-0.1.0.jar', '../libs/datacraft-neoforge-0.1.0.jar')
 
     // MagicUtils core (config annotations only — the full bundle is a mod loaded at runtime)
-    compileOnly files('../libs/magicutils-neoforge-bundle-1.27.4+java25.jar')
+    compileOnly 'dev.ua.theroer:magicutils-neoforge-bundle:1.27.4+java25'
 
     // Gson for DataCraft
     implementation 'com.google.code.gson:gson:2.11.0'

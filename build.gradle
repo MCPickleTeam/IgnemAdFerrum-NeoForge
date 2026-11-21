@@ -208,10 +208,22 @@ tasks.named('jar', Jar) {
 
 // Copy the built fat JAR into run/mods/ so NeoForge loads it as a mod
 // (not from build/classes). This is the same approach as Terrumbra.
+var magicUtilsJarFile = configurations.compileClasspath.files.find { it.name.contains('magicutils-neoforge-bundle') }
+var runModsDir = project.file('run/mods')
 var syncRunMods = tasks.register('syncRunMods', Copy) {
     dependsOn('jar', ':common:jar')
     from(tasks.named('jar'))
-    into(layout.buildDirectory.dir('../run/mods'))
+    into(runModsDir)
+    
+    doLast {
+        // Copy MagicUtils bundle to run/mods/ as a separate mod
+        if (magicUtilsJarFile != null) {
+            java.nio.file.Files.copy(magicUtilsJarFile.toPath(), new File(runModsDir, magicUtilsJarFile.name).toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            println("syncRunMods: Copied ${magicUtilsJarFile.name} to run/mods/")
+        } else {
+            println("WARNING: MagicUtils JAR not found on compileClasspath, skipping copy to run/mods/")
+        }
+    }
 }
 
 // Make runClient depend on syncRunMods so the fat JAR is copied before launch
@@ -242,6 +254,64 @@ idea {
     module {
         downloadSources = true
         downloadJavadoc = true
+    }
+}
+
+// syncDataCraft: build DataCraft from source and copy JARs to libs/
+// Usage: gradlew.bat syncDataCraft (run manually, not a dependency of compileJava)
+var syncDataCraft = tasks.register('syncDataCraft') {
+    var dcDir = project.findProperty('datacraft_dir') ?: 'C:\\modding\\datacraft-new'
+    var libsDir = layout.projectDirectory.dir('libs')
+
+    doLast {
+        // Step 1: Build DataCraft
+        println("=== syncDataCraft: Building DataCraft from ${dcDir} ===")
+        var gradlew = new File(dcDir, System.getProperty('os.name').toLowerCase().contains('windows') ? 'gradlew.bat' : 'gradlew')
+        if (!gradlew.exists()) {
+            throw new GradleException("DataCraft gradlew not found at ${gradlew}. Check datacraft_dir in gradle.properties.")
+        }
+        var buildProcess = [gradlew.absolutePath, 'clean', 'jar'].execute(null, new File(dcDir))
+        buildProcess.waitForProcessOutput(System.out, System.err)
+        if (buildProcess.exitValue() != 0) {
+            throw new GradleException("DataCraft build failed with exit code ${buildProcess.exitValue()}")
+        }
+        println("DataCraft build successful.")
+
+        // Step 2: Find JAR files (exclude -sources and -javadoc)
+        var commonBuildLibs = new File(dcDir, 'build/libs')
+        var neoBuildLibs = new File(dcDir, 'datacraft-neoforge/build/libs')
+
+        var commonJars = commonBuildLibs.listFiles { f -> f.name.endsWith('.jar') && !f.name.contains('-sources') && !f.name.contains('-javadoc') }
+        var neoJars = neoBuildLibs.listFiles { f -> f.name.endsWith('.jar') && !f.name.contains('-sources') && !f.name.contains('-javadoc') }
+
+        // Step 3: Validate exactly one JAR each
+        if (commonJars == null || commonJars.length != 1) {
+            throw new GradleException("Expected exactly 1 common JAR in ${commonBuildLibs}, found ${commonJars == null ? 0 : commonJars.length}")
+        }
+        if (neoJars == null || neoJars.length != 1) {
+            throw new GradleException("Expected exactly 1 neoforge JAR in ${neoBuildLibs}, found ${neoJars == null ? 0 : neoJars.length}")
+        }
+
+        var commonJar = commonJars[0]
+        var neoJar = neoJars[0]
+
+        // Step 4: Check for duplicate DataCraft JARs in libs/
+        var existingLibs = libsDir.asFile.listFiles { f -> f.name.startsWith('datacraft') && f.name.endsWith('.jar') }
+        if (existingLibs != null && existingLibs.length > 2) {
+            println("WARNING: Found ${existingLibs.length} DataCraft JARs in libs/, expected at most 2:")
+            existingLibs.each { println("  ${it.name}") }
+        }
+
+        // Step 5: Copy JARs to libs/
+        var targetCommon = new File(libsDir.asFile, 'datacraft-0.1.0.jar')
+        var targetNeo = new File(libsDir.asFile, 'datacraft-neoforge-0.1.0.jar')
+
+        java.nio.file.Files.copy(commonJar.toPath(), targetCommon.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        java.nio.file.Files.copy(neoJar.toPath(), targetNeo.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+
+        println("=== syncDataCraft: Copied successfully ===")
+        println("  ${commonJar.name} -> libs/datacraft-0.1.0.jar")
+        println("  ${neoJar.name} -> libs/datacraft-neoforge-0.1.0.jar")
     }
 }
 

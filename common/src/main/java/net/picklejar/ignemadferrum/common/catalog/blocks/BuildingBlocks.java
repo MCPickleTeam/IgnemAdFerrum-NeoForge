@@ -1,167 +1,120 @@
 package net.picklejar.ignemadferrum.common.catalog.blocks;
 
-import java.util.List;
-
-import dev.theroer.datacraft.common.catalog.blocks.BlockDefinition;
-import dev.theroer.datacraft.common.catalog.blocks.BlockPresets;
+import dev.theroer.datacraft.common.catalog.blocks.BlockCatalogEntry;
 import dev.theroer.datacraft.common.spec.BlockEntry;
-import dev.theroer.datacraft.common.spec.BlockEntry.DerivedShapeSpec;
+import dev.theroer.datacraft.common.spec.BlockType;
 import dev.theroer.datacraft.common.spec.CreativeTabEntry;
-import dev.theroer.datacraft.common.spec.MineableTool;
 import dev.theroer.datacraft.common.spec.ToolTier;
 import net.picklejar.ignemadferrum.common.catalog.CatalogTabs;
 
+import java.util.List;
+
 /**
  * Decorative/building blocks catalog.
+ * Each enum element carries only its data. BlockCatalogEntry handles registration.
  */
 public final class BuildingBlocks {
     private BuildingBlocks() {}
 
     private static final CreativeTabEntry TAB_IAF_BLOCKS = CatalogTabs.BLOCKS_IAF;
     private static final CreativeTabEntry TAB_BUILDING_BLOCKS = CatalogTabs.BLOCKS_BUILDING;
+    private static final List<CreativeTabEntry> TABS = List.of(TAB_IAF_BLOCKS, TAB_BUILDING_BLOCKS);
 
-    public enum Entry implements BlockDefinition {
+    public enum Entry implements BlockCatalogEntry.Data {
         // red slate variants
-        RED_SLATE("red_slate"),
-        POLISHED_RED_SLATE("polished_red_slate"),
-        RED_SLATE_BRICKS("red_slate_bricks", "minecraft:stone_bricks",
-                ToolTier.STONE, 2.5f, 3.0f),
-        RED_SLATE_TILES_BRICKS("red_slate_tiles_bricks", "minecraft:stone_bricks",
-                ToolTier.STONE, 2.5f, 3.0f),
-        MOSSY_RED_SLATE_BRICKS("mossy_red_slate_bricks", "minecraft:mossy_stone_bricks",
-                ToolTier.STONE, 2.5f, 3.0f),
+        RED_SLATE("red_slate", BlockType.NATURAL_STONE, true),
+        POLISHED_RED_SLATE("polished_red_slate", BlockType.ARTIFICIAL_STONE),
+        RED_SLATE_BRICKS("red_slate_bricks", BlockType.ARTIFICIAL_STONE),
+        RED_SLATE_TILES_BRICKS("red_slate_tiles_bricks", BlockType.ARTIFICIAL_STONE),
+        MOSSY_RED_SLATE_BRICKS("mossy_red_slate_bricks", BlockType.ARTIFICIAL_STONE, "minecraft:mossy_stone_bricks"),
         // alabaster variants
-        ALABASTER_BLOCK("alabaster_block"),
-        POLISHED_ALABASTER("polished_alabaster"),
-        ALABASTER_BRICKS("alabaster_bricks", "minecraft:stone_bricks",
-                ToolTier.STONE, 2.5f, 3.0f),
-        ALABASTER_TILES_BRICKS("alabaster_tiles_bricks", "minecraft:stone_bricks",
-                ToolTier.STONE, 2.5f, 3.0f),
-        CRACKED_ALABASTER_TILES_BRICKS("cracked_alabaster_tiles_bricks", "minecraft:cracked_stone_bricks",
-                ToolTier.STONE, 2.5f, 3.0f),
-        MOSSY_ALABASTER_BRICKS("mossy_alabaster_bricks", "minecraft:mossy_stone_bricks",
-                ToolTier.STONE, 2.5f, 3.0f),
+        ALABASTER_BLOCK("alabaster_block", BlockType.NATURAL_STONE, true),
+        POLISHED_ALABASTER("polished_alabaster", BlockType.ARTIFICIAL_STONE),
+        ALABASTER_BRICKS("alabaster_bricks", BlockType.ARTIFICIAL_STONE),
+        ALABASTER_TILES_BRICKS("alabaster_tiles_bricks", BlockType.ARTIFICIAL_STONE),
+        CRACKED_ALABASTER_TILES_BRICKS("cracked_alabaster_tiles_bricks", BlockType.ARTIFICIAL_STONE, "minecraft:cracked_stone_bricks"),
+        MOSSY_ALABASTER_BRICKS("mossy_alabaster_bricks", BlockType.ARTIFICIAL_STONE, "minecraft:mossy_stone_bricks"),
         // grey granite variants
-        GREY_GRANITE("grey_granite"),
-        POLISHED_GREY_GRANITE("polished_grey_granite"),
-        GREY_GRANITE_BRICKS("grey_granite_bricks", "minecraft:stone_bricks",
-                ToolTier.STONE, 2.5f, 3.0f),
-        GREY_GRANITE_TILES_BRICKS("grey_granite_tiles_bricks", "minecraft:stone_bricks",
-                ToolTier.STONE, 2.5f, 3.0f),
-        MOSSY_GREY_GRANITE_BRICKS("mossy_grey_granite_bricks", "minecraft:mossy_stone_bricks",
-                ToolTier.STONE, 2.5f, 3.0f),
-
+        GREY_GRANITE("grey_granite", BlockType.NATURAL_STONE, true),
+        POLISHED_GREY_GRANITE("polished_grey_granite", BlockType.ARTIFICIAL_STONE),
+        GREY_GRANITE_BRICKS("grey_granite_bricks", BlockType.ARTIFICIAL_STONE),
+        GREY_GRANITE_TILES_BRICKS("grey_granite_tiles_bricks", BlockType.ARTIFICIAL_STONE),
+        MOSSY_GREY_GRANITE_BRICKS("mossy_grey_granite_bricks", BlockType.ARTIFICIAL_STONE, "minecraft:mossy_stone_bricks"),
         // autumn slate variants
-        AUTUMN_SLATE("autumn_slate"),
-        POLISHED_AUTUMN_SLATE("polished_autumn_slate"),
-        AUTUMN_SLATE_BRICKS("autumn_slate_bricks", "minecraft:stone_bricks",
-                ToolTier.STONE, 2.5f, 3.0f),
-        AUTUMN_SLATE_TILES_BRICKS("autumn_slate_tiles_bricks", "minecraft:stone_bricks",
-                ToolTier.STONE, 2.5f, 3.0f),
-        MOSSY_AUTUMN_SLATE_BRICKS("mossy_autumn_slate_bricks", "minecraft:mossy_stone_bricks",
-                ToolTier.STONE, 2.5f, 3.0f),
+        AUTUMN_SLATE("autumn_slate", BlockType.NATURAL_STONE, true),
+        POLISHED_AUTUMN_SLATE("polished_autumn_slate", BlockType.ARTIFICIAL_STONE),
+        AUTUMN_SLATE_BRICKS("autumn_slate_bricks", BlockType.ARTIFICIAL_STONE),
+        AUTUMN_SLATE_TILES_BRICKS("autumn_slate_tiles_bricks", BlockType.ARTIFICIAL_STONE),
+        MOSSY_AUTUMN_SLATE_BRICKS("mossy_autumn_slate_bricks", BlockType.ARTIFICIAL_STONE, "minecraft:mossy_stone_bricks"),
 
-        QUAGMIRE("quagmire", "minecraft:clay", ToolTier.NONE, 0.5f, 0.5f),
-
-        // wood column
-        ROTTEN_LOG("rotten_log", "minecraft:oak_log", ToolTier.NONE, 2.0f, 3.0f),
+        QUAGMIRE("quagmire", BlockType.SIMPLE, "minecraft:clay", ToolTier.NONE, 0.5f, 0.5f),
+        ROTTEN_LOG("rotten_log", BlockType.LOG),
 
         // stone columns
-        ALABASTER_COLUMN("alabaster_column", "minecraft:quartz_pillar", ToolTier.NONE, 2.5f, 3.5f),
-        RED_SLATE_COLUMN("red_slate_column", "minecraft:quartz_pillar", ToolTier.NONE, 2.5f, 3.5f),
-        GREY_GRANITE_COLUMN("grey_granite_column", "minecraft:quartz_pillar", ToolTier.NONE, 2.5f, 3.5f),
-        AUTUMN_SLATE_COLUMN("autumn_slate_column", "minecraft:quartz_pillar", ToolTier.NONE, 2.5f, 3.5f);
+        ALABASTER_COLUMN("alabaster_column", BlockType.COLUMN, "alabaster_column", "alabaster_block"),
+        RED_SLATE_COLUMN("red_slate_column", BlockType.COLUMN, "red_slate_column", "red_slate"),
+        GREY_GRANITE_COLUMN("grey_granite_column", BlockType.COLUMN, "grey_granite_column", "grey_granite"),
+        AUTUMN_SLATE_COLUMN("autumn_slate_column", BlockType.COLUMN, "autumn_slate_column", "autumn_slate");
 
         private final String id;
-        private final BlockEntry entry;
+        private final BlockType type;
+        private final String baseBlock;
+        private final ToolTier tier;
+        private final float hardness;
+        private final float resistance;
+        private final boolean isOreHost;
+        private final String sideTexture;
+        private final String endTexture;
 
-        Entry(String id) {
-            this(id, "minecraft:stone", ToolTier.STONE, 3.0f, 4.0f);
+        Entry(String id, BlockType type) {
+            this(id, type, type.defaultBaseBlock(), type.defaultTier(),
+                    type.defaultHardness(), type.defaultResistance(), false, null, null);
         }
 
-        Entry(String id, String baseBlockId, ToolTier toolTier, float hardness, float resistance) {
+        Entry(String id, BlockType type, boolean isOreHost) {
+            this(id, type, type.defaultBaseBlock(), type.defaultTier(),
+                    type.defaultHardness(), type.defaultResistance(), isOreHost, null, null);
+        }
+
+        Entry(String id, BlockType type, String baseBlock) {
+            this(id, type, baseBlock, type.defaultTier(),
+                    type.defaultHardness(), type.defaultResistance(), false, null, null);
+        }
+
+        Entry(String id, BlockType type, String baseBlock, ToolTier tier, float hardness, float resistance) {
+            this(id, type, baseBlock, tier, hardness, resistance, false, null, null);
+        }
+
+        Entry(String id, BlockType type, String sideTexture, String endTexture) {
+            this(id, type, type.defaultBaseBlock(), type.defaultTier(),
+                    type.defaultHardness(), type.defaultResistance(), false, sideTexture, endTexture);
+        }
+
+        Entry(String id, BlockType type, String baseBlock, ToolTier tier, float hardness, float resistance,
+              boolean isOreHost, String sideTexture, String endTexture) {
             this.id = id;
-            BlockEntry.Builder builder = switch (id) {
-                case "rotten_log" -> rottenLog(id, baseBlockId, toolTier, hardness, resistance);
-                case "alabaster_column" -> column(id, baseBlockId, toolTier, hardness, resistance,
-                        "alabaster_column", "alabaster_block");
-                case "red_slate_column" -> column(id, baseBlockId, toolTier, hardness, resistance,
-                        "red_slate_column", "red_slate");
-                case "grey_granite_column" -> column(id, baseBlockId, toolTier, hardness, resistance,
-                        "grey_granite_column", "grey_granite");
-                case "autumn_slate_column" -> column(id, baseBlockId, toolTier, hardness, resistance,
-                        "autumn_slate_column", "autumn_slate");
-                default -> decorative(id, baseBlockId, toolTier, hardness, resistance);
-            };
-            if (isDecorative(id)) {
-                if (isArtificialStone(id)) {
-                    // Artificial stone (bricks, tiles, mossy, cracked): slab, stairs, wall, fence
-                    builder.derivedShapes(DerivedShapeSpec.artificialStone(id));
-                } else {
-                    // Natural stone: slab, stairs, wall, fence, button, pressure_plate
-                    builder.derivedShapes(DerivedShapeSpec.stoneLike(id));
-                }
-            }
-            this.entry = withTabs(builder).build();
+            this.type = type;
+            this.baseBlock = baseBlock;
+            this.tier = tier;
+            this.hardness = hardness;
+            this.resistance = resistance;
+            this.isOreHost = isOreHost;
+            this.sideTexture = sideTexture;
+            this.endTexture = endTexture;
         }
 
-        @Override
-        public String id() { return id; }
+        @Override public String id() { return id; }
+        @Override public BlockType type() { return type; }
+        @Override public String baseBlock() { return baseBlock; }
+        @Override public ToolTier tier() { return tier; }
+        @Override public float hardness() { return hardness; }
+        @Override public float resistance() { return resistance; }
+        @Override public boolean isOreHost() { return isOreHost; }
+        @Override public String sideTexture() { return sideTexture; }
+        @Override public String endTexture() { return endTexture; }
 
-        @Override
-        public BlockEntry toEntry() { return entry; }
-
-        private static boolean isDecorative(String id) {
-            return !"quagmire".equals(id) && !"rotten_log".equals(id)
-                    && !id.endsWith("_column");
+        public BlockEntry toEntry() {
+            return BlockCatalogEntry.build(this, TABS);
         }
-
-        /** Artificial stone blocks (bricks, tiles, mossy, cracked) — no button/plate/door/trapdoor. */
-        private static boolean isArtificialStone(String id) {
-            return id.contains("_bricks") || id.contains("_tiles");
-        }
-    }
-
-    private static BlockEntry.Builder decorative(String id, String baseBlockId, ToolTier toolTier,
-                                                 float hardness, float resistance) {
-        return BlockPresets.decorative(id, baseBlockId, toolTier, hardness, resistance);
-    }
-
-    private static BlockEntry.Builder column(String id, String baseBlockId, ToolTier toolTier,
-                                             float hardness, float resistance,
-                                             String sideTexture, String endTexture) {
-        return decorative(id, baseBlockId, toolTier, hardness, resistance)
-                .texture(sideTexture)
-                .pillarTextures(sideTexture, endTexture);
-    }
-
-    private static BlockEntry.Builder rottenLog(String id, String baseBlockId, ToolTier toolTier,
-                                                float hardness, float resistance) {
-        return BlockEntry.builder(id)
-                .dropSelf()
-                .strength(hardness, resistance)
-                .baseBlock(baseBlockId)
-                .needsTool(toolTier)
-                .mineableWith(MineableTool.AXE)
-                .blockTag(MineableTool.AXE.tagPath())
-                .blockTag("minecraft:logs")
-                .blockTag("minecraft:logs_that_burn")
-                .flammable(5, 5)
-                .pillarTextures();
-    }
-
-    private static BlockEntry.Builder chair(String id, String baseBlockId, float hardness, float resistance) {
-        return BlockEntry.builder(id)
-                .dropSelf()
-                .strength(hardness, resistance)
-                .baseBlock(baseBlockId)
-                .mineableWith(MineableTool.AXE)
-                .blockTag(MineableTool.AXE.tagPath());
-    }
-
-    private static BlockEntry.Builder withTabs(BlockEntry.Builder builder) {
-        return builder
-                .creativeTab(TAB_IAF_BLOCKS)
-                .creativeTab(TAB_BUILDING_BLOCKS);
     }
 }

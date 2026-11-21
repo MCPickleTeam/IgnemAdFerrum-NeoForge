@@ -20,11 +20,12 @@ public final class IgnemAdFerrumCatalogs {
         if (initialized) {
             return;
         }
-        BlockRegistry.registerCatalog(OreBlocks.Entry.values());
-        BlockRegistry.registerCatalog(StorageBlocks.Entry.values());
-        BlockRegistry.registerCatalog(BuildingBlocks.Entry.values());
-        ItemRegistry.registerCatalog(RawOreItems.Entry.values());
-        ItemRegistry.registerCatalog(CoreItems.Entry.values());
+        String namespace = "iaf";
+        BlockRegistry.registerCatalog(namespace, OreBlocks.Entry.values());
+        BlockRegistry.registerCatalog(namespace, StorageBlocks.Entry.values());
+        BlockRegistry.registerCatalog(namespace, BuildingBlocks.Entry.values());
+        ItemRegistry.registerCatalog(namespace, RawOreItems.Entry.values());
+        ItemRegistry.registerCatalog(namespace, CoreItems.Entry.values());
         initialized = true;
     }
 }
