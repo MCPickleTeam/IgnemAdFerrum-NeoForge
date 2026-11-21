@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/slab_top",
-  "textures": {
-    "bottom": "iaf:block/red_slate_bricks",
-    "top": "iaf:block/red_slate_bricks",
-    "side": "iaf:block/red_slate_bricks"
-  }
-}

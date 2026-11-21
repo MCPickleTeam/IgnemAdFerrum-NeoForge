@@ -1,8 +1,0 @@
-{
-  "parent": "iaf:block/ore_overlay",
-  "textures": {
-    "layer0": "iaf:block/silver_ore",
-    "all": "minecraft:block/granite"
-  },
-  "render_type": "minecraft:cutout"
-}

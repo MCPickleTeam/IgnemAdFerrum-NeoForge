@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/inner_stairs",
-  "textures": {
-    "bottom": "iaf:block/polished_grey_granite",
-    "top": "iaf:block/polished_grey_granite",
-    "side": "iaf:block/polished_grey_granite"
-  }
-}

@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/stairs",
-  "textures": {
-    "bottom": "iaf:block/alabaster_tiles_bricks",
-    "top": "iaf:block/alabaster_tiles_bricks",
-    "side": "iaf:block/alabaster_tiles_bricks"
-  }
-}

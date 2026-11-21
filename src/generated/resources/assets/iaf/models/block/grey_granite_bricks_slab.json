@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/slab",
-  "textures": {
-    "bottom": "iaf:block/grey_granite_bricks",
-    "top": "iaf:block/grey_granite_bricks",
-    "side": "iaf:block/grey_granite_bricks"
-  }
-}

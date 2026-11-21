@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:block/cube_column",
-  "textures": {
-    "end": "iaf:block/red_slate",
-    "side": "iaf:block/red_slate_column"
-  }
-}

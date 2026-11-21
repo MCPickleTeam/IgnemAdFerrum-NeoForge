@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/slab",
-  "textures": {
-    "bottom": "iaf:block/polished_alabaster",
-    "top": "iaf:block/polished_alabaster",
-    "side": "iaf:block/polished_alabaster"
-  }
-}
