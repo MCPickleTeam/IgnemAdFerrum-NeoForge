@@ -1,6 +1,6 @@
 # Ignem Ad Ferrum
 
-**Version:** 0.0.5 | **License:** [Apache 2.0](LICENSE.md)
+**Version:** 0.1.0 | **License:** [Apache 2.0](LICENSE.md)
 
 A medieval Minecraft mod with configurable mechanics and addon support.
 
@@ -42,6 +42,20 @@ Config files are stored in `config/iaf/` (YAML format).
 
 The mod adds 5 creative tabs: Ores, Blocks, Ingredients, Food, and Combat.
 
+### Interaction Timing
+
+Opening chests, furnaces, crafting tables, and other blocks takes time. Hold right-click to start a progress ring around your crosshair. When the ring fills, the action completes. Release the button or look away to cancel.
+
+**Configured blocks:** Chests, trapped chests, ender chests, barrels, shulker boxes, furnaces, crafting tables, anvils, and beds.
+
+**Configuration:** Timing settings are in `config/iaf/timing.yml`. You can enable/disable the module, adjust durations per block, and set a global multiplier. Changes take effect after `/iaf interaction reload`.
+
+**Commands:**
+- `/iaf interaction status` — list all blocks with timers (paginated, 12 per page)
+- `/iaf interaction reload` — reload timing configuration
+
+If the module is disabled, blocks open instantly as in vanilla Minecraft.
+
 ---
 
 ## For Developers
@@ -52,7 +66,7 @@ The mod adds 5 creative tabs: Ores, Blocks, Ingredients, Food, and Combat.
 gradlew.bat build
 ```
 
-Output: `build/libs/iaf-0.0.5.jar`
+Output: `build/libs/iaf-0.1.0.jar`
 
 ### Creating Addons
 

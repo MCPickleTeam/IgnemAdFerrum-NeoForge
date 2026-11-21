@@ -38,12 +38,20 @@ base {
 // Mojang ships Java 25 to end users in 26.1.2, so mods should target Java 25.
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
+// Client source set: extends main, has Minecraft client classes on compile classpath
+sourceSets {
+    client {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
 neoForge {
     // Specify the version of NeoForge to use.
     version = project.neo_version
 
-    // This line is optional. Access Transformers are automatically detected
-    // accessTransformers = project.files('src/main/resources/META-INF/accesstransformer.cfg')
+    // Give client source set access to Minecraft client classes
+    addModdingDependenciesTo sourceSets.client
 
     // Default run configurations.
     // These can be tweaked, removed, or duplicated as needed.
@@ -96,6 +104,12 @@ neoForge {
     // No mods {} block: the mod is loaded as a fat JAR from run/mods/ (like
     // Terrumbra), not from build/classes. This ensures all classes (including
     // MagicUtils from jarJar) are loaded under the same TRANSFORMER classloader.
+}
+
+
+// Compile client classes after main
+tasks.named('compileClientJava', JavaCompile) {
+    mustRunAfter('compileJava')
 }
 
 // embeddedRuntime: plain libraries shaded into the mod JAR (common + datacraft).
@@ -186,6 +200,8 @@ tasks.named('processResources') {
 tasks.named('jar', Jar) {
     dependsOn(':common:jar')
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    // Include client source set output in the final JAR
+    from(sourceSets.client.output)
     from(provider {
         embeddedRuntime.files.collect { file ->
             if (file instanceof File && file.isDirectory()) file else zipTree(file)
@@ -208,7 +224,6 @@ tasks.named('jar', Jar) {
 
 // Copy the built fat JAR into run/mods/ so NeoForge loads it as a mod
 // (not from build/classes). This is the same approach as Terrumbra.
-var magicUtilsJarFile = configurations.compileClasspath.files.find { it.name.contains('magicutils-neoforge-bundle') }
 var runModsDir = project.file('run/mods')
 var syncRunMods = tasks.register('syncRunMods', Copy) {
     dependsOn('jar', ':common:jar')
@@ -217,11 +232,37 @@ var syncRunMods = tasks.register('syncRunMods', Copy) {
     
     doLast {
         // Copy MagicUtils bundle to run/mods/ as a separate mod
-        if (magicUtilsJarFile != null) {
-            java.nio.file.Files.copy(magicUtilsJarFile.toPath(), new File(runModsDir, magicUtilsJarFile.name).toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
-            println("syncRunMods: Copied ${magicUtilsJarFile.name} to run/mods/")
-        } else {
-            println("WARNING: MagicUtils JAR not found on compileClasspath, skipping copy to run/mods/")
+        // Gradle cache structure: magicutils-neoforge-bundle/1.27.4+java25/<hash>/file.jar
+        var gradleHome = System.getenv('USERPROFILE') + '/.gradle/caches/modules-2/files-2.1/dev.ua.theroer/magicutils-neoforge-bundle'
+        var magicUtilsDir = new File(gradleHome)
+        if (magicUtilsDir.exists()) {
+            // Level 1: version dirs
+            var versions = magicUtilsDir.listFiles()
+            if (versions != null) {
+                for (File verDir : versions) {
+                    if (verDir.isDirectory()) {
+                        // Level 2: hash dirs
+                        var hashes = verDir.listFiles()
+                        if (hashes != null) {
+                            for (File hashDir : hashes) {
+                                if (hashDir.isDirectory()) {
+                                    // Level 3: JAR files
+                                    var jars = hashDir.listFiles()
+                                    if (jars != null) {
+                                        for (File f : jars) {
+                                            if (f.isFile() && f.name.contains('magicutils-neoforge-bundle') && f.name.endsWith('.jar')) {
+                                                java.nio.file.Files.copy(f.toPath(), new File(runModsDir, f.name).toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+                                                println("syncRunMods: Copied ${f.name} to run/mods/")
+                                                return
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }

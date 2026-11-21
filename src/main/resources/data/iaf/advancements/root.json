@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "item": "minecraft:clock"
+    },
+    "title": {
+      "translate": "advancement.iaf.root.title"
+    },
+    "description": {
+      "translate": "advancement.iaf.root.description"
+    },
+    "background": "minecraft:textures/block/stone.png",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "always_true": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

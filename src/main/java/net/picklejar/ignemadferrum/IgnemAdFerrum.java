@@ -2,17 +2,26 @@ package net.picklejar.ignemadferrum;
 
 import dev.ua.theroer.magicutils.Logger;
 import dev.ua.theroer.magicutils.bootstrap.NeoForgeBootstrap;
+import net.picklejar.ignemadferrum.commands.InteractionCommands;
 import net.picklejar.ignemadferrum.common.config.ModConfigs;
 import net.picklejar.ignemadferrum.item.ModCreativeModeTabs;
 import net.picklejar.ignemadferrum.registry.ModCatalogContent;
+import net.picklejar.ignemadferrum.handler.BlockInteractionHandler;
+import net.picklejar.ignemadferrum.network.ConfigSyncS2C;
+import net.picklejar.ignemadferrum.network.PacketRegistration;
+import net.picklejar.ignemadferrum.timing.InteractionTimer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 import javax.annotation.Nonnull;
+import java.util.HashMap;
+import java.util.Map;
 
 // The value here should match an entry in the META-INF/neoforge.mods.toml file
 @Mod(IgnemAdFerrum.MODID)
@@ -41,7 +50,68 @@ public class IgnemAdFerrum {
         ModCreativeModeTabs.register(modEventBus);
         modEventBus.addListener(ModCatalogContent::populateCreativeTabs);
 
+        // Register network packets
+        modEventBus.register(new PacketRegistration());
+
         // Register runtime recipe and loot table generation (game event bus)
         ModCatalogContent.registerRuntimeData(NeoForge.EVENT_BUS);
+
+        // Register interaction timing system (game event bus, server-side)
+        NeoForge.EVENT_BUS.register(new InteractionTimer());
+        
+        // Register server-side RightClickBlock handler (cancels vanilla for timed blocks)
+        NeoForge.EVENT_BUS.register(new BlockInteractionHandler());
+
+        // Register /iaf interaction status command
+        NeoForge.EVENT_BUS.register(new InteractionCommands());
+
+        // Sync config to each player on login
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {
+            sendConfigSyncToPlayer((net.minecraft.server.level.ServerPlayer) event.getEntity());
+        });
+    }
+
+    /**
+     * Build the timing config packet from current config.
+     */
+    private static ConfigSyncS2C buildConfigPacket() {
+        var timing = ModConfigs.getTiming();
+        // Copy blockDurations map; only send blocks with duration > 0 (timed) or -1 (exempt)
+        Map<String, Integer> packetDurations = new HashMap<>();
+        for (Map.Entry<String, Integer> entry : timing.getBlockDurations().entrySet()) {
+            if (entry.getValue() != 0) {
+                packetDurations.put(entry.getKey(), entry.getValue());
+            }
+        }
+        return new ConfigSyncS2C(
+                timing.isEnabled(),
+                timing.isHoldToUse(),
+                timing.isSkipInCreative(),
+                packetDurations);
+    }
+
+    /**
+     * Send timing config to a single player (on login).
+     */
+    private static void sendConfigSyncToPlayer(net.minecraft.server.level.ServerPlayer player) {
+        ConfigSyncS2C packet = buildConfigPacket();
+        PacketDistributor.sendToPlayer(player, packet);
+        LOGGER.info("[Interaction] Sent ConfigSyncS2C to {} (enabled={}, {} timed blocks)",
+                player.getScoreboardName(), packet.enabled(), packet.blockDurations().size());
+    }
+
+    /**
+     * Send timing config to all connected players (e.g. after config reload).
+     */
+    public static void sendConfigSyncToAll() {
+        ConfigSyncS2C packet = buildConfigPacket();
+        var server = ServerLifecycleHooks.getCurrentServer();
+        if (server != null) {
+            server.getPlayerList().getPlayers().forEach(player -> {
+                PacketDistributor.sendToPlayer(player, packet);
+                LOGGER.info("[Interaction] Sent ConfigSyncS2C to {} (enabled={}, {} timed blocks)",
+                        player.getScoreboardName(), packet.enabled(), packet.blockDurations().size());
+            });
+        }
     }
 }
