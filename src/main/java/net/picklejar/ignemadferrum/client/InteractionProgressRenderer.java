@@ -14,6 +14,7 @@ public class InteractionProgressRenderer {
     private static boolean holdToUse = true;
     private static boolean skipInCreative = true;
     private static Map<String, Integer> blockDurations = Map.of();
+    private static Map<String, Integer> entityDurations = Map.of();
 
     // Animation state
     private static boolean isActive = false;
@@ -21,11 +22,13 @@ public class InteractionProgressRenderer {
     private static long startTick = 0;
     private static float currentProgress = 0.0f;
 
-    public static void syncConfig(boolean enabled, boolean holdToUse, boolean skipInCreative, Map<String, Integer> blockDurations) {
+    public static void syncConfig(boolean enabled, boolean holdToUse, boolean skipInCreative,
+                                   Map<String, Integer> blockDurations, Map<String, Integer> entityDurations) {
         InteractionProgressRenderer.enabled = enabled;
         InteractionProgressRenderer.holdToUse = holdToUse;
         InteractionProgressRenderer.skipInCreative = skipInCreative;
         InteractionProgressRenderer.blockDurations = blockDurations;
+        InteractionProgressRenderer.entityDurations = entityDurations;
     }
 
     public static void confirmStart(int durationTicks) {
@@ -113,6 +116,30 @@ public class InteractionProgressRenderer {
      */
     public static int getBlockDuration(String blockId) {
         Integer raw = blockDurations.get(blockId);
+        if (raw == null || raw <= 0) {
+            return 0;
+        }
+        return raw;
+    }
+
+    public static Map<String, Integer> getEntityDurations() {
+        return entityDurations;
+    }
+
+    /**
+     * Check if an entity has timing enabled (from synced config).
+     */
+    public static boolean isTimedEntity(String entityType) {
+        Integer duration = entityDurations.get(entityType);
+        return duration != null && duration > 0;
+    }
+
+    /**
+     * Get duration for an entity from synced config.
+     * Returns 0 if not listed, 0, or -1 (exempt).
+     */
+    public static int getEntityDuration(String entityType) {
+        Integer raw = entityDurations.get(entityType);
         if (raw == null || raw <= 0) {
             return 0;
         }

@@ -7,6 +7,7 @@ import net.picklejar.ignemadferrum.common.config.ModConfigs;
 import net.picklejar.ignemadferrum.item.ModCreativeModeTabs;
 import net.picklejar.ignemadferrum.registry.ModCatalogContent;
 import net.picklejar.ignemadferrum.handler.BlockInteractionHandler;
+import net.picklejar.ignemadferrum.handler.EntityInteractionHandler;
 import net.picklejar.ignemadferrum.network.ConfigSyncS2C;
 import net.picklejar.ignemadferrum.network.PacketRegistration;
 import net.picklejar.ignemadferrum.timing.InteractionTimer;
@@ -62,6 +63,9 @@ public class IgnemAdFerrum {
         // Register server-side RightClickBlock handler (cancels vanilla for timed blocks)
         NeoForge.EVENT_BUS.register(new BlockInteractionHandler());
 
+        // Register server-side RightClickEntity handler (cancels vanilla for timed entities)
+        NeoForge.EVENT_BUS.register(new EntityInteractionHandler());
+
         // Register /iaf interaction status command
         NeoForge.EVENT_BUS.register(new InteractionCommands());
 
@@ -77,17 +81,25 @@ public class IgnemAdFerrum {
     private static ConfigSyncS2C buildConfigPacket() {
         var timing = ModConfigs.getTiming();
         // Copy blockDurations map; only send blocks with duration > 0 (timed) or -1 (exempt)
-        Map<String, Integer> packetDurations = new HashMap<>();
+        Map<String, Integer> packetBlockDurations = new HashMap<>();
         for (Map.Entry<String, Integer> entry : timing.getBlockDurations().entrySet()) {
             if (entry.getValue() != 0) {
-                packetDurations.put(entry.getKey(), entry.getValue());
+                packetBlockDurations.put(entry.getKey(), entry.getValue());
+            }
+        }
+        // Copy entityDurations map
+        Map<String, Integer> packetEntityDurations = new HashMap<>();
+        for (Map.Entry<String, Integer> entry : timing.getEntityDurations().entrySet()) {
+            if (entry.getValue() != 0) {
+                packetEntityDurations.put(entry.getKey(), entry.getValue());
             }
         }
         return new ConfigSyncS2C(
                 timing.isEnabled(),
                 timing.isHoldToUse(),
                 timing.isSkipInCreative(),
-                packetDurations);
+                packetBlockDurations,
+                packetEntityDurations);
     }
 
     /**
@@ -96,8 +108,8 @@ public class IgnemAdFerrum {
     private static void sendConfigSyncToPlayer(net.minecraft.server.level.ServerPlayer player) {
         ConfigSyncS2C packet = buildConfigPacket();
         PacketDistributor.sendToPlayer(player, packet);
-        LOGGER.info("[Interaction] Sent ConfigSyncS2C to {} (enabled={}, {} timed blocks)",
-                player.getScoreboardName(), packet.enabled(), packet.blockDurations().size());
+        LOGGER.info("[Interaction] Sent ConfigSyncS2C to {} (enabled={}, {} timed blocks, {} timed entities)",
+                player.getScoreboardName(), packet.enabled(), packet.blockDurations().size(), packet.entityDurations().size());
     }
 
     /**
@@ -109,8 +121,8 @@ public class IgnemAdFerrum {
         if (server != null) {
             server.getPlayerList().getPlayers().forEach(player -> {
                 PacketDistributor.sendToPlayer(player, packet);
-                LOGGER.info("[Interaction] Sent ConfigSyncS2C to {} (enabled={}, {} timed blocks)",
-                        player.getScoreboardName(), packet.enabled(), packet.blockDurations().size());
+                LOGGER.info("[Interaction] Sent ConfigSyncS2C to {} (enabled={}, {} timed blocks, {} timed entities)",
+                        player.getScoreboardName(), packet.enabled(), packet.blockDurations().size(), packet.entityDurations().size());
             });
         }
     }

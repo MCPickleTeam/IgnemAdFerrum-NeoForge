@@ -1,6 +1,6 @@
 # Ignem Ad Ferrum
 
-**Version:** 0.1.0 | **License:** [Apache 2.0](LICENSE.md)
+**Version:** 0.1.1 | **License:** [Apache 2.0](LICENSE.md)
 
 A medieval Minecraft mod with configurable mechanics and addon support.
 
@@ -66,7 +66,7 @@ If the module is disabled, blocks open instantly as in vanilla Minecraft.
 gradlew.bat build
 ```
 
-Output: `build/libs/iaf-0.1.0.jar`
+Output: `build/libs/iaf-0.1.1.jar`
 
 ### Creating Addons
 

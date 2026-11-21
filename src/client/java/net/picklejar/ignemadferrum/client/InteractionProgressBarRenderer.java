@@ -7,7 +7,9 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -106,6 +108,71 @@ public class InteractionProgressBarRenderer {
     }
 
     @SubscribeEvent
+    public static void onEntityInteractSpecific(PlayerInteractEvent.EntityInteractSpecific event) {
+        // Only client side
+        if (event.getSide().isServer()) return;
+
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (player == null) return;
+
+        // Skip if module disabled
+        boolean enabled = InteractionProgressRenderer.isEnabled();
+        if (!enabled) {
+            LOGGER.info("[Client] EntityInteractSpecific: {} — SKIPPED (module disabled)",
+                    BuiltInRegistries.ENTITY_TYPE.getKey(event.getTarget().getType()));
+            return;
+        }
+
+        // Skip creative/spectator
+        boolean skipCreative = InteractionProgressRenderer.isSkipInCreative();
+        if (skipCreative && (player.getAbilities().instabuild || player.isSpectator())) {
+            LOGGER.info("[Client] EntityInteractSpecific: {} — SKIPPED (creative/spectator)",
+                    BuiltInRegistries.ENTITY_TYPE.getKey(event.getTarget().getType()));
+            return;
+        }
+
+        // Check if config synced from server
+        int timedEntityCount = InteractionProgressRenderer.getEntityDurations().size();
+        if (timedEntityCount == 0) {
+            LOGGER.info("[Client] EntityInteractSpecific: {} — SKIPPED (no entity rules synced from server)",
+                    BuiltInRegistries.ENTITY_TYPE.getKey(event.getTarget().getType()));
+            return;
+        }
+
+        Entity target = event.getTarget();
+        Identifier entityId = BuiltInRegistries.ENTITY_TYPE.getKey(target.getType());
+        String entityIdStr = entityId.toString();
+
+        // Check if entity is timed
+        boolean isTimed = InteractionProgressRenderer.isTimedEntity(entityIdStr);
+        int duration = InteractionProgressRenderer.getEntityDuration(entityIdStr);
+
+        if (!isTimed || duration <= 0) {
+            LOGGER.info("[Client] EntityInteractSpecific: {} — SKIPPED (not timed, duration={})", entityIdStr, duration);
+            return;
+        }
+
+        // Cancel client-side interaction to prevent swing animation and predicted action
+        event.setCanceled(true);
+        event.setCancellationResult(net.minecraft.world.InteractionResult.PASS);
+
+        if (clientActive) {
+            LOGGER.info("[Client] EntityInteractSpecific: {} — CANCELED repeat (already interacting)", entityIdStr);
+            return;
+        }
+
+        // Start client-side tracking (actual start confirmed by ConfirmStartS2C)
+        clientActive = true;
+        clientTargetPos = null; // entity interaction, not block
+        clientStartTick = 0; // will be set by ConfirmStartS2C
+        clientDuration = duration;
+
+        LOGGER.info("[Client] EntityInteractSpecific: {} — CANCELED (waiting for ConfirmStartS2C, duration={} ticks)",
+                entityIdStr, duration);
+    }
+
+    @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Pre event) {
         if (!clientActive) return;
 
@@ -135,15 +202,24 @@ public class InteractionProgressBarRenderer {
             }
         }
 
-        // Check if crosshair still targets the same block
+        // Check if crosshair still targets the same target (block or entity)
         HitResult hitResult = mc.hitResult;
-        if (hitResult == null || hitResult.getType() != HitResult.Type.BLOCK) {
-            cancelClient("changed_target");
-            return;
-        }
-        if (hitResult instanceof BlockHitResult blockHit) {
-            if (!blockHit.getBlockPos().equals(clientTargetPos)) {
-                cancelClient("moved_away");
+        if (clientTargetPos != null) {
+            // Block interaction — check block target
+            if (hitResult == null || hitResult.getType() != HitResult.Type.BLOCK) {
+                cancelClient("changed_target");
+                return;
+            }
+            if (hitResult instanceof BlockHitResult blockHit) {
+                if (!blockHit.getBlockPos().equals(clientTargetPos)) {
+                    cancelClient("moved_away");
+                    return;
+                }
+            }
+        } else {
+            // Entity interaction — check entity target
+            if (hitResult == null || hitResult.getType() != HitResult.Type.ENTITY) {
+                cancelClient("changed_target");
                 return;
             }
         }
