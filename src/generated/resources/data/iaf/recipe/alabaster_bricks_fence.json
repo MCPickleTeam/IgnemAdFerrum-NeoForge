@@ -1,0 +1,16 @@
+{
+  "result": {
+    "id": "iaf:alabaster_bricks_fence",
+    "count": 6
+  },
+  "key": {
+    "B": "iaf:alabaster_bricks",
+    "S": "minecraft:stick"
+  },
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BSB",
+    "BSB"
+  ]
+}

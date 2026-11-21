@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/pressure_plate",
+  "textures": {
+    "texture": "iaf:block/polished_red_slate"
+  }
+}

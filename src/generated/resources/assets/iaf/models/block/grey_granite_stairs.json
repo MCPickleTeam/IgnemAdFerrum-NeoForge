@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "iaf:block/grey_granite",
+    "top": "iaf:block/grey_granite",
+    "side": "iaf:block/grey_granite"
+  }
+}

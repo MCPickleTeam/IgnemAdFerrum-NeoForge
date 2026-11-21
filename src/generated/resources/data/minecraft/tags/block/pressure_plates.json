@@ -1,0 +1,13 @@
+{
+  "values": [
+    "iaf:red_slate_pressure_plate",
+    "iaf:polished_red_slate_pressure_plate",
+    "iaf:alabaster_block_pressure_plate",
+    "iaf:polished_alabaster_pressure_plate",
+    "iaf:grey_granite_pressure_plate",
+    "iaf:polished_grey_granite_pressure_plate",
+    "iaf:autumn_slate_pressure_plate",
+    "iaf:polished_autumn_slate_pressure_plate"
+  ],
+  "replace": false
+}

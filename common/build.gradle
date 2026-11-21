@@ -1,0 +1,43 @@
+// Ignem Ad Ferrum `common` — platform-agnostic catalog/config/datagen shared by the
+// NeoForge mod. It compiles against DataCraft (catalog + pack generator) and
+// MagicUtils core (config annotations). The packGen task runs RunPackGenerator
+// to generate datapack/resources into the mod's src/generated/resources.
+plugins {
+    id 'java-library'
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // DataCraft core library (catalog + pack generator)
+    api project(':datacraft')
+
+    // MagicUtils core (config annotations only — the full bundle is a mod loaded at runtime)
+    compileOnly files('../libs/magicutils-neoforge-bundle-1.27.4+java25.jar')
+
+    // Gson for DataCraft
+    implementation 'com.google.code.gson:gson:2.11.0'
+
+    // Lombok
+    compileOnly 'org.projectlombok:lombok:1.18.42'
+    annotationProcessor 'org.projectlombok:lombok:1.18.42'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+// Generates the Ignem Ad Ferrum datapack/resources into the mod's generated resources.
+tasks.register('packGen', JavaExec) {
+    group = 'datagen'
+    description = 'Generates Ignem Ad Ferrum datapack/resources'
+    mainClass.set('net.picklejar.ignemadferrum.common.datagen.RunPackGenerator')
+    classpath = sourceSets.main.runtimeClasspath
+    args('--output', project(':').file('src/generated/resources').absolutePath, '--clean')
+}

@@ -1,0 +1,16 @@
+{
+  "result": {
+    "id": "iaf:mossy_red_slate_bricks_stairs",
+    "count": 4
+  },
+  "key": {
+    "B": "iaf:mossy_red_slate_bricks"
+  },
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "B  ",
+    "BB ",
+    "BBB"
+  ]
+}

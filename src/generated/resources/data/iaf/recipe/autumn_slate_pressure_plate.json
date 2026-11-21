@@ -1,0 +1,13 @@
+{
+  "result": {
+    "id": "iaf:autumn_slate_pressure_plate"
+  },
+  "key": {
+    "B": "iaf:autumn_slate"
+  },
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BB"
+  ]
+}

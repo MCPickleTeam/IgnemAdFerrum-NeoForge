@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "": {
+      "model": "iaf:block/basalt_tin_ore",
+      "render_type": "minecraft:cutout"
+    }
+  }
+}

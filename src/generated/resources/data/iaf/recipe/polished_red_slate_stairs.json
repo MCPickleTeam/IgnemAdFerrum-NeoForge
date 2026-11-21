@@ -1,0 +1,16 @@
+{
+  "result": {
+    "id": "iaf:polished_red_slate_stairs",
+    "count": 4
+  },
+  "key": {
+    "B": "iaf:polished_red_slate"
+  },
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "B  ",
+    "BB ",
+    "BBB"
+  ]
+}

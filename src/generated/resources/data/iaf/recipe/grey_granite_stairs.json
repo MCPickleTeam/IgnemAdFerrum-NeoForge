@@ -1,0 +1,16 @@
+{
+  "result": {
+    "id": "iaf:grey_granite_stairs",
+    "count": 4
+  },
+  "key": {
+    "B": "iaf:grey_granite"
+  },
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "B  ",
+    "BB ",
+    "BBB"
+  ]
+}

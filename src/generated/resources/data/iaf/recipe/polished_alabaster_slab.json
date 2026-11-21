@@ -1,0 +1,14 @@
+{
+  "result": {
+    "id": "iaf:polished_alabaster_slab",
+    "count": 6
+  },
+  "key": {
+    "B": "iaf:polished_alabaster"
+  },
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BBB"
+  ]
+}

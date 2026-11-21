@@ -1,0 +1,16 @@
+{
+  "result": {
+    "id": "iaf:raw_silver_block",
+    "count": 1
+  },
+  "key": {
+    "R": "iaf:raw_silver"
+  },
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "RRR",
+    "RRR",
+    "RRR"
+  ]
+}

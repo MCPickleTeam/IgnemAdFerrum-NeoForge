@@ -1,0 +1,10 @@
+{
+  "result": {
+    "id": "iaf:polished_alabaster_button"
+  },
+  "category": "building",
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "iaf:polished_alabaster"
+  ]
+}

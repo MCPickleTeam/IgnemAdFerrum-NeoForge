@@ -1,0 +1,15 @@
+{
+  "result": {
+    "id": "iaf:red_slate_tiles_bricks_wall",
+    "count": 6
+  },
+  "key": {
+    "B": "iaf:red_slate_tiles_bricks"
+  },
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BBB",
+    "BBB"
+  ]
+}

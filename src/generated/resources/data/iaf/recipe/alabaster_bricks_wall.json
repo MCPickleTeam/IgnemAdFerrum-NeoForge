@@ -1,0 +1,15 @@
+{
+  "result": {
+    "id": "iaf:alabaster_bricks_wall",
+    "count": 6
+  },
+  "key": {
+    "B": "iaf:alabaster_bricks"
+  },
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BBB",
+    "BBB"
+  ]
+}

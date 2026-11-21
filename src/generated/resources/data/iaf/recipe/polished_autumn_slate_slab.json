@@ -1,0 +1,14 @@
+{
+  "result": {
+    "id": "iaf:polished_autumn_slate_slab",
+    "count": 6
+  },
+  "key": {
+    "B": "iaf:polished_autumn_slate"
+  },
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BBB"
+  ]
+}

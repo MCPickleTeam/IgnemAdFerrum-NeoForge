@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/fence_post",
+  "textures": {
+    "texture": "iaf:block/mossy_grey_granite_bricks"
+  }
+}

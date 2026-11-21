@@ -1,0 +1,13 @@
+{
+  "result": {
+    "id": "iaf:red_slate_pressure_plate"
+  },
+  "key": {
+    "B": "iaf:red_slate"
+  },
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BB"
+  ]
+}

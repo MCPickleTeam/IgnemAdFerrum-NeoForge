@@ -1,0 +1,76 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "iaf:item/steel_zwiehander"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "scale": [
+        1.1,
+        1.1,
+        1.1
+      ],
+      "rotation": [
+        0,
+        90,
+        -45
+      ],
+      "translation": [
+        0,
+        1,
+        -3
+      ]
+    },
+    "thirdperson_lefthand": {
+      "scale": [
+        1.1,
+        1.1,
+        1.1
+      ],
+      "rotation": [
+        0,
+        90,
+        45
+      ],
+      "translation": [
+        0,
+        1,
+        -3
+      ]
+    },
+    "firstperson_righthand": {
+      "scale": [
+        1.36,
+        1.36,
+        1.36
+      ],
+      "rotation": [
+        0,
+        -90,
+        25
+      ],
+      "translation": [
+        1.13,
+        3.2,
+        1.13
+      ]
+    },
+    "firstperson_lefthand": {
+      "scale": [
+        1.36,
+        1.36,
+        1.36
+      ],
+      "rotation": [
+        0,
+        90,
+        -25
+      ],
+      "translation": [
+        1.13,
+        3.2,
+        1.13
+      ]
+    }
+  }
+}

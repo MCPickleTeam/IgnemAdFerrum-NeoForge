@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "": {
+      "model": "iaf:block/andesite_silver_ore",
+      "render_type": "minecraft:cutout"
+    }
+  }
+}

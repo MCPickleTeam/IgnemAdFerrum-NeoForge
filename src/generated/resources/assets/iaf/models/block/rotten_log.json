@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "iaf:block/rotten_log_top",
+    "side": "iaf:block/rotten_log_side"
+  }
+}

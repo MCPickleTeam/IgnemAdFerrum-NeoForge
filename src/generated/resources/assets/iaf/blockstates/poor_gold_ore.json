@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "": {
+      "model": "iaf:block/poor_gold_ore",
+      "render_type": "minecraft:cutout"
+    }
+  }
+}

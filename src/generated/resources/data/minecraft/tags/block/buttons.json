@@ -1,0 +1,13 @@
+{
+  "values": [
+    "iaf:red_slate_button",
+    "iaf:polished_red_slate_button",
+    "iaf:alabaster_block_button",
+    "iaf:polished_alabaster_button",
+    "iaf:grey_granite_button",
+    "iaf:polished_grey_granite_button",
+    "iaf:autumn_slate_button",
+    "iaf:polished_autumn_slate_button"
+  ],
+  "replace": false
+}

@@ -7,3 +7,9 @@ pluginManagement {
 plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
 }
+
+rootProject.name = 'Ignem Ad Ferrum'
+
+include 'datacraft'
+include 'datacraft-neoforge'
+include 'common'

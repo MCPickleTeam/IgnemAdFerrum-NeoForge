@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "": {
+      "model": "iaf:block/diorite_poor_silver_ore",
+      "render_type": "minecraft:cutout"
+    }
+  }
+}

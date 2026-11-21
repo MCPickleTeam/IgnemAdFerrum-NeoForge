@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "iaf:block/mossy_autumn_slate_bricks",
+    "top": "iaf:block/mossy_autumn_slate_bricks",
+    "side": "iaf:block/mossy_autumn_slate_bricks"
+  }
+}

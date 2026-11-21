@@ -1,0 +1,26 @@
+{
+  "values": [
+    "iaf:red_slate_wall",
+    "iaf:polished_red_slate_wall",
+    "iaf:red_slate_bricks_wall",
+    "iaf:red_slate_tiles_bricks_wall",
+    "iaf:mossy_red_slate_bricks_wall",
+    "iaf:alabaster_block_wall",
+    "iaf:polished_alabaster_wall",
+    "iaf:alabaster_bricks_wall",
+    "iaf:alabaster_tiles_bricks_wall",
+    "iaf:cracked_alabaster_tiles_bricks_wall",
+    "iaf:mossy_alabaster_bricks_wall",
+    "iaf:grey_granite_wall",
+    "iaf:polished_grey_granite_wall",
+    "iaf:grey_granite_bricks_wall",
+    "iaf:grey_granite_tiles_bricks_wall",
+    "iaf:mossy_grey_granite_bricks_wall",
+    "iaf:autumn_slate_wall",
+    "iaf:polished_autumn_slate_wall",
+    "iaf:autumn_slate_bricks_wall",
+    "iaf:autumn_slate_tiles_bricks_wall",
+    "iaf:mossy_autumn_slate_bricks_wall"
+  ],
+  "replace": false
+}

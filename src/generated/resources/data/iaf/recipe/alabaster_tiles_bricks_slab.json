@@ -1,0 +1,14 @@
+{
+  "result": {
+    "id": "iaf:alabaster_tiles_bricks_slab",
+    "count": 6
+  },
+  "key": {
+    "B": "iaf:alabaster_tiles_bricks"
+  },
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BBB"
+  ]
+}

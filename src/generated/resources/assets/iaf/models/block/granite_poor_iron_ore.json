@@ -1,0 +1,8 @@
+{
+  "parent": "iaf:block/ore_overlay",
+  "textures": {
+    "layer0": "iaf:block/poor_iron_ore",
+    "all": "minecraft:block/granite"
+  },
+  "render_type": "minecraft:cutout"
+}

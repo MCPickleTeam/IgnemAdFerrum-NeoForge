@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "iaf:block/polished_autumn_slate",
+    "top": "iaf:block/polished_autumn_slate",
+    "side": "iaf:block/polished_autumn_slate"
+  }
+}

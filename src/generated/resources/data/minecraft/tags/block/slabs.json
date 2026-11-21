@@ -1,0 +1,26 @@
+{
+  "values": [
+    "iaf:red_slate_slab",
+    "iaf:polished_red_slate_slab",
+    "iaf:red_slate_bricks_slab",
+    "iaf:red_slate_tiles_bricks_slab",
+    "iaf:mossy_red_slate_bricks_slab",
+    "iaf:alabaster_block_slab",
+    "iaf:polished_alabaster_slab",
+    "iaf:alabaster_bricks_slab",
+    "iaf:alabaster_tiles_bricks_slab",
+    "iaf:cracked_alabaster_tiles_bricks_slab",
+    "iaf:mossy_alabaster_bricks_slab",
+    "iaf:grey_granite_slab",
+    "iaf:polished_grey_granite_slab",
+    "iaf:grey_granite_bricks_slab",
+    "iaf:grey_granite_tiles_bricks_slab",
+    "iaf:mossy_grey_granite_bricks_slab",
+    "iaf:autumn_slate_slab",
+    "iaf:polished_autumn_slate_slab",
+    "iaf:autumn_slate_bricks_slab",
+    "iaf:autumn_slate_tiles_bricks_slab",
+    "iaf:mossy_autumn_slate_bricks_slab"
+  ],
+  "replace": false
+}

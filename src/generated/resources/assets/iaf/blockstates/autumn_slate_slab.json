@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type\u003dbottom": {
+      "model": "iaf:block/autumn_slate_slab"
+    },
+    "type\u003dtop": {
+      "model": "iaf:block/autumn_slate_slab_top"
+    },
+    "type\u003ddouble": {
+      "model": "iaf:block/autumn_slate"
+    }
+  }
+}

@@ -27,7 +27,8 @@ sourceSets.main.resources {
 }
 
 repositories {
-    // Add here additional repositories if required by some of the dependencies below.
+    mavenCentral()
+    maven { url = "https://maven.theroer.dev/releases" }
 }
 
 base {
@@ -92,23 +93,23 @@ neoForge {
         }
     }
 
-    mods {
-        // define mod <-> source bindings
-        // these are used to tell the game which sources are for which mod
-        // multi mod projects should define one per mod
-        "${mod_id}" {
-            sourceSet(sourceSets.main)
-        }
-    }
+    // No mods {} block: the mod is loaded as a fat JAR from run/mods/ (like
+    // Terrumbra), not from build/classes. This ensures all classes (including
+    // MagicUtils from jarJar) are loaded under the same TRANSFORMER classloader.
 }
 
-// Sets up a dependency configuration called 'localRuntime'.
-// This configuration should be used instead of 'runtimeOnly' to declare
-// a dependency that will be present for runtime testing but that is
-// "optional", meaning it will not be pulled by dependents of this mod.
-configurations {
-    runtimeClasspath.extendsFrom localRuntime
+// embeddedRuntime: plain libraries shaded into the mod JAR (common + datacraft).
+// MagicUtils is NOT here — it is jar-in-jar'd as a nested mod via jarJar.
+var embeddedRuntime = configurations.create('embeddedRuntime') {
+    canBeConsumed = false
+    canBeResolved = true
+    attributes.attribute(
+        org.gradle.api.attributes.Usage.USAGE_ATTRIBUTE,
+        objects.named(org.gradle.api.attributes.Usage, org.gradle.api.attributes.Usage.JAVA_RUNTIME)
+    )
 }
+
+// Add datacraft-neoforge and common to embeddedRuntime (inside dependencies block below)
 
 dependencies {
     // Example optional mod dependency with JEI
@@ -125,6 +126,23 @@ dependencies {
 
     // Example mod dependency using a file as dependency
     // implementation files("libs/coolmod-${mc_version}-${coolmod_version}.jar")
+
+    // DataCraft NeoForge adapter — compileOnly + shaded into JAR via embeddedRuntime
+    compileOnly project(':datacraft-neoforge')
+    add('embeddedRuntime', project(':datacraft-neoforge'))
+
+    // Common module — compileOnly + shaded into JAR via embeddedRuntime
+    compileOnly project(':common')
+    add('embeddedRuntime', project(':common'))
+
+    // MagicUtils bundle — compileOnly for compilation, jarJar for embedding as a nested mod.
+    compileOnly 'dev.ua.theroer:magicutils-neoforge-bundle:1.27.4+java25'
+    jarJar 'dev.ua.theroer:magicutils-neoforge-bundle:1.27.4+java25'
+
+    // MagicUtils commands module — enables /magicutils (/mu) command with diagnostics
+    // and config sub-commands on NeoForge.
+    compileOnly 'dev.ua.theroer:magicutils-commands-neoforge:1.27.4'
+    jarJar 'dev.ua.theroer:magicutils-commands-neoforge:1.27.4'
 
     // Example project dependency using a sister or child project:
     // implementation project(":myproject")
@@ -157,6 +175,49 @@ sourceSets.main.resources.srcDir generateModMetadata
 // To avoid having to run "generateModMetadata" manually, make it run on every project reload
 neoForge.ideSyncTask generateModMetadata
 
+// Depend on common:packGen so generated resources are available before jar assembly.
+tasks.named('processResources') {
+    dependsOn(':common:packGen')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+// Shade plain libraries (common + datacraft) into the JAR.
+// MagicUtils is jar-in-jar'd separately by jarJar.
+tasks.named('jar', Jar) {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from(provider {
+        embeddedRuntime.files.collect { file ->
+            if (file instanceof File && file.isDirectory()) file else zipTree(file)
+        }
+    })
+    exclude(
+        'META-INF/MANIFEST.MF',
+        'META-INF/*.DSA',
+        'META-INF/*.RSA',
+        'META-INF/*.SF',
+        'META-INF/maven/**',
+        'module-info.class',
+        'fabric.mod.json',
+        // Minecraft ships gson on the system classloader. A second copy shaded into
+        // the mod jar makes Gson types distinct, causing ClassCastException on
+        // JsonObject/JsonElement when reading pack.mcmeta.
+        'com/google/gson/**'
+    )
+}
+
+// Copy the built fat JAR into run/mods/ so NeoForge loads it as a mod
+// (not from build/classes). This is the same approach as Terrumbra.
+var syncRunMods = tasks.register('syncRunMods', Copy) {
+    dependsOn('jar')
+    from(tasks.named('jar'))
+    into(layout.buildDirectory.dir('../run/mods'))
+}
+
+// Make runClient depend on syncRunMods so the fat JAR is copied before launch
+neoForge.runs.configureEach {
+    taskBefore syncRunMods
+}
+
 // Example configuration to allow publishing using the maven-publish plugin
 publishing {
     publications {
@@ -182,3 +243,4 @@ idea {
         downloadJavadoc = true
     }
 }
+

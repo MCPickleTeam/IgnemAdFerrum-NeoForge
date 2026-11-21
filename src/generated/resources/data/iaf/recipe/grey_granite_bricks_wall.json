@@ -1,0 +1,15 @@
+{
+  "result": {
+    "id": "iaf:grey_granite_bricks_wall",
+    "count": 6
+  },
+  "key": {
+    "B": "iaf:grey_granite_bricks"
+  },
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BBB",
+    "BBB"
+  ]
+}

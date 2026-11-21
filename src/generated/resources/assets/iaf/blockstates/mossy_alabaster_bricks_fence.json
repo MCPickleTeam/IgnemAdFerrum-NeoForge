@@ -1,0 +1,49 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "iaf:block/mossy_alabaster_bricks_fence_post"
+      }
+    },
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": {
+        "y": 0,
+        "model": "iaf:block/mossy_alabaster_bricks_fence_side",
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "y": 90,
+        "model": "iaf:block/mossy_alabaster_bricks_fence_side",
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": {
+        "y": 180,
+        "model": "iaf:block/mossy_alabaster_bricks_fence_side",
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "y": 270,
+        "model": "iaf:block/mossy_alabaster_bricks_fence_side",
+        "uvlock": true
+      }
+    }
+  ]
+}

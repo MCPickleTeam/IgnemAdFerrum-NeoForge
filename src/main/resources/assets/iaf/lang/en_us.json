@@ -1,13 +1,7 @@
 {
-  "itemGroup.iaf": "Example Mod Tab",
-  "block.iaf.example_block": "Example Block",
-  "item.iaf.example_item": "Example Item",
-
-  "iaf.configuration.title": "Ignem Ad Ferrum Configs",
-  "iaf.configuration.section.iaf.common.toml": "Ignem Ad Ferrum Configs",
-  "iaf.configuration.section.iaf.common.toml.title": "Ignem Ad Ferrum Configs",
-  "iaf.configuration.items": "Item List",
-  "iaf.configuration.logDirtBlock": "Log Dirt Block",
-  "iaf.configuration.magicNumberIntroduction": "Magic Number Text",
-  "iaf.configuration.magicNumber": "Magic Number"
+  "creativetab.iaf.ores": "Ignem Ad Ferrum - Ores",
+  "creativetab.iaf.blocks": "Ignem Ad Ferrum - Blocks",
+  "creativetab.iaf.ingredients": "Ignem Ad Ferrum - Ingredients",
+  "creativetab.iaf.food": "Ignem Ad Ferrum - Food",
+  "creativetab.iaf.combat": "Ignem Ad Ferrum - Combat"
 }

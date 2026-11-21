@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "iaf:block/polished_alabaster",
+    "top": "iaf:block/polished_alabaster",
+    "side": "iaf:block/polished_alabaster"
+  }
+}

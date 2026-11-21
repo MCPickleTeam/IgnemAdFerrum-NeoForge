@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "": {
+      "model": "iaf:block/red_slate_poor_tin_ore",
+      "render_type": "minecraft:cutout"
+    }
+  }
+}

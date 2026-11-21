@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "iaf:block/grey_granite",
+    "side": "iaf:block/grey_granite_column"
+  }
+}

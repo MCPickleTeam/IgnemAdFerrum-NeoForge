@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/wall_inventory",
+  "textures": {
+    "wall": "iaf:block/mossy_grey_granite_bricks"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "result": {
+    "id": "iaf:autumn_slate_tiles_bricks_fence",
+    "count": 6
+  },
+  "key": {
+    "B": "iaf:autumn_slate_tiles_bricks",
+    "S": "minecraft:stick"
+  },
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BSB",
+    "BSB"
+  ]
+}

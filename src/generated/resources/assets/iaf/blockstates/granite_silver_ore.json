@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "": {
+      "model": "iaf:block/granite_silver_ore",
+      "render_type": "minecraft:cutout"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "result": {
+    "id": "iaf:mossy_autumn_slate_bricks_slab",
+    "count": 6
+  },
+  "key": {
+    "B": "iaf:mossy_autumn_slate_bricks"
+  },
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BBB"
+  ]
+}

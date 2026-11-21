@@ -1,0 +1,10 @@
+{
+  "result": {
+    "id": "iaf:red_slate_button"
+  },
+  "category": "building",
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "iaf:red_slate"
+  ]
+}

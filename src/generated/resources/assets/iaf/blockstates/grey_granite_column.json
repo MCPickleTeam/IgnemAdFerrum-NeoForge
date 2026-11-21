@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis\u003dx": {
+      "x": 90,
+      "model": "iaf:block/grey_granite_column",
+      "y": 90
+    },
+    "axis\u003dy": {
+      "model": "iaf:block/grey_granite_column"
+    },
+    "axis\u003dz": {
+      "x": 90,
+      "model": "iaf:block/grey_granite_column"
+    }
+  }
+}

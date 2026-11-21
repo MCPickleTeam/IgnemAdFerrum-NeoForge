@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "": {
+      "model": "iaf:block/tuff_silver_ore",
+      "render_type": "minecraft:cutout"
+    }
+  }
+}

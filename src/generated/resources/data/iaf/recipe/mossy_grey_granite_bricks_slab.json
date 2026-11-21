@@ -1,0 +1,14 @@
+{
+  "result": {
+    "id": "iaf:mossy_grey_granite_bricks_slab",
+    "count": 6
+  },
+  "key": {
+    "B": "iaf:mossy_grey_granite_bricks"
+  },
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BBB"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "iaf:block/mossy_red_slate_bricks"
+  }
+}

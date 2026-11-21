@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "iaf:block/alabaster_block",
+    "side": "iaf:block/alabaster_column"
+  }
+}
