@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/stairs",
-  "textures": {
-    "bottom": "iaf:block/autumn_slate",
-    "top": "iaf:block/autumn_slate",
-    "side": "iaf:block/autumn_slate"
-  }
-}

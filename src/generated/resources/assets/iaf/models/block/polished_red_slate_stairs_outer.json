@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/outer_stairs",
-  "textures": {
-    "bottom": "iaf:block/polished_red_slate",
-    "top": "iaf:block/polished_red_slate",
-    "side": "iaf:block/polished_red_slate"
-  }
-}

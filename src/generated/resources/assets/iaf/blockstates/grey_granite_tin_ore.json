@@ -1,8 +1,0 @@
-{
-  "variants": {
-    "": {
-      "model": "iaf:block/grey_granite_tin_ore",
-      "render_type": "minecraft:cutout"
-    }
-  }
-}
