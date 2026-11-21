@@ -15,8 +15,8 @@ repositories {
 }
 
 dependencies {
-    // DataCraft core library (catalog + pack generator)
-    api project(':datacraft')
+    // DataCraft core library (catalog + pack generator) — JAR from libs/
+    api files('../libs/datacraft-0.1.0.jar', '../libs/datacraft-neoforge-0.1.0.jar')
 
     // MagicUtils core (config annotations only — the full bundle is a mod loaded at runtime)
     compileOnly files('../libs/magicutils-neoforge-bundle-1.27.4+java25.jar')

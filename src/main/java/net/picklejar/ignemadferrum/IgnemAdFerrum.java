@@ -8,6 +8,8 @@ import net.picklejar.ignemadferrum.registry.ModCatalogContent;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 import javax.annotation.Nonnull;
@@ -38,5 +40,8 @@ public class IgnemAdFerrum {
         ModCatalogContent.registerWorldgen(modEventBus);
         ModCreativeModeTabs.register(modEventBus);
         modEventBus.addListener(ModCatalogContent::populateCreativeTabs);
+
+        // Register runtime recipe and loot table generation (game event bus)
+        ModCatalogContent.registerRuntimeData(NeoForge.EVENT_BUS);
     }
 }

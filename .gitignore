@@ -35,6 +35,14 @@ bin/
 ### Minecraft Modding ###
 run/
 !**/src/**/run/
+src/generated/
 **/src/generated/**/.cache/
 repo/
 !**/src/**/repo/
+
+### DataCraft library (source subprojects — JAR in libs/) ###
+datacraft/
+datacraft-neoforge/
+
+### libs/ — only MagicUtils is ignored (resolved from Maven) ###
+libs/magicutils*.jar

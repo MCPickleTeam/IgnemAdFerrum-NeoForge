@@ -48,6 +48,14 @@ public final class ModCatalogContent {
         adapter().registerWorldgen(bus, provider);
     }
 
+    /**
+     * Register for runtime recipe and loot table generation.
+     * Should be called with the game event bus (not mod event bus).
+     */
+    public static void registerRuntimeData(IEventBus bus) {
+        adapter().registerRuntimeData(bus);
+    }
+
     public static void populateCreativeTabs(BuildCreativeModeTabContentsEvent event) {
         adapter().populateTabs(event);
     }

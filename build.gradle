@@ -127,9 +127,9 @@ dependencies {
     // Example mod dependency using a file as dependency
     // implementation files("libs/coolmod-${mc_version}-${coolmod_version}.jar")
 
-    // DataCraft NeoForge adapter — compileOnly + shaded into JAR via embeddedRuntime
-    compileOnly project(':datacraft-neoforge')
-    add('embeddedRuntime', project(':datacraft-neoforge'))
+    // DataCraft — JAR libraries from libs/
+    compileOnly files('libs/datacraft-0.1.0.jar', 'libs/datacraft-neoforge-0.1.0.jar')
+    add('embeddedRuntime', files('libs/datacraft-0.1.0.jar', 'libs/datacraft-neoforge-0.1.0.jar'))
 
     // Common module — compileOnly + shaded into JAR via embeddedRuntime
     compileOnly project(':common')
@@ -184,6 +184,7 @@ tasks.named('processResources') {
 // Shade plain libraries (common + datacraft) into the JAR.
 // MagicUtils is jar-in-jar'd separately by jarJar.
 tasks.named('jar', Jar) {
+    dependsOn(':common:jar')
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     from(provider {
         embeddedRuntime.files.collect { file ->
@@ -208,7 +209,7 @@ tasks.named('jar', Jar) {
 // Copy the built fat JAR into run/mods/ so NeoForge loads it as a mod
 // (not from build/classes). This is the same approach as Terrumbra.
 var syncRunMods = tasks.register('syncRunMods', Copy) {
-    dependsOn('jar')
+    dependsOn('jar', ':common:jar')
     from(tasks.named('jar'))
     into(layout.buildDirectory.dir('../run/mods'))
 }
