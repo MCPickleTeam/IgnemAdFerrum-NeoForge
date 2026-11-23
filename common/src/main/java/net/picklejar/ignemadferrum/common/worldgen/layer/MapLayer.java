@@ -14,6 +14,8 @@ public class MapLayer extends Layer {
     private final int mapWidth;
     private final int mapHeight;
     private final MapConfig config;
+    // Cached palette keys list for fast index lookup
+    private final java.util.List<Integer> paletteKeys;
 
     /**
      * Creates a map layer.
@@ -32,6 +34,7 @@ public class MapLayer extends Layer {
         this.mapWidth = mapWidth;
         this.mapHeight = mapHeight;
         this.config = config;
+        this.paletteKeys = new java.util.ArrayList<>(config.palette().keySet());
     }
 
     @Override
@@ -51,8 +54,7 @@ public class MapLayer extends Layer {
             return -1000;
         }
 
-        // Check main palette
-        var paletteKeys = new java.util.ArrayList<>(config.palette().keySet());
+        // Check main palette using cached keys list
         int idx = paletteKeys.indexOf(color);
         if (idx >= 0) {
             return idx;

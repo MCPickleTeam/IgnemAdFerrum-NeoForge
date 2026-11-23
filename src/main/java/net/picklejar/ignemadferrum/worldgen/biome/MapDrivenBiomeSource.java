@@ -57,6 +57,7 @@ public class MapDrivenBiomeSource extends BiomeSource {
     // Lazy-loaded components
     private volatile MapConfig config;
     private volatile LayerPipeline pipeline;
+    private volatile java.util.List<Integer> paletteKeysList;
     private volatile boolean initialized = false;
     private volatile Throwable initError;
 
@@ -114,6 +115,7 @@ public class MapDrivenBiomeSource extends BiomeSource {
 
                 // Build pipeline
                 this.pipeline = new LayerPipeline(seed, config, projection, mapData.pixels(), mapData.width(), mapData.height());
+                this.paletteKeysList = new ArrayList<>(config.palette().keySet());
 
                 IgnemAdFerrum.LOGGER.info("Initialized MapDrivenBiomeSource with config " + configId);
             } catch (Throwable t) {
@@ -192,12 +194,11 @@ public class MapDrivenBiomeSource extends BiomeSource {
         }
 
         // Look up the palette entry
-        List<Integer> paletteKeys = new ArrayList<>(config.palette().keySet());
-        if (biomeIndex >= paletteKeys.size()) {
+        if (paletteKeysList == null || biomeIndex >= paletteKeysList.size()) {
             return fallbackBiome;
         }
 
-        int colorKey = paletteKeys.get(biomeIndex);
+        int colorKey = paletteKeysList.get(biomeIndex);
         PaletteEntry entry = config.palette().get(colorKey);
         if (entry == null) {
             return fallbackBiome;
