@@ -6,11 +6,11 @@ import net.picklejar.ignemadferrum.commands.InteractionCommands;
 import net.picklejar.ignemadferrum.common.config.ModConfigs;
 import net.picklejar.ignemadferrum.item.ModCreativeModeTabs;
 import net.picklejar.ignemadferrum.registry.ModCatalogContent;
-import net.picklejar.ignemadferrum.handler.BlockInteractionHandler;
-import net.picklejar.ignemadferrum.handler.EntityInteractionHandler;
 import net.picklejar.ignemadferrum.network.ConfigSyncS2C;
 import net.picklejar.ignemadferrum.network.PacketRegistration;
 import net.picklejar.ignemadferrum.timing.InteractionTimer;
+import net.picklejar.ignemadferrum.timing.adapter.BlockAdapter;
+import net.picklejar.ignemadferrum.timing.adapter.EntityAdapter;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -59,12 +59,10 @@ public class IgnemAdFerrum {
 
         // Register interaction timing system (game event bus, server-side)
         NeoForge.EVENT_BUS.register(new InteractionTimer());
-        
-        // Register server-side RightClickBlock handler (cancels vanilla for timed blocks)
-        NeoForge.EVENT_BUS.register(new BlockInteractionHandler());
 
-        // Register server-side RightClickEntity handler (cancels vanilla for timed entities)
-        NeoForge.EVENT_BUS.register(new EntityInteractionHandler());
+        // Register interaction timing adapters (single pipeline for all interactions)
+        NeoForge.EVENT_BUS.register(new BlockAdapter());
+        NeoForge.EVENT_BUS.register(new EntityAdapter());
 
         // Register /iaf interaction status command
         NeoForge.EVENT_BUS.register(new InteractionCommands());
@@ -77,29 +75,36 @@ public class IgnemAdFerrum {
 
     /**
      * Build the timing config packet from current config.
+     * Sends multipliers instead of precomputed durations — the client uses the same
+     * TimerResolver as the server, so it only needs the multiplier overrides.
      */
     private static ConfigSyncS2C buildConfigPacket() {
         var timing = ModConfigs.getTiming();
-        // Copy blockDurations map; only send blocks with duration > 0 (timed) or -1 (exempt)
-        Map<String, Integer> packetBlockDurations = new HashMap<>();
-        for (Map.Entry<String, Integer> entry : timing.getBlockDurations().entrySet()) {
-            if (entry.getValue() != 0) {
-                packetBlockDurations.put(entry.getKey(), entry.getValue());
+        var resolver = net.picklejar.ignemadferrum.timing.model.TimerResolver.instance();
+
+        // Collect non-default class multipliers
+        Map<String, Double> classMults = new HashMap<>();
+        for (Map.Entry<String, Double> entry : resolver.getClassMultipliers().entrySet()) {
+            if (entry.getValue() != 1.0) {
+                classMults.put(entry.getKey(), entry.getValue());
             }
         }
-        // Copy entityDurations map
-        Map<String, Integer> packetEntityDurations = new HashMap<>();
-        for (Map.Entry<String, Integer> entry : timing.getEntityDurations().entrySet()) {
-            if (entry.getValue() != 0) {
-                packetEntityDurations.put(entry.getKey(), entry.getValue());
+
+        // Collect non-default target multipliers
+        Map<String, Double> targetMults = new HashMap<>();
+        for (Map.Entry<String, Double> entry : resolver.getTargetMultipliers().entrySet()) {
+            if (entry.getValue() != 1.0) {
+                targetMults.put(entry.getKey(), entry.getValue());
             }
         }
+
         return new ConfigSyncS2C(
                 timing.isEnabled(),
                 timing.isHoldToUse(),
                 timing.isSkipInCreative(),
-                packetBlockDurations,
-                packetEntityDurations);
+                timing.getGlobalMultiplier(),
+                classMults,
+                targetMults);
     }
 
     /**
@@ -108,8 +113,9 @@ public class IgnemAdFerrum {
     private static void sendConfigSyncToPlayer(net.minecraft.server.level.ServerPlayer player) {
         ConfigSyncS2C packet = buildConfigPacket();
         PacketDistributor.sendToPlayer(player, packet);
-        LOGGER.info("[Interaction] Sent ConfigSyncS2C to {} (enabled={}, {} timed blocks, {} timed entities)",
-                player.getScoreboardName(), packet.enabled(), packet.blockDurations().size(), packet.entityDurations().size());
+        org.slf4j.LoggerFactory.getLogger(IgnemAdFerrum.class).info(
+                "[Interaction] Sent ConfigSyncS2C to {} (enabled={}, globalMultiplier={})",
+                player.getScoreboardName(), packet.enabled(), packet.globalMultiplier());
     }
 
     /**
@@ -121,8 +127,9 @@ public class IgnemAdFerrum {
         if (server != null) {
             server.getPlayerList().getPlayers().forEach(player -> {
                 PacketDistributor.sendToPlayer(player, packet);
-                LOGGER.info("[Interaction] Sent ConfigSyncS2C to {} (enabled={}, {} timed blocks, {} timed entities)",
-                        player.getScoreboardName(), packet.enabled(), packet.blockDurations().size(), packet.entityDurations().size());
+                org.slf4j.LoggerFactory.getLogger(IgnemAdFerrum.class).info(
+                        "[Interaction] Sent ConfigSyncS2C to {} (enabled={}, globalMultiplier={})",
+                        player.getScoreboardName(), packet.enabled(), packet.globalMultiplier());
             });
         }
     }

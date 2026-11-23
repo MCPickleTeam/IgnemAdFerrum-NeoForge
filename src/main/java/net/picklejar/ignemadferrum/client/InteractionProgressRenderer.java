@@ -4,8 +4,11 @@ import java.util.Map;
 
 /**
  * Client-side state for interaction progress.
- * Receives S2C packets and stores config + animation state.
+ * Receives S2C packets and stores config flags + multipliers for TimerResolver.
  * No client API dependencies — safe to reference from main source set.
+ * 
+ * The client uses the same TimerResolver as the server for the "intercept or not" decision.
+ * Duration comes from ConfirmStartS2C, not computed locally.
  */
 public class InteractionProgressRenderer {
 
@@ -13,8 +16,9 @@ public class InteractionProgressRenderer {
     private static boolean enabled = true;
     private static boolean holdToUse = true;
     private static boolean skipInCreative = true;
-    private static Map<String, Integer> blockDurations = Map.of();
-    private static Map<String, Integer> entityDurations = Map.of();
+    private static double globalMultiplier = 1.0;
+    private static Map<String, Double> classMultipliers = Map.of();
+    private static Map<String, Double> targetMultipliers = Map.of();
 
     // Animation state
     private static boolean isActive = false;
@@ -22,19 +26,35 @@ public class InteractionProgressRenderer {
     private static long startTick = 0;
     private static float currentProgress = 0.0f;
 
+    /**
+     * Sync config from server. Updates flags and multipliers for TimerResolver.
+     */
     public static void syncConfig(boolean enabled, boolean holdToUse, boolean skipInCreative,
-                                   Map<String, Integer> blockDurations, Map<String, Integer> entityDurations) {
+                                   double globalMultiplier,
+                                   Map<String, Double> classMultipliers,
+                                   Map<String, Double> targetMultipliers) {
         InteractionProgressRenderer.enabled = enabled;
         InteractionProgressRenderer.holdToUse = holdToUse;
         InteractionProgressRenderer.skipInCreative = skipInCreative;
-        InteractionProgressRenderer.blockDurations = blockDurations;
-        InteractionProgressRenderer.entityDurations = entityDurations;
+        InteractionProgressRenderer.globalMultiplier = globalMultiplier;
+        InteractionProgressRenderer.classMultipliers = classMultipliers;
+        InteractionProgressRenderer.targetMultipliers = targetMultipliers;
+
+        // Apply multipliers to the shared TimerResolver instance
+        var resolver = net.picklejar.ignemadferrum.timing.model.TimerResolver.instance();
+        resolver.setGlobalMultiplier(globalMultiplier);
+        for (Map.Entry<String, Double> entry : classMultipliers.entrySet()) {
+            resolver.setClassMultiplier(entry.getKey(), entry.getValue());
+        }
+        for (Map.Entry<String, Double> entry : targetMultipliers.entrySet()) {
+            resolver.setTargetMultiplier(entry.getKey(), entry.getValue());
+        }
     }
 
-    public static void confirmStart(int durationTicks) {
+    public static void confirmStart(int durationTicks, long serverStartTick) {
         isActive = true;
         InteractionProgressRenderer.durationTicks = durationTicks;
-        startTick = 0; // will be set by client tick handler
+        startTick = serverStartTick; // use server's start tick for accurate progress
         currentProgress = 0.0f;
     }
 
@@ -76,6 +96,10 @@ public class InteractionProgressRenderer {
         return durationTicks;
     }
 
+    public static long getStartTick() {
+        return startTick;
+    }
+
     public static boolean isEnabled() {
         return enabled;
     }
@@ -88,61 +112,15 @@ public class InteractionProgressRenderer {
         return skipInCreative;
     }
 
-    public static Map<String, Integer> getBlockDurations() {
-        return blockDurations;
+    public static double getGlobalMultiplier() {
+        return globalMultiplier;
     }
 
-    /**
-     * Check if a block has timing enabled (from synced config).
-     * Returns true if duration > 0. Returns false if not listed, 0, or -1 (exempt).
-     */
-    public static boolean isTimedBlock(String blockId) {
-        Integer duration = blockDurations.get(blockId);
-        return duration != null && duration > 0;
+    public static Map<String, Double> getClassMultipliers() {
+        return classMultipliers;
     }
 
-    /**
-     * Check if a block is explicitly exempt (vanilla behavior, not processed at all).
-     * Returns true if duration == -1.
-     */
-    public static boolean isExemptBlock(String blockId) {
-        Integer duration = blockDurations.get(blockId);
-        return duration != null && duration == -1;
-    }
-
-    /**
-     * Get duration for a block from synced config.
-     * Returns 0 if not listed, 0, or -1 (exempt).
-     */
-    public static int getBlockDuration(String blockId) {
-        Integer raw = blockDurations.get(blockId);
-        if (raw == null || raw <= 0) {
-            return 0;
-        }
-        return raw;
-    }
-
-    public static Map<String, Integer> getEntityDurations() {
-        return entityDurations;
-    }
-
-    /**
-     * Check if an entity has timing enabled (from synced config).
-     */
-    public static boolean isTimedEntity(String entityType) {
-        Integer duration = entityDurations.get(entityType);
-        return duration != null && duration > 0;
-    }
-
-    /**
-     * Get duration for an entity from synced config.
-     * Returns 0 if not listed, 0, or -1 (exempt).
-     */
-    public static int getEntityDuration(String entityType) {
-        Integer raw = entityDurations.get(entityType);
-        if (raw == null || raw <= 0) {
-            return 0;
-        }
-        return raw;
+    public static Map<String, Double> getTargetMultipliers() {
+        return targetMultipliers;
     }
 }

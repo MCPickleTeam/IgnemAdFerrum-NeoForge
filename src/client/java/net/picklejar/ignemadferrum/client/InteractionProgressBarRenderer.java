@@ -19,6 +19,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import net.picklejar.ignemadferrum.network.CancelInteractionC2S;
+import net.picklejar.ignemadferrum.timing.model.InteractionContext;
+import net.picklejar.ignemadferrum.timing.model.InteractionContextFactory;
+import net.picklejar.ignemadferrum.timing.model.TimerResolver;
 
 /**
  * Client-side interaction timing: RightClickBlock handler, ClientTick validation,
@@ -39,6 +42,10 @@ public class InteractionProgressBarRenderer {
     private static long cancelFlashStart = 0;
     private static final int CANCEL_FLASH_DURATION = 15; // ticks to fade out
 
+    /** Timeout for waiting ConfirmStartS2C — if not received within 20 ticks, reset state. */
+    private static final int CONFIRM_TIMEOUT_TICKS = 20;
+    private static long clientWaitStartTick = 0;
+
     @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         // Only client side
@@ -49,62 +56,68 @@ public class InteractionProgressBarRenderer {
         if (player == null) return;
 
         // Skip if module disabled
-        boolean enabled = InteractionProgressRenderer.isEnabled();
-        if (!enabled) {
-            LOGGER.info("[Client] RightClickBlock: {} — SKIPPED (module disabled)",
-                    BuiltInRegistries.BLOCK.getKey(event.getLevel().getBlockState(event.getPos()).getBlock()));
+        if (!InteractionProgressRenderer.isEnabled()) {
             return;
         }
 
         // Skip creative/spectator
-        boolean skipCreative = InteractionProgressRenderer.isSkipInCreative();
-        if (skipCreative && (player.getAbilities().instabuild || player.isSpectator())) {
-            LOGGER.info("[Client] RightClickBlock: {} — SKIPPED (creative/spectator)",
+        if (InteractionProgressRenderer.isSkipInCreative() && (player.getAbilities().instabuild || player.isSpectator())) {
+            return;
+        }
+
+        // Shift-click bypasses the timer system — vanilla priority logic handles it.
+        // This prevents: shift+food on a block triggering block timer, shift+block on chest placing block instead of opening.
+        if (player.isShiftKeyDown()) {
+            return;
+        }
+
+        // Build context using the shared factory (same logic as server)
+        InteractionContext context = InteractionContextFactory.forBlockClick(
+                player, event.getHand(), event.getItemStack(),
+                event.getPos(), event.getHitVec());
+
+        if (context == null) {
+            return;
+        }
+
+        // Use TimerResolver (same as server) to check if there's a binding
+        TimerResolver resolver = TimerResolver.instance();
+        TimerResolver.TimerResolution resolution = resolver.resolve(context);
+
+        if (resolution == null) {
+            // No timer binding — vanilla behavior, client does nothing
+            LOGGER.debug("[Client] RightClickBlock: {} — no timer binding, vanilla",
                     BuiltInRegistries.BLOCK.getKey(event.getLevel().getBlockState(event.getPos()).getBlock()));
             return;
         }
 
-        // Check if config synced from server
-        int timedBlockCount = InteractionProgressRenderer.getBlockDurations().size();
-        if (timedBlockCount == 0) {
-            LOGGER.info("[Client] RightClickBlock: {} — SKIPPED (no rules synced from server)",
-                    BuiltInRegistries.BLOCK.getKey(event.getLevel().getBlockState(event.getPos()).getBlock()));
-            return;
-        }
-
+        // resolution.ticks >= 0 means timer binding exists (0 = instant, >0 = timed)
+        // Only intercept if we have a valid binding
         BlockPos pos = event.getPos();
         Identifier blockId = BuiltInRegistries.BLOCK.getKey(
                 event.getLevel().getBlockState(pos).getBlock());
-        String blockIdStr = blockId.toString();
 
-        // Check if block is timed
-        boolean isTimed = InteractionProgressRenderer.isTimedBlock(blockIdStr);
-        int duration = InteractionProgressRenderer.getBlockDuration(blockIdStr);
-
-        if (!isTimed || duration <= 0) {
-            LOGGER.info("[Client] RightClickBlock: {} — SKIPPED (not timed, duration={})", blockIdStr, duration);
+        // If already interacting, cancel repeat clicks
+        if (clientActive) {
+            LOGGER.info("[Client] RightClickBlock: {} — CANCELED repeat (already interacting)", blockId);
+            event.setCanceled(true);
+            event.setCancellationResult(net.minecraft.world.InteractionResult.PASS);
             return;
         }
 
-        // Cancel ALL RightClickBlock events for timed blocks (including repeats from holding)
-        // Cancel client-side interaction to prevent swing animation and predicted action
-        // Use PASS so the client doesn't play arm swing animation
+        // Cancel the event and wait for server confirmation
         event.setCanceled(true);
         event.setCancellationResult(net.minecraft.world.InteractionResult.PASS);
 
-        if (clientActive) {
-            LOGGER.info("[Client] RightClickBlock: {} — CANCELED repeat (already interacting)", blockIdStr);
-            return;
-        }
-
-        // Start client-side tracking (actual start confirmed by ConfirmStartS2C)
+        // Start client-side tracking (actual duration confirmed by ConfirmStartS2C)
         clientActive = true;
         clientTargetPos = pos;
         clientStartTick = 0; // will be set by ConfirmStartS2C
-        clientDuration = duration;
+        clientDuration = 0; // will be set by ConfirmStartS2C
+        clientWaitStartTick = mc.level.getGameTime();
 
-        LOGGER.info("[Client] RightClickBlock: {} — CANCELED at {} (waiting for ConfirmStartS2C, duration={} ticks)",
-                blockIdStr, pos, duration);
+        LOGGER.info("[Client] RightClickBlock: {} — intercepted (binding ticks={}), waiting for ConfirmStartS2C",
+                blockId, resolution.ticks());
     }
 
     @SubscribeEvent
@@ -117,59 +130,60 @@ public class InteractionProgressBarRenderer {
         if (player == null) return;
 
         // Skip if module disabled
-        boolean enabled = InteractionProgressRenderer.isEnabled();
-        if (!enabled) {
-            LOGGER.info("[Client] EntityInteractSpecific: {} — SKIPPED (module disabled)",
-                    BuiltInRegistries.ENTITY_TYPE.getKey(event.getTarget().getType()));
+        if (!InteractionProgressRenderer.isEnabled()) {
             return;
         }
 
         // Skip creative/spectator
-        boolean skipCreative = InteractionProgressRenderer.isSkipInCreative();
-        if (skipCreative && (player.getAbilities().instabuild || player.isSpectator())) {
-            LOGGER.info("[Client] EntityInteractSpecific: {} — SKIPPED (creative/spectator)",
-                    BuiltInRegistries.ENTITY_TYPE.getKey(event.getTarget().getType()));
+        if (InteractionProgressRenderer.isSkipInCreative() && (player.getAbilities().instabuild || player.isSpectator())) {
             return;
         }
 
-        // Check if config synced from server
-        int timedEntityCount = InteractionProgressRenderer.getEntityDurations().size();
-        if (timedEntityCount == 0) {
-            LOGGER.info("[Client] EntityInteractSpecific: {} — SKIPPED (no entity rules synced from server)",
+        // Shift-click bypasses the timer system — vanilla priority logic handles it.
+        if (player.isShiftKeyDown()) {
+            return;
+        }
+
+        // Build context using the shared factory (same logic as server)
+        InteractionContext context = InteractionContextFactory.forEntityClick(
+                player, event.getHand(), event.getItemStack(),
+                event.getTarget());
+
+        // Use TimerResolver (same as server) to check if there's a binding
+        TimerResolver resolver = TimerResolver.instance();
+        TimerResolver.TimerResolution resolution = resolver.resolve(context);
+
+        if (resolution == null) {
+            // No timer binding — vanilla behavior, client does nothing
+            LOGGER.debug("[Client] EntityInteractSpecific: {} — no timer binding, vanilla",
                     BuiltInRegistries.ENTITY_TYPE.getKey(event.getTarget().getType()));
             return;
         }
 
         Entity target = event.getTarget();
         Identifier entityId = BuiltInRegistries.ENTITY_TYPE.getKey(target.getType());
-        String entityIdStr = entityId.toString();
 
-        // Check if entity is timed
-        boolean isTimed = InteractionProgressRenderer.isTimedEntity(entityIdStr);
-        int duration = InteractionProgressRenderer.getEntityDuration(entityIdStr);
-
-        if (!isTimed || duration <= 0) {
-            LOGGER.info("[Client] EntityInteractSpecific: {} — SKIPPED (not timed, duration={})", entityIdStr, duration);
+        // If already interacting, cancel repeat clicks
+        if (clientActive) {
+            LOGGER.info("[Client] EntityInteractSpecific: {} — CANCELED repeat (already interacting)", entityId);
+            event.setCanceled(true);
+            event.setCancellationResult(net.minecraft.world.InteractionResult.PASS);
             return;
         }
 
-        // Cancel client-side interaction to prevent swing animation and predicted action
+        // Cancel the event and wait for server confirmation
         event.setCanceled(true);
         event.setCancellationResult(net.minecraft.world.InteractionResult.PASS);
 
-        if (clientActive) {
-            LOGGER.info("[Client] EntityInteractSpecific: {} — CANCELED repeat (already interacting)", entityIdStr);
-            return;
-        }
-
-        // Start client-side tracking (actual start confirmed by ConfirmStartS2C)
+        // Start client-side tracking (actual duration confirmed by ConfirmStartS2C)
         clientActive = true;
         clientTargetPos = null; // entity interaction, not block
         clientStartTick = 0; // will be set by ConfirmStartS2C
-        clientDuration = duration;
+        clientDuration = 0; // will be set by ConfirmStartS2C
+        clientWaitStartTick = mc.level.getGameTime();
 
-        LOGGER.info("[Client] EntityInteractSpecific: {} — CANCELED (waiting for ConfirmStartS2C, duration={} ticks)",
-                entityIdStr, duration);
+        LOGGER.info("[Client] EntityInteractSpecific: {} — intercepted (binding ticks={}), waiting for ConfirmStartS2C",
+                entityId, resolution.ticks());
     }
 
     @SubscribeEvent
@@ -183,6 +197,27 @@ public class InteractionProgressBarRenderer {
             return;
         }
 
+        // Timeout protection: if ConfirmStartS2C not received within CONFIRM_TIMEOUT_TICKS, reset state
+        if (clientStartTick == 0 && clientDuration == 0) {
+            long currentTick = mc.level.getGameTime();
+            if (currentTick - clientWaitStartTick >= CONFIRM_TIMEOUT_TICKS) {
+                LOGGER.warn("[Client] ConfirmStartS2C timeout after {} ticks — resetting state (target: {})",
+                        CONFIRM_TIMEOUT_TICKS, clientTargetPos);
+                cancelClient("confirm_timeout");
+                return;
+            }
+        }
+
+        // Check if use key is still held (if holdToUse) — respects key remapping
+        // This check must happen BEFORE isActive() check so it works while waiting for ConfirmStartS2C
+        if (InteractionProgressRenderer.isHoldToUse()) {
+            boolean isHeld = mc.options.keyUse.isDown();
+            if (!isHeld) {
+                cancelClient("released_button");
+                return;
+            }
+        }
+
         // If server confirmed completion, clean up without red flash
         if (!InteractionProgressRenderer.isActive()) {
             LOGGER.info("[Client] Interaction completed (server confirmed), cleaning up without flash");
@@ -191,15 +226,6 @@ public class InteractionProgressBarRenderer {
             clientDuration = 0;
             clientStartTick = 0;
             return;
-        }
-
-        // Check if use key is still held (if holdToUse) — respects key remapping
-        if (InteractionProgressRenderer.isHoldToUse()) {
-            boolean isHeld = mc.options.keyUse.isDown();
-            if (!isHeld) {
-                cancelClient("released_button");
-                return;
-            }
         }
 
         // Check if crosshair still targets the same target (block or entity)
@@ -254,7 +280,7 @@ public class InteractionProgressBarRenderer {
         clientDuration = durationTicks;
         long tick = Minecraft.getInstance().level.getGameTime();
         clientStartTick = tick;
-        InteractionProgressRenderer.setClientStartTick(tick);
+        InteractionProgressRenderer.confirmStart(durationTicks, tick);
         LOGGER.info("[Client] ConfirmStartS2C: startTick={}, duration={} ticks", clientStartTick, durationTicks);
     }
 
@@ -290,7 +316,7 @@ public class InteractionProgressBarRenderer {
         }
     }
 
-    private static void cancelClient(String reason) {
+    public static void cancelClient(String reason) {
         if (!clientActive) return;
         LOGGER.info("[Client] Cancelled: {} (reason: {})", clientTargetPos, reason);
         clientActive = false;

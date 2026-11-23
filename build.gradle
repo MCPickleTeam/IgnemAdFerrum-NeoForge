@@ -39,19 +39,26 @@ base {
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 // Client source set: extends main, has Minecraft client classes on compile classpath
+// Test source set: extends main for unit tests that need Minecraft classes
 sourceSets {
     client {
         compileClasspath += sourceSets.main.output
         runtimeClasspath += sourceSets.main.output
     }
+    test {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
 }
 
+// Give test source set access to Minecraft classes (inside neoForge block)
 neoForge {
     // Specify the version of NeoForge to use.
     version = project.neo_version
 
     // Give client source set access to Minecraft client classes
     addModdingDependenciesTo sourceSets.client
+    addModdingDependenciesTo sourceSets.test
 
     // Default run configurations.
     // These can be tweaked, removed, or duplicated as needed.
@@ -60,6 +67,12 @@ neoForge {
             client()
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        client2 {
+            client()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            programArgument '--username=Player2'
         }
 
         server {
@@ -126,6 +139,11 @@ var embeddedRuntime = configurations.create('embeddedRuntime') {
 // Add datacraft-neoforge and common to embeddedRuntime (inside dependencies block below)
 
 dependencies {
+    // Unit testing with JUnit 5 + Mockito for mocking Minecraft classes
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation 'org.mockito:mockito-core:5.14.2'
+
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"
@@ -288,6 +306,101 @@ publishing {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
+}
+
+// Use JUnit 5 for unit tests
+tasks.named('test', Test) {
+    useJUnitPlatform()
+}
+
+// checkTimingForbiddenPatterns: fails if timing-related Java files contain
+// hardcoded block/item/entity IDs (Blocks., Items., EntityType., "minecraft:").
+// This enforces the universal detection rule (section 11.2 of INTERACTION_ARCHITECTURE.md).
+var checkTimingForbiddenPatterns = tasks.register('checkTimingForbiddenPatterns') {
+    description = 'Checks timing files for forbidden hardcoded IDs (Blocks., Items., EntityType., "minecraft:")'
+    group = 'verification'
+
+    doLast {
+        var timingDirs = [
+            'src/main/java/net/picklejar/ignemadferrum/timing',
+            'src/client/java/net/picklejar/ignemadferrum/client'
+        ]
+        var timingFiles = [] as List<File>
+        for (String dir : timingDirs) {
+            var d = new File(dir)
+            if (d.exists()) {
+                d.eachFileRecurse { f ->
+                    if (f.name.endsWith('.java')) timingFiles.add(f)
+                }
+            }
+        }
+
+        // Forbidden patterns
+        var forbiddenPatterns = [
+            ~/[\s\.\(]Blocks\.[A-Z_]+\b/,           // Blocks.CHEST, Blocks.STONE
+            ~/[\s\.\(]Items\.[A-Z_]+\b/,            // Items.DIAMOND, Items.BUCKET
+            ~/[\s\.\(]EntityType\.[A-Z_]+\b/,       // EntityType.SHEEP, EntityType.COW
+            ~/"minecraft:[a-z_]+"/,                  // "minecraft:chest", "minecraft:cow"
+        ]
+
+        // Allowed exceptions (specific lines that are OK)
+        var allowedExceptions = [
+            // BlockTags, ItemTags are conceptual tags, not specific IDs
+            "BlockTags.BEDS", "BlockTags.CROPS", "BlockTags.SAPLINGS",
+            "ItemTags.VILLAGER_PLANTABLE_SEEDS", "ItemTags.SAPLINGS", "ItemTags.BOOKSHELF_BOOKS",
+            // DataComponents are data types, not specific items
+            "DataComponents.CONSUMABLE", "DataComponents.BLOCKS_ATTACKS",
+            "DataComponents.KINETIC_WEAPON", "DataComponents.INSTRUMENT",
+            // instanceof checks on classes (not IDs)
+            "BedBlock", "ChiseledBookShelfBlock", "HangingEntityItem",
+            "BoneMealItem", "BucketItem", "SpawnEggItem", "ShearsItem", "BlockItem",
+            // ItemAbilities are NeoForge abilities, not IDs
+            "ItemAbilities.HOE_TILL", "ItemAbilities.SHOVEL_FLATTEN",
+            // EntityPredicates instanceof checks
+            "AbstractHorse", "Boat", "Minecart", "Llama", "Camel", "Pig", "Strider",
+            "Shearable", "Animal", "LivingEntity",
+            // IShearable for blocks
+            "IShearable",
+            // CropBlock for harvest
+            "CropBlock", "FlowerBlock",
+            // Container and MenuProvider interfaces
+            "Container", "MenuProvider",
+        ]
+
+        var errors = []
+        for (File f : timingFiles) {
+            var lines = f.readLines('UTF-8')
+            for (int i = 0; i < lines.size(); i++) {
+                var line = lines[i]
+                // Skip comments
+                if (line.trim().startsWith('//') || line.trim().startsWith('*') || line.trim().startsWith('/*')) continue
+
+                for (def pattern : forbiddenPatterns) {
+                    if (pattern.matcher(line).find()) {
+                        // Check if this is an allowed exception
+                        var isAllowed = false
+                        for (String exc : allowedExceptions) {
+                            if (line.contains(exc)) {
+                                isAllowed = true
+                                break
+                            }
+                        }
+                        if (!isAllowed) {
+                            errors.add("${f.path}:${i + 1}: Forbidden pattern '${pattern}' in: ${line.trim()}")
+                        }
+                    }
+                }
+            }
+        }
+
+        if (!errors.isEmpty()) {
+            println("\n=== checkTimingForbiddenPatterns FAILED ===")
+            for (String err : errors) println("  " + err)
+            println("==========================================\n")
+            throw new GradleException("${errors.size()} forbidden pattern(s) found in timing files. See above.")
+        }
+        println("checkTimingForbiddenPatterns: OK — no forbidden patterns found in ${timingFiles.size()} files.")
+    }
 }
 
 // IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.

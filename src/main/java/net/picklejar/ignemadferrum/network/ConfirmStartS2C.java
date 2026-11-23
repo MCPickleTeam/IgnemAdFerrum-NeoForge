@@ -11,9 +11,10 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.client.InteractionProgressRenderer;
 
 /**
- * Server → Client: confirm interaction started with duration.
+ * Server → Client: confirm interaction started with duration and server start tick.
+ * startTick allows client to calculate accurate progress without drift.
  */
-public record ConfirmStartS2C(int durationTicks) implements CustomPacketPayload {
+public record ConfirmStartS2C(int durationTicks, long startTick) implements CustomPacketPayload {
 
     public static final Type<ConfirmStartS2C> TYPE =
             new Type<>(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "confirm_start"));
@@ -22,6 +23,8 @@ public record ConfirmStartS2C(int durationTicks) implements CustomPacketPayload 
             StreamCodec.composite(
                     ByteBufCodecs.VAR_INT,
                     ConfirmStartS2C::durationTicks,
+                    ByteBufCodecs.VAR_LONG,
+                    ConfirmStartS2C::startTick,
                     ConfirmStartS2C::new);
 
     @Override
@@ -31,7 +34,7 @@ public record ConfirmStartS2C(int durationTicks) implements CustomPacketPayload 
 
     public static void handle(ConfirmStartS2C packet, IPayloadContext context) {
         context.enqueueWork(() -> {
-            InteractionProgressRenderer.confirmStart(packet.durationTicks());
+            InteractionProgressRenderer.confirmStart(packet.durationTicks(), packet.startTick());
         });
     }
 }

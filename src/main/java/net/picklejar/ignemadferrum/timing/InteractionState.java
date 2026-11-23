@@ -6,23 +6,20 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.EntityHitResult;
+
+import net.picklejar.ignemadferrum.timing.model.InteractionContext;
+import net.picklejar.ignemadferrum.timing.model.TimerClass;
 
 /**
  * Server-side state for an active timed interaction.
  * Stores the full context needed to replay the vanilla interaction on completion.
- * Supports both block and entity targets.
  */
 public class InteractionState {
 
-    public enum Type {
-        BLOCK,
-        ENTITY
-    }
-
     private final long startTick;
     private final int durationTicks;
-    private final Type type;
+    private final InteractionContext.Kind kind;
+    private final TimerClass timerClass;
 
     // Block-specific fields
     private final BlockPos targetPos;
@@ -36,30 +33,21 @@ public class InteractionState {
     private final InteractionHand hand;
     private final ItemStack itemInHand;
 
-    public InteractionState(long startTick, int durationTicks, BlockPos targetPos,
-                            BlockHitResult hitVec, InteractionHand hand, ItemStack itemInHand) {
+    /**
+     * Create from InteractionContext.
+     */
+    public InteractionState(long startTick, int durationTicks, InteractionContext context, TimerClass timerClass) {
         this.startTick = startTick;
         this.durationTicks = durationTicks;
-        this.type = Type.BLOCK;
-        this.targetPos = targetPos;
-        this.hitVec = hitVec;
-        this.targetEntityId = null;
-        this.targetEntityIdNum = -1;
-        this.hand = hand;
-        this.itemInHand = itemInHand;
-    }
-
-    public InteractionState(long startTick, int durationTicks, Entity target,
-                            InteractionHand hand, ItemStack itemInHand) {
-        this.startTick = startTick;
-        this.durationTicks = durationTicks;
-        this.type = Type.ENTITY;
-        this.targetPos = null;
-        this.hitVec = null;
-        this.targetEntityId = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(target.getType());
-        this.targetEntityIdNum = target.getId();
-        this.hand = hand;
-        this.itemInHand = itemInHand;
+        this.kind = context.kind();
+        this.timerClass = timerClass;
+        this.targetPos = context.targetPos();
+        this.hitVec = context.hitResult();
+        this.targetEntityId = context.targetEntity() != null ?
+                net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(context.targetEntity().getType()) : null;
+        this.targetEntityIdNum = context.targetEntity() != null ? context.targetEntity().getId() : -1;
+        this.hand = context.hand();
+        this.itemInHand = context.stack().copy();
     }
 
     public float progress(long currentTick) {
@@ -74,7 +62,8 @@ public class InteractionState {
     // Getters
     public long getStartTick() { return startTick; }
     public int getDurationTicks() { return durationTicks; }
-    public Type getType() { return type; }
+    public InteractionContext.Kind getKind() { return kind; }
+    public TimerClass getTimerClass() { return timerClass; }
     public BlockPos getTargetPos() { return targetPos; }
     public BlockHitResult getHitVec() { return hitVec; }
     public Identifier getTargetEntityId() { return targetEntityId; }

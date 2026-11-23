@@ -14,14 +14,21 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.client.InteractionProgressRenderer;
 
 /**
- * Server → Client: sync timing config (enabled, holdToUse, skipInCreative, block durations, entity durations).
+ * Server → Client: sync timing config multipliers.
+ * The client uses the same TimerResolver as the server, so it only needs:
+ * - enabled, holdToUse, skipInCreative (flags)
+ * - classMultipliers, targetMultipliers, globalMultiplier (multipliers)
+ * 
+ * Duration is computed by TimerResolver on both sides using the same formula.
+ * The final duration is sent in ConfirmStartS2C, so the client doesn't compute ticks itself.
  */
 public record ConfigSyncS2C(
         boolean enabled,
         boolean holdToUse,
         boolean skipInCreative,
-        Map<String, Integer> blockDurations,
-        Map<String, Integer> entityDurations
+        double globalMultiplier,
+        Map<String, Double> classMultipliers,
+        Map<String, Double> targetMultipliers
 ) implements CustomPacketPayload {
 
     public static final Type<ConfigSyncS2C> TYPE =
@@ -35,10 +42,12 @@ public record ConfigSyncS2C(
                     ConfigSyncS2C::holdToUse,
                     ByteBufCodecs.BOOL,
                     ConfigSyncS2C::skipInCreative,
-                    ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.VAR_INT),
-                    ConfigSyncS2C::blockDurations,
-                    ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.VAR_INT),
-                    ConfigSyncS2C::entityDurations,
+                    ByteBufCodecs.DOUBLE,
+                    ConfigSyncS2C::globalMultiplier,
+                    ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.DOUBLE),
+                    ConfigSyncS2C::classMultipliers,
+                    ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.DOUBLE),
+                    ConfigSyncS2C::targetMultipliers,
                     ConfigSyncS2C::new);
 
     @Override
@@ -48,10 +57,12 @@ public record ConfigSyncS2C(
 
     public static void handle(ConfigSyncS2C packet, IPayloadContext context) {
         context.enqueueWork(() -> {
-            InteractionProgressRenderer.syncConfig(packet.enabled(), packet.holdToUse(), packet.skipInCreative(), packet.blockDurations(), packet.entityDurations());
+            InteractionProgressRenderer.syncConfig(packet.enabled(), packet.holdToUse(), packet.skipInCreative(),
+                    packet.globalMultiplier(), packet.classMultipliers(), packet.targetMultipliers());
             org.slf4j.LoggerFactory.getLogger(ConfigSyncS2C.class).info(
-                    "[Client] Received ConfigSyncS2C: enabled={}, {} timed blocks, {} timed entities",
-                    packet.enabled(), packet.blockDurations().size(), packet.entityDurations().size());
+                    "[Client] Received ConfigSyncS2C: enabled={}, globalMultiplier={}, {} class multipliers, {} target multipliers",
+                    packet.enabled(), packet.globalMultiplier(),
+                    packet.classMultipliers().size(), packet.targetMultipliers().size());
         });
     }
 }
