@@ -25,7 +25,7 @@ A medieval Minecraft mod with configurable mechanics and addon support.
 
 ### Dependencies
 
-- **Minecraft** 1.21.10 (NeoForge 26.1.2)
+- **Minecraft** 26.1.2`(NeoForge 26.1.2)
 - **Java** 25
 - **MagicUtils** 1.27.4+java25 — place this JAR in your `mods/` folder alongside IAF
 
