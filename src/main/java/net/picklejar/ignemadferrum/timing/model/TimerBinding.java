@@ -110,7 +110,7 @@ public class TimerBinding {
             default:
                 return false;
         }
-        // If targetFilter is set, also check it (for shears on sheep, bucket on cow, book on shelf)
+        // If targetFilter is set, also check it (for shears on sheep, bucket on cow)
         if (targetFilter != null && baseMatch) {
             return targetFilter.test(context, this);
         }

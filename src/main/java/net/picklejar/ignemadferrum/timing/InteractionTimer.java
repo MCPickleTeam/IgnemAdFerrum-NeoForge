@@ -106,11 +106,16 @@ public class InteractionTimer {
                         });
 
                 InteractionContext.Kind stateKind = state.getKind();
-                if (stateKind == InteractionContext.Kind.BLOCK_USE) {
+                TimerClass stateTimerClass = state.getTimerClass();
+                if (stateTimerClass == TimerClass.MOUNT) {
+                    // Mount: use startRiding(true) to bypass EntityMountEvent
+                    // Must check BEFORE ENTITY_ITEM, because mount context kind is ENTITY_ITEM
+                    MountMountHandler.completeMount(player, state.getTargetEntityIdNum());
+                } else if (stateKind == InteractionContext.Kind.BLOCK_USE) {
                     completeBlockInteraction(player, state);
                 } else if (stateKind == InteractionContext.Kind.ITEM_ON_BLOCK) {
                     completeItemOnBlockInteraction(player, state);
-                 } else if (stateKind == InteractionContext.Kind.ENTITY_ITEM) {
+                } else if (stateKind == InteractionContext.Kind.ENTITY_ITEM) {
                     completeEntityItemInteraction(player, state);
                 } else {
                     completeEntityInteraction(player, state);
@@ -402,7 +407,7 @@ public class InteractionTimer {
 
     /**
      * Complete the item-on-block interaction by replaying the vanilla item use on block.
-     * For hoe tilling, shovel pathing, item frames, paintings, wall decorators, chiseled bookshelf, shelves.
+     * For hoe tilling, shovel pathing, item frames, paintings, wall decorators, seeds, saplings, bone meal.
      */
     private static void completeItemOnBlockInteraction(ServerPlayer player, InteractionState state) {
         // Validate: player still holds the same item in the same hand
@@ -447,7 +452,7 @@ public class InteractionTimer {
                 level.setBlock(pos, newState, net.minecraft.world.level.block.Block.UPDATE_ALL);
             }
         } else {
-            // For other item-on-block actions (frame, painting, pot, book on shelf, seeds, saplings, bone meal),
+            // For other item-on-block actions (frame, painting, pot, seeds, saplings, bone meal),
             // play the block's sound for all players including the actor
             BlockState blockState = level.getBlockState(pos);
             net.minecraft.sounds.SoundEvent useSound = blockState.getBlock().getSoundType(blockState, level, pos, player).getPlaceSound();

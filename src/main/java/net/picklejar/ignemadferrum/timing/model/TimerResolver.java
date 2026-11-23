@@ -13,7 +13,9 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
+
 import net.minecraft.world.entity.player.Player;
+import net.picklejar.ignemadferrum.common.config.ModConfigs;
 
 /**
  * Resolves timer bindings for interaction contexts.
@@ -172,15 +174,20 @@ public class TimerResolver {
      *
      * Resolution order:
      * 1. Exemption → null (vanilla behavior)
-     * 2. Addon tag check (iaf:timer/<class>) — highest priority for addon makers
-     * 3. Built-in bindings (instanceof, ItemAbility, etc.)
-     * 4. No match → null (vanilla behavior)
+     * 2. Config timedItems check (items without universal interface)
+     * 3. Addon tag check (iaf:timer/<class>) — highest priority for addon makers
+     * 4. Built-in bindings (instanceof, ItemAbility, etc.)
+     * 5. No match → null (vanilla behavior)
      */
     public TimerResolution resolve(InteractionContext context) {
         // Check exemptions first
         if (isExempt(context)) {
             return null;
         }
+
+        // Check config timedItems — items without universal interface (armor_stand, bone_meal, etc.)
+        TimerResolution configResult = resolveByConfigTimedItem(context);
+        if (configResult != null) return configResult;
 
         // Check addon tags first — addon makers can add blocks/items/entities to iaf:timer/<class>
         TimerResolution tagResult = resolveByTag(context);
@@ -207,6 +214,32 @@ public class TimerResolver {
         }
 
         return null; // No match — vanilla behavior
+    }
+
+    /**
+     * Checks if the item in hand is listed in the config timedItems map.
+     * This is for items without a universal interface (armor_stand, bone_meal, etc.)
+     * that need to be timed on any useOn interaction regardless of target.
+     */
+    private TimerResolution resolveByConfigTimedItem(InteractionContext context) {
+        if (context.stack().isEmpty()) return null;
+
+        Item item = context.stack().getItem();
+        Identifier itemId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
+        String itemIdString = itemId.toString();
+
+        Map<String, String> timedItems = ModConfigs.getTiming().getTimedItems();
+        String timerClassId = timedItems.get(itemIdString);
+        if (timerClassId == null) return null;
+
+        TimerClass timerClass = TimerClass.getById(Identifier.tryParse(timerClassId));
+        if (timerClass == null) {
+            org.slf4j.LoggerFactory.getLogger(TimerResolver.class)
+                    .warn("Unknown timer class '{}' for timed item '{}'", timerClassId, itemIdString);
+            return null;
+        }
+
+        return createResolution(timerClass, 1.0);
     }
 
     /**

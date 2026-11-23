@@ -38,6 +38,10 @@ public class InteractionProgressBarRenderer {
     private static long clientStartTick = 0;
     private static int clientDuration = 0;
     
+    // Mount timer state — separate from block/entity because client doesn't intercept the click
+    // for mounts (EntityMountEvent fires after click). Client reacts to ConfirmStartS2C.
+    private static boolean clientMountActive = false;
+    
     // Cancel flash effect — separate from normal ring, appears only on premature cancel
     private static long cancelFlashStart = 0;
     private static final int CANCEL_FLASH_DURATION = 15; // ticks to fade out
@@ -65,9 +69,12 @@ public class InteractionProgressBarRenderer {
             return;
         }
 
-        // Shift-click bypasses the timer system — vanilla priority logic handles it.
-        // This prevents: shift+food on a block triggering block timer, shift+block on chest placing block instead of opening.
-        if (player.isShiftKeyDown()) {
+        // If a timer is already active, cancel ALL right-click block events to prevent repeated arm swings.
+        // Minecraft repeats right-click rapidly when held, and each repeat triggers arm swing animation
+        // BEFORE the event fires. By canceling early, we prevent both the interaction and the arm swing.
+        if (clientActive) {
+            event.setCanceled(true);
+            event.setCancellationResult(net.minecraft.world.InteractionResult.PASS);
             return;
         }
 
@@ -96,14 +103,6 @@ public class InteractionProgressBarRenderer {
         BlockPos pos = event.getPos();
         Identifier blockId = BuiltInRegistries.BLOCK.getKey(
                 event.getLevel().getBlockState(pos).getBlock());
-
-        // If already interacting, cancel repeat clicks
-        if (clientActive) {
-            LOGGER.info("[Client] RightClickBlock: {} — CANCELED repeat (already interacting)", blockId);
-            event.setCanceled(true);
-            event.setCancellationResult(net.minecraft.world.InteractionResult.PASS);
-            return;
-        }
 
         // Cancel the event and wait for server confirmation
         event.setCanceled(true);
@@ -139,8 +138,12 @@ public class InteractionProgressBarRenderer {
             return;
         }
 
-        // Shift-click bypasses the timer system — vanilla priority logic handles it.
-        if (player.isShiftKeyDown()) {
+        // If a timer is already active, cancel ALL entity clicks to prevent repeated arm swings.
+        // Minecraft repeats right-click rapidly when held, and each repeat triggers arm swing animation
+        // BEFORE the event fires. By canceling early, we prevent both the interaction and the arm swing.
+        if (clientActive || clientMountActive) {
+            event.setCanceled(true);
+            event.setCancellationResult(net.minecraft.world.InteractionResult.PASS);
             return;
         }
 
@@ -150,11 +153,14 @@ public class InteractionProgressBarRenderer {
                 event.getTarget());
 
         // Use TimerResolver (same as server) to check if there's a binding
+        // Note: mounts are NOT in TimerResolver bindings — they're handled by MountMountHandler
+        // via EntityMountEvent. So resolution will be null for mounts, and vanilla behavior applies.
         TimerResolver resolver = TimerResolver.instance();
         TimerResolver.TimerResolution resolution = resolver.resolve(context);
 
         if (resolution == null) {
-            // No timer binding — vanilla behavior, client does nothing
+            // No timer binding — vanilla behavior, client does nothing.
+            // For mounts, the server will send ConfirmStartS2C via MountMountHandler.
             LOGGER.debug("[Client] EntityInteractSpecific: {} — no timer binding, vanilla",
                     BuiltInRegistries.ENTITY_TYPE.getKey(event.getTarget().getType()));
             return;
@@ -162,14 +168,6 @@ public class InteractionProgressBarRenderer {
 
         Entity target = event.getTarget();
         Identifier entityId = BuiltInRegistries.ENTITY_TYPE.getKey(target.getType());
-
-        // If already interacting, cancel repeat clicks
-        if (clientActive) {
-            LOGGER.info("[Client] EntityInteractSpecific: {} — CANCELED repeat (already interacting)", entityId);
-            event.setCanceled(true);
-            event.setCancellationResult(net.minecraft.world.InteractionResult.PASS);
-            return;
-        }
 
         // Cancel the event and wait for server confirmation
         event.setCanceled(true);
@@ -188,6 +186,11 @@ public class InteractionProgressBarRenderer {
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Pre event) {
+        // Mount timers are handled separately — they don't need target validation
+        if (clientMountActive) {
+            handleMountTick();
+            return;
+        }
         if (!clientActive) return;
 
         Minecraft mc = Minecraft.getInstance();
@@ -267,18 +270,106 @@ public class InteractionProgressBarRenderer {
         }
     }
 
+    /**
+     * Handle client tick for mount timers.
+     * Mount timers don't need target validation (the entity may move),
+     * but they still respect holdToUse and timeout.
+     */
+    private static void handleMountTick() {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (player == null || mc.level == null) {
+            cancelMount("player_null");
+            return;
+        }
+
+        // Timeout protection
+        if (clientStartTick == 0 && clientDuration == 0) {
+            long currentTick = mc.level.getGameTime();
+            if (currentTick - clientWaitStartTick >= CONFIRM_TIMEOUT_TICKS) {
+                LOGGER.warn("[Client] Mount ConfirmStartS2C timeout after {} ticks — resetting state",
+                        CONFIRM_TIMEOUT_TICKS);
+                cancelMount("confirm_timeout");
+                return;
+            }
+        }
+
+        // Check if use key is still held
+        if (InteractionProgressRenderer.isHoldToUse()) {
+            boolean isHeld = mc.options.keyUse.isDown();
+            if (!isHeld) {
+                cancelMount("released_button");
+                return;
+            }
+        }
+
+        // If server confirmed completion, clean up
+        if (!InteractionProgressRenderer.isActive()) {
+            LOGGER.info("[Client] Mount interaction completed (server confirmed)");
+            clientMountActive = false;
+            clientDuration = 0;
+            clientStartTick = 0;
+            return;
+        }
+
+        // Set start tick if not yet set
+        if (clientStartTick == 0 && InteractionProgressRenderer.isActive()) {
+            clientStartTick = mc.level.getGameTime();
+            InteractionProgressRenderer.setClientStartTick(clientStartTick);
+        }
+
+        // Calculate progress
+        if (clientStartTick > 0) {
+            long currentTick = mc.level.getGameTime();
+            float partialTick = mc.getDeltaTracker().getGameTimeDeltaPartialTick(true);
+            long elapsed = currentTick - clientStartTick;
+            float progress = Math.min(1.0f, ((float) elapsed + partialTick) / clientDuration);
+            InteractionProgressRenderer.setProgress(progress);
+        }
+    }
+
+    private static void cancelMount(String reason) {
+        if (!clientMountActive) return;
+        LOGGER.info("[Client] Mount timer cancelled (reason: {})", reason);
+        clientMountActive = false;
+        clientDuration = 0;
+        clientStartTick = 0;
+        InteractionProgressRenderer.confirmCancel();
+        cancelFlashStart = Minecraft.getInstance().level.getGameTime();
+        Minecraft.getInstance().getConnection().send(new CancelInteractionC2S());
+    }
+
     @SubscribeEvent
     public static void onClientLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         cancelClient("logout");
+        cancelMount("logout");
     }
 
     /**
      * Called when ConfirmStartS2C is received from server.
      * Sets the actual start tick for client-side progress calculation.
+     *
+     * For mounts (EntityMountEvent), the client does not intercept the click —
+     * the server cancels the mount and sends ConfirmStartS2C directly.
+     * In that case, clientActive is false, so we activate clientMountActive instead.
      */
     public static void onConfirmStart(int durationTicks) {
+        Minecraft mc = Minecraft.getInstance();
+        long tick = mc.level.getGameTime();
+
+        // If client didn't intercept the click (mounts via EntityMountEvent), use mount state
+        if (!clientActive) {
+            clientMountActive = true;
+            clientDuration = durationTicks;
+            clientStartTick = tick;
+            clientWaitStartTick = tick;
+            InteractionProgressRenderer.confirmStart(durationTicks, tick);
+            LOGGER.info("[Client] ConfirmStartS2C: mount timer, duration={} ticks", durationTicks);
+            return;
+        }
+
+        // Normal block/entity timer — client already intercepted
         clientDuration = durationTicks;
-        long tick = Minecraft.getInstance().level.getGameTime();
         clientStartTick = tick;
         InteractionProgressRenderer.confirmStart(durationTicks, tick);
         LOGGER.info("[Client] ConfirmStartS2C: startTick={}, duration={} ticks", clientStartTick, durationTicks);
@@ -291,6 +382,7 @@ public class InteractionProgressBarRenderer {
     public static void onConfirmComplete() {
         LOGGER.info("[Client] ConfirmCompleteS2C: interaction completed successfully");
         clientActive = false;
+        clientMountActive = false;
         clientTargetPos = null;
         clientDuration = 0;
         clientStartTick = 0;

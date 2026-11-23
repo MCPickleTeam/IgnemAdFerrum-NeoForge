@@ -1,6 +1,7 @@
 package net.picklejar.ignemadferrum.timing.adapter;
 
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.LogicalSide;
@@ -22,9 +23,11 @@ public class BlockAdapter {
 
         ServerPlayer player = (ServerPlayer) event.getEntity();
 
-        // Shift-click bypasses the timer system — vanilla priority logic handles it.
-        // This prevents: shift+food on a block triggering block timer, shift+block on chest placing block instead of opening.
-        if (player.isShiftKeyDown()) {
+        // Ignore off-hand — NeoForge fires RightClickBlock for both hands.
+        // If main hand has an item, we only want to process that hand.
+        // If main hand is empty but off-hand has an item, process off-hand.
+        // This prevents duplicate contexts (one with item, one empty) for the same click.
+        if (event.getHand() != InteractionHand.MAIN_HAND && !player.getMainHandItem().isEmpty()) {
             return;
         }
 

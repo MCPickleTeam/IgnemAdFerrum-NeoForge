@@ -22,11 +22,6 @@ public class EntityAdapter {
 
         ServerPlayer player = (ServerPlayer) event.getEntity();
 
-        // Shift-click bypasses the timer system — vanilla priority logic handles it.
-        if (player.isShiftKeyDown()) {
-            return;
-        }
-
         InteractionContext context = InteractionContextFactory.forEntityClick(
                 player, event.getHand(), event.getItemStack(),
                 event.getTarget());

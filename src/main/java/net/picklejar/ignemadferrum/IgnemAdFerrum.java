@@ -9,8 +9,17 @@ import net.picklejar.ignemadferrum.registry.ModCatalogContent;
 import net.picklejar.ignemadferrum.network.ConfigSyncS2C;
 import net.picklejar.ignemadferrum.network.PacketRegistration;
 import net.picklejar.ignemadferrum.timing.InteractionTimer;
+import net.picklejar.ignemadferrum.timing.MountMountHandler;
 import net.picklejar.ignemadferrum.timing.adapter.BlockAdapter;
 import net.picklejar.ignemadferrum.timing.adapter.EntityAdapter;
+import net.picklejar.ignemadferrum.worldgen.biome.MapDrivenBiomeSource;
+import net.picklejar.ignemadferrum.worldgen.commands.MapCommands;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.biome.BiomeSource;
+import com.mojang.serialization.MapCodec;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -18,6 +27,7 @@ import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 import javax.annotation.Nonnull;
@@ -51,6 +61,13 @@ public class IgnemAdFerrum {
         ModCreativeModeTabs.register(modEventBus);
         modEventBus.addListener(ModCatalogContent::populateCreativeTabs);
 
+        // Register map-driven biome source
+        modEventBus.addListener((RegisterEvent event) -> {
+            event.register(Registries.BIOME_SOURCE,
+                    Identifier.fromNamespaceAndPath(MODID, "map_driven"),
+                    () -> MapDrivenBiomeSource.CODEC);
+        });
+
         // Register network packets
         modEventBus.register(new PacketRegistration());
 
@@ -63,9 +80,13 @@ public class IgnemAdFerrum {
         // Register interaction timing adapters (single pipeline for all interactions)
         NeoForge.EVENT_BUS.register(new BlockAdapter());
         NeoForge.EVENT_BUS.register(new EntityAdapter());
+        NeoForge.EVENT_BUS.register(new MountMountHandler());
 
         // Register /iaf interaction status command
         NeoForge.EVENT_BUS.register(new InteractionCommands());
+
+        // Register /iaf map commands
+        NeoForge.EVENT_BUS.register(new MapCommands());
 
         // Sync config to each player on login
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {

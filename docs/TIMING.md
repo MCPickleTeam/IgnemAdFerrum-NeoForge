@@ -22,7 +22,7 @@
 | `TimerResolver.java` | Розв'язує прив'язку для контексту (теги → bindings) | main |
 | `BuiltInBindings.java` | Вбудовані прив'язки IAF | main |
 | `InteractionPredicates.java` | Спільні предикати предметів і сутностей | main |
-| `BlockPredicates.java` | Предикати блоків (Container, MenuProvider, Bed, Shelf, Exempt) | main |
+| `BlockPredicates.java` | Предикати блоків (Container, MenuProvider, Bed, Exempt) | main |
 | `EntityPredicates.java` | Предикати сутностей (mounts, shearable) | main |
 | `InteractionContextFactory.java` | Фабрика контекстів (server + client) | main |
 | `InteractionPipeline.java` | Єдиний конвеєр для всіх подій | main |
@@ -32,6 +32,8 @@
 | `InteractionState.java` | Стан активної взаємодії | main |
 | `InteractionProgressRenderer.java` | Клієнтські дані (synced) | main |
 | `InteractionProgressBarRenderer.java` | Клієнтський рендерер кільця | client |
+| `MountMountHandler.java` | EntityMountEvent → універсальні mounts | main |
+| `TimerBindings.java` | Публічне API для аддон-мейкерів | main |
 
 ## Стан
 
@@ -41,7 +43,10 @@
 - **Теги для аддонів**: кожен `TimerClass` має `TagKey<Block>`, `TagKey<Item>`, `TagKey<EntityType<?>>` у форматі `iaf:timer/<id>`.
 - **Жодних JSON-тегів у resources**: всі теги створюються програмно.
 - **Жодних ID-констант**: `Blocks.`, `Items.`, `EntityType.` відсутні в timing-коді.
-- **checkTimingForbiddenPatterns**: Gradle-завдання, що блокує заборонені шаблони.
+- **checkTimingForbiddenPatterns**: Gradle-завдання, підключено до `check` lifecycle. Перевіряє 29 файлів (timing, network, commands, client, config).
+- **Конфіг timedItems**: предмети без універсального інтерфейсу (armor_stand, bone_meal) додаються через YAML конфіг.
+- **MountMountHandler**: EntityMountEvent — універсальне розпізнавання mounts без instanceof.
+- **TimerBindings API**: публічне API для аддон-мейкерів (forBlockTag, forItem, forEntity тощо).
 - **Універсальні механізми**: `DispensibleContainerItem` для відер, `canPerformAction(SHEARS_DIG)` для ножиць, `DataComponents.ENTITY_DATA` для яєць спавна.
 
 ## Схема потоку
@@ -94,7 +99,6 @@ duration = round(baseTicks × binding.multiplier × configClassMultiplier × con
 | `iaf:plant` | 10 | VANILLA_USE | Насіння, саджанці |
 | `iaf:bone_meal` | 20 | VANILLA_USE | Кісткове борошно |
 | `iaf:hang` | 20 | VANILLA_USE | Рамки, картини, горщики, armor stand, spawn eggs |
-| `iaf:shelf` | 10 | VANILLA_USE | Книга на поличку (2.0× = 20 тіків) |
 | `iaf:shear` | 20 | VANILLA_USE | Стрижка овець |
 | `iaf:milk` | 20 | VANILLA_USE | Доїння корів/коз |
 | `iaf:bucket` | 15 | VANILLA_USE | Відра з водою/лавою |
@@ -166,14 +170,13 @@ chest_open_ticks: 25
 | `BlockEntity instanceof Container` | Скрині, бочки, воронки, роздавачі, шалкери | Так — будь-який BlockEntity з Container |
 | `BlockState.getMenuProvider() != null` | Верстати, печі, зачарування, ткацький верстат, картографія, лектерн | Так — будь-який блок з GUI |
 | `BedBlock instanceof` + `BlockTags.BEDS` | Ліжка | Так — спадкоємці + теги |
-| `ChiseledBookShelfBlock instanceof` | Chiseled bookshelf | Частково — спадкоємці |
 | `ItemAbility.HOE_TILL` / `SHOVEL_FLATTEN` | Мотика, лопата | Так — NeoForge, модові інструменти |
 | `DispensibleContainerItem instanceof` | Відра (water, lava, powder snow, mob buckets) | Так — інтерфейс, не клас |
 | `canPerformAction(SHEARS_DIG)` | Ножиці | Так — NeoForge IItemExtension |
 | `DataComponents.ENTITY_DATA` | Яйця спавна | Так — DataComponent, не клас |
 | `HangingEntityItem instanceof` | Рамка, картина | Так — спадкоємці |
-| `ArmorStandItem instanceof` | Armor stand | Частково — спадкоємці |
-| `BoneMealItem instanceof` | Кісткове борошно | Частково — спадкоємці |
+| `ArmorStandItem instanceof` (config timedItems fallback) | Armor stand | Частково — через конфіг |
+| `BoneMealItem instanceof` (config timedItems fallback) | Кісткове борошно | Частково — через конфіг |
 | `BlockItem` + `BlockTags.CROPS/SAPLINGS` | Насіння, саджанці | Так — модові блоки в тегах |
 | `getUseDuration(player) > 0` | Виключення (їжа, зілля, bow, crossbow, shield, trident, spyglass, goat horn) | Так — будь-який предмет з use duration |
 | `Shearable instanceof` | Стрижувані сутності (sheep, snow golem, bogged, mooshroom) | Так — реалізатори інтерфейсу |
@@ -201,8 +204,6 @@ chest_open_ticks: 25
 | `isContainer()` | `BlockEntity instanceof Container` | Скрині, бочки, воронки, роздавачі, шалкери, ender chest |
 | `isWorkstation()` | `BlockState.getMenuProvider() != null` | Верстати, печі, зачарування, ткацький верстат, картографія, лектерн, ковадла |
 | `isBed()` | `BedBlock instanceof` + `BlockTags.BEDS` | Усі 16 кольорів ліжок |
-| `isShelf()` | `ChiseledBookShelfBlock instanceof` | Chiseled bookshelf |
-
 ### Предмети: InteractionPredicates
 
 | Механізм | Покриває |
@@ -222,8 +223,9 @@ chest_open_ticks: 25
 
 | Метод | Механізм | Покриває |
 |---|---|---|
-| `isMount()` | instanceof | AbstractBoat (включно з chest boats), Minecart, AbstractHorse, Llama, Camel, Pig, Strider |
 | `isShearable()` | `Shearable instanceof` | Овець, снігові големи, bogged, mooshroom, модові |
+
+**Mounts**: `MountMountHandler` слухає `EntityMountEvent` — універсально для будь-якої сутності, що приймає пасажирів. Жодного instanceof списку.
 
 Модові сутності, що спадкують ванільні класи, розпізнаються автоматично.
 
@@ -273,8 +275,48 @@ chest_open_ticks: 25
 ### Додати виключення
 
 ```java
-resolver.exemptItem(Identifier.fromNamespaceAndPath("mymod", "instant_tool"));
+TimerBindings.exemptItem(TagKey.create(Item.ITEM_TAG_KEY, Identifier.fromNamespaceAndPath("mymod", "instant_tools")));
 ```
+
+### Публічне API (TimerBindings)
+
+```java
+// Блоки через тег
+TimerBindings.forBlockTag(
+    TagKey.create(Block.BLOCK_TAG_KEY, Identifier.fromNamespaceAndPath("mymod", "my_containers")),
+    TimerClass.CONTAINER, 1.0
+);
+
+// Предмети через предикат
+TimerBindings.forItem(
+    TimerClass.WORKSTATION, 1.0,
+    (stack, ctx) -> stack.getItem() instanceof MyCustomItem
+);
+
+// Сутності через предикат
+TimerBindings.forEntity(
+    TimerClass.MOUNT, 1.0,
+    (entity, ctx) -> entity instanceof MyCustomMount
+);
+
+// Множники
+TimerBindings.setClassMultiplier("container", 0.5);
+TimerBindings.setGlobalMultiplier(2.0);
+```
+
+### Конфіг timedItems
+
+Для предметів без універсального інтерфейсу (armor_stand, bone_meal, або модові предмети):
+
+```yaml
+# config/ignemadferrum/timing.yml
+timedItems:
+  minecraft:armor_stand: iaf:hang
+  minecraft:bone_meal: iaf:bone_meal
+  mymod:custom_item: iaf:place_block
+```
+
+Предмет отримає таймер на будь-який ПКМ-клік, незалежно від функції.
 
 ## Інструменти налагодження
 
@@ -302,13 +344,15 @@ resolver.exemptItem(Identifier.fromNamespaceAndPath("mymod", "instant_tool"));
 - getUseDuration() > 0 — їжа, зілля, bow, crossbow, shield, trident, spyglass, goat horn виключені
 
 ### Лише скомпільовано
-- Універсальні механізми: `DispensibleContainerItem`, `canPerformAction(SHEARS_DIG)`, `DataComponents.ENTITY_DATA`
-- Юніт-тести: 18/18 пройшли
+- Універсальні механізми: `DispensibleContainerItem`, `canPerformAction(SHEARS_DIG)`, `DataComponents.ENTITY_DATA`, `SelectableSlotContainer`
+- Конфіг timedItems (armor_stand, bone_meal)
+- TimerBindings API
+- checkTimingForbiddenPatterns: 29 файлів, 0 заборонених шаблонів
+- Юніт-тести: 23/23 пройшли (15 TimerResolverTest + 8 TimerBindingsTest)
 
 ### Заплановано (не реалізовано)
 - Етап C: виконавці (VANILLA_USE/CUSTOM рефакторинг)
 - Ланцюжкове продовження (chain continuation)
-- EntityMountEvent для mounts
 - Аудит мультиплеєра (PlayerChangedDimension, PlayerRespawn, ServerAboutToStop)
 
 ## Чек-лист ручного тестування
@@ -324,7 +368,7 @@ resolver.exemptItem(Identifier.fromNamespaceAndPath("mymod", "instant_tool"));
 - [x] Ендер-скриня, подвійна скриня
 - [x] Стрижка овець
 - [x] Доїння корів
-- [x] Човни та коні
+- [x] Човни та коні (через EntityMountEvent)
 - [ ] Вудка та запальничка
 - [x] Збір врожаю (кущі ягід)
 - [x] Лук, щит, трезубець без таймера (виключення)

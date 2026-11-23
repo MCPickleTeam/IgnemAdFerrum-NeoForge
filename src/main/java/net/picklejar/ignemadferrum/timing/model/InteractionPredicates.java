@@ -1,11 +1,17 @@
 package net.picklejar.ignemadferrum.timing.model;
 
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.item.ArmorStandItem;
-import net.minecraft.world.item.BoneMealItem;
 import net.minecraft.world.item.HangingEntityItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.ItemAbilities;
+
+import net.picklejar.ignemadferrum.common.config.ModConfigs;
+
+import java.util.Map;
 
 /**
  * Shared predicates for item and entity type checks.
@@ -14,10 +20,26 @@ import net.neoforged.neoforge.common.ItemAbilities;
  * and BuiltInBindings (timer binding resolution) to avoid duplication.
  *
  * All checks use instanceof or interfaces — no explicit IDs or tags.
+ * For items without a universal interface (armor_stand, bone_meal), the config-based
+ * timedItems map is used instead of instanceof.
  */
 public final class InteractionPredicates {
 
     private InteractionPredicates() {}
+
+    /**
+     * Returns true if the item is listed in the config timedItems map.
+     * This is for items without a universal interface (armor_stand, bone_meal, etc.)
+     * that need to be timed on any useOn interaction regardless of target.
+     */
+    public static boolean isConfigTimedItem(ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        Item item = stack.getItem();
+        Identifier itemId = BuiltInRegistries.ITEM.getKey(item);
+        String itemIdString = itemId.toString();
+        Map<String, String> timedItems = ModConfigs.getTiming().getTimedItems();
+        return timedItems.containsKey(itemIdString);
+    }
 
     // ==================== Item checks ====================
 
@@ -25,16 +47,8 @@ public final class InteractionPredicates {
      * Returns true if the item places a hanging entity (item frame, glow item frame, painting).
      * Note: ArmorStandItem does NOT extend HangingEntityItem in 26.1.2 — it extends Item directly.
      */
-    public static boolean isHangingEntityItem(net.minecraft.world.item.Item item) {
+    public static boolean isHangingEntityItem(Item item) {
         return item instanceof HangingEntityItem;
-    }
-
-    /**
-     * Returns true if the item is an armor stand.
-     * ArmorStandItem extends Item directly, not HangingEntityItem.
-     */
-    public static boolean isArmorStandItem(net.minecraft.world.item.Item item) {
-        return item instanceof ArmorStandItem;
     }
 
     /**
@@ -42,15 +56,8 @@ public final class InteractionPredicates {
      * Universal mechanism: DataComponents.ENTITY_DATA.
      * Covers: vanilla spawn eggs and any modded item that uses ENTITY_DATA component.
      */
-    public static boolean isSpawnEggItem(net.minecraft.world.item.ItemStack stack) {
+    public static boolean isSpawnEggItem(ItemStack stack) {
         return stack.has(DataComponents.ENTITY_DATA);
-    }
-
-    /**
-     * Returns true if the item is bone meal.
-     */
-    public static boolean isBoneMealItem(net.minecraft.world.item.Item item) {
-        return item instanceof BoneMealItem;
     }
 
     /**
@@ -59,7 +66,7 @@ public final class InteractionPredicates {
      * Covers: vanilla buckets (water, lava, powder snow, mob buckets) and
      * modded buckets that implement DispensibleContainerItem.
      */
-    public static boolean isBucketItem(net.minecraft.world.item.Item item) {
+    public static boolean isBucketItem(Item item) {
         return item instanceof net.minecraft.world.item.DispensibleContainerItem;
     }
 
@@ -68,7 +75,7 @@ public final class InteractionPredicates {
      * Universal mechanism: canPerformAction(SHEARS_DIG) via IItemExtension.
      * Covers: vanilla shears and any modded item that registers shears abilities.
      */
-    public static boolean isShearsItem(net.minecraft.world.item.ItemStack stack) {
+    public static boolean isShearsItem(ItemStack stack) {
         return stack.canPerformAction(ItemAbilities.SHEARS_DIG);
     }
 

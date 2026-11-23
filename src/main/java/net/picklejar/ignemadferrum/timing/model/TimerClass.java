@@ -25,7 +25,6 @@ public enum TimerClass {
     BONE_MEAL("iaf:bone_meal", 20, ExecutorType.VANILLA_USE),
     HARVEST("iaf:harvest", 20, ExecutorType.VANILLA_USE),
     HANG("iaf:hang", 20, ExecutorType.VANILLA_USE),
-    SHELF("iaf:shelf", 10, ExecutorType.VANILLA_USE),
     SHEAR("iaf:shear", 20, ExecutorType.VANILLA_USE),
     MILK("iaf:milk", 20, ExecutorType.VANILLA_USE),
     PLACE_BLOCK("iaf:place_block", 10, ExecutorType.VANILLA_USE),

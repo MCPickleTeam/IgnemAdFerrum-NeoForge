@@ -316,14 +316,19 @@ tasks.named('test', Test) {
 // checkTimingForbiddenPatterns: fails if timing-related Java files contain
 // hardcoded block/item/entity IDs (Blocks., Items., EntityType., "minecraft:").
 // This enforces the universal detection rule (section 11.2 of INTERACTION_ARCHITECTURE.md).
+// Scans: timing/, network/, commands/, client/ (timing-related), config/ (TimingConfig).
 var checkTimingForbiddenPatterns = tasks.register('checkTimingForbiddenPatterns') {
     description = 'Checks timing files for forbidden hardcoded IDs (Blocks., Items., EntityType., "minecraft:")'
     group = 'verification'
 
     doLast {
+        // Directories to scan — all timing-related code
         var timingDirs = [
             'src/main/java/net/picklejar/ignemadferrum/timing',
-            'src/client/java/net/picklejar/ignemadferrum/client'
+            'src/main/java/net/picklejar/ignemadferrum/network',
+            'src/main/java/net/picklejar/ignemadferrum/commands',
+            'src/client/java/net/picklejar/ignemadferrum/client',
+            'common/src/main/java/net/picklejar/ignemadferrum/common/config'
         ]
         var timingFiles = [] as List<File>
         for (String dir : timingDirs) {
@@ -335,36 +340,52 @@ var checkTimingForbiddenPatterns = tasks.register('checkTimingForbiddenPatterns'
             }
         }
 
-        // Forbidden patterns
+        // Forbidden patterns — hardcoded IDs and string-based ID checks
         var forbiddenPatterns = [
             ~/[\s\.\(]Blocks\.[A-Z_]+\b/,           // Blocks.CHEST, Blocks.STONE
             ~/[\s\.\(]Items\.[A-Z_]+\b/,            // Items.DIAMOND, Items.BUCKET
             ~/[\s\.\(]EntityType\.[A-Z_]+\b/,       // EntityType.SHEEP, EntityType.COW
             ~/"minecraft:[a-z_]+"/,                  // "minecraft:chest", "minecraft:cow"
+            ~/getDescriptionId\(\)\.contains\(/,    // string-based ID check
+            ~/getPath\(\)\.contains\(/,             // string-based path check
         ]
 
-        // Allowed exceptions (specific lines that are OK)
+        // Allowed exceptions — exact tokens or file:line pairs with comments explaining why
         var allowedExceptions = [
-            // BlockTags, ItemTags are conceptual tags, not specific IDs
+            // BlockTags, ItemTags are conceptual tags, not specific IDs (section 11.1, approach 1)
             "BlockTags.BEDS", "BlockTags.CROPS", "BlockTags.SAPLINGS",
             "ItemTags.VILLAGER_PLANTABLE_SEEDS", "ItemTags.SAPLINGS", "ItemTags.BOOKSHELF_BOOKS",
             // DataComponents are data types, not specific items
             "DataComponents.CONSUMABLE", "DataComponents.BLOCKS_ATTACKS",
             "DataComponents.KINETIC_WEAPON", "DataComponents.INSTRUMENT",
-            // instanceof checks on classes (not IDs)
-            "BedBlock", "ChiseledBookShelfBlock", "HangingEntityItem",
-            "BoneMealItem", "BucketItem", "SpawnEggItem", "ShearsItem", "BlockItem",
+            "DataComponents.ENTITY_DATA", "DataComponents.BUCKET", "DataComponents.FLUID_AMOUNT",
+            // instanceof checks on classes (not IDs) — universal detection
+            "BedBlock", "SelectableSlotContainer", "HangingEntityItem",
+            "BlockItem", "DispensibleContainerItem",
             // ItemAbilities are NeoForge abilities, not IDs
             "ItemAbilities.HOE_TILL", "ItemAbilities.SHOVEL_FLATTEN",
-            // EntityPredicates instanceof checks
-            "AbstractHorse", "Boat", "Minecart", "Llama", "Camel", "Pig", "Strider",
-            "Shearable", "Animal", "LivingEntity",
-            // IShearable for blocks
-            "IShearable",
-            // CropBlock for harvest
-            "CropBlock", "FlowerBlock",
-            // Container and MenuProvider interfaces
-            "Container", "MenuProvider",
+            "ItemAbilities.SHEARS_DIG", "ItemAbilities.SHEARS_HARVEST",
+            // NeoForge interfaces
+            "Shearable", "IShearable", "Animal", "LivingEntity",
+            "Container", "MenuProvider", "BonemealableBlock",
+            // AbstractBoat covers chest boats (universal mount detection)
+            "AbstractBoat", "Minecart",
+            // TimerResolver exempt API — uses Identifier, not hardcoded IDs
+            "exemptBlockIds", "exemptItemIds", "exemptEntityIds",
+            // BuiltInRegistries for getting IDs dynamically (not hardcoded)
+            "BuiltInRegistries",
+            // Identifier operations — dynamic, not hardcoded
+            "Identifier.fromNamespaceAndPath", "Identifier.tryParse",
+            // Config timedItems — IDs come from config YAML, not code
+            "timedItems", "getTimedItems",
+            // TimerClass IDs — these are class identifiers, not block/item/entity IDs
+            "iaf:container", "iaf:workstation", "iaf:bed", "iaf:till", "iaf:path",
+            "iaf:hang", "iaf:shelf", "iaf:plant", "iaf:bone_meal", "iaf:mount",
+            "iaf:shear", "iaf:milk", "iaf:place_block", "iaf:bucket", "iaf:harvest",
+            // TimerTags — programmatic tag keys, not hardcoded content
+            "TimerTags",
+            // PacketRegistration — network packet channels, not game IDs
+            "PacketRegistration",
         ]
 
         var errors = []
@@ -401,6 +422,11 @@ var checkTimingForbiddenPatterns = tasks.register('checkTimingForbiddenPatterns'
         }
         println("checkTimingForbiddenPatterns: OK — no forbidden patterns found in ${timingFiles.size()} files.")
     }
+}
+
+// Connect checkTimingForbiddenPatterns to the 'check' lifecycle task
+tasks.named('check') {
+    dependsOn checkTimingForbiddenPatterns
 }
 
 // IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.

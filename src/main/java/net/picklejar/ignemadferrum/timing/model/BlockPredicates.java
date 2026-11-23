@@ -22,9 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * - isWorkstation(): BlockEntity instanceof MenuProvider (enchanting, loom, cartography, brewing,
  *   crafter, lectern, furnaces, anvil, grindstone, crafting table, stonecutter, smithing table)
  * - isBed(): BedBlock instanceof + minecraft:beds tag
- * - isShelf(): ChiseledBookShelfBlock instanceof (no universal shelf interface exists)
  * - isExempt(): getUseDuration() > 0 (food, potions, bow, crossbow, shield, trident, spyglass, goat horn)
- * - isHang(): HangingEntityItem instanceof (item frame, armor stand, painting)
  */
 public final class BlockPredicates {
 
@@ -70,16 +68,6 @@ public final class BlockPredicates {
     public static boolean isBed(BlockState state) {
         return state.getBlock() instanceof net.minecraft.world.level.block.BedBlock ||
                state.is(net.minecraft.tags.BlockTags.BEDS);
-    }
-
-    /**
-     * Returns true if the block is a chiseled bookshelf.
-     *
-     * No universal shelf interface exists, so uses ChiseledBookShelfBlock instanceof.
-     * Modded shelves that extend ChiseledBookShelfBlock are automatically detected.
-     */
-    public static boolean isShelf(BlockState state) {
-        return state.getBlock() instanceof net.minecraft.world.level.block.ChiseledBookShelfBlock;
     }
 
     /**

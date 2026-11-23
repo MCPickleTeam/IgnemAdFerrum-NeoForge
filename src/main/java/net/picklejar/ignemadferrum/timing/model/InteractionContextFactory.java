@@ -6,6 +6,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
+import net.neoforged.neoforge.common.Tags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -36,6 +37,10 @@ public final class InteractionContextFactory {
     /**
      * Build an InteractionContext for a block right-click event.
      * Returns null if the context cannot be built (e.g., missing level).
+     *
+     * Logic: if the item can act on the block (tool ability, seeds, bucket, etc.) → ITEM_ON_BLOCK.
+     * Otherwise → BLOCK_USE (open chest, use lever, etc.).
+     * Shift-click priority is handled by vanilla on the client side, not here.
      */
     public static InteractionContext forBlockClick(
             Player player, InteractionHand hand, net.minecraft.world.item.ItemStack stack,
@@ -48,14 +53,16 @@ public final class InteractionContextFactory {
             BlockState state = player.level().getBlockState(pos);
             UseOnContext useCtx = new UseOnContext(player, hand, hitResult);
 
-            // Check tool abilities first
+            // Check tool abilities first (hoe, shovel) — these always use ITEM_ON_BLOCK
             if (state.getToolModifiedState(useCtx, ItemAbilities.HOE_TILL, false) != null) {
                 kind = InteractionContext.Kind.ITEM_ON_BLOCK;
             } else if (state.getToolModifiedState(useCtx, ItemAbilities.SHOVEL_FLATTEN, false) != null) {
                 kind = InteractionContext.Kind.ITEM_ON_BLOCK;
-            } else if (isItemOnBlockItem(stack, state)) {
+            } else if (isItemOnBlockItem(stack, state, hitResult)) {
+                // Item has specific behavior on blocks (seeds, bucket, spawn egg, bone meal, etc.)
                 kind = InteractionContext.Kind.ITEM_ON_BLOCK;
             } else {
+                // Default: block interaction (open chest, use lever, place block, etc.)
                 kind = InteractionContext.Kind.BLOCK_USE;
             }
         } else {
@@ -131,43 +138,110 @@ public final class InteractionContextFactory {
      * Items that return true here will have Kind = ITEM_ON_BLOCK, so the timer completion
      * will use item.useOn() instead of useWithoutItem(). This is essential for items like
      * buckets (filling/emptying), spawn eggs (spawning entities), and bone meal.
+     * 
+     * IMPORTANT: Only return true if the item can actually act on THIS specific block.
+     * For example, seeds should only return true on farmland/soil, not on chests.
+     * This prevents the timer from executing item.useOn() on wrong blocks.
      */
-    public static boolean isItemOnBlockItem(net.minecraft.world.item.ItemStack item, BlockState state) {
-        // Seeds — vanilla tag + BlockTags.CROPS for BlockItem whose block is a crop
-        if (item.is(ItemTags.VILLAGER_PLANTABLE_SEEDS)) return true;
+    public static boolean isItemOnBlockItem(net.minecraft.world.item.ItemStack item, BlockState state, BlockHitResult hitResult) {
+        // Seeds — only if the block below can accept seeds (farmland, soul sand, etc.)
+        if (item.is(ItemTags.VILLAGER_PLANTABLE_SEEDS)) {
+            if (canPlantOnBlock(state)) return true;
+        }
         if (item.getItem() instanceof BlockItem blockItem) {
-            if (blockItem.getBlock().builtInRegistryHolder().is(BlockTags.CROPS)) return true;
+            if (blockItem.getBlock().builtInRegistryHolder().is(BlockTags.CROPS)) {
+                if (canPlantOnBlock(state)) return true;
+            }
         }
 
-        // Saplings — vanilla tag + BlockTags.SAPLINGS for BlockItem whose block is a sapling
-        if (item.is(ItemTags.SAPLINGS)) return true;
+        // Saplings — only if the block below can accept saplings (dirt, grass, etc.)
+        if (item.is(ItemTags.SAPLINGS)) {
+            if (canPlantOnBlock(state)) return true;
+        }
         if (item.getItem() instanceof BlockItem blockItem) {
-            if (blockItem.getBlock().builtInRegistryHolder().is(BlockTags.SAPLINGS)) return true;
+            if (blockItem.getBlock().builtInRegistryHolder().is(BlockTags.SAPLINGS)) {
+                if (canPlantOnBlock(state)) return true;
+            }
         }
 
-        // Bone meal
-        if (InteractionPredicates.isBoneMealItem(item.getItem())) return true;
+        // Config timedItems (armor_stand, bone_meal, etc.) — items without universal interface.
+        // Bone meal only on bonemealable blocks; armor stand on any solid block.
+        if (InteractionPredicates.isConfigTimedItem(item)) {
+            // Bone meal — only on bonemealable blocks
+            if (state.getBlock() instanceof net.minecraft.world.level.block.BonemealableBlock) return true;
+            // Armor stand and other config items — on any block (they place entities, not modify blocks)
+            // Check if it's NOT bone meal (bone meal already handled above)
+            String itemId = BuiltInRegistries.ITEM.getKey(item.getItem()).toString();
+            if (!itemId.equals("minecraft:bone_meal")) return true;
+        }
 
-        // Buckets (water, lava, powder snow)
-        if (InteractionPredicates.isBucketItem(item.getItem())) return true;
+        // Buckets (water, lava, powder snow) — only on blocks where the bucket can actually act:
+        // - Empty bucket: fluid blocks (water, lava, powder snow) for collecting
+        // - Filled bucket: let it pass through as BLOCK_USE — vanilla handles pouring logic
+        if (InteractionPredicates.isBucketItem(item.getItem())) {
+            // Check if the bucket is empty (can collect) or filled (can pour)
+            // NeoForge tag BUCKETS_EMPTY covers the empty bucket item
+            boolean isEmpty = item.is(Tags.Items.BUCKETS_EMPTY);
+            if (isEmpty) {
+                // Empty bucket — only on fluid blocks (water, lava, powder snow)
+                return state.getFluidState().getType() != net.minecraft.world.level.material.Fluids.EMPTY;
+            } else {
+                // Filled bucket — don't mark as ITEM_ON_BLOCK. Let it be BLOCK_USE so that
+                // on GUI blocks (chests, furnaces) the GUI opens, and on walls the bucket pours.
+                // The bucket timer binding in BuiltInBindings will still catch it.
+                return false;
+            }
+        }
 
-        // Spawn eggs — universal: DataComponents.ENTITY_DATA
-        if (InteractionPredicates.isSpawnEggItem(item)) return true;
+        // Spawn eggs — only on solid blocks (not on GUI blocks like chests/workstations)
+        // Use BlockEntity check instead of getMenuProvider(null, null) which causes NPE
+        if (InteractionPredicates.isSpawnEggItem(item)) {
+            // If the block has a BlockEntity that is a Container or MenuProvider, it's a GUI block
+            // Spawn eggs should not use item.useOn on such blocks — the block interaction takes priority
+            net.minecraft.world.level.block.entity.BlockEntity be = null;
+            // We can't check BlockEntity here without Level+BlockPos, so use a simple heuristic:
+            // spawn eggs work on any solid block that is not a container-like block
+            // The actual spawn egg logic checks if the block is solid and not a GUI block
+            // For safety, only allow spawn eggs on blocks without BlockEntity
+            if (!state.hasBlockEntity()) {
+                return true;
+            }
+        }
 
-        // Wall hangables — HangingEntityItem (item_frame, painting) + ArmorStandItem (extends Item directly)
+        // Wall hangables — HangingEntityItem (item_frame, painting)
+        // ArmorStandItem is handled by config timedItems
         if (InteractionPredicates.isHangingEntityItem(item.getItem())) return true;
-        if (InteractionPredicates.isArmorStandItem(item.getItem())) return true;
-
-        // Book on shelf — ItemTags.BOOKSHELF_BOOKS for universal book detection
-        if (item.is(ItemTags.BOOKSHELF_BOOKS)) {
-            if (BlockPredicates.isShelf(state)) return true;
-        }
 
         // Shears on crop (harvest) — universal: canPerformAction(SHEARS_DIG) + NeoForge IShearable for BLOCKS
         if (InteractionPredicates.isShearsItem(item)) {
             if (state.getBlock() instanceof net.neoforged.neoforge.common.IShearable) return true;
         }
 
+        return false;
+    }
+
+    /**
+     * Check if a block can accept planting (seeds, saplings).
+     * Uses universal mechanisms: BlockTags for soil types and BonemealableBlock for modded soil.
+     * Called by both InteractionContextFactory and BuiltInBindings.
+     */
+    public static boolean canPlantOnBlock(BlockState state) {
+        // Supports crops — farmland (seeds)
+        if (state.is(BlockTags.SUPPORTS_CROPS)) return true;
+        // Supports vegetation — substrate_overworld + farmland (seeds and saplings)
+        if (state.is(BlockTags.SUPPORTS_VEGETATION)) return true;
+        // Grass blocks — saplings and some seeds (grass_block, mycelium, podzol)
+        if (state.is(BlockTags.GRASS_BLOCKS)) return true;
+        // Dirt variants — saplings (dirt, coarse_dirt, rooted_dirt)
+        if (state.is(BlockTags.DIRT)) return true;
+        // Mud variants — mangrove saplings (mud, muddy_mangrove_roots)
+        if (state.is(BlockTags.MUD)) return true;
+        // Moss blocks — some saplings (moss_block, pale_moss_block)
+        if (state.is(BlockTags.MOSS_BLOCKS)) return true;
+        // Nylium — warped/crimson fungi
+        if (state.is(BlockTags.NYLIUM)) return true;
+        // Bonemealable blocks — modded soil that can grow plants
+        if (state.getBlock() instanceof net.minecraft.world.level.block.BonemealableBlock) return true;
         return false;
     }
 

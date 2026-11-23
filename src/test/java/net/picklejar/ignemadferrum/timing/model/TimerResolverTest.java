@@ -145,7 +145,6 @@ public class TimerResolverTest {
         assertEquals(20, TimerClass.PLANT.getBaseTicks());
         assertEquals(20, TimerClass.BONE_MEAL.getBaseTicks());
         assertEquals(20, TimerClass.HANG.getBaseTicks());
-        assertEquals(10, TimerClass.SHELF.getBaseTicks());
         assertEquals(20, TimerClass.SHEAR.getBaseTicks());
         assertEquals(20, TimerClass.MILK.getBaseTicks());
     }
