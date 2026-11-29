@@ -2,15 +2,14 @@ package net.picklejar.ignemadferrum.timing.model;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
-import net.neoforged.neoforge.common.Tags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.BoneMealItem;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.FlowerBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -171,8 +170,7 @@ public final class InteractionContextFactory {
             if (state.getBlock() instanceof net.minecraft.world.level.block.BonemealableBlock) return true;
             // Armor stand and other config items — on any block (they place entities, not modify blocks)
             // Check if it's NOT bone meal (bone meal already handled above)
-            String itemId = BuiltInRegistries.ITEM.getKey(item.getItem()).toString();
-            if (!itemId.equals("minecraft:bone_meal")) return true;
+            if (!(item.getItem() instanceof BoneMealItem)) return true;
         }
 
         // Buckets (water, lava, powder snow) — only on blocks where the bucket can actually act:
@@ -181,10 +179,10 @@ public final class InteractionContextFactory {
         if (InteractionPredicates.isBucketItem(item.getItem())) {
             // Check if the bucket is empty (can collect) or filled (can pour)
             // NeoForge tag BUCKETS_EMPTY covers the empty bucket item
-            boolean isEmpty = item.is(Tags.Items.BUCKETS_EMPTY);
+            boolean isEmpty = InteractionPredicates.isEmptyBucket(item);
             if (isEmpty) {
                 // Empty bucket — only on fluid blocks (water, lava, powder snow)
-                return state.getFluidState().getType() != net.minecraft.world.level.material.Fluids.EMPTY;
+                return !state.getFluidState().isEmpty();
             } else {
                 // Filled bucket — don't mark as ITEM_ON_BLOCK. Let it be BLOCK_USE so that
                 // on GUI blocks (chests, furnaces) the GUI opens, and on walls the bucket pours.

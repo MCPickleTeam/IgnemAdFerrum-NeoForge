@@ -2,35 +2,48 @@ package net.picklejar.ignemadferrum;
 
 import dev.ua.theroer.magicutils.Logger;
 import dev.ua.theroer.magicutils.bootstrap.NeoForgeBootstrap;
+import dev.ua.theroer.magicutils.commands.CommandRegistry;
+import dev.ua.theroer.magicutils.diagnostics.DiagnosticsCommandSupport;
+import dev.ua.theroer.magicutils.logger.LoggerCore;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.storage.LevelData;
 import net.picklejar.ignemadferrum.commands.InteractionCommands;
+import net.picklejar.ignemadferrum.commands.MapCommands;
 import net.picklejar.ignemadferrum.common.config.ModConfigs;
+import net.picklejar.ignemadferrum.map.MapDescriptorLoader;
+import net.picklejar.ignemadferrum.common.map.MapDescriptor;
+import net.picklejar.ignemadferrum.common.map.MapProjection;
 import net.picklejar.ignemadferrum.item.ModCreativeModeTabs;
-import net.picklejar.ignemadferrum.registry.ModCatalogContent;
 import net.picklejar.ignemadferrum.network.ConfigSyncS2C;
 import net.picklejar.ignemadferrum.network.PacketRegistration;
+import net.picklejar.ignemadferrum.registry.ModCatalogContent;
 import net.picklejar.ignemadferrum.timing.InteractionTimer;
 import net.picklejar.ignemadferrum.timing.MountMountHandler;
 import net.picklejar.ignemadferrum.timing.adapter.BlockAdapter;
 import net.picklejar.ignemadferrum.timing.adapter.EntityAdapter;
-import net.picklejar.ignemadferrum.worldgen.biome.MapDrivenBiomeSource;
-import net.picklejar.ignemadferrum.worldgen.commands.MapCommands;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.level.biome.BiomeSource;
-import com.mojang.serialization.MapCodec;
+import net.picklejar.ignemadferrum.worldgen.TerrumbraWorldgenRegistration;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.registries.RegisterEvent;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 import javax.annotation.Nonnull;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -38,6 +51,11 @@ import java.util.Map;
 @Mod(IgnemAdFerrum.MODID)
 public class IgnemAdFerrum {
     public static final String MODID = "iaf";
+    private static final String MAGICUTILS_COMMAND_REGISTRY = "MagicUtils";
+    public static final ResourceKey<Level> TERRUMBRA_LEVEL = ResourceKey.create(
+            Registries.DIMENSION, Identifier.fromNamespaceAndPath(MODID, "terrubra"));
+    private static final ResourceKey<LevelStem> TERRUMBRA_STEM = ResourceKey.create(
+            Registries.LEVEL_STEM, Identifier.fromNamespaceAndPath(MODID, "terrubra"));
     public static Logger LOGGER;
 
     public IgnemAdFerrum(@Nonnull IEventBus modEventBus, @Nonnull ModContainer modContainer) {
@@ -58,15 +76,9 @@ public class IgnemAdFerrum {
 
         ModCatalogContent.register(modEventBus);
         ModCatalogContent.registerWorldgen(modEventBus);
+        modEventBus.addListener(TerrumbraWorldgenRegistration::register);
         ModCreativeModeTabs.register(modEventBus);
         modEventBus.addListener(ModCatalogContent::populateCreativeTabs);
-
-        // Register map-driven biome source
-        modEventBus.addListener((RegisterEvent event) -> {
-            event.register(Registries.BIOME_SOURCE,
-                    Identifier.fromNamespaceAndPath(MODID, "map_driven"),
-                    () -> MapDrivenBiomeSource.CODEC);
-        });
 
         // Register network packets
         modEventBus.register(new PacketRegistration());
@@ -84,14 +96,80 @@ public class IgnemAdFerrum {
 
         // Register /iaf interaction status command
         NeoForge.EVENT_BUS.register(new InteractionCommands());
-
-        // Register /iaf map commands
         NeoForge.EVENT_BUS.register(new MapCommands());
+
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST,
+                (RegisterCommandsEvent event) -> ensureMagicUtilsCommandRegistry(event));
 
         // Sync config to each player on login
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {
-            sendConfigSyncToPlayer((net.minecraft.server.level.ServerPlayer) event.getEntity());
+            var player = (net.minecraft.server.level.ServerPlayer) event.getEntity();
+            sendConfigSyncToPlayer(player);
         });
+
+        NeoForge.EVENT_BUS.addListener(IgnemAdFerrum::onCreateSpawnPosition);
+    }
+
+    private static void ensureMagicUtilsCommandRegistry(RegisterCommandsEvent event) {
+        if (ensureMagicUtilsCommandRegistry(LOGGER.getCore())) {
+            LOGGER.warn("Restored MagicUtils command registry after integrated server shutdown");
+        }
+    }
+
+    static boolean ensureMagicUtilsCommandRegistry(LoggerCore loggerCore) {
+        if (CommandRegistry.isInitialized(MAGICUTILS_COMMAND_REGISTRY)) {
+            return false;
+        }
+
+        var registry = CommandRegistry.create(
+                MAGICUTILS_COMMAND_REGISTRY, MAGICUTILS_COMMAND_REGISTRY, loggerCore);
+        DiagnosticsCommandSupport.registerTypeParsers(registry.commandManager());
+        return true;
+    }
+
+    private static void onCreateSpawnPosition(LevelEvent.CreateSpawnPosition event) {
+        if (!(event.getLevel() instanceof ServerLevel level)
+                || !Level.OVERWORLD.equals(level.dimension())
+                || !level.getServer().getWorldGenSettings().dimensions().dimensions().containsKey(TERRUMBRA_STEM)) {
+            return;
+        }
+
+        BlockPos position = findTerrumbraSpawn(level);
+        event.getSettings().setSpawn(LevelData.RespawnData.of(TERRUMBRA_LEVEL, position, 0.0F, 0.0F));
+        event.setCanceled(true);
+        LOGGER.info("Set IAF Terrumbra spawn from map descriptor to " + position);
+    }
+
+    private static BlockPos findTerrumbraSpawn(ServerLevel level) {
+        try {
+            var resourceManager = level.getServer().getResourceManager();
+            MapDescriptor config = MapDescriptorLoader.load(resourceManager,
+                    Identifier.fromNamespaceAndPath(MODID, "maps/terral_map"));
+            Identifier mapId = Identifier.tryParse(config.map());
+            if (mapId == null) {
+                throw new IllegalArgumentException("Invalid Terrumbra map identifier: " + config.map());
+            }
+            var resource = resourceManager.getResource(mapId)
+                    .orElseThrow(() -> new IOException("Map resource not found: " + mapId));
+            BufferedImage image;
+            try (InputStream input = resource.open()) {
+                image = javax.imageio.ImageIO.read(input);
+            }
+            if (image == null) {
+                throw new IOException("Unable to decode map image: " + mapId);
+            }
+            MapProjection projection = new MapProjection(
+                    config.blocksPerPixel(), config.originX(), config.originZ(), image.getWidth(), image.getHeight());
+            MapDescriptor.SpawnPixel spawn = config.spawn();
+            if (!projection.isInMapBounds(spawn.x(), spawn.z())) {
+                throw new IllegalStateException("Terrumbra spawn pixel is outside the map image");
+            }
+            int worldX = projection.pixelToBlockX(spawn.x()) + projection.getScale() / 2;
+            int worldZ = projection.pixelToBlockZ(spawn.z()) + projection.getScale() / 2;
+            return new BlockPos(worldX, 0, worldZ);
+        } catch (IOException exception) {
+            throw new IllegalStateException("Unable to load Terrumbra map spawn descriptor", exception);
+        }
     }
 
     /**

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:add",
+  "argument1": "iaf:terrumbra/terrain_height",
+  "argument2": {
+    "type": "minecraft:y_clamped_gradient",
+    "from_y": -112,
+    "to_y": 432,
+    "from_value": 112.0,
+    "to_value": -432.0
+  }
+}

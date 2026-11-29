@@ -1,0 +1,537 @@
+{
+  "map": "iaf:maps/terralbiomepackmap.png",
+  "blocks_per_pixel": 64,
+  "origin": {
+    "x": -122144,
+    "z": -121760
+  },
+  "spawn": {
+    "pixel_x": 1908,
+    "pixel_z": 1902
+  },
+  "color_names": {
+    "#3B8F93": "Hot Ocean",
+    "#1C3B5E": "Icy Ocean",
+    "#2B7189": "Warm Ocean",
+    "#235676": "Cool Ocean",
+    "#1D210D": "Terrumbra Wilds",
+    "#59793F": "Ichomis Jungles",
+    "#2A5A22": "Ichomicot",
+    "#D9C48A": "Xarid Sands",
+    "#96918A": "Aramar Mountains",
+    "#E6DCCD": "Salt Sands",
+    "#373F29": "Londuarc Forests",
+    "#A49A4E": "Ichomis Savannas",
+    "#766A28": "Pughan Khaz Steppes",
+    "#272A19": "Vil'h Wilds",
+    "#8A5F47": "Krovmar Mountains",
+    "#B2AB72": "Savakh Wilds",
+    "#143224": "Coutze Wilds",
+    "#849964": "Rovenolth",
+    "#C0A55C": "Ichomis Hot Steppes",
+    "#77726D": "The Arc",
+    "#1D2A50": "Biomepack21",
+    "#4D87A6": "Amli's Eye Lake",
+    "#DFE3EE": "Isfal Crag Mountains",
+    "#AEB7C6": "Isfal Crag Foothills",
+    "#17402A": "Biomepack25",
+    "#626D46": "Garnnoir Lan",
+    "#303226": "Chimera's Forest",
+    "#0F2A21": "Hautar Cold Swamps",
+    "#757B59": "Antoie Alt",
+    "#576B44": "Otar",
+    "#4D733B": "Dareolant",
+    "#709066": "Ternus",
+    "#6A5E4C": "Graveluhn",
+    "#6C6C2F": "Antois Wild Lands",
+    "#80995B": "North Rivudon",
+    "#767863": "Antoiedu Lan",
+    "#7F8467": "Crag",
+    "#556D39": "Lyrallis",
+    "#FCFDFF": "Biomepack39",
+    "#555724": "Kamerlan",
+    "#C0CDC4": "Lyrmar Foothills",
+    "#3D5937": "Targ Shang",
+    "#ECEFF2": "Lyrmar Mountains",
+    "#A29CA1": "Almi's Eye Foothills",
+    "#0F3B36": "Lantar Swamp",
+    "#485C41": "Kingdom Moremia",
+    "#344A33": "Ottorlan",
+    "#BFB8BD": "Almi's Eye Mountains",
+    "#A6B36C": "Rivudonlan",
+    "#7A9C55": "Regillistra",
+    "#5A7A50": "South Rivudon",
+    "#1C2A22": "Lantar Dead Swamp",
+    "#3C8149": "One-Saint Empire",
+    "#1E5E55": "Lamards Swamps",
+    "#1F4D2A": "Baron Lanat",
+    "#426F4C": "The Hub",
+    "#5F6F3A": "Lham Shang",
+    "#276E62": "Thardu-lahn",
+    "#8D7D55": "Krovmar Slopes",
+    "#8E9568": "Billuse",
+    "#5F4F35": "Terracan",
+    "#7F8B60": "Sokh'mar",
+    "#8F8130": "Pughan Khaz Hills",
+    "#596135": "Lyratar",
+    "#9CA25E": "Al-Saam Khil",
+    "#C2B076": "Island",
+    "#84796A": "Dry Mountain Foothills",
+    "#9AA396": "Dry Mountain",
+    "#A5AE9F": "Ichomar Foothills",
+    "#C6D3CD": "Ichomar Mountains",
+    "#9A7A52": "Xarimar Canyons",
+    "#A6906A": "Xarimar Mountains",
+    "#566453": "Argelum",
+    "#33241C": "Volcanic Ashes",
+    "#3A3532": "Volcanic Hills",
+    "#1F0F14": "Volcano"
+  },
+  "terrain_defaults": {
+    "land_base_height": 96,
+    "ocean_floor_height": 32,
+    "amplitude": 32,
+    "ridge_strength": 0.8,
+    "noise_scale": 1.0,
+    "noise_octaves": 4.0,
+    "noise_lacunarity": 2.0,
+    "noise_persistence": 0.5,
+    "transition": {
+      "radius_blocks": 128,
+      "falloff": 2.0,
+      "width_variation": 0.35,
+      "variation_scale_blocks": 384
+    }
+  },
+  "surface_materials": {
+    "defaults": {
+      "height_bands": [],
+      "height_band_noise": "iaf:terrumbra_surface_grain",
+      "height_band_variation": 3,
+      "snow": {
+        "enabled": false,
+        "block": "minecraft:snow_block",
+        "height": 320,
+        "max_slope_difference": 3,
+        "boundary_noise": "iaf:terrumbra_surface_grain",
+        "boundary_variation": 8
+      },
+      "patches": []
+    },
+    "biomes": {
+      "iaf:krovmar_mountains": {
+        "patches": [
+          {
+            "block": "minecraft:rooted_dirt",
+            "noise": "iaf:terrumbra_surface_variation",
+            "min_threshold": -0.35,
+            "max_threshold": 0.15,
+            "max_y": 132,
+            "max_neighbor_height_difference": 3
+          },
+          {
+            "block": "minecraft:coarse_dirt",
+            "noise": "iaf:terrumbra_surface_grain",
+            "min_threshold": -0.2,
+            "max_threshold": 0.55,
+            "max_y": 144,
+            "max_neighbor_height_difference": 4
+          },
+          {
+            "block": "minecraft:red_sand",
+            "noise": "iaf:terrumbra_surface_grain",
+            "min_threshold": 0.88,
+            "max_threshold": 1.0,
+            "max_y": 120,
+            "max_neighbor_height_difference": 4
+          },
+          {
+            "block": "minecraft:gravel",
+            "noise": "iaf:terrumbra_surface_variation",
+            "min_threshold": 0.68,
+            "max_threshold": 0.82
+          },
+          {
+            "block": "minecraft:cobbled_deepslate",
+            "noise": "iaf:terrumbra_surface_variation",
+            "min_threshold": 0.45,
+            "max_threshold": 0.68,
+            "edge_noise": "iaf:terrumbra_surface_grain",
+            "edge_min_threshold": 0.32,
+            "edge_max_threshold": 0.45,
+            "edge_noise_min_threshold": 0.25,
+            "edge_noise_max_threshold": 1.0
+          }
+        ]
+      },
+      "iaf:krovmar_peaks": {
+        "patches": [
+          {
+            "block": "minecraft:cobbled_deepslate",
+            "noise": "iaf:terrumbra_surface_variation",
+            "min_threshold": 0.4,
+            "max_threshold": 0.7,
+            "edge_noise": "iaf:terrumbra_surface_grain",
+            "edge_min_threshold": 0.25,
+            "edge_max_threshold": 0.45,
+            "edge_noise_min_threshold": 0.2,
+            "edge_noise_max_threshold": 1.0
+          },
+          {
+            "block": "minecraft:gravel",
+            "noise": "iaf:terrumbra_surface_grain",
+            "min_threshold": 0.65,
+            "max_threshold": 0.85
+          }
+        ],
+        "snow": {
+          "enabled": true,
+          "block": "minecraft:snow_block",
+          "height": 320,
+          "max_slope_difference": 3,
+          "boundary_noise": "iaf:terrumbra_surface_grain",
+          "boundary_variation": 8
+        }
+      },
+      "iaf:krovmar_slopes": {
+        "patches": [
+          {
+            "block": "minecraft:rooted_dirt",
+            "noise": "iaf:terrumbra_surface_variation",
+            "min_threshold": -0.35,
+            "max_threshold": 0.15,
+            "max_y": 152,
+            "max_neighbor_height_difference": 3
+          },
+          {
+            "block": "minecraft:coarse_dirt",
+            "noise": "iaf:terrumbra_surface_grain",
+            "min_threshold": -0.2,
+            "max_threshold": 0.55,
+            "max_y": 160,
+            "max_neighbor_height_difference": 4
+          },
+          {
+            "block": "minecraft:red_sand",
+            "noise": "iaf:terrumbra_surface_grain",
+            "min_threshold": 0.88,
+            "max_threshold": 1.0,
+            "max_y": 128,
+            "max_neighbor_height_difference": 4
+          },
+          {
+            "block": "minecraft:gravel",
+            "noise": "iaf:terrumbra_surface_variation",
+            "min_threshold": 0.68,
+            "max_threshold": 0.82
+          },
+          {
+            "block": "minecraft:cobbled_deepslate",
+            "noise": "iaf:terrumbra_surface_variation",
+            "min_threshold": 0.45,
+            "max_threshold": 0.68,
+            "edge_noise": "iaf:terrumbra_surface_grain",
+            "edge_min_threshold": 0.32,
+            "edge_max_threshold": 0.45,
+            "edge_noise_min_threshold": 0.25,
+            "edge_noise_max_threshold": 1.0
+          }
+        ]
+      },
+      "iaf:rovenolth_forest": {
+        "patches": [
+          {
+            "block": "minecraft:podzol",
+            "noise": "iaf:terrumbra_surface_variation",
+            "min_threshold": 0.45,
+            "max_threshold": 1.0
+          }
+        ]
+      },
+      "iaf:lantar_swamp": {
+        "patches": []
+      },
+      "iaf:lantar_dead_swamp": {
+        "patches": []
+      },
+      "iaf:lamards_swamped_forest": {
+        "patches": []
+      },
+      "iaf:lamards_swamp": {
+        "patches": []
+      },
+      "iaf:thardu_lahn_swamps": {
+        "patches": []
+      }
+    }
+  },
+  "biome_terrain_profiles": {
+    "iaf:krovmar_mountains": {
+      "base_height": 128,
+      "height_multiplier": 1.6,
+      "ridge_sharpness": 0.55,
+      "transition": {
+        "radius_blocks": 192,
+        "falloff": 1.6,
+        "width_variation": 0.45,
+        "variation_scale_blocks": 256
+      }
+    },
+    "iaf:krovmar_peaks": {
+      "base_height": 288,
+      "height_multiplier": 1.4,
+      "ridge_strength": 1.4,
+      "ridge_sharpness": 0.75,
+      "transition": {
+        "radius_blocks": 160,
+        "falloff": 3.0,
+        "width_variation": 0.35,
+        "variation_scale_blocks": 192
+      }
+    },
+    "iaf:krovmar_slopes": {
+      "height_multiplier": 0.65,
+      "transition": {
+        "radius_blocks": 256,
+        "falloff": 1.25,
+        "width_variation": 0.5,
+        "variation_scale_blocks": 384
+      }
+    },
+    "iaf:lantar_swamp": {
+      "base_height": 65,
+      "height_multiplier": 0.08,
+      "ridge_strength": 0.0,
+      "ridge_sharpness": 0.0,
+      "transition": {
+        "radius_blocks": 64,
+        "falloff": 2.0,
+        "width_variation": 0.25,
+        "variation_scale_blocks": 384
+      }
+    },
+    "iaf:lantar_swamp_upland": {
+      "base_height": 69,
+      "height_multiplier": 0.08,
+      "ridge_strength": 0.0,
+      "ridge_sharpness": 0.0,
+      "transition": {
+        "radius_blocks": 64,
+        "falloff": 2.0,
+        "width_variation": 0.25,
+        "variation_scale_blocks": 384
+      }
+    },
+    "iaf:lantar_dead_swamp": {
+      "base_height": 65,
+      "height_multiplier": 0.08,
+      "ridge_strength": 0.0,
+      "ridge_sharpness": 0.0,
+      "transition": {
+        "radius_blocks": 64,
+        "falloff": 2.0,
+        "width_variation": 0.25,
+        "variation_scale_blocks": 384
+      }
+    },
+    "iaf:lantar_dead_swamp_upland": {
+      "base_height": 69,
+      "height_multiplier": 0.08,
+      "ridge_strength": 0.0,
+      "ridge_sharpness": 0.0,
+      "transition": {
+        "radius_blocks": 64,
+        "falloff": 2.0,
+        "width_variation": 0.25,
+        "variation_scale_blocks": 384
+      }
+    },
+    "iaf:lamards_swamped_forest": {
+      "base_height": 65,
+      "height_multiplier": 0.08,
+      "ridge_strength": 0.0,
+      "transition": {
+        "radius_blocks": 64,
+        "falloff": 2.0,
+        "width_variation": 0.25,
+        "variation_scale_blocks": 384
+      }
+    },
+    "iaf:lamards_swamped_forest_upland": {
+      "base_height": 69,
+      "height_multiplier": 0.08,
+      "ridge_strength": 0.0,
+      "transition": {
+        "radius_blocks": 64,
+        "falloff": 2.0,
+        "width_variation": 0.25,
+        "variation_scale_blocks": 384
+      }
+    },
+    "iaf:lamards_swamp": {
+      "base_height": 65,
+      "height_multiplier": 0.08,
+      "ridge_strength": 0.0,
+      "transition": {
+        "radius_blocks": 64,
+        "falloff": 2.0,
+        "width_variation": 0.25,
+        "variation_scale_blocks": 384
+      }
+    },
+    "iaf:lamards_swamp_upland": {
+      "base_height": 69,
+      "height_multiplier": 0.08,
+      "ridge_strength": 0.0,
+      "transition": {
+        "radius_blocks": 64,
+        "falloff": 2.0,
+        "width_variation": 0.25,
+        "variation_scale_blocks": 384
+      }
+    },
+    "iaf:thardu_lahn_swamps": {
+      "base_height": 65,
+      "height_multiplier": 0.08,
+      "ridge_strength": 0.0,
+      "transition": {
+        "radius_blocks": 64,
+        "falloff": 2.0,
+        "width_variation": 0.25,
+        "variation_scale_blocks": 384
+      }
+    },
+    "iaf:thardu_lahn_swamps_upland": {
+      "base_height": 69,
+      "height_multiplier": 0.08,
+      "ridge_strength": 0.0,
+      "transition": {
+        "radius_blocks": 64,
+        "falloff": 2.0,
+        "width_variation": 0.25,
+        "variation_scale_blocks": 384
+      }
+    }
+  },
+  "biome_packs": {
+    "#3B8F93": {
+      "name": "Hot Ocean",
+      "terrain": "water",
+      "variants": [{"biome": "iaf:hot_ocean", "weight": 1}]
+    },
+    "#1C3B5E": {
+      "name": "Icy Ocean",
+      "terrain": "water",
+      "variants": [{"biome": "iaf:icy_ocean", "weight": 1}]
+    },
+    "#2B7189": {
+      "name": "Warm Ocean",
+      "terrain": "water",
+      "variants": [{"biome": "iaf:warm_ocean", "weight": 1}]
+    },
+    "#235676": {
+      "name": "Cool Ocean",
+      "terrain": "water",
+      "variants": [{"biome": "iaf:cool_ocean", "weight": 1}]
+    },
+    "#8A5F47": {
+      "name": "Krovmar Mountains",
+      "terrain": "land",
+      "variant_selection_scale_blocks": 512,
+      "variants": [
+        {"biome": "iaf:krovmar_mountains", "weight": 85},
+        {"biome": "iaf:krovmar_peaks", "weight": 15}
+      ],
+      "climate": {"temperature": "warm_dry", "precipitation": "rain", "snow": false},
+      "rock": {"block": "iaf:red_slate", "scope": "entire_rock_mass"},
+      "vegetation": {"oak_trunks": "rare", "canopy": false, "ground_cover": "very_sparse"}
+    },
+    "#8D7D55": {
+      "name": "Krovmar Slopes",
+      "terrain": "land",
+      "variants": [{"biome": "iaf:krovmar_slopes", "weight": 1}],
+      "climate": {"temperature": "warm_dry", "precipitation": "rain", "snow": false},
+      "rock": {"block": "iaf:red_slate", "scope": "entire_rock_mass"},
+      "vegetation": {"oak_trunks": "rare", "canopy": false, "ground_cover": "sparse"}
+    },
+    "#0F3B36": {
+      "name": "Lantar Swamp",
+      "terrain": "land",
+      "variant_selection_scale_blocks": 256,
+      "terrain_base_height": 65,
+      "terrain_height_multiplier": 0.08,
+      "variants": [
+        {"biome": "iaf:lantar_swamp", "weight": 3},
+        {"biome": "iaf:lantar_swamp_upland", "weight": 1}
+      ]
+    },
+    "#1C2A22": {
+      "name": "Lantar Dead Swamp",
+      "terrain": "land",
+      "variant_selection_scale_blocks": 256,
+      "terrain_base_height": 65,
+      "terrain_height_multiplier": 0.08,
+      "variants": [
+        {"biome": "iaf:lantar_dead_swamp", "weight": 3},
+        {"biome": "iaf:lantar_dead_swamp_upland", "weight": 1}
+      ]
+    },
+    "#1E5E55": {
+      "name": "Lamards Swamps",
+      "terrain": "land",
+      "variant_selection_scale_blocks": 256,
+      "variants": [
+        {"biome": "iaf:lamards_swamped_forest", "weight": 30},
+        {"biome": "iaf:lamards_swamped_forest_upland", "weight": 10},
+        {"biome": "iaf:lamards_swamp", "weight": 30},
+        {"biome": "iaf:lamards_swamp_upland", "weight": 10},
+        {"biome": "iaf:lamards_plains", "weight": 20}
+      ],
+      "terrain_height_multiplier": 0.5,
+      "climate": {"temperature": "warm", "moisture": "humid", "snow": false},
+      "swamp_ground": {"block": "iaf:quagmire", "distribution": "frequent_patches"},
+      "vegetation": {"conifers": false, "trees": "basic", "fallen_rotten_logs_and_stumps": true, "reeds": "deferred"}
+    },
+    "#276E62": {
+      "name": "Thardu-lahn",
+      "terrain": "land",
+      "variant_selection_scale_blocks": 256,
+      "variants": [
+        {"biome": "iaf:thardu_lahn_forest", "weight": 30},
+        {"biome": "iaf:thardu_lahn_plains", "weight": 30},
+        {"biome": "iaf:thardu_lahn_hills", "weight": 20},
+        {"biome": "iaf:thardu_lahn_swamps", "weight": 15},
+        {"biome": "iaf:thardu_lahn_swamps_upland", "weight": 5}
+      ],
+      "climate": {"temperature": "warm", "moisture": "moderate_to_humid", "snow": false},
+      "vegetation": {"trees": ["minecraft:birch", "minecraft:oak"]},
+      "swamp_ground": {"block": "iaf:quagmire", "distribution": "frequent_patches"}
+    },
+    "#709066": {
+      "name": "Ternus",
+      "terrain": "land",
+      "variants": [
+        {"biome": "iaf:ternus_plains", "weight": 1},
+        {"biome": "iaf:ternus_steppe", "weight": 1},
+        {"biome": "iaf:ternus_forest", "weight": 1}
+      ],
+      "terrain_height_multiplier": 0.25,
+      "climate": {"temperature": "moderately_warm", "fertility": "high"},
+      "terrain_shape": "nearly_flat",
+      "steppe_vegetation": {"trees": false, "shrubs": false, "basic_plants": true},
+      "natural_farm_fields": false
+    },
+    "#849964": {
+      "name": "Rovenolth",
+      "terrain": "land",
+      "variants": [
+        {"biome": "iaf:rovenolth_forest", "weight": 50},
+        {"biome": "iaf:rovenolth_plains", "weight": 25},
+        {"biome": "iaf:rovenolth_slopes", "weight": 25}
+      ],
+      "shore": {"biome": "iaf:rovenolth_shores", "within_water_distance_blocks": 128},
+      "climate": {"temperature": "cool", "snow": "highest_slopes"},
+      "forest_trees": ["spruce", "pine"]
+    }
+  }
+}

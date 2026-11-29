@@ -4,7 +4,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 /**
- * Registers C2S and ConfigSyncS2C network packets for the interaction timing system.
+ * Registers C2S and ConfigSyncS2C network packets.
  * S2C packets (ConfirmStart, ConfirmCancel, ConfirmComplete, SwingArm) are registered
  * in InteractionTimingClientHandler (client source set) with client-side handlers.
  */

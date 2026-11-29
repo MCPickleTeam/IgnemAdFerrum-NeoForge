@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:spline",
+  "spline": {
+    "coordinate": {
+      "type": "iaf:fbm",
+      "kind": "fbm",
+      "octaves": 4.0,
+      "frequency": {
+        "type": "minecraft:mul",
+        "argument1": "iaf:map_parameter/noise_scale",
+        "argument2": 0.00048828125
+      },
+      "lacunarity": "iaf:map_parameter/noise_lacunarity",
+      "persistence": "iaf:map_parameter/noise_persistence",
+      "sharpness": 0.0
+    },
+    "points": [
+      {"location": -1.0, "derivative": 0.0, "value": 0.0},
+      {"location": -0.5, "derivative": 0.0, "value": 0.0},
+      {"location": 0.2, "derivative": 0.0, "value": 0.0},
+      {"location": 0.42, "derivative": 0.0, "value": 0.04},
+      {"location": 0.56, "derivative": 0.0, "value": 0.16},
+      {"location": 0.68, "derivative": 0.0, "value": 0.38},
+      {"location": 0.78, "derivative": 0.0, "value": 0.65},
+      {"location": 0.9, "derivative": 0.0, "value": 0.78},
+      {"location": 1.05, "derivative": 0.0, "value": 0.78}
+    ]
+  }
+}

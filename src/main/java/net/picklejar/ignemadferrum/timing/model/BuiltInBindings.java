@@ -5,7 +5,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
-import net.neoforged.neoforge.common.Tags;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.state.BlockState;
@@ -193,10 +192,10 @@ public class BuiltInBindings {
                     BlockState state = ctx.player().level().getBlockState(ctx.targetPos());
                     // Check if the bucket is empty (can collect) or filled (can pour)
                     // NeoForge tag BUCKETS_EMPTY covers the empty bucket item
-                    boolean isEmpty = ctx.stack().is(Tags.Items.BUCKETS_EMPTY);
+                    boolean isEmpty = InteractionPredicates.isEmptyBucket(ctx.stack());
                     if (isEmpty) {
                         // Empty bucket — only on fluid blocks (water, lava, powder snow)
-                        return state.getFluidState().getType() != net.minecraft.world.level.material.Fluids.EMPTY;
+                        return !state.getFluidState().isEmpty();
                     } else {
                         // Filled bucket — only if there's air above the target block face (for pouring)
                         if (ctx.hitResult() instanceof BlockHitResult hit) {

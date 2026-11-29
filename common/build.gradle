@@ -40,5 +40,6 @@ tasks.register('packGen', JavaExec) {
     description = 'Generates Ignem Ad Ferrum datapack/resources'
     mainClass.set('net.picklejar.ignemadferrum.common.datagen.RunPackGenerator')
     classpath = sourceSets.main.runtimeClasspath
-    args('--output', project(':').file('src/generated/resources').absolutePath, '--clean')
+    args('--output', project(':').file('src/generated/resources').absolutePath, '--clean',
+            '--textures', project(':').file('src/main/resources/assets/iaf/textures').absolutePath)
 }

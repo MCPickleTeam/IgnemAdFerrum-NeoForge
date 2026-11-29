@@ -43,11 +43,15 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 sourceSets {
     client {
         compileClasspath += sourceSets.main.output
+        compileClasspath += sourceSets.main.compileClasspath
         runtimeClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.runtimeClasspath
     }
     test {
         compileClasspath += sourceSets.main.output
+        compileClasspath += sourceSets.main.compileClasspath
         runtimeClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.runtimeClasspath
     }
 }
 
@@ -142,6 +146,9 @@ dependencies {
     // Unit testing with JUnit 5 + Mockito for mocking Minecraft classes
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testRuntimeOnly project(':common')
+    testRuntimeOnly 'dev.ua.theroer:magicutils-neoforge-bundle:1.27.4+java25'
+    testRuntimeOnly 'dev.ua.theroer:magicutils-commands-neoforge:1.27.4'
     testImplementation 'org.mockito:mockito-core:5.14.2'
 
     // Example optional mod dependency with JEI
@@ -311,6 +318,7 @@ tasks.withType(JavaCompile).configureEach {
 // Use JUnit 5 for unit tests
 tasks.named('test', Test) {
     useJUnitPlatform()
+    systemProperty 'net.bytebuddy.experimental', 'true'
 }
 
 // checkTimingForbiddenPatterns: fails if timing-related Java files contain

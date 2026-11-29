@@ -2,7 +2,9 @@ package net.picklejar.ignemadferrum.timing.model;
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.HangingEntityItem;
 import net.minecraft.world.item.Item;
@@ -19,11 +21,13 @@ import java.util.Map;
  * Consolidates checks that are used in both InteractionContextFactory (Kind determination)
  * and BuiltInBindings (timer binding resolution) to avoid duplication.
  *
- * All checks use instanceof or interfaces — no explicit IDs or tags.
+ * Detection uses generic interfaces and tags rather than concrete content IDs.
  * For items without a universal interface (armor_stand, bone_meal), the config-based
  * timedItems map is used instead of instanceof.
  */
 public final class InteractionPredicates {
+    private static final TagKey<Item> EMPTY_BUCKETS = TagKey.create(
+            Registries.ITEM, Identifier.fromNamespaceAndPath("c", "buckets/empty"));
 
     private InteractionPredicates() {}
 
@@ -68,6 +72,10 @@ public final class InteractionPredicates {
      */
     public static boolean isBucketItem(Item item) {
         return item instanceof net.minecraft.world.item.DispensibleContainerItem;
+    }
+
+    public static boolean isEmptyBucket(ItemStack stack) {
+        return stack.is(EMPTY_BUCKETS);
     }
 
     /**

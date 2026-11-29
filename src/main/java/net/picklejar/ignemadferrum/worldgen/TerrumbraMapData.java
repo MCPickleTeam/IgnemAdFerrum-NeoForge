@@ -1,0 +1,730 @@
+package net.picklejar.ignemadferrum.worldgen;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.picklejar.ignemadferrum.common.map.MapDescriptor;
+import net.picklejar.ignemadferrum.common.map.MapProjection;
+import net.picklejar.ignemadferrum.common.map.MapZoom;
+import net.picklejar.ignemadferrum.common.worldgen.ParamField;
+import net.picklejar.ignemadferrum.map.MapDescriptorLoader;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+public final class TerrumbraMapData {
+    private static final Identifier DESCRIPTOR_ID = Identifier.fromNamespaceAndPath("iaf", "maps/terral_map");
+    private static final int ZOOM_CACHE_LIMIT = 65_536;
+    private static final int TERRAIN_PROFILE_CACHE_LIMIT = 65_536;
+
+    private final MapDescriptor descriptor;
+    private final MapProjection projection;
+    private final int width;
+    private final int height;
+    private final byte[] pixelPalette;
+    private final int[] colors;
+    private final Map<Integer, String> colorNames;
+    private final Map<Integer, BiomePack> biomePacks;
+    private final Map<Identifier, TerrainProfile> biomeTerrainProfiles;
+    private final SurfaceMaterialProfile defaultSurfaceMaterials;
+    private final Map<Identifier, SurfaceMaterialProfile> biomeSurfaceMaterials;
+    private final TerrainDefaults terrainDefaults;
+    private final int maxTransitionRadiusBlocks;
+    private final Map<TerrainProfileKey, ParamField.Sample> terrainProfileCache =
+            Collections.synchronizedMap(new LinkedHashMap<>(1024, 0.75F, true) {
+                @Override
+                protected boolean removeEldestEntry(
+                        Map.Entry<TerrainProfileKey, ParamField.Sample> eldest) {
+                    return size() > TERRAIN_PROFILE_CACHE_LIMIT;
+                }
+            });
+    private final Map<Long, Integer> zoomCache = Collections.synchronizedMap(new LinkedHashMap<>(1024, 0.75F, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<Long, Integer> eldest) {
+            return size() > ZOOM_CACHE_LIMIT;
+        }
+    });
+
+    private TerrumbraMapData(MapDescriptor descriptor, int width, int height, byte[] pixelPalette,
+                             int[] colors, Map<Integer, String> colorNames,
+                             Map<Integer, BiomePack> biomePacks, Map<Identifier, TerrainProfile> biomeTerrainProfiles,
+                             TerrainDefaults terrainDefaults, SurfaceMaterialProfile defaultSurfaceMaterials,
+                             Map<Identifier, SurfaceMaterialProfile> biomeSurfaceMaterials) {
+        this.descriptor = descriptor;
+        this.projection = new MapProjection(descriptor.blocksPerPixel(), descriptor.originX(), descriptor.originZ(), width, height);
+        this.width = width;
+        this.height = height;
+        this.pixelPalette = pixelPalette;
+        this.colors = colors;
+        this.colorNames = Map.copyOf(colorNames);
+        this.biomePacks = Map.copyOf(biomePacks);
+        this.biomeTerrainProfiles = Map.copyOf(biomeTerrainProfiles);
+        this.defaultSurfaceMaterials = defaultSurfaceMaterials;
+        this.biomeSurfaceMaterials = Map.copyOf(biomeSurfaceMaterials);
+        this.terrainDefaults = terrainDefaults;
+        this.maxTransitionRadiusBlocks = Math.max(terrainDefaults.transition().maxRadiusBlocks(),
+                biomeTerrainProfiles.values().stream().mapToInt(profile -> profile.transition().maxRadiusBlocks())
+                        .max().orElse(0));
+    }
+
+    public static TerrumbraMapData load(ResourceManager manager) throws IOException {
+        MapDescriptor descriptor = MapDescriptorLoader.load(manager, DESCRIPTOR_ID);
+        JsonObject root = readJson(manager, DESCRIPTOR_ID);
+        JsonObject colorNamesJson = root.getAsJsonObject("color_names");
+        if (colorNamesJson == null || colorNamesJson.isEmpty()) {
+            throw new IOException("Terrumbra map descriptor has no color_names");
+        }
+
+        Map<Integer, String> colorNames = new LinkedHashMap<>();
+        Map<Integer, Integer> colorIndexes = new LinkedHashMap<>();
+        int[] colors = new int[colorNamesJson.size()];
+        int colorIndex = 0;
+        for (Map.Entry<String, JsonElement> entry : colorNamesJson.entrySet()) {
+            int rgb = parseColor(entry.getKey());
+            if (colorIndexes.put(rgb, colorIndex) != null) {
+                throw new IOException("Duplicate Terrumbra map color: " + entry.getKey());
+            }
+            colors[colorIndex++] = rgb;
+            colorNames.put(rgb, entry.getValue().getAsString());
+        }
+
+        TerrainDefaults defaults = readTerrainDefaults(root);
+        Map<Integer, BiomePack> biomePacks = readBiomePacks(root, colorNames, defaults);
+        Map<Identifier, TerrainProfile> biomeTerrainProfiles = readBiomeTerrainProfiles(root, defaults, biomePacks);
+        SurfaceMaterials surfaceMaterials = readSurfaceMaterials(root, biomePacks);
+        Identifier mapId = Identifier.tryParse(descriptor.map());
+        if (mapId == null) {
+            throw new IOException("Invalid Terrumbra map image identifier: " + descriptor.map());
+        }
+        var imageResource = manager.getResource(mapId)
+                .orElseThrow(() -> new IOException("Terrumbra map image not found: " + mapId));
+        BufferedImage image;
+        try (InputStream input = imageResource.open()) {
+            image = ImageIO.read(input);
+        }
+        if (image == null) {
+            throw new IOException("Unable to decode Terrumbra map image: " + mapId);
+        }
+        if (image.getWidth() <= 0 || image.getHeight() <= 0) {
+            throw new IOException("Terrumbra map image has invalid dimensions: " + mapId);
+        }
+
+        int width = image.getWidth();
+        int height = image.getHeight();
+        byte[] palette = new byte[Math.multiplyExact(width, height)];
+        for (int z = 0; z < height; z++) {
+            for (int x = 0; x < width; x++) {
+                int rgb = image.getRGB(x, z) & 0xFFFFFF;
+                Integer index = colorIndexes.get(rgb);
+                if (index == null) {
+                    throw new IOException("Unmapped Terrumbra map color " + formatColor(rgb)
+                            + " at pixel (" + x + ", " + z + ")");
+                }
+                palette[z * width + x] = index.byteValue();
+            }
+        }
+
+        return new TerrumbraMapData(descriptor, width, height, palette, colors, colorNames, biomePacks,
+                biomeTerrainProfiles, defaults, surfaceMaterials.defaults(), surfaceMaterials.biomeOverrides());
+    }
+
+    public int sampleBiomeColor(int quartX, int quartZ, long seed) {
+        long key = ((long) quartX << 32) ^ (quartZ & 0xFFFFFFFFL);
+        Integer cached = zoomCache.get(key);
+        if (cached != null) {
+            return cached;
+        }
+
+        int localQuartX = Math.floorDiv(quartX * 4 - descriptor.originX(), 4);
+        int localQuartZ = Math.floorDiv(quartZ * 4 - descriptor.originZ(), 4);
+        int index = MapZoom.sample(this::paletteIndexAtClampedPixel, localQuartX, localQuartZ,
+                descriptor.blocksPerPixel(), seed);
+        int rgb = colors[index];
+        zoomCache.put(key, rgb);
+        return rgb;
+    }
+
+    public BiomeVariant chooseVariant(int rgb, int quartX, int quartZ, long seed) {
+        int blockX = quartX * 4;
+        int blockZ = quartZ * 4;
+        int pixelX = clamp(projection.blockToPixelX(blockX), width);
+        int pixelZ = clamp(projection.blockToPixelZ(blockZ), height);
+        return chooseVariantAt(rgb, pixelX, pixelZ, blockX, blockZ, seed);
+    }
+
+    private BiomeVariant chooseVariantAt(int rgb, int pixelX, int pixelZ, int blockX, int blockZ, long seed) {
+        BiomePack pack = requireBiomePack(rgb, pixelX, pixelZ);
+        int totalWeight = pack.variants().stream().mapToInt(BiomeVariant::weight).sum();
+        int selection;
+        if (pack.variantSelectionScaleBlocks() > 0) {
+            double field = SpatialBiomeVariantSelector.sample(seed, blockX, blockZ,
+                    pack.variantSelectionScaleBlocks());
+            selection = Math.min(totalWeight - 1, (int) (field * totalWeight));
+        } else {
+            long hash = mix64(seed ^ ((long) pixelX * 0x9E3779B97F4A7C15L)
+                    ^ Long.rotateLeft((long) pixelZ * 0xC2B2AE3D27D4EB4FL, 29));
+            selection = (int) Long.remainderUnsigned(hash, totalWeight);
+        }
+        for (BiomeVariant variant : pack.variants()) {
+            selection -= variant.weight();
+            if (selection < 0) {
+                return variant;
+            }
+        }
+        throw new IllegalStateException("Unable to select a Terrumbra biome variant for " + formatColor(rgb));
+    }
+
+    public double terrainParameterAt(int blockX, int blockZ, long seed, TerrainParameter parameter) {
+        return terrainProfileAt(blockX, blockZ, seed).value(parameter.ordinal());
+    }
+
+    public SurfaceMaterialProfile surfaceMaterialsFor(Identifier biome) {
+        SurfaceMaterialProfile override = biomeSurfaceMaterials.get(biome);
+        if (override == null) {
+            return defaultSurfaceMaterials;
+        }
+        return mergeSurfaceMaterialProfiles(defaultSurfaceMaterials, override);
+    }
+
+    private static SurfaceMaterialProfile mergeSurfaceMaterialProfiles(SurfaceMaterialProfile defaults,
+                                                                         SurfaceMaterialProfile override) {
+        return new SurfaceMaterialProfile(
+                override.patches() == null ? defaults.patches() : override.patches(),
+                override.heightBands() == null ? defaults.heightBands() : override.heightBands(),
+                override.heightBandNoise() == null ? defaults.heightBandNoise() : override.heightBandNoise(),
+                override.heightBandVariation() == null ? defaults.heightBandVariation() : override.heightBandVariation(),
+                override.snow() == null ? defaults.snow() : override.snow());
+    }
+
+    private ParamField.Sample terrainProfileAt(int blockX, int blockZ, long seed) {
+        TerrainProfileKey key = new TerrainProfileKey(blockX, blockZ, seed);
+        ParamField.Sample cached = terrainProfileCache.get(key);
+        if (cached != null) {
+            return cached;
+        }
+
+        ParamField.Sample profile = ParamField.sampleProfileInBlocks(blockX, blockZ,
+                maxTransitionRadiusBlocks, seed, this::profileAtBlock);
+        terrainProfileCache.put(key, profile);
+        return profile;
+    }
+
+    public MapLocation locationAt(int blockX, int blockZ, long seed) {
+        int pixelX = projection.blockToPixelX(blockX);
+        int pixelZ = projection.blockToPixelZ(blockZ);
+        int color = sampleBiomeColor(Math.floorDiv(blockX, 4), Math.floorDiv(blockZ, 4), seed);
+        return new MapLocation(pixelX, pixelZ, color, colorNames.getOrDefault(color, "Unknown"),
+                biomePacks.containsKey(color), projection.isInMapBounds(pixelX, pixelZ));
+    }
+
+    public int width() {
+        return width;
+    }
+
+    public int height() {
+        return height;
+    }
+
+    public MapDescriptor descriptor() {
+        return descriptor;
+    }
+
+    private ParamField.Sample profileAtBlock(int blockX, int blockZ, long seed) {
+        int quartX = Math.floorDiv(blockX, 4);
+        int quartZ = Math.floorDiv(blockZ, 4);
+        int rgb = sampleBiomeColor(quartX, quartZ, seed);
+        int pixelX = clamp(projection.blockToPixelX(blockX), width);
+        int pixelZ = clamp(projection.blockToPixelZ(blockZ), height);
+        BiomePack pack = requireBiomePack(rgb, pixelX, pixelZ);
+        BiomeVariant variant = chooseVariant(rgb, quartX, quartZ, seed);
+        TerrainProfile overrides = biomeTerrainProfiles.get(variant.biome());
+        double heightMultiplier = overrides != null && overrides.heightMultiplier() != null
+                ? overrides.heightMultiplier() : pack.heightMultiplier();
+        int baseHeight = overrides != null && overrides.baseHeight() != null
+                ? overrides.baseHeight() : pack.baseHeight();
+        double ridgeStrengthMultiplier = overrides != null && overrides.ridgeStrength() != null
+                ? overrides.ridgeStrength() : terrainDefaults.ridgeStrength() * heightMultiplier;
+        double ridgeSharpness = overrides != null && overrides.ridgeSharpness() != null
+                ? overrides.ridgeSharpness() : 0.0;
+        double amplitude = pack.terrain() == Terrain.WATER
+                ? 0.0 : terrainDefaults.amplitude() * heightMultiplier;
+        double ridgeStrength = pack.terrain() == Terrain.WATER ? 0.0 : ridgeStrengthMultiplier * amplitude;
+        double noiseScale = overrides != null && overrides.noiseScale() != null
+                ? overrides.noiseScale() : terrainDefaults.noiseScale();
+        double noiseOctaves = overrides != null && overrides.noiseOctaves() != null
+                ? overrides.noiseOctaves() : terrainDefaults.noiseOctaves();
+        double noiseLacunarity = overrides != null && overrides.noiseLacunarity() != null
+                ? overrides.noiseLacunarity() : terrainDefaults.noiseLacunarity();
+        double noisePersistence = overrides != null && overrides.noisePersistence() != null
+                ? overrides.noisePersistence() : terrainDefaults.noisePersistence();
+        TransitionProfile transition = overrides == null || overrides.transition() == null
+                ? terrainDefaults.transition() : overrides.transition();
+        double transitionRadius = transition.radiusBlocks();
+        if (transition.widthVariation() > 0.0) {
+            long biomeSalt = Integer.toUnsignedLong(variant.biome().toString().hashCode()) * 0x9E3779B97F4A7C15L;
+            double variation = SpatialBiomeVariantSelector.sample(seed ^ biomeSalt, blockX, blockZ,
+                    transition.variationScaleBlocks());
+            transitionRadius *= 1.0 + transition.widthVariation() * (variation * 2.0 - 1.0);
+        }
+        return new ParamField.Sample(new double[]{baseHeight, amplitude, ridgeStrength, ridgeSharpness,
+                noiseScale, noiseOctaves, noiseLacunarity, noisePersistence},
+                transitionRadius, transition.falloff());
+    }
+
+    private BiomePack requireBiomePack(int rgb, int pixelX, int pixelZ) {
+        BiomePack pack = biomePacks.get(rgb);
+        if (pack == null) {
+            String name = colorNames.getOrDefault(rgb, "unnamed color");
+            throw new IllegalStateException("No biome pack configured for " + name + " " + formatColor(rgb)
+                    + " at map pixel (" + pixelX + ", " + pixelZ + ")");
+        }
+        return pack;
+    }
+
+    private int paletteIndexAtClampedPixel(int x, int z) {
+        int clampedX = clamp(x, width);
+        int clampedZ = clamp(z, height);
+        return Byte.toUnsignedInt(pixelPalette[clampedZ * width + clampedX]);
+    }
+
+    private static Map<Integer, BiomePack> readBiomePacks(JsonObject root, Map<Integer, String> colorNames,
+                                                         TerrainDefaults defaults) throws IOException {
+        JsonObject packsJson = root.getAsJsonObject("biome_packs");
+        if (packsJson == null) {
+            throw new IOException("Terrumbra map descriptor has no biome_packs");
+        }
+
+        Map<Integer, BiomePack> packs = new LinkedHashMap<>();
+        for (Map.Entry<String, JsonElement> entry : packsJson.entrySet()) {
+            int rgb = parseColor(entry.getKey());
+            if (!colorNames.containsKey(rgb)) {
+                throw new IOException("Biome pack references an unnamed map color: " + entry.getKey());
+            }
+            JsonObject pack = entry.getValue().getAsJsonObject();
+            String name = pack.get("name").getAsString();
+            if (!name.equals(colorNames.get(rgb))) {
+                throw new IOException("Biome pack name does not match color_names for " + entry.getKey());
+            }
+            Terrain terrain;
+            try {
+                terrain = Terrain.valueOf(pack.get("terrain").getAsString().toUpperCase(Locale.ROOT));
+            } catch (RuntimeException exception) {
+                throw new IOException("Biome pack " + entry.getKey() + " needs terrain set to land or water", exception);
+            }
+
+            JsonArray variantsJson = pack.getAsJsonArray("variants");
+            if (variantsJson == null || variantsJson.isEmpty()) {
+                throw new IOException("Biome pack " + entry.getKey() + " has no variants");
+            }
+            List<BiomeVariant> variants = new ArrayList<>();
+            for (JsonElement variantElement : variantsJson) {
+                JsonObject variant = variantElement.getAsJsonObject();
+                Identifier biome = Identifier.tryParse(variant.get("biome").getAsString());
+                int weight = variant.get("weight").getAsInt();
+                if (biome == null || weight <= 0) {
+                    throw new IOException("Invalid biome variant in pack " + entry.getKey());
+                }
+                variants.add(new BiomeVariant(biome, weight));
+            }
+            double heightMultiplier = pack.has("terrain_height_multiplier")
+                    ? pack.get("terrain_height_multiplier").getAsDouble() : 1.0;
+            if (!Double.isFinite(heightMultiplier) || heightMultiplier <= 0.0 || heightMultiplier > 8.0) {
+                throw new IOException("Invalid terrain_height_multiplier in pack " + entry.getKey());
+            }
+            int defaultBaseHeight = terrain == Terrain.WATER
+                    ? defaults.oceanFloorHeight() : defaults.landBaseHeight();
+            int baseHeight = pack.has("terrain_base_height")
+                    ? pack.get("terrain_base_height").getAsInt() : defaultBaseHeight;
+            if (baseHeight < -64 || baseHeight > 320) {
+                throw new IOException("Invalid terrain_base_height in pack " + entry.getKey());
+            }
+            int variantSelectionScaleBlocks = pack.has("variant_selection_scale_blocks")
+                    ? pack.get("variant_selection_scale_blocks").getAsInt() : 0;
+            if (variantSelectionScaleBlocks != 0
+                    && (variantSelectionScaleBlocks < 128 || variantSelectionScaleBlocks > 8192)) {
+                throw new IOException("Invalid variant_selection_scale_blocks in pack " + entry.getKey());
+            }
+            packs.put(rgb, new BiomePack(name, terrain, List.copyOf(variants), heightMultiplier, baseHeight,
+                    variantSelectionScaleBlocks));
+        }
+        return packs;
+    }
+
+    private static Map<Identifier, TerrainProfile> readBiomeTerrainProfiles(
+            JsonObject root, TerrainDefaults defaults, Map<Integer, BiomePack> biomePacks) throws IOException {
+        JsonObject profilesJson = root.getAsJsonObject("biome_terrain_profiles");
+        if (profilesJson == null) {
+            throw new IOException("Terrumbra map descriptor has no biome_terrain_profiles");
+        }
+
+        Map<Identifier, TerrainProfile> profiles = new LinkedHashMap<>();
+        for (Map.Entry<String, JsonElement> entry : profilesJson.entrySet()) {
+            Identifier biome = Identifier.tryParse(entry.getKey());
+            if (biome == null || !containsBiome(biomePacks, biome)) {
+                throw new IOException("Terrain profile references an unknown Terrumbra biome: " + entry.getKey());
+            }
+            JsonObject profile = entry.getValue().getAsJsonObject();
+            Integer baseHeight = profile.has("base_height") ? profile.get("base_height").getAsInt() : null;
+            Double heightMultiplier = profile.has("height_multiplier")
+                    ? profile.get("height_multiplier").getAsDouble() : null;
+            Double ridgeStrength = profile.has("ridge_strength") ? profile.get("ridge_strength").getAsDouble() : null;
+            Double ridgeSharpness = profile.has("ridge_sharpness")
+                    ? profile.get("ridge_sharpness").getAsDouble() : null;
+            Double noiseScale = profile.has("noise_scale") ? profile.get("noise_scale").getAsDouble() : null;
+            Double noiseOctaves = profile.has("noise_octaves") ? profile.get("noise_octaves").getAsDouble() : null;
+            Double noiseLacunarity = profile.has("noise_lacunarity")
+                    ? profile.get("noise_lacunarity").getAsDouble() : null;
+            Double noisePersistence = profile.has("noise_persistence")
+                    ? profile.get("noise_persistence").getAsDouble() : null;
+            if ((baseHeight != null && (baseHeight < -64 || baseHeight > 320))
+                    || (heightMultiplier != null && (!Double.isFinite(heightMultiplier)
+                    || heightMultiplier <= 0.0 || heightMultiplier > 8.0))
+                    || (ridgeStrength != null && (!Double.isFinite(ridgeStrength)
+                    || ridgeStrength < 0.0 || ridgeStrength > 8.0))
+                    || (ridgeSharpness != null && (!Double.isFinite(ridgeSharpness)
+                    || ridgeSharpness < 0.0 || ridgeSharpness > 1.0))
+                    || (noiseScale != null && (!Double.isFinite(noiseScale) || noiseScale <= 0.0 || noiseScale > 8.0))
+                    || (noiseOctaves != null && (!Double.isFinite(noiseOctaves)
+                    || noiseOctaves < 1.0 || noiseOctaves > 8.0))
+                    || (noiseLacunarity != null && (!Double.isFinite(noiseLacunarity)
+                    || noiseLacunarity < 1.0 || noiseLacunarity > 4.0))
+                    || (noisePersistence != null && (!Double.isFinite(noisePersistence)
+                    || noisePersistence < 0.0 || noisePersistence > 1.0))) {
+                throw new IOException("Invalid terrain profile for biome " + biome);
+            }
+            TransitionProfile transition = readTransitionProfile(profile.getAsJsonObject("transition"),
+                    defaults.transition(), biome.toString());
+            profiles.put(biome, new TerrainProfile(baseHeight, heightMultiplier, ridgeStrength,
+                    ridgeSharpness, noiseScale, noiseOctaves, noiseLacunarity, noisePersistence, transition));
+        }
+        return profiles;
+    }
+
+    private static boolean containsBiome(Map<Integer, BiomePack> biomePacks, Identifier biome) {
+        return biomePacks.values().stream().flatMap(pack -> pack.variants().stream())
+                .anyMatch(variant -> variant.biome().equals(biome));
+    }
+
+    private static TransitionProfile readTransitionProfile(JsonObject json, TransitionProfile defaults,
+                                                           String name) throws IOException {
+        if (json == null) {
+            return defaults;
+        }
+        TransitionProfile profile = new TransitionProfile(
+                json.has("radius_blocks") ? json.get("radius_blocks").getAsDouble() : defaults.radiusBlocks(),
+                json.has("falloff") ? json.get("falloff").getAsDouble() : defaults.falloff(),
+                json.has("width_variation") ? json.get("width_variation").getAsDouble()
+                        : defaults.widthVariation(),
+                json.has("variation_scale_blocks") ? json.get("variation_scale_blocks").getAsInt()
+                        : defaults.variationScaleBlocks());
+        if (!Double.isFinite(profile.radiusBlocks()) || profile.radiusBlocks() < 0.0
+                || profile.radiusBlocks() > 2048.0 || !Double.isFinite(profile.falloff())
+                || profile.falloff() <= 0.0 || profile.falloff() > 8.0
+                || !Double.isFinite(profile.widthVariation()) || profile.widthVariation() < 0.0
+                || profile.widthVariation() > 0.9
+                || profile.variationScaleBlocks() < 16 || profile.variationScaleBlocks() > 16_384) {
+            throw new IOException("Invalid terrain transition profile for " + name);
+        }
+        return profile;
+    }
+
+    private static TerrainDefaults readTerrainDefaults(JsonObject root) throws IOException {
+        JsonObject defaults = root.getAsJsonObject("terrain_defaults");
+        if (defaults == null) {
+            throw new IOException("Terrumbra map descriptor has no terrain_defaults");
+        }
+        TerrainDefaults result = new TerrainDefaults(
+                defaults.get("land_base_height").getAsInt(),
+                defaults.get("ocean_floor_height").getAsInt(),
+                defaults.get("amplitude").getAsDouble(),
+                defaults.get("ridge_strength").getAsDouble(),
+                defaults.has("noise_scale") ? defaults.get("noise_scale").getAsDouble() : 1.0,
+                defaults.has("noise_octaves") ? defaults.get("noise_octaves").getAsDouble() : 4.0,
+                defaults.has("noise_lacunarity") ? defaults.get("noise_lacunarity").getAsDouble() : 2.0,
+                defaults.has("noise_persistence") ? defaults.get("noise_persistence").getAsDouble() : 0.5,
+                readTransitionProfile(defaults.getAsJsonObject("transition"),
+                        new TransitionProfile(128.0, 2.0, 0.35, 384), "terrain_defaults"));
+        if (!Double.isFinite(result.amplitude()) || result.amplitude() < 0.0 || result.amplitude() > 512.0
+                || !Double.isFinite(result.ridgeStrength()) || result.ridgeStrength() < 0.0
+                || result.ridgeStrength() > 8.0
+                || !Double.isFinite(result.noiseScale()) || result.noiseScale() <= 0.0
+                || result.noiseScale() > 8.0 || !Double.isFinite(result.noiseOctaves())
+                || result.noiseOctaves() < 1.0 || result.noiseOctaves() > 8.0
+                || !Double.isFinite(result.noiseLacunarity()) || result.noiseLacunarity() < 1.0
+                || result.noiseLacunarity() > 4.0 || !Double.isFinite(result.noisePersistence())
+                || result.noisePersistence() < 0.0 || result.noisePersistence() > 1.0) {
+            throw new IOException("Invalid terrain_defaults values in Terrumbra map descriptor");
+        }
+        return result;
+    }
+
+    private static SurfaceMaterials readSurfaceMaterials(JsonObject root, Map<Integer, BiomePack> biomePacks)
+            throws IOException {
+        JsonObject surfaceMaterials = root.getAsJsonObject("surface_materials");
+        if (surfaceMaterials == null) {
+            throw new IOException("Terrumbra map descriptor has no surface_materials");
+        }
+        SurfaceMaterialProfile defaults = readSurfaceMaterialProfile(
+                surfaceMaterials.getAsJsonObject("defaults"), "surface_materials.defaults");
+        if (defaults.patches() == null || defaults.heightBands() == null || defaults.heightBandNoise() == null
+                || defaults.heightBandVariation() == null || defaults.snow() == null) {
+            throw new IOException("Terrumbra default surface material profile is incomplete");
+        }
+
+        JsonObject overridesJson = surfaceMaterials.getAsJsonObject("biomes");
+        if (overridesJson == null) {
+            throw new IOException("Terrumbra surface_materials has no biome overrides");
+        }
+        Map<Identifier, SurfaceMaterialProfile> overrides = new LinkedHashMap<>();
+        for (Map.Entry<String, JsonElement> entry : overridesJson.entrySet()) {
+            Identifier biome = Identifier.tryParse(entry.getKey());
+            if (biome == null || !containsBiome(biomePacks, biome)) {
+                throw new IOException("Surface material profile references an unknown Terrumbra biome: "
+                        + entry.getKey());
+            }
+            SurfaceMaterialProfile override = readSurfaceMaterialProfile(entry.getValue().getAsJsonObject(),
+                    "surface_materials.biomes." + biome);
+            SurfaceMaterialProfile resolved = mergeSurfaceMaterialProfiles(defaults, override);
+            if (!resolved.heightBands().isEmpty()
+                    && (resolved.heightBandNoise() == null || resolved.heightBandVariation() == null)) {
+                throw new IOException("Height bands require a noise and variation in surface_materials.biomes." + biome);
+            }
+            overrides.put(biome, override);
+        }
+        return new SurfaceMaterials(defaults, Map.copyOf(overrides));
+    }
+
+    private static SurfaceMaterialProfile readSurfaceMaterialProfile(JsonObject json, String name) throws IOException {
+        if (json == null) {
+            throw new IOException("Missing " + name);
+        }
+
+        List<PatchMaterial> patches = null;
+        if (json.has("patches")) {
+            JsonArray patchesJson = json.getAsJsonArray("patches");
+            patches = new ArrayList<>();
+            for (int index = 0; index < patchesJson.size(); index++) {
+                JsonObject patch = patchesJson.get(index).getAsJsonObject();
+                Identifier block = parseIdentifier(patch.get("block"), name + ".patches[" + index + "].block");
+                Identifier noise = parseIdentifier(patch.get("noise"), name + ".patches[" + index + "].noise");
+                double minThreshold = patch.get("min_threshold").getAsDouble();
+                double maxThreshold = patch.get("max_threshold").getAsDouble();
+                if (!validNoiseRange(minThreshold, maxThreshold)) {
+                    throw new IOException("Invalid noise thresholds in " + name + ".patches[" + index + "]");
+                }
+
+                Integer minY = patch.has("min_y") ? patch.get("min_y").getAsInt() : null;
+                Integer maxY = patch.has("max_y") ? patch.get("max_y").getAsInt() : null;
+                Integer maxNeighborHeightDifference = patch.has("max_neighbor_height_difference")
+                        ? patch.get("max_neighbor_height_difference").getAsInt() : null;
+                if ((minY != null && (minY < -2048 || minY > 2048))
+                        || (maxY != null && (maxY < -2048 || maxY > 2048))
+                        || (minY != null && maxY != null && minY > maxY)
+                        || (maxNeighborHeightDifference != null
+                        && (maxNeighborHeightDifference < 0 || maxNeighborHeightDifference > 64))) {
+                    throw new IOException("Invalid terrain limits in " + name + ".patches[" + index + "]");
+                }
+
+                Identifier edgeNoise = null;
+                Double edgeMinThreshold = null;
+                Double edgeMaxThreshold = null;
+                Double edgeNoiseMinThreshold = null;
+                Double edgeNoiseMaxThreshold = null;
+                if (patch.has("edge_noise")) {
+                    edgeNoise = parseIdentifier(patch.get("edge_noise"),
+                            name + ".patches[" + index + "].edge_noise");
+                    edgeMinThreshold = patch.get("edge_min_threshold").getAsDouble();
+                    edgeMaxThreshold = patch.get("edge_max_threshold").getAsDouble();
+                    edgeNoiseMinThreshold = patch.get("edge_noise_min_threshold").getAsDouble();
+                    edgeNoiseMaxThreshold = patch.get("edge_noise_max_threshold").getAsDouble();
+                    if (!validNoiseRange(edgeMinThreshold, edgeMaxThreshold)
+                            || !validNoiseRange(edgeNoiseMinThreshold, edgeNoiseMaxThreshold)) {
+                        throw new IOException("Invalid edge noise thresholds in " + name + ".patches[" + index + "]");
+                    }
+                }
+                patches.add(new PatchMaterial(block, noise, minThreshold, maxThreshold, edgeNoise,
+                        edgeMinThreshold, edgeMaxThreshold, edgeNoiseMinThreshold, edgeNoiseMaxThreshold,
+                        minY, maxY, maxNeighborHeightDifference));
+            }
+            patches = List.copyOf(patches);
+        }
+
+        List<HeightBand> heightBands = null;
+        if (json.has("height_bands")) {
+            JsonArray bandsJson = json.getAsJsonArray("height_bands");
+            heightBands = new ArrayList<>();
+            for (int index = 0; index < bandsJson.size(); index++) {
+                JsonObject band = bandsJson.get(index).getAsJsonObject();
+                int minY = band.get("min_y").getAsInt();
+                int maxY = band.get("max_y").getAsInt();
+                if (minY > maxY || minY < -2048 || maxY > 2048) {
+                    throw new IOException("Invalid height range in " + name + ".height_bands[" + index + "]");
+                }
+                Identifier block = parseIdentifier(band.get("block"),
+                        name + ".height_bands[" + index + "].block");
+                heightBands.add(new HeightBand(minY, maxY, block));
+            }
+            heightBands = List.copyOf(heightBands);
+        }
+
+        Identifier heightBandNoise = json.has("height_band_noise")
+                ? parseIdentifier(json.get("height_band_noise"), name + ".height_band_noise") : null;
+        Double heightBandVariation = json.has("height_band_variation")
+                ? json.get("height_band_variation").getAsDouble() : null;
+        if (heightBandVariation != null
+                && (!Double.isFinite(heightBandVariation) || heightBandVariation < 0.0 || heightBandVariation > 64.0)) {
+            throw new IOException("Invalid height_band_variation in " + name);
+        }
+
+        SnowMaterial snow = null;
+        if (json.has("snow")) {
+            JsonObject snowJson = json.getAsJsonObject("snow");
+            boolean enabled = snowJson.get("enabled").getAsBoolean();
+            Identifier block = snowJson.has("block")
+                    ? parseIdentifier(snowJson.get("block"), name + ".snow.block") : null;
+            int height = snowJson.has("height") ? snowJson.get("height").getAsInt() : 0;
+            int maxSlopeDifference = snowJson.has("max_slope_difference")
+                    ? snowJson.get("max_slope_difference").getAsInt() : 0;
+            Identifier boundaryNoise = snowJson.has("boundary_noise")
+                    ? parseIdentifier(snowJson.get("boundary_noise"), name + ".snow.boundary_noise") : null;
+            double boundaryVariation = snowJson.has("boundary_variation")
+                    ? snowJson.get("boundary_variation").getAsDouble() : 0.0;
+            if (enabled && (!snowJson.has("height") || height < -2048 || height > 2048
+                    || block == null || maxSlopeDifference < 1 || maxSlopeDifference > 64
+                    || boundaryNoise == null || !Double.isFinite(boundaryVariation)
+                    || boundaryVariation < 0.0 || boundaryVariation > 64.0)) {
+                throw new IOException("Invalid enabled snow profile in " + name);
+            }
+            snow = new SnowMaterial(enabled, block, height, maxSlopeDifference, boundaryNoise, boundaryVariation);
+        }
+
+        return new SurfaceMaterialProfile(patches, heightBands, heightBandNoise, heightBandVariation, snow);
+    }
+
+    private static Identifier parseIdentifier(JsonElement element, String name) throws IOException {
+        Identifier identifier = element == null ? null : Identifier.tryParse(element.getAsString());
+        if (identifier == null) {
+            throw new IOException("Invalid identifier in " + name);
+        }
+        return identifier;
+    }
+
+    private static boolean validNoiseRange(double min, double max) {
+        return Double.isFinite(min) && Double.isFinite(max) && min >= -1.0 && max <= 1.0 && min <= max;
+    }
+
+    private static JsonObject readJson(ResourceManager manager, Identifier id) throws IOException {
+        var resource = manager.getResource(id);
+        if (resource.isEmpty()) {
+            Identifier jsonId = Identifier.tryParse(id.getNamespace() + ":" + id.getPath() + ".json");
+            resource = jsonId == null ? java.util.Optional.empty() : manager.getResource(jsonId);
+        }
+        if (resource.isEmpty()) {
+            throw new IOException("Terrumbra data resource not found: " + id);
+        }
+        try (InputStreamReader reader = new InputStreamReader(resource.get().open(), StandardCharsets.UTF_8)) {
+            return JsonParser.parseReader(reader).getAsJsonObject();
+        }
+    }
+
+    private static int parseColor(String hex) throws IOException {
+        if (hex == null || !hex.matches("#[0-9A-Fa-f]{6}")) {
+            throw new IOException("Invalid RGB color key: " + hex);
+        }
+        return Integer.parseInt(hex.substring(1), 16);
+    }
+
+    private static int clamp(int value, int size) {
+        return Math.max(0, Math.min(size - 1, value));
+    }
+
+    private static String formatColor(int rgb) {
+        return String.format(Locale.ROOT, "#%06X", rgb & 0xFFFFFF);
+    }
+
+    private static long mix64(long value) {
+        value = (value ^ value >>> 30) * 0xBF58476D1CE4E5B9L;
+        value = (value ^ value >>> 27) * 0x94D049BB133111EBL;
+        return value ^ value >>> 31;
+    }
+
+    public enum Terrain {
+        LAND,
+        WATER
+    }
+
+    public enum TerrainParameter {
+        BASE_HEIGHT,
+        AMPLITUDE,
+        RIDGE_STRENGTH,
+        RIDGE_SHARPNESS,
+        NOISE_SCALE,
+        NOISE_OCTAVES,
+        NOISE_LACUNARITY,
+        NOISE_PERSISTENCE
+    }
+
+    public record BiomePack(String name, Terrain terrain, List<BiomeVariant> variants,
+                            double heightMultiplier, int baseHeight, int variantSelectionScaleBlocks) {
+    }
+
+    public record BiomeVariant(Identifier biome, int weight) {
+    }
+
+    public record TerrainProfile(Integer baseHeight, Double heightMultiplier, Double ridgeStrength,
+                                 Double ridgeSharpness, Double noiseScale, Double noiseOctaves,
+                                 Double noiseLacunarity, Double noisePersistence, TransitionProfile transition) {
+    }
+
+    public record SurfaceMaterialProfile(List<PatchMaterial> patches, List<HeightBand> heightBands, Identifier heightBandNoise,
+                                         Double heightBandVariation, SnowMaterial snow) {
+    }
+
+    public record PatchMaterial(Identifier block, Identifier noise, double minThreshold, double maxThreshold,
+                                Identifier edgeNoise, Double edgeMinThreshold, Double edgeMaxThreshold,
+                                Double edgeNoiseMinThreshold, Double edgeNoiseMaxThreshold,
+                                Integer minY, Integer maxY, Integer maxNeighborHeightDifference) {
+    }
+
+    public record HeightBand(int minY, int maxY, Identifier block) {
+    }
+
+    public record SnowMaterial(boolean enabled, Identifier block, int height, int maxSlopeDifference,
+                               Identifier boundaryNoise, double boundaryVariation) {
+    }
+
+    public record TransitionProfile(double radiusBlocks, double falloff, double widthVariation,
+                                    int variationScaleBlocks) {
+        private int maxRadiusBlocks() {
+            return (int) Math.ceil(radiusBlocks * (1.0 + widthVariation));
+        }
+    }
+
+    public record MapLocation(int pixelX, int pixelZ, int color, String name, boolean hasBiomePack, boolean inBounds) {
+    }
+
+    private record TerrainDefaults(int landBaseHeight, int oceanFloorHeight, double amplitude, double ridgeStrength,
+                                   double noiseScale, double noiseOctaves, double noiseLacunarity,
+                                   double noisePersistence, TransitionProfile transition) {
+    }
+
+    private record SurfaceMaterials(SurfaceMaterialProfile defaults,
+                                    Map<Identifier, SurfaceMaterialProfile> biomeOverrides) {
+    }
+
+    private record TerrainProfileKey(int blockX, int blockZ, long seed) {
+    }
+}

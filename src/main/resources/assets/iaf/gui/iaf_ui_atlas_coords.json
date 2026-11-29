@@ -1,0 +1,134 @@
+{
+ "slot_normal": [
+  0,
+  0,
+  18,
+  18
+ ],
+ "slot_hover": [
+  18,
+  0,
+  18,
+  18
+ ],
+ "slot_selected": [
+  36,
+  0,
+  18,
+  18
+ ],
+ "slot_locked": [
+  54,
+  0,
+  18,
+  18
+ ],
+ "slot_layer1": [
+  72,
+  0,
+  18,
+  18
+ ],
+ "slot_layer2": [
+  90,
+  0,
+  18,
+  18
+ ],
+ "ghost_hat": [
+  0,
+  20,
+  16,
+  16
+ ],
+ "ghost_coif": [
+  16,
+  20,
+  16,
+  16
+ ],
+ "ghost_gloves": [
+  32,
+  20,
+  16,
+  16
+ ],
+ "ghost_mail": [
+  48,
+  20,
+  16,
+  16
+ ],
+ "ghost_trousers": [
+  64,
+  20,
+  16,
+  16
+ ],
+ "ghost_boots": [
+  80,
+  20,
+  16,
+  16
+ ],
+ "ghost_charm": [
+  96,
+  20,
+  16,
+  16
+ ],
+ "ghost_bag": [
+  112,
+  20,
+  16,
+  16
+ ],
+ "quality_1_poor": [
+  0,
+  40,
+  16,
+  16
+ ],
+ "quality_2_low_grade": [
+  16,
+  40,
+  16,
+  16
+ ],
+ "quality_3_standard": [
+  32,
+  40,
+  16,
+  16
+ ],
+ "quality_4_fine": [
+  48,
+  40,
+  16,
+  16
+ ],
+ "quality_5_high_grade": [
+  64,
+  40,
+  16,
+  16
+ ],
+ "quality_6_masterwork": [
+  80,
+  40,
+  16,
+  16
+ ],
+ "quality_7_legendary": [
+  96,
+  40,
+  16,
+  16
+ ],
+ "quality_8_masterpiece": [
+  112,
+  40,
+  16,
+  16
+ ]
+}

@@ -3,24 +3,25 @@
     "minecraft:overworld": {
       "type": "minecraft:overworld",
       "generator": {
-        "type": "minecraft:noise",
-        "biome_source": {
-          "type": "minecraft:multi_noise",
-          "preset": "minecraft:overworld"
-        },
-        "settings": "minecraft:overworld"
+        "type": "minecraft:flat",
+        "settings": {
+          "layers": [],
+          "biome": "minecraft:the_void",
+          "features": false,
+          "lakes": false,
+          "structure_overrides": []
+        }
       }
     },
     "iaf:terrubra": {
       "type": "iaf:terrubra",
       "generator": {
-        "type": "minecraft:noise",
+        "type": "iaf:terrumbra_surface",
+        "settings": "iaf:terrumbra",
         "biome_source": {
-          "type": "iaf:map_driven",
-          "config": "iaf:map_config/terral_palette.json",
-          "fallback_biome": "minecraft:ocean"
-        },
-        "settings": "minecraft:overworld"
+          "type": "iaf:map_biome_source",
+          "biomes": "#iaf:terrumbra_biomes"
+        }
       }
     }
   }

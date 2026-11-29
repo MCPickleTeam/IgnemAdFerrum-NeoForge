@@ -1,0 +1,118 @@
+{
+  "type": "minecraft:mul",
+  "argument1": 1.3,
+  "argument2": {
+    "type": "minecraft:mul",
+    "argument1": {
+      "type": "minecraft:spline",
+      "spline": {
+        "coordinate": {
+          "type": "minecraft:add",
+          "argument1": 1.0,
+          "argument2": {
+            "type": "minecraft:mul",
+            "argument1": -1.0,
+            "argument2": {
+              "type": "minecraft:min",
+              "argument1": 1.0,
+              "argument2": {
+                "type": "minecraft:abs",
+                "argument": {
+                  "type": "minecraft:add",
+                  "argument1": {
+                    "type": "iaf:fbm",
+                    "kind": "fbm",
+                    "octaves": 3.0,
+                    "frequency": {
+                      "type": "minecraft:mul",
+                      "argument1": "iaf:map_parameter/noise_scale",
+                      "argument2": 0.00390625
+                    },
+                    "lacunarity": "iaf:map_parameter/noise_lacunarity",
+                    "persistence": "iaf:map_parameter/noise_persistence",
+                    "sharpness": 0.0
+                  },
+                  "argument2": {
+                    "type": "minecraft:mul",
+                    "argument1": 0.18,
+                    "argument2": {
+                      "type": "iaf:fbm",
+                      "kind": "fbm",
+                      "octaves": 2.0,
+                      "frequency": {
+                        "type": "minecraft:mul",
+                        "argument1": "iaf:map_parameter/noise_scale",
+                        "argument2": 0.015625
+                      },
+                      "lacunarity": "iaf:map_parameter/noise_lacunarity",
+                      "persistence": "iaf:map_parameter/noise_persistence",
+                      "sharpness": 0.0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "points": [
+          {"location": 0.0, "derivative": 0.0, "value": 0.0},
+          {"location": 0.3, "derivative": 0.0, "value": 0.0},
+          {"location": 0.42, "derivative": 0.0, "value": 0.01},
+          {"location": 0.5, "derivative": 0.0, "value": 0.1},
+          {"location": 0.58, "derivative": 0.0, "value": 0.34},
+          {"location": 0.66, "derivative": 0.0, "value": 0.62},
+          {"location": 0.74, "derivative": 0.0, "value": 0.82},
+          {"location": 0.82, "derivative": 0.0, "value": 0.94},
+          {"location": 0.9, "derivative": 0.0, "value": 0.99},
+          {"location": 0.96, "derivative": 0.0, "value": 1.0},
+          {"location": 1.0, "derivative": 0.0, "value": 1.0}
+        ]
+      }
+    },
+    "argument2": {
+      "type": "minecraft:mul",
+      "argument1": {
+        "type": "minecraft:add",
+        "argument1": 1.0,
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": 0.2,
+          "argument2": {
+            "type": "iaf:fbm",
+            "kind": "fbm",
+            "octaves": 3.0,
+            "frequency": {
+              "type": "minecraft:mul",
+              "argument1": "iaf:map_parameter/noise_scale",
+              "argument2": 0.00048828125
+            },
+            "lacunarity": "iaf:map_parameter/noise_lacunarity",
+            "persistence": "iaf:map_parameter/noise_persistence",
+            "sharpness": 0.0
+          }
+        }
+      },
+      "argument2": {
+        "type": "minecraft:add",
+        "argument1": 1.0,
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": 0.25,
+          "argument2": {
+            "type": "iaf:fbm",
+            "kind": "fbm",
+            "octaves": 2.0,
+            "frequency": {
+              "type": "minecraft:mul",
+              "argument1": "iaf:map_parameter/noise_scale",
+              "argument2": 0.0078125
+            },
+            "lacunarity": "iaf:map_parameter/noise_lacunarity",
+            "persistence": "iaf:map_parameter/noise_persistence",
+            "sharpness": 0.0
+          }
+        }
+      }
+    }
+  }
+}
