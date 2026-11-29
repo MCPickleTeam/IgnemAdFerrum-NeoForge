@@ -9,9 +9,12 @@ import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.input.InputWithModifiers;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
 public final class IafTitleScreen extends Screen {
@@ -20,6 +23,9 @@ public final class IafTitleScreen extends Screen {
     private static final Identifier BUTTON_DISABLED = texture("buttons/button_disabled.png");
     private static final Identifier TITLE_ORNAMENT = texture("buttons/title_ornament.png");
     private static final Identifier BRANDING = texture("branding/pickle_jar_badge.png");
+    private static final Identifier MENU_TITLE_FONT = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "menu_title");
+    private static final Identifier MENU_BUTTON_FONT = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "menu_button");
+    private static final String DISCORD_URL = "https://discord.gg/QtxgJPzduS";
     private static final int BUTTON_WIDTH = 200;
     private static final int BUTTON_HEIGHT = 20;
     private static final int ORNAMENT_WIDTH = 160;
@@ -67,14 +73,53 @@ public final class IafTitleScreen extends Screen {
         int ornamentX = (width - ORNAMENT_WIDTH) / 2;
         int firstButtonY = height / 2 - (3 * BUTTON_HEIGHT + 2 * BUTTON_GAP) / 2;
         int ornamentY = firstButtonY - ORNAMENT_HEIGHT - 8;
-        int titleY = ornamentY - Minecraft.getInstance().font.lineHeight - 4;
-        graphics.centeredText(Minecraft.getInstance().font, title.getString(), width / 2, titleY, 0xFFFFE6D0);
+        graphics.centeredText(Minecraft.getInstance().font, styledTitle(), width / 2,
+                titleY(ornamentY), 0xFFFFE6D0);
         graphics.blit(RenderPipelines.GUI_TEXTURED, TITLE_ORNAMENT,
                 ornamentX, ornamentY, 0, 0, ORNAMENT_WIDTH, ORNAMENT_HEIGHT,
                 ORNAMENT_WIDTH, ORNAMENT_HEIGHT);
+        boolean brandingHovered = isOverBranding(mouseX, mouseY);
+        int brandingScale = brandingHovered ? 2 : 0;
         graphics.blit(RenderPipelines.GUI_TEXTURED, BRANDING,
-                8, height - BRANDING_HEIGHT - 8, 0, 0, BRANDING_WIDTH, BRANDING_HEIGHT,
+                8 - brandingScale, height - BRANDING_HEIGHT - 8 - brandingScale,
+                0, 0, BRANDING_WIDTH + 2 * brandingScale, BRANDING_HEIGHT + 2 * brandingScale,
+                BRANDING_WIDTH, BRANDING_HEIGHT,
                 BRANDING_WIDTH, BRANDING_HEIGHT);
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (event.button() == 0 && (isOverTitle(event.x(), event.y()) || isOverBranding(event.x(), event.y()))) {
+            Util.getPlatform().openUri(DISCORD_URL);
+            return true;
+        }
+        return super.mouseClicked(event, doubleClick);
+    }
+
+    private Component styledTitle() {
+        return title.copy().withStyle(style -> style.withFont(new FontDescription.Resource(MENU_TITLE_FONT))
+                .withBold(true));
+    }
+
+    private int titleY(int ornamentY) {
+        return ornamentY - Minecraft.getInstance().font.lineHeight - 4;
+    }
+
+    private boolean isOverTitle(double mouseX, double mouseY) {
+        Minecraft minecraft = Minecraft.getInstance();
+        int titleWidth = minecraft.font.width(styledTitle());
+        int ornamentY = height / 2 - (3 * BUTTON_HEIGHT + 2 * BUTTON_GAP) / 2 - ORNAMENT_HEIGHT - 8;
+        int titleY = titleY(ornamentY);
+        int titleX = (width - titleWidth) / 2;
+        return mouseX >= titleX && mouseX < titleX + titleWidth
+                && mouseY >= titleY && mouseY < titleY + minecraft.font.lineHeight;
+    }
+
+    private boolean isOverBranding(double mouseX, double mouseY) {
+        int brandingX = 8;
+        int brandingY = height - BRANDING_HEIGHT - 8;
+        return mouseX >= brandingX && mouseX < brandingX + BRANDING_WIDTH
+                && mouseY >= brandingY && mouseY < brandingY + BRANDING_HEIGHT;
     }
 
     @Override
@@ -94,8 +139,9 @@ public final class IafTitleScreen extends Screen {
         @Override
         protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
                                        float partialTick) {
+            boolean highlighted = active && isHoveredOrFocused();
             if (texture != null) {
-                Identifier stateTexture = !active ? BUTTON_DISABLED : isHoveredOrFocused()
+                Identifier stateTexture = !active ? BUTTON_DISABLED : highlighted
                         ? BUTTON_HIGHLIGHTED : BUTTON;
                 graphics.blit(RenderPipelines.GUI_TEXTURED, stateTexture,
                         getX(), getY(), 0, 0, width, height, BUTTON_WIDTH, BUTTON_HEIGHT,
@@ -105,7 +151,8 @@ public final class IafTitleScreen extends Screen {
             int color = texture == null
                     ? (isHoveredOrFocused() ? 0xFFFFCF85 : 0xFFE0D4C1)
                     : 0xFFFFE6D0;
-            graphics.centeredText(Minecraft.getInstance().font, getMessage().getString(),
+            graphics.centeredText(Minecraft.getInstance().font,
+                    getMessage().copy().withStyle(style -> style.withFont(new FontDescription.Resource(MENU_BUTTON_FONT))),
                     getX() + width / 2, getY() + (height - Minecraft.getInstance().font.lineHeight) / 2, color);
         }
 
