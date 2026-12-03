@@ -1,0 +1,5 @@
+{
+  "type": "iaf:kurgan",
+  "config": { "fill": { "Name": "minecraft:dirt" }, "top": { "Name": "minecraft:grass_block", "Properties": { "snowy": "false" } },
+              "idol": { "Name": "iaf:limestone" }, "min_radius": 5, "max_radius": 10, "idol_chance": 0.35 }
+}

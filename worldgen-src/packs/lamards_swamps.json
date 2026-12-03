@@ -2,15 +2,35 @@
   "pack": "Lamards Swamps",
   "color": "#1E5E55",
   "terrain": "land",
-  "variant_selection_scale_blocks": 256,
-  "climate": { "temperature": 0.8, "downfall": 0.9 },
+  "variant_selection_scale_blocks": 768,
+  "climate": { "temperature": 0.7, "downfall": 0.9 },
   "biomes": {
-    "lamards_swamped_forest": { "weight": 32, "template": "swamp",
-      "flora": { "trees": { "oak": { "species": "minecraft:oak", "weight": 2 } }, "density": 4 } },
-    "lamards_swamped_forest_upland": { "weight": 8, "template": "swamp_upland",
-      "flora": { "trees": { "oak": { "species": "minecraft:oak", "weight": 2 } }, "density": 8 } },
-    "lamards_swamp": { "weight": 32, "template": "swamp" },
-    "lamards_swamp_upland": { "weight": 8, "template": "swamp_upland" },
-    "lamards_plains": { "weight": 20, "template": "plains", "relief": { "height_multiplier": 0.5 } }
+    "lamards_plavni": { "weight": 40, "template": "swamp",
+      "ground": { "marsh": { "noise": "iaf:terrumbra_marsh", "min_threshold": -0.3,
+                             "rim_block": "iaf:quagmire", "rim_min_threshold": -0.38 } },
+      "flora": { "trees": { "willow": { "species": "iaf:willow", "weight": 1 } }, "density": 0.4 },
+      "features": { "reed_beds_cattail": "iaf:reed_beds_cattail", "reed_beds_bulrush": "iaf:reed_beds_bulrush" } },
+
+    "lamards_channels": { "weight": 20, "template": "swamp",
+      "ground": { "marsh": { "noise": "iaf:terrumbra_marsh", "min_threshold": -0.6 } },
+      "flora": { "density": 0.1 },
+      "features": { "reed_beds_bulrush": "iaf:reed_beds_bulrush", "quagmire": null, "rotten_logs": null } },
+
+    "lamards_willow_islands": { "weight": 25, "template": "swamp",
+      "ground": { "marsh": { "noise": "iaf:terrumbra_marsh", "min_threshold": 0.05,
+                             "rim_block": "iaf:quagmire", "rim_min_threshold": -0.05 } },
+      "flora": { "trees": { "willow": { "species": "iaf:willow", "weight": 3 },
+                            "oak": { "species": "minecraft:oak", "weight": 1 } },
+                 "density": 4 } },
+
+    "lamards_meadows": { "weight": 15, "template": "lowland",
+      "ground": { "top": "minecraft:grass_block", "under": "minecraft:dirt", "under_depth": 3,
+                  "marsh": { "noise": "iaf:terrumbra_marsh", "min_threshold": 0.3 },
+                  "underwater_top": [ { "block": "minecraft:mud" } ] },
+      "flora": { "trees": { "willow": { "species": "iaf:willow", "weight": 1 } }, "density": 0.2 },
+      "features": { "grass": "minecraft:patch_grass_normal", "tall_grass": "minecraft:patch_tall_grass",
+                    "cattail": "iaf:cattail_patch", "bulrush": "iaf:bulrush_patch",
+                    "firefly_bush": "minecraft:patch_firefly_bush_near_water", "flowers": "minecraft:flower_swamp" },
+      "variants": { "chance": 0.0 } }
   }
 }

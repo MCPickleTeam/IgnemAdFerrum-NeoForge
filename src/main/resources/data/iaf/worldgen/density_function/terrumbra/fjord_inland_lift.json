@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:mul",
+  "argument1": {
+    "type": "minecraft:clamp",
+    "input": {
+      "type": "minecraft:add",
+      "argument1": { "type": "minecraft:mul", "argument1": "iaf:map_parameter/water_distance", "argument2": 0.00625 },
+      "argument2": -0.375
+    },
+    "min": 0.0,
+    "max": 1.0
+  },
+  "argument2": {
+    "type": "minecraft:add",
+    "argument1": 1.0,
+    "argument2": { "type": "minecraft:mul", "argument1": -1.0, "argument2": "iaf:terrumbra/fjord_shape" }
+  }
+}

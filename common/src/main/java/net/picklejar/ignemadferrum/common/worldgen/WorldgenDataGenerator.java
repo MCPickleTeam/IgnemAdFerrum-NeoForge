@@ -163,6 +163,9 @@ public final class WorldgenDataGenerator {
                     entries.add(new BiomeEntry(shore.get("biome").getAsString(), shore, true));
                 }
 
+                double climateWeight = 0;
+                double climateTemperature = 0;
+                double climateDownfall = 0;
                 for (BiomeEntry entry : entries) {
                     String biomeId = "iaf:" + entry.name();
                     String label = where + "/" + entry.name();
@@ -172,6 +175,14 @@ public final class WorldgenDataGenerator {
                     JsonObject templateBody = BodyMerge.merge(defaults, templates.getAsJsonObject(templateName));
                     JsonObject body = BodyMerge.merge(BodyMerge.merge(templateBody, packBody), bodyOf(entry.json()));
                     validateVariants(label, body);
+                    if (!entry.shore() && body.has("climate")) {
+                        // the pack's climate (for its map scroll): its biomes' climate weighted by their share
+                        JsonObject biomeClimate = body.getAsJsonObject("climate");
+                        double share = entry.json().has("weight") ? entry.json().get("weight").getAsDouble() : 1.0;
+                        climateWeight += share;
+                        climateTemperature += share * biomeClimate.get("temperature").getAsDouble();
+                        climateDownfall += share * biomeClimate.get("downfall").getAsDouble();
+                    }
                     if (entry.json().has("patch")) {
                         validatePatch(label, entry.json().getAsJsonObject("patch"));
                     }
@@ -214,6 +225,12 @@ public final class WorldgenDataGenerator {
                 indexPack.addProperty("name", name);
                 indexPack.addProperty("terrain", terrain);
                 indexPack.add("biomes", packBiomes);
+                if (climateWeight > 0) {
+                    JsonObject packClimate = new JsonObject();
+                    packClimate.addProperty("temperature", Math.round(climateTemperature / climateWeight * 100) / 100.0);
+                    packClimate.addProperty("downfall", Math.round(climateDownfall / climateWeight * 100) / 100.0);
+                    indexPack.add("climate", packClimate);
+                }
                 if (pack.has("shore")) {
                     // the shore biome replaces the pack's biomes within this distance of a water pack
                     JsonObject shore = pack.getAsJsonObject("shore");

@@ -13,9 +13,14 @@ public record MapParameterDensityFunction(Parameter parameter) implements Densit
                     PARAMETER_CODEC.fieldOf("parameter").forGetter(MapParameterDensityFunction::parameter)
             ).apply(instance, MapParameterDensityFunction::new)));
 
+    private static final double WATER_DISTANCE_CAP = 1024.0;
+
     @Override
     public double compute(FunctionContext context) {
         TerrumbraMapRuntime.RuntimeData runtime = TerrumbraMapRuntime.current();
+        if (parameter == Parameter.WATER_DISTANCE) {
+            return Math.min(WATER_DISTANCE_CAP, runtime.map().waterDistanceBlocksAt(context.blockX(), context.blockZ()));
+        }
         return runtime.map().terrainParameterAt(
                 context.blockX(), context.blockZ(), runtime.seed(), parameter.terrainParameter());
     }
@@ -25,7 +30,7 @@ public record MapParameterDensityFunction(Parameter parameter) implements Densit
         return switch (parameter) {
             case BASE_HEIGHT -> -64.0;
             case AMPLITUDE, RIDGE_STRENGTH, RIDGE_SHARPNESS, NOISE_SCALE, NOISE_OCTAVES,
-                    NOISE_LACUNARITY, NOISE_PERSISTENCE, CUESTA_HEIGHT, RAMPART_HEIGHT, CANYON_HEIGHT, FOLD_HEIGHT, FJORD_HEIGHT, ROCK_TOWN_HEIGHT -> 0.0;
+                    NOISE_LACUNARITY, NOISE_PERSISTENCE, CUESTA_HEIGHT, RAMPART_HEIGHT, CANYON_HEIGHT, FOLD_HEIGHT, FJORD_HEIGHT, ROCK_TOWN_HEIGHT, WATER_DISTANCE -> 0.0;
         };
     }
 
@@ -46,6 +51,7 @@ public record MapParameterDensityFunction(Parameter parameter) implements Densit
             case FOLD_HEIGHT -> 192.0;
             case FJORD_HEIGHT -> 192.0;
             case ROCK_TOWN_HEIGHT -> 96.0;
+            case WATER_DISTANCE -> WATER_DISTANCE_CAP;
         };
     }
 
@@ -68,7 +74,9 @@ public record MapParameterDensityFunction(Parameter parameter) implements Densit
         CANYON_HEIGHT("canyon_height", TerrumbraMapData.TerrainParameter.CANYON_HEIGHT),
         FOLD_HEIGHT("fold_height", TerrumbraMapData.TerrainParameter.FOLD_HEIGHT),
         FJORD_HEIGHT("fjord_height", TerrumbraMapData.TerrainParameter.FJORD_HEIGHT),
-        ROCK_TOWN_HEIGHT("rock_town_height", TerrumbraMapData.TerrainParameter.ROCK_TOWN_HEIGHT);
+        ROCK_TOWN_HEIGHT("rock_town_height", TerrumbraMapData.TerrainParameter.ROCK_TOWN_HEIGHT),
+        /** Distance to the nearest water pack in blocks (not a blended terrain parameter). */
+        WATER_DISTANCE("water_distance", null);
 
         private final String serializedName;
         private final TerrumbraMapData.TerrainParameter terrainParameter;

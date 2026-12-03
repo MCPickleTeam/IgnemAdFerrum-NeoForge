@@ -10,10 +10,14 @@ import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -30,6 +34,9 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
  * of radius 3, vines 2..6 long. Roots are mangrove roots (waterlogged in water), muddy roots where they reach mud.
  */
 public final class WillowTreeFeature extends Feature<WillowTreeConfiguration> {
+    /** Natural ground: dirt, grass, podzol, mud, moss. */
+    private static final TagKey<Block> GROUND =
+            TagKey.create(Registries.BLOCK, Identifier.withDefaultNamespace("substrate_overworld"));
     private static final int CROWN_RADIUS = 3;
 
     public WillowTreeFeature(Codec<WillowTreeConfiguration> codec) {
@@ -45,7 +52,7 @@ public final class WillowTreeFeature extends Feature<WillowTreeConfiguration> {
         int height = config.minHeight() + random.nextInt(Math.max(1, config.maxHeight() - config.minHeight() + 1));
 
         BlockState ground = level.getBlockState(origin.below());
-        if (!ground.is(BlockTags.DIRT) && !ground.is(Blocks.MUD)) {
+        if (!ground.is(GROUND)) {
             return false;
         }
         for (int dy = 0; dy <= height + 1; dy++) {

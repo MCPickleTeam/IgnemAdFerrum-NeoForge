@@ -381,6 +381,11 @@ public final class TerrumbraMapData {
                 transitionRadius, transition.falloff());
     }
 
+    /** Distance in blocks to the nearest water pack, as the terrain sees it (see {@link #waterDistanceBlocks}). */
+    public double waterDistanceBlocksAt(int blockX, int blockZ) {
+        return waterDistanceBlocks(blockX, blockZ);
+    }
+
     /** Distance in blocks to the nearest water-pack pixel, smoothly interpolated between pixel centres. */
     private double waterDistanceBlocks(int blockX, int blockZ) {
         double bpp = descriptor.blocksPerPixel();

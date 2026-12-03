@@ -38,7 +38,11 @@
                 "argument1": {
                   "type": "minecraft:mul",
                   "argument1": "iaf:map_parameter/fjord_height",
-                  "argument2": "iaf:terrumbra/fjord_shape"
+                  "argument2": {
+                    "type": "minecraft:add",
+                    "argument1": "iaf:terrumbra/fjord_shape",
+                    "argument2": { "type": "minecraft:mul", "argument1": 0.3333, "argument2": "iaf:terrumbra/fjord_inland_lift" }
+                  }
                 },
                 "argument2": {
                   "type": "minecraft:mul",

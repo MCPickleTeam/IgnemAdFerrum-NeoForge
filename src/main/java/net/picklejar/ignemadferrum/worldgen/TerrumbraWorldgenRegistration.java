@@ -32,6 +32,9 @@ public final class TerrumbraWorldgenRegistration {
         event.register(Registries.FEATURE,
                 Identifier.fromNamespaceAndPath("iaf", "willow_tree"),
                 () -> new WillowTreeFeature(WillowTreeConfiguration.CODEC));
+        event.register(Registries.FEATURE,
+                Identifier.fromNamespaceAndPath("iaf", "kurgan"),
+                () -> new KurganFeature(KurganConfiguration.CODEC));
         event.register(Registries.PLACEMENT_MODIFIER_TYPE,
                 Identifier.fromNamespaceAndPath("iaf", "tree_density"), () -> TreeDensityPlacementModifier.TYPE);
         event.register(Registries.PLACEMENT_MODIFIER_TYPE,

@@ -2,12 +2,40 @@
   "pack": "Ternus",
   "color": "#709066",
   "terrain": "land",
-  "climate": { "temperature": 0.6, "downfall": 0.8 },
-  "relief": { "height_multiplier": 0.25 },
+  "climate": { "temperature": 0.6, "downfall": 0.6 },
   "biomes": {
-    "ternus_plains": { "weight": 1, "template": "plains" },
-    "ternus_steppe": { "weight": 1, "template": "steppe" },
-    "ternus_forest": { "weight": 1, "template": "forest",
-      "flora": { "trees": { "fancy_oak": null, "pine": { "species": "iaf:pine", "weight": 1 } } } }
+    "ternus_forest_steppe": { "weight": 35, "template": "plains",
+      "relief": { "base_height": 72, "height_multiplier": 0.2, "rampart_height": 0 },
+      "flora": { "trees": { "oak": { "species": "minecraft:oak", "weight": 3 },
+                            "birch": { "species": "minecraft:birch", "weight": 1 } },
+                 "density": 0.25 },
+      "features": { "wildflowers": "minecraft:wildflowers_meadow", "sunflowers": "minecraft:patch_sunflower",
+                    "tall_grass": "minecraft:patch_tall_grass" },
+      "variants": { "chance": 0.45, "large": [["light_forest", 2]], "small": [["light_forest", 1], ["flowers", 1]] } },
+
+    "ternus_steppe": { "weight": 25, "template": "steppe",
+      "relief": { "base_height": 74, "height_multiplier": 0.2 },
+      "climate": { "downfall": 0.4 },
+      "flora": { "density": 0.03 },
+      "features": { "grass": "minecraft:patch_grass_plain", "dead_bush": null, "feather_grass": "iaf:steppe_feather_grass",
+                    "tall_grass": "minecraft:patch_tall_grass", "kurgans": "iaf:kurgan_rare" } },
+
+    "ternus_ravines": { "weight": 15, "template": "escarpment",
+      "relief": { "base_height": 74, "cuesta_height": 26 },
+      "ground": { "patches": [
+        { "block": "minecraft:coarse_dirt", "noise": "iaf:terrumbra_surface_grain", "min_threshold": -1.0, "max_threshold": 1.0,
+          "min_neighbor_height_difference": 3 } ] },
+      "flora": { "trees": { "oak": { "species": "minecraft:oak", "weight": 3 },
+                            "birch": { "species": "minecraft:birch", "weight": 1 } },
+                 "density": 0.5 },
+      "features": { "bush": "minecraft:patch_bush", "rocks": null },
+      "variants": { "chance": 0.5, "large": [["scarp_woods", 1]], "small": [["scarp_woods", 1]] } },
+
+    "ternus_oak_forest": { "weight": 25, "template": "forest",
+      "relief": { "base_height": 76, "height_multiplier": 0.3, "transition": { "radius_blocks": 96, "falloff": 1.4, "width_variation": 0.3, "variation_scale_blocks": 384 } },
+      "flora": { "trees": { "oak": { "weight": 4 }, "birch": { "weight": 1 }, "fancy_oak": { "weight": 1 },
+                            "maple": { "species": "iaf:maple", "weight": 1 } } },
+      "features": { "leaf_litter": "minecraft:patch_leaf_litter", "fallen_trees": "iaf:fallen_oak_sparse",
+                    "mushrooms": "minecraft:brown_mushroom_normal", "bush": "minecraft:patch_bush" } }
   }
 }

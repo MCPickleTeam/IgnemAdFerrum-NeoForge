@@ -2,8 +2,27 @@
   "pack": "Antoie Alt",
   "color": "#757B59",
   "terrain": "land",
-  "climate": { "temperature": 0.25 },
+  "climate": { "temperature": 0.55, "downfall": 0.45 },
   "biomes": {
-    "antoie_alt": { "weight": 1, "template": "temperate" }
+    "antoie_alt_steppe": { "weight": 50, "template": "steppe",
+      "relief": { "base_height": 74, "height_multiplier": 0.25 },
+      "climate": { "downfall": 0.4 },
+      "flora": { "density": 0.03 },
+      "features": { "grass": "minecraft:patch_grass_plain", "dead_bush": null, "feather_grass": "iaf:steppe_feather_grass",
+                    "tall_grass": "minecraft:patch_tall_grass", "kurgans": "iaf:kurgan_rare" } },
+
+    "antoie_alt_meadows": { "weight": 30, "template": "plains",
+      "relief": { "base_height": 70, "height_multiplier": 0.15, "rampart_height": 0 },
+      "flora": { "trees": { "oak": { "species": "minecraft:oak", "weight": 1 },
+                            "willow": { "species": "iaf:willow", "weight": 1 } },
+                 "density": 0.1 },
+      "features": { "wildflowers": "minecraft:wildflowers_meadow", "firefly_bush": "minecraft:patch_firefly_bush_near_water" },
+      "variants": { "chance": 0.0 } },
+
+    "antoie_alt_groves": { "weight": 20, "template": "temperate",
+      "relief": { "base_height": 76, "height_multiplier": 0.25 },
+      "flora": { "trees": { "maple": null, "birch": { "species": "minecraft:birch", "weight": 3 } }, "density": 1.5 },
+      "features": { "bush": "minecraft:patch_bush" },
+      "variants": { "chance": 0.3, "large": [["light_forest", 1]], "small": [["clearing", 1]] } }
   }
 }

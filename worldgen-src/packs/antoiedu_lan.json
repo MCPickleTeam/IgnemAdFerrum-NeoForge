@@ -2,8 +2,25 @@
   "pack": "Antoiedu Lan",
   "color": "#767863",
   "terrain": "land",
-  "climate": { "temperature": 0.25 },
+  "climate": { "temperature": 0.7, "downfall": 0.3 },
   "biomes": {
-    "antoiedu_lan": { "weight": 1, "template": "temperate" }
+    "antoiedu_lan_steppe": { "weight": 55, "template": "steppe",
+      "relief": { "base_height": 74, "height_multiplier": 0.25 },
+      "flora": { "density": 0.01 },
+      "features": { "feather_grass": "iaf:steppe_feather_grass", "tall_grass": "minecraft:patch_tall_grass",
+                    "kurgans": "iaf:kurgan_rare" } },
+
+    "antoiedu_lan_hills": { "weight": 25, "template": "steppe",
+      "relief": { "base_height": 80, "height_multiplier": 0.45 },
+      "flora": { "density": 0.02 },
+      "features": { "feather_grass": "iaf:steppe_feather_grass", "bush": "minecraft:patch_bush", "kurgans": "iaf:kurgan_rare" } },
+
+    "antoiedu_lan_dry_steppe": { "weight": 20, "template": "steppe",
+      "relief": { "base_height": 72, "height_multiplier": 0.15 },
+      "climate": { "downfall": 0.15 },
+      "ground": { "patches": [
+        { "block": "minecraft:coarse_dirt", "noise": "iaf:terrumbra_surface_variation", "min_threshold": 0.35, "max_threshold": 1.0 } ] },
+      "flora": { "density": 0.0 },
+      "features": { "grass": "minecraft:patch_grass_savanna" } }
   }
 }
