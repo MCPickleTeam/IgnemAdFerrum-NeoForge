@@ -2,12 +2,11 @@ package net.picklejar.ignemadferrum.common.catalog.items;
 
 import java.util.List;
 
-import dev.theroer.datacraft.common.catalog.items.ItemCatalogEntry;
+import dev.theroer.datacraft.common.catalog.items.ItemDefinition;
 import dev.theroer.datacraft.common.spec.BlockEntry.Builder;
 import dev.theroer.datacraft.common.spec.CreativeTabEntry;
 import dev.theroer.datacraft.common.spec.CraftingRecipeSpec.ItemStackSpec;
 import dev.theroer.datacraft.common.spec.ItemEntry;
-import dev.theroer.datacraft.common.spec.ItemType;
 import net.picklejar.ignemadferrum.common.catalog.CatalogTabs;
 
 /**
@@ -20,7 +19,7 @@ public final class RawOreItems {
             CatalogTabs.INGREDIENTS_IAF,
             CatalogTabs.INGREDIENTS_VANILLA);
 
-    public enum Entry implements ItemCatalogEntry.Data {
+    public enum Entry implements ItemDefinition {
         RAW_TIN("raw_tin", "iaf:tin_ingot", 0.7f, 200, 100),
         RAW_SILVER("raw_silver", "iaf:silver_ingot", 0.7f, 200, 100),
         RAW_POOR_TIN("raw_poor_tin", "iaf:tin_nugget", 0.1f, 100, 50),
@@ -43,10 +42,7 @@ public final class RawOreItems {
             this.blastTime = blastTime;
         }
 
-        @Override public String id() { return id; }
-        @Override public ItemType type() { return ItemType.MATERIAL; }
-        @Override public List<String> tags() { return List.of("iaf:raw_materials"); }
-
+        public String id() { return id; }
         public ItemStackSpec stack(int count) {
             return new ItemStackSpec(id, count);
         }
@@ -59,8 +55,8 @@ public final class RawOreItems {
             builder.smelting(id, smeltResult, exp, smeltTime, blastTime);
         }
 
-        public ItemEntry toItemEntry() {
-            return ItemCatalogEntry.build(this, TABS);
+        @Override public ItemEntry toItemEntry() {
+            return new ItemEntry(id, id, false, TABS, List.of("iaf:raw_materials"));
         }
     }
 }

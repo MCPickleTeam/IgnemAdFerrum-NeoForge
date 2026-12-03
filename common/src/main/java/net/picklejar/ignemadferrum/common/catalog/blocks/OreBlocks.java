@@ -46,7 +46,6 @@ public final class OreBlocks {
 
         public BlockEntry toEntry() {
             BlockEntry.Builder builder = BlockPresets.ore(id)
-                    .creativeTabs(TABS)
                     .dropItem(drop.id())
                     .smelting(id, smeltResult, 0.7f, 200, 100);
             drop.applyCookingRecipes(builder);
