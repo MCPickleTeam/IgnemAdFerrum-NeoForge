@@ -1,0 +1,11 @@
+{
+  "pack": "Lantar Swamp",
+  "color": "#0F3B36",
+  "terrain": "land",
+  "variant_selection_scale_blocks": 256,
+  "climate": { "temperature": 0.25 },
+  "biomes": {
+    "lantar_swamp": { "weight": 4, "template": "swamp" },
+    "lantar_swamp_upland": { "weight": 1, "template": "swamp_upland" }
+  }
+}

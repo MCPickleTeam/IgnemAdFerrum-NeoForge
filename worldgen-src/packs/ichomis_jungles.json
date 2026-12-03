@@ -1,0 +1,9 @@
+{
+  "pack": "Ichomis Jungles",
+  "color": "#59793F",
+  "terrain": "land",
+  "climate": { "temperature": 2.0 },
+  "biomes": {
+    "ichomis_jungles": { "weight": 1, "template": "jungle" }
+  }
+}

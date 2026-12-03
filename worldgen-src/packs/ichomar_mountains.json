@@ -1,0 +1,9 @@
+{
+  "pack": "Ichomar Mountains",
+  "color": "#C6D3CD",
+  "terrain": "land",
+  "climate": { "temperature": 2.0 },
+  "biomes": {
+    "ichomar_mountains": { "weight": 1, "template": "mountains" }
+  }
+}

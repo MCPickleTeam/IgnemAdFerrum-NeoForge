@@ -1,0 +1,10 @@
+{
+  "pack": "Icy Ocean",
+  "color": "#1C3B5E",
+  "terrain": "water",
+  "climate": { "temperature": 0.0, "downfall": 0.5 },
+  "ambience": { "water_color": "#3938C9" },
+  "biomes": {
+    "icy_ocean": { "weight": 1, "template": "water" }
+  }
+}

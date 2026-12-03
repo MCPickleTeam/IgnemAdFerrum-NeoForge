@@ -1,0 +1,9 @@
+{
+  "pack": "Antoie Alt",
+  "color": "#757B59",
+  "terrain": "land",
+  "climate": { "temperature": 0.25 },
+  "biomes": {
+    "antoie_alt": { "weight": 1, "template": "temperate" }
+  }
+}

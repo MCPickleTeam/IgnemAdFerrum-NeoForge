@@ -1,0 +1,9 @@
+{
+  "pack": "The Arc",
+  "color": "#77726D",
+  "terrain": "land",
+  "climate": { "temperature": -0.5 },
+  "biomes": {
+    "the_arc": { "weight": 1, "template": "mountains" }
+  }
+}

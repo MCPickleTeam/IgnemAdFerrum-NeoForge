@@ -1,0 +1,9 @@
+{
+  "pack": "Xarimar Canyons",
+  "color": "#9A7A52",
+  "terrain": "land",
+  "climate": { "temperature": 2.0 },
+  "biomes": {
+    "xarimar_canyons": { "weight": 1, "template": "canyons" }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "pack": "Ichomar Foothills",
+  "color": "#A5AE9F",
+  "terrain": "land",
+  "climate": { "temperature": 2.0 },
+  "biomes": {
+    "ichomar_foothills": { "weight": 1, "template": "foothills" }
+  }
+}

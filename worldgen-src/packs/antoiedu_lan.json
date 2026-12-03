@@ -1,0 +1,9 @@
+{
+  "pack": "Antoiedu Lan",
+  "color": "#767863",
+  "terrain": "land",
+  "climate": { "temperature": 0.25 },
+  "biomes": {
+    "antoiedu_lan": { "weight": 1, "template": "temperate" }
+  }
+}

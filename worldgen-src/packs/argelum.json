@@ -1,0 +1,9 @@
+{
+  "pack": "Argelum",
+  "color": "#566453",
+  "terrain": "land",
+  "climate": { "temperature": 2.0 },
+  "biomes": {
+    "argelum": { "weight": 1, "template": "temperate" }
+  }
+}

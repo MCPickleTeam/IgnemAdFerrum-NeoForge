@@ -1,0 +1,9 @@
+{
+  "pack": "Dareolant",
+  "color": "#4D733B",
+  "terrain": "land",
+  "climate": { "temperature": 0.25 },
+  "biomes": {
+    "dareolant": { "weight": 1, "template": "temperate" }
+  }
+}

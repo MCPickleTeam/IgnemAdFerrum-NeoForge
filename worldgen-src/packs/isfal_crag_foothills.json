@@ -1,0 +1,9 @@
+{
+  "pack": "Isfal Crag Foothills",
+  "color": "#AEB7C6",
+  "terrain": "land",
+  "climate": { "temperature": -0.5 },
+  "biomes": {
+    "isfal_crag_foothills": { "weight": 1, "template": "foothills" }
+  }
+}

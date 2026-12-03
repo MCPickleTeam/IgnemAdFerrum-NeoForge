@@ -1,0 +1,45 @@
+{
+  "pack": "Crag",
+  "color": "#7F8467",
+  "terrain": "land",
+  "climate": { "temperature": 0.15, "downfall": 0.9 },
+  "shore": { "biome": "crag_fjords", "template": "fjords", "within_water_distance_blocks": 320 },
+  "biomes": {
+    "crag_heights": { "weight": 1, "template": "fjords",
+      "relief": { "base_height": 48, "fjord_height": 160 },
+      "flora": { "density": 0.35 } },
+
+    "crag_hills": { "weight": 2, "template": "hills",
+      "relief": { "base_height": 80, "height_multiplier": 0.6, "ridge_strength": 0.2, "ridge_sharpness": 0.1,
+                  "transition": { "radius_blocks": 112, "falloff": 1.5, "width_variation": 0.4, "variation_scale_blocks": 384 } },
+      "ground": { "patches": [
+        { "block": "minecraft:stone", "noise": "iaf:terrumbra_surface_grain", "min_threshold": -1.0, "max_threshold": 1.0,
+          "min_neighbor_height_difference": 2 },
+        { "block": "minecraft:coarse_dirt", "noise": "iaf:terrumbra_surface_variation", "min_threshold": 0.35, "max_threshold": 1.0 },
+        { "block": "minecraft:moss_block", "noise": "iaf:terrumbra_surface_grain", "min_threshold": 0.55, "max_threshold": 1.0 } ] },
+      "flora": { "trees": { "spruce": null,
+                            "oak": { "species": "minecraft:oak", "weight": 2 },
+                            "birch": { "species": "minecraft:birch", "weight": 2 } },
+                 "density": 0.4 },
+      "features": { "grass": "minecraft:patch_grass_taiga_2", "rocks": "minecraft:forest_rock" },
+      "variants": { "chance": 0.35, "large": [["mossy_boulders", 2], ["light_forest", 1]], "small": [["flowers", 1]] } },
+
+    "crag_forest": { "weight": 3, "template": "forest",
+      "relief": { "base_height": 86, "height_multiplier": 0.75, "ridge_strength": 0.3, "ridge_sharpness": 0.2,
+                  "transition": { "radius_blocks": 112, "falloff": 1.5, "width_variation": 0.4, "variation_scale_blocks": 384 } },
+      "ground": { "patches": [
+        { "block": "minecraft:stone", "noise": "iaf:terrumbra_surface_grain", "min_threshold": -1.0, "max_threshold": 1.0,
+          "min_neighbor_height_difference": 2 },
+        { "block": "minecraft:podzol", "noise": "iaf:terrumbra_surface_variation", "min_threshold": 0.2, "max_threshold": 1.0 },
+        { "block": "minecraft:moss_block", "noise": "iaf:terrumbra_surface_grain", "min_threshold": 0.5, "max_threshold": 1.0 } ] },
+      "flora": { "trees": { "oak": null, "fancy_oak": null,
+                            "spruce": { "species": "minecraft:spruce", "weight": 4 },
+                            "pine": { "species": "iaf:pine", "weight": 3 },
+                            "birch": { "species": "minecraft:birch", "weight": 2 } },
+                 "density": 6 },
+      "features": { "grass": "minecraft:patch_grass_taiga", "fern": "minecraft:patch_large_fern",
+                    "flowers": null, "rocks": "minecraft:forest_rock" },
+      "variants": { "chance": 0.4, "large": [["old_growth_taiga", 1], ["mossy_boulders", 2], ["dense_forest", 1]],
+                    "small": [["clearing", 2]] } }
+  }
+}

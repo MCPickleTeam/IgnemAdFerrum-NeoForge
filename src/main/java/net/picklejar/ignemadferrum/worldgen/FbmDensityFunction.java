@@ -59,7 +59,11 @@ public record FbmDensityFunction(Kind kind, Input octaves, Input frequency, Inpu
         FBM("fbm", NoiseKinds.Kind.FBM),
         RIDGED("ridged", NoiseKinds.Kind.RIDGED),
         BILLOW("billow", NoiseKinds.Kind.BILLOW),
-        CELLULAR("cellular", NoiseKinds.Kind.CELLULAR);
+        CELLULAR("cellular", NoiseKinds.Kind.CELLULAR),
+        CUESTA("cuesta", NoiseKinds.Kind.CUESTA),
+        CANYON("canyon", NoiseKinds.Kind.CANYON),
+        FOLDS("folds", NoiseKinds.Kind.FOLDS),
+        FJORDS("fjords", NoiseKinds.Kind.FJORDS);
 
         private final String serializedName;
         private final NoiseKinds.Kind noiseKind;

@@ -1,0 +1,9 @@
+{
+  "pack": "Londuarc Forests",
+  "color": "#373F29",
+  "terrain": "land",
+  "climate": { "temperature": 0.25 },
+  "biomes": {
+    "londuarc_forests": { "weight": 1, "template": "forest" }
+  }
+}

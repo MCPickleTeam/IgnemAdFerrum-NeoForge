@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:mul",
+  "argument1": 0.5,
+  "argument2": {
+    "type": "minecraft:add",
+    "argument1": 1.0,
+    "argument2": {
+      "type": "iaf:fbm",
+      "kind": "fjords",
+      "octaves": 1.0,
+      "frequency": 0.003,
+      "lacunarity": 2.0,
+      "persistence": 0.5,
+      "sharpness": 0.1
+    }
+  }
+}

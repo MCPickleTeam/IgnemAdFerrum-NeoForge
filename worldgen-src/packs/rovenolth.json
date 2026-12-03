@@ -1,0 +1,21 @@
+{
+  "pack": "Rovenolth",
+  "color": "#849964",
+  "terrain": "land",
+  "climate": { "temperature": 0.25, "downfall": 0.8 },
+  "shore": { "biome": "rovenolth_shores", "template": "lowland", "within_water_distance_blocks": 128 },
+  "biomes": {
+    "rovenolth_forest": { "weight": 50, "template": "forest",
+      "flora": { "trees": { "oak": null, "birch": null, "fancy_oak": null,
+                            "spruce": { "species": "minecraft:spruce", "weight": 2 },
+                            "pine": { "species": "iaf:pine", "weight": 1 } } },
+      "variants": { "large": [["old_growth_taiga", 1], ["forested_hills", 1], ["mossy_boulders", 1]] } },
+    "rovenolth_larch_forest": { "weight": 25, "template": "larch_forest",
+      "variants": { "chance": 0.4, "large": [["old_growth_taiga", 2], ["light_forest", 1], ["mossy_boulders", 1]],
+                    "small": [["clearing", 1]] },
+      "patch": { "when": { "slope_min": 0.6 }, "ground": { "top": "minecraft:gravel" } } },
+    "rovenolth_plains": { "weight": 25, "template": "plains" },
+    "rovenolth_slopes": { "weight": 25, "template": "foothills" },
+    "rovenolth_escarpment": { "weight": 25, "template": "escarpment" }
+  }
+}

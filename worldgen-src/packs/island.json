@@ -1,0 +1,9 @@
+{
+  "pack": "Island",
+  "color": "#C2B076",
+  "terrain": "land",
+  "climate": { "temperature": 0.8 },
+  "biomes": {
+    "island": { "weight": 1, "template": "plains" }
+  }
+}

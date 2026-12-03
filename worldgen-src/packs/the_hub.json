@@ -1,0 +1,9 @@
+{
+  "pack": "The Hub",
+  "color": "#426F4C",
+  "terrain": "land",
+  "climate": { "temperature": 0.25 },
+  "biomes": {
+    "the_hub": { "weight": 1, "template": "temperate" }
+  }
+}

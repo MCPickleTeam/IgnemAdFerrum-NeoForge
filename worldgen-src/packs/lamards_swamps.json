@@ -1,0 +1,16 @@
+{
+  "pack": "Lamards Swamps",
+  "color": "#1E5E55",
+  "terrain": "land",
+  "variant_selection_scale_blocks": 256,
+  "climate": { "temperature": 0.8, "downfall": 0.9 },
+  "biomes": {
+    "lamards_swamped_forest": { "weight": 32, "template": "swamp",
+      "flora": { "trees": { "oak": { "species": "minecraft:oak", "weight": 2 } }, "density": 4 } },
+    "lamards_swamped_forest_upland": { "weight": 8, "template": "swamp_upland",
+      "flora": { "trees": { "oak": { "species": "minecraft:oak", "weight": 2 } }, "density": 8 } },
+    "lamards_swamp": { "weight": 32, "template": "swamp" },
+    "lamards_swamp_upland": { "weight": 8, "template": "swamp_upland" },
+    "lamards_plains": { "weight": 20, "template": "plains", "relief": { "height_multiplier": 0.5 } }
+  }
+}

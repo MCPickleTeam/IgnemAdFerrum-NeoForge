@@ -1,0 +1,9 @@
+{
+  "pack": "Xarid Sands",
+  "color": "#D9C48A",
+  "terrain": "land",
+  "climate": { "temperature": 2.0 },
+  "biomes": {
+    "xarid_sands": { "weight": 1, "template": "desert" }
+  }
+}

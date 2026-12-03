@@ -1,0 +1,9 @@
+{
+  "pack": "Graveluhn",
+  "color": "#6A5E4C",
+  "terrain": "land",
+  "climate": { "temperature": 0.25, "downfall": 0.85 },
+  "biomes": {
+    "graveluhn": { "weight": 1, "template": "carpathians" }
+  }
+}

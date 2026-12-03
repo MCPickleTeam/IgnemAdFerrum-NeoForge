@@ -1,0 +1,9 @@
+{
+  "pack": "Otar",
+  "color": "#576B44",
+  "terrain": "land",
+  "climate": { "temperature": 0.25 },
+  "biomes": {
+    "otar": { "weight": 1, "template": "temperate" }
+  }
+}

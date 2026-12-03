@@ -1,0 +1,9 @@
+{
+  "pack": "Chimera's Forest",
+  "color": "#303226",
+  "terrain": "land",
+  "climate": { "temperature": 0.25 },
+  "biomes": {
+    "chimeras_forest": { "weight": 1, "template": "forest" }
+  }
+}

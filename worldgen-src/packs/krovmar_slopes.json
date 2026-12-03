@@ -1,0 +1,20 @@
+{
+  "pack": "Krovmar Slopes",
+  "color": "#8D7D55",
+  "terrain": "land",
+  "climate": { "temperature": 1.0, "downfall": 0.3 },
+  "ground": { "top": null, "under": null, "rock": "iaf:red_slate" },
+  "flora": { "trees": { "oak": null, "spruce": null, "dry_trunk": { "species": "iaf:dry_oak_trunk", "weight": 1 } }, "density": 0.5 },
+  "biomes": {
+    "krovmar_slopes": {
+      "weight": 1, "template": "hills",
+      "ground": { "patches": [
+        { "block": "minecraft:rooted_dirt", "noise": "iaf:terrumbra_surface_variation", "min_threshold": -0.35, "max_threshold": 0.15, "max_y": 152, "max_neighbor_height_difference": 3 },
+        { "block": "minecraft:coarse_dirt", "noise": "iaf:terrumbra_surface_grain", "min_threshold": -0.2, "max_threshold": 0.55, "max_y": 160, "max_neighbor_height_difference": 4 },
+        { "block": "minecraft:red_sand", "noise": "iaf:terrumbra_surface_grain", "min_threshold": 0.88, "max_threshold": 1.0, "max_y": 128, "max_neighbor_height_difference": 4 },
+        { "block": "minecraft:gravel", "noise": "iaf:terrumbra_surface_variation", "min_threshold": 0.68, "max_threshold": 0.82 },
+        { "block": "minecraft:cobbled_deepslate", "noise": "iaf:terrumbra_surface_variation", "min_threshold": 0.45, "max_threshold": 0.68,
+          "edge_noise": "iaf:terrumbra_surface_grain", "edge_min_threshold": 0.32, "edge_max_threshold": 0.45, "edge_noise_min_threshold": 0.25, "edge_noise_max_threshold": 1.0 } ] }
+    }
+  }
+}

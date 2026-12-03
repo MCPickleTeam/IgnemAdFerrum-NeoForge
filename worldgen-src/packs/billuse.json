@@ -1,0 +1,9 @@
+{
+  "pack": "Billuse",
+  "color": "#8E9568",
+  "terrain": "land",
+  "climate": { "temperature": 0.25 },
+  "biomes": {
+    "billuse": { "weight": 1, "template": "temperate" }
+  }
+}

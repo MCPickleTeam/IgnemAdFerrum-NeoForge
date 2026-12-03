@@ -1,0 +1,9 @@
+{
+  "pack": "Pughan Khaz Steppes",
+  "color": "#766A28",
+  "terrain": "land",
+  "climate": { "temperature": 0.25 },
+  "biomes": {
+    "pughan_khaz_steppes": { "weight": 1, "template": "steppe" }
+  }
+}

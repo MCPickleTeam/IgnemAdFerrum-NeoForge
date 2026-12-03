@@ -25,7 +25,7 @@ public record MapParameterDensityFunction(Parameter parameter) implements Densit
         return switch (parameter) {
             case BASE_HEIGHT -> -64.0;
             case AMPLITUDE, RIDGE_STRENGTH, RIDGE_SHARPNESS, NOISE_SCALE, NOISE_OCTAVES,
-                    NOISE_LACUNARITY, NOISE_PERSISTENCE -> 0.0;
+                    NOISE_LACUNARITY, NOISE_PERSISTENCE, CUESTA_HEIGHT, RAMPART_HEIGHT, CANYON_HEIGHT, FOLD_HEIGHT, FJORD_HEIGHT, ROCK_TOWN_HEIGHT -> 0.0;
         };
     }
 
@@ -40,6 +40,12 @@ public record MapParameterDensityFunction(Parameter parameter) implements Densit
             case NOISE_OCTAVES -> 8.0;
             case NOISE_LACUNARITY -> 4.0;
             case NOISE_PERSISTENCE -> 1.0;
+            case CUESTA_HEIGHT -> 128.0;
+            case RAMPART_HEIGHT -> 64.0;
+            case CANYON_HEIGHT -> 128.0;
+            case FOLD_HEIGHT -> 192.0;
+            case FJORD_HEIGHT -> 192.0;
+            case ROCK_TOWN_HEIGHT -> 96.0;
         };
     }
 
@@ -56,7 +62,13 @@ public record MapParameterDensityFunction(Parameter parameter) implements Densit
         NOISE_SCALE("noise_scale", TerrumbraMapData.TerrainParameter.NOISE_SCALE),
         NOISE_OCTAVES("noise_octaves", TerrumbraMapData.TerrainParameter.NOISE_OCTAVES),
         NOISE_LACUNARITY("noise_lacunarity", TerrumbraMapData.TerrainParameter.NOISE_LACUNARITY),
-        NOISE_PERSISTENCE("noise_persistence", TerrumbraMapData.TerrainParameter.NOISE_PERSISTENCE);
+        NOISE_PERSISTENCE("noise_persistence", TerrumbraMapData.TerrainParameter.NOISE_PERSISTENCE),
+        CUESTA_HEIGHT("cuesta_height", TerrumbraMapData.TerrainParameter.CUESTA_HEIGHT),
+        RAMPART_HEIGHT("rampart_height", TerrumbraMapData.TerrainParameter.RAMPART_HEIGHT),
+        CANYON_HEIGHT("canyon_height", TerrumbraMapData.TerrainParameter.CANYON_HEIGHT),
+        FOLD_HEIGHT("fold_height", TerrumbraMapData.TerrainParameter.FOLD_HEIGHT),
+        FJORD_HEIGHT("fjord_height", TerrumbraMapData.TerrainParameter.FJORD_HEIGHT),
+        ROCK_TOWN_HEIGHT("rock_town_height", TerrumbraMapData.TerrainParameter.ROCK_TOWN_HEIGHT);
 
         private final String serializedName;
         private final TerrumbraMapData.TerrainParameter terrainParameter;

@@ -1,0 +1,9 @@
+{
+  "pack": "Aramar Mountains",
+  "color": "#96918A",
+  "terrain": "land",
+  "climate": { "temperature": -0.5 },
+  "biomes": {
+    "aramar_mountains": { "weight": 1, "template": "mountains" }
+  }
+}

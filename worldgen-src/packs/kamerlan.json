@@ -1,0 +1,36 @@
+{
+  "pack": "Kamerlan",
+  "color": "#555724",
+  "terrain": "land",
+  "climate": { "temperature": 0.45, "downfall": 0.6 },
+  "biomes": {
+    "kamerlan_plains": { "weight": 40, "template": "plains",
+      "relief": { "base_height": 68, "height_multiplier": 0.15, "rampart_height": 0 },
+      "flora": { "trees": { "oak": { "species": "minecraft:oak", "weight": 2 },
+                            "birch": { "species": "minecraft:birch", "weight": 2 } },
+                 "density": 0.12 },
+      "variants": { "chance": 0.3, "large": [["light_forest", 1]], "small": [["flowers", 1], ["clearing", 1]] },
+      "features": { "wildflowers": "minecraft:wildflowers_meadow", "pumpkins": "minecraft:patch_pumpkin" } },
+
+    "kamerlan_pinewoods": { "weight": 30, "template": "forest",
+      "relief": { "base_height": 70, "height_multiplier": 0.25 },
+      "ground": { "patches": [
+        { "block": "minecraft:coarse_dirt", "noise": "iaf:terrumbra_surface_variation", "min_threshold": 0.5, "max_threshold": 1.0 },
+        { "block": "minecraft:podzol", "noise": "iaf:terrumbra_surface_grain", "min_threshold": 0.4, "max_threshold": 1.0 } ] },
+      "flora": { "trees": { "oak": null, "fancy_oak": null,
+                            "pine": { "species": "iaf:pine", "weight": 5 },
+                            "birch": { "weight": 2 } },
+                 "density": 5 },
+      "features": { "berries": "minecraft:patch_berry_common", "brown_mushrooms": "minecraft:brown_mushroom_taiga", "red_mushrooms": "minecraft:red_mushroom_taiga", "fallen_trees": "iaf:fallen_birch_sparse", "grass": "minecraft:patch_grass_taiga" },
+      "variants": { "chance": 0.3, "large": [["old_growth_taiga", 1]], "small": [["clearing", 2]] } },
+
+    "kamerlan_uplands": { "weight": 30, "template": "hills",
+      "relief": { "base_height": 92, "height_multiplier": 0.75,
+                  "transition": { "radius_blocks": 96, "falloff": 1.4, "width_variation": 0.3, "variation_scale_blocks": 384 } },
+      "flora": { "trees": { "oak": { "species": "minecraft:oak", "weight": 1 },
+                            "spruce": { "species": "minecraft:spruce", "weight": 3 },
+                            "fir": { "species": "iaf:fir", "weight": 1 } },
+                 "density": 1.5 },
+      "features": { "fern": "minecraft:patch_large_fern", "fallen_trees": "iaf:fallen_spruce_sparse", "grass": "minecraft:patch_grass_taiga" } }
+  }
+}

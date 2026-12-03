@@ -69,13 +69,9 @@ public final class TerrumbraSurfaceChunkGenerator extends NoiseBasedChunkGenerat
             for (int localZ = 0; localZ < 16; localZ++) {
                 int blockX = chunkPos.getMinBlockX() + localX;
                 int blockZ = chunkPos.getMinBlockZ() + localZ;
-                int surfaceY = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, localX, localZ) - 1;
+                // getHeight already returns the y of the top block
+                int surfaceY = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, localX, localZ);
                 if (!chunk.getHeightAccessorForGeneration().isInsideBuildHeight(surfaceY)) {
-                    continue;
-                }
-
-                BlockState current = chunk.getBlockState(new BlockPos(blockX, surfaceY, blockZ));
-                if (current.isAir() || !current.getFluidState().isEmpty()) {
                     continue;
                 }
 
@@ -87,6 +83,14 @@ public final class TerrumbraSurfaceChunkGenerator extends NoiseBasedChunkGenerat
                 }
                 TerrumbraMapData.SurfaceMaterialProfile profile = profiles.computeIfAbsent(biomeId,
                         map::surfaceMaterialsFor);
+                if (profile.strata() != null) {
+                    applyStrata(chunk, profile.strata(), blockX, surfaceY, blockZ, blocks);
+                }
+
+                BlockState current = chunk.getBlockState(new BlockPos(blockX, surfaceY, blockZ));
+                if (current.isAir() || !current.getFluidState().isEmpty()) {
+                    continue;
+                }
 
                 Identifier material = snowMaterial(profile, randomState, noises, blockX, blockZ, surfaceY,
                         heightFunction);
@@ -105,6 +109,27 @@ public final class TerrumbraSurfaceChunkGenerator extends NoiseBasedChunkGenerat
                         .defaultBlockState());
                 chunk.setBlockState(new BlockPos(blockX, surfaceY, blockZ), result);
             }
+        }
+    }
+
+    /**
+     * Horizontal rock beds (canyon walls): every block of the default rock in the column, from just under the
+     * surface down to the bottom of the strata, becomes the bed of its height. Top and under blocks stay as they are.
+     */
+    private void applyStrata(ChunkAccess chunk, TerrumbraMapData.Strata strata, int blockX, int surfaceY, int blockZ,
+                             Map<Identifier, BlockState> blocks) {
+        BlockState rock = this.generatorSettings().value().defaultBlock();
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int y = Math.min(surfaceY, strata.to() - 1); y >= strata.from(); y--) {
+            pos.set(blockX, y, blockZ);
+            if (chunk.getBlockState(pos) != rock) {
+                continue;
+            }
+            Identifier bed = strata.blockAt(y);
+            BlockState state = blocks.computeIfAbsent(bed, id -> BuiltInRegistries.BLOCK.getOptional(id)
+                    .orElseThrow(() -> new IllegalStateException("Unknown Terrumbra strata block: " + id))
+                    .defaultBlockState());
+            chunk.setBlockState(pos, state);
         }
     }
 
@@ -153,7 +178,11 @@ public final class TerrumbraSurfaceChunkGenerator extends NoiseBasedChunkGenerat
                     || (patch.maxY() != null && surfaceY > patch.maxY())
                     || (patch.maxNeighborHeightDifference() != null
                     && !ColumnSlope.isWithinNeighborHeightDifference(blockX, blockZ, surfaceY + 1.0,
-                    patch.maxNeighborHeightDifference(), surfaceHeight::heightAt))) {
+                    patch.maxNeighborHeightDifference(), surfaceHeight::heightAt))
+                    // steep-only patches (rocky scarps): skip where every neighbour is close in height
+                    || (patch.minNeighborHeightDifference() != null
+                    && ColumnSlope.isWithinNeighborHeightDifference(blockX, blockZ, surfaceY + 1.0,
+                    patch.minNeighborHeightDifference(), surfaceHeight::heightAt))) {
                 continue;
             }
             double value = noiseValue(randomState, noises, patch.noise(), blockX, blockZ);

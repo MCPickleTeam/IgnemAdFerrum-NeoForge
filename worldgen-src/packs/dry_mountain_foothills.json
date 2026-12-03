@@ -1,0 +1,9 @@
+{
+  "pack": "Dry Mountain Foothills",
+  "color": "#84796A",
+  "terrain": "land",
+  "climate": { "temperature": 0.8 },
+  "biomes": {
+    "dry_mountain_foothills": { "weight": 1, "template": "foothills" }
+  }
+}

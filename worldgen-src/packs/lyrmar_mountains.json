@@ -1,0 +1,9 @@
+{
+  "pack": "Lyrmar Mountains",
+  "color": "#ECEFF2",
+  "terrain": "land",
+  "climate": { "temperature": 0.25 },
+  "biomes": {
+    "lyrmar_mountains": { "weight": 1, "template": "mountains" }
+  }
+}

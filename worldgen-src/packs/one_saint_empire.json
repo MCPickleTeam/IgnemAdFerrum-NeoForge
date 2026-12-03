@@ -1,0 +1,9 @@
+{
+  "pack": "One-Saint Empire",
+  "color": "#3C8149",
+  "terrain": "land",
+  "climate": { "temperature": 0.25 },
+  "biomes": {
+    "one_saint_empire": { "weight": 1, "template": "temperate" }
+  }
+}

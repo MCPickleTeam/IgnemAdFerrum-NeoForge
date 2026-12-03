@@ -1,0 +1,53 @@
+{
+  "pack": "Lyrallis",
+  "color": "#556D39",
+  "terrain": "land",
+  "climate": { "temperature": 0.7, "downfall": 0.5 },
+  "biomes": {
+    "lyrallis_vineyard_hills": { "weight": 35, "template": "hills",
+      "relief": { "base_height": 90, "height_multiplier": 0.6, "ridge_strength": 0.2, "ridge_sharpness": 0.1,
+                  "transition": { "radius_blocks": 160, "falloff": 1.4, "width_variation": 0.4, "variation_scale_blocks": 384 } },
+      "ground": { "patches": [
+        { "block": "minecraft:coarse_dirt", "noise": "iaf:terrumbra_surface_grain", "min_threshold": 0.45, "max_threshold": 1.0 } ] },
+      "flora": { "trees": { "spruce": null, "oak": { "species": "minecraft:oak", "weight": 2 },
+                            "cypress": { "species": "iaf:cypress", "weight": 3 },
+                            "olive": { "species": "iaf:olive", "weight": 2 } },
+                 "density": 0.8 },
+      "features": { "grass": "minecraft:patch_grass_plain", "flowers": "minecraft:flower_plains",
+                    "lavender": "iaf:lavender_fields", "rocks": null },
+      "variants": { "chance": 0.35, "large": [["light_forest", 1], ["rolling_hills", 1]], "small": [["flowers", 2]] } },
+
+    "lyrallis_forest": { "weight": 30, "template": "forest",
+      "flora": { "trees": { "oak": { "species": "minecraft:oak", "weight": 3 },
+                            "birch": { "species": "minecraft:birch", "weight": 2 },
+                            "fancy_oak": { "species": "minecraft:fancy_oak", "weight": 2 },
+                            "maple": { "species": "iaf:maple", "weight": 1 } },
+                 "density": 6 },
+      "features": { "flowers": "minecraft:flower_forest_flowers" },
+      "variants": { "chance": 0.4, "large": [["old_growth_oak", 2], ["forested_hills", 1]], "small": [["clearing", 2]] } },
+
+    "lyrallis_meadows": { "weight": 25, "template": "plains",
+      "relief": { "base_height": 80, "height_multiplier": 0.3 },
+      "flora": { "trees": { "oak": { "species": "minecraft:oak", "weight": 2 },
+                            "birch": { "species": "minecraft:birch", "weight": 1 },
+                            "cypress": { "species": "iaf:cypress", "weight": 1 } },
+                 "density": 0.2 },
+      "features": { "grass": "minecraft:patch_grass_plain", "flowers": "minecraft:flower_plains",
+                    "sunflowers": "minecraft:patch_sunflower", "lavender": "iaf:lavender_fields" },
+      "variants": { "chance": 0.35, "large": [["light_forest", 1]], "small": [["flowers", 2]] } },
+
+    "lyrallis_highlands": { "weight": 10, "template": "hills",
+      "relief": { "base_height": 112, "height_multiplier": 1.0, "ridge_strength": 0.5, "ridge_sharpness": 0.3,
+                  "transition": { "radius_blocks": 160, "falloff": 1.4, "width_variation": 0.4, "variation_scale_blocks": 384 } },
+      "ground": { "patches": [
+        { "block": "minecraft:calcite", "noise": "iaf:terrumbra_surface_grain", "min_threshold": -1.0, "max_threshold": 1.0,
+          "min_neighbor_height_difference": 1 },
+        { "block": "minecraft:coarse_dirt", "noise": "iaf:terrumbra_surface_variation", "min_threshold": 0.4, "max_threshold": 1.0 } ] },
+      "flora": { "trees": { "spruce": null, "oak": { "species": "minecraft:oak", "weight": 1 },
+                            "pine": { "species": "iaf:pine", "weight": 2 },
+                            "cypress": { "species": "iaf:cypress", "weight": 2 } },
+                 "density": 1.2 },
+      "features": { "grass": "minecraft:patch_grass_plain", "flowers": "minecraft:flower_default" },
+      "variants": { "chance": 0.3, "large": [["light_forest", 1]], "small": [] } }
+  }
+}

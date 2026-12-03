@@ -1,0 +1,32 @@
+{
+  "pack": "Krovmar Mountains",
+  "color": "#8A5F47",
+  "terrain": "land",
+  "variant_selection_scale_blocks": 512,
+  "climate": { "temperature": 1.0, "downfall": 0.3 },
+  "ground": { "top": null, "under": null, "rock": "iaf:red_slate", "snow": { "enabled": false } },
+  "flora": { "trees": { "dry_trunk": { "species": "iaf:dry_oak_trunk", "weight": 1 } }, "density": 0.3 },
+  "biomes": {
+    "krovmar_mountains": {
+      "weight": 85, "template": "mountains",
+      "ground": { "patches": [
+        { "block": "minecraft:rooted_dirt", "noise": "iaf:terrumbra_surface_variation", "min_threshold": -0.35, "max_threshold": 0.15, "max_y": 132, "max_neighbor_height_difference": 3 },
+        { "block": "minecraft:coarse_dirt", "noise": "iaf:terrumbra_surface_grain", "min_threshold": -0.2, "max_threshold": 0.55, "max_y": 144, "max_neighbor_height_difference": 4 },
+        { "block": "minecraft:red_sand", "noise": "iaf:terrumbra_surface_grain", "min_threshold": 0.88, "max_threshold": 1.0, "max_y": 120, "max_neighbor_height_difference": 4 },
+        { "block": "minecraft:gravel", "noise": "iaf:terrumbra_surface_variation", "min_threshold": 0.68, "max_threshold": 0.82 },
+        { "block": "minecraft:cobbled_deepslate", "noise": "iaf:terrumbra_surface_variation", "min_threshold": 0.45, "max_threshold": 0.68,
+          "edge_noise": "iaf:terrumbra_surface_grain", "edge_min_threshold": 0.32, "edge_max_threshold": 0.45, "edge_noise_min_threshold": 0.25, "edge_noise_max_threshold": 1.0 } ] }
+    },
+    "krovmar_peaks": {
+      "weight": 15, "template": "mountains",
+      "climate": { "temperature": -0.5 },
+      "relief": { "base_height": 288, "height_multiplier": 1.4, "ridge_strength": 1.4, "ridge_sharpness": 0.75,
+                  "transition": { "radius_blocks": 160, "falloff": 3.0, "width_variation": 0.35, "variation_scale_blocks": 192 } },
+      "flora": { "density": 0 },
+      "ground": { "snow": { "enabled": true, "height": 320 }, "patches": [
+        { "block": "minecraft:cobbled_deepslate", "noise": "iaf:terrumbra_surface_variation", "min_threshold": 0.4, "max_threshold": 0.7,
+          "edge_noise": "iaf:terrumbra_surface_grain", "edge_min_threshold": 0.25, "edge_max_threshold": 0.45, "edge_noise_min_threshold": 0.2, "edge_noise_max_threshold": 1.0 },
+        { "block": "minecraft:gravel", "noise": "iaf:terrumbra_surface_grain", "min_threshold": 0.65, "max_threshold": 0.85 } ] }
+    }
+  }
+}

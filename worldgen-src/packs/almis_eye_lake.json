@@ -1,0 +1,9 @@
+{
+  "pack": "Almi's Eye Lake",
+  "color": "#4D87A6",
+  "terrain": "water",
+  "climate": { "temperature": 0.8 },
+  "biomes": {
+    "almis_eye_lake": { "weight": 1, "template": "water" }
+  }
+}

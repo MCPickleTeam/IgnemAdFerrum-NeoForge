@@ -1,0 +1,9 @@
+{
+  "pack": "Lyrmar Foothills",
+  "color": "#C0CDC4",
+  "terrain": "land",
+  "climate": { "temperature": 0.25 },
+  "biomes": {
+    "lyrmar_foothills": { "weight": 1, "template": "foothills" }
+  }
+}

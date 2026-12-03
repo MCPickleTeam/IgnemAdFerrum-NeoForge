@@ -1,0 +1,18 @@
+{
+  "pack": "Lantar Dead Swamp",
+  "color": "#1C2A22",
+  "terrain": "land",
+  "variant_selection_scale_blocks": 256,
+  "climate": { "temperature": 0.25 },
+  "flora": { "density": 0 },
+  "features": { "quagmire": "iaf:quagmire_patch_dense" },
+  "ambience": { "water_color": "#45483A", "foliage_color": "#5E5C3E", "dry_foliage_color": "#5E4E36",
+                "attributes": { "minecraft:visual/fog_color": "#6E6E64", "minecraft:visual/sky_color": "#8A8C86",
+                                "minecraft:visual/fog_start_distance": 8.0, "minecraft:visual/fog_end_distance": 70.0,
+                                "minecraft:visual/sky_light_factor": 0.7 } },
+  "biomes": {
+    "lantar_dead_swamp": { "weight": 9, "template": "swamp",
+      "ground": { "marsh": { "rim_min_threshold": -0.3 } } },
+    "lantar_dead_swamp_upland": { "weight": 1, "template": "swamp_upland" }
+  }
+}

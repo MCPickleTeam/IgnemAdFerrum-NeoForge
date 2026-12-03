@@ -1,0 +1,9 @@
+{
+  "pack": "Antois Wild Lands",
+  "color": "#6C6C2F",
+  "terrain": "land",
+  "climate": { "temperature": 0.25 },
+  "biomes": {
+    "antois_wild_lands": { "weight": 1, "template": "forest" }
+  }
+}

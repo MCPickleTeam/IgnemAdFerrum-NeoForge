@@ -1,0 +1,9 @@
+{
+  "pack": "Ichomis Savannas",
+  "color": "#A49A4E",
+  "terrain": "land",
+  "climate": { "temperature": 2.0 },
+  "biomes": {
+    "ichomis_savannas": { "weight": 1, "template": "savanna" }
+  }
+}

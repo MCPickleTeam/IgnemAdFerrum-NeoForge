@@ -1,0 +1,10 @@
+{
+  "pack": "Warm Ocean",
+  "color": "#2B7189",
+  "terrain": "water",
+  "climate": { "temperature": 0.6, "downfall": 0.5 },
+  "ambience": { "water_color": "#45ADF2" },
+  "biomes": {
+    "warm_ocean": { "weight": 1, "template": "water" }
+  }
+}

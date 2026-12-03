@@ -1,0 +1,43 @@
+{
+  "pack": "Ottorlan",
+  "color": "#344A33",
+  "terrain": "land",
+  "climate": { "temperature": 0.5, "downfall": 0.55 },
+  "biomes": {
+    "ottorlan_hills": { "weight": 40, "template": "hills",
+      "relief": { "base_height": 80, "height_multiplier": 0.45,
+                  "transition": { "radius_blocks": 96, "falloff": 1.4, "width_variation": 0.3, "variation_scale_blocks": 384 } },
+      "flora": { "trees": { "oak": { "species": "minecraft:oak", "weight": 3 },
+                            "birch": { "species": "minecraft:birch", "weight": 1 },
+                            "maple": { "species": "iaf:maple", "weight": 1 },
+                            "spruce": null },
+                 "density": 0.35 },
+      "features": { "wildflowers": "minecraft:wildflowers_meadow", "bush": "minecraft:patch_bush", "grass": "minecraft:patch_grass_plain", "flowers": "minecraft:flower_meadow", "rocks": null },
+      "variants": { "chance": 0.4, "large": [["forested_hills", 2], ["rolling_hills", 1]], "small": [["flowers", 1], ["light_forest", 1]] } },
+
+    "ottorlan_lowland": { "weight": 20, "template": "plains",
+      "relief": { "base_height": 68, "height_multiplier": 0.12, "rampart_height": 0 },
+      "flora": { "density": 0.1 },
+      "features": { "wildflowers": "minecraft:wildflowers_meadow", "pumpkins": "minecraft:patch_pumpkin", "sunflowers": "minecraft:patch_sunflower" },
+      "variants": { "chance": 0.3, "large": [["light_forest", 1]], "small": [["flowers", 2]] } },
+
+    "ottorlan_forest": { "weight": 25, "template": "forest",
+      "relief": { "base_height": 82, "height_multiplier": 0.55 },
+      "flora": { "trees": { "oak": { "weight": 3 }, "birch": { "weight": 1 }, "fancy_oak": { "weight": 1 },
+                            "dark_oak": { "species": "minecraft:dark_oak", "weight": 1 } } },
+      "features": { "leaf_litter": "minecraft:patch_leaf_litter", "fallen_trees": "iaf:fallen_oak_sparse", "mushrooms": "minecraft:brown_mushroom_normal", "bush": "minecraft:patch_bush" } },
+
+    "ottorlan_karst": { "weight": 15, "template": "escarpment",
+      "relief": { "base_height": 78, "cuesta_height": 48 },
+      "ground": { "patches": [
+        { "block": "iaf:limestone", "noise": "iaf:terrumbra_surface_variation", "min_threshold": 0.2, "max_threshold": 1.0,
+          "min_neighbor_height_difference": 3 },
+        { "block": "minecraft:stone", "noise": "iaf:terrumbra_surface_grain", "min_threshold": -1.0, "max_threshold": 1.0,
+          "min_neighbor_height_difference": 3 } ] },
+      "flora": { "trees": { "oak": { "species": "minecraft:oak", "weight": 2 },
+                            "birch": { "species": "minecraft:birch", "weight": 1 },
+                            "spruce": { "species": "minecraft:spruce", "weight": 1 } },
+                 "density": 0.5 },
+      "features": { "limestone_rocks": "iaf:limestone_rock", "bush": "minecraft:patch_bush" } }
+  }
+}

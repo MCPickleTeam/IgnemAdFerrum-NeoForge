@@ -1,0 +1,9 @@
+{
+  "pack": "Coutze Wilds",
+  "color": "#143224",
+  "terrain": "land",
+  "climate": { "temperature": 0.25 },
+  "biomes": {
+    "coutze_wilds": { "weight": 1, "template": "forest" }
+  }
+}

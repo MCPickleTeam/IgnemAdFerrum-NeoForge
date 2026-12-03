@@ -1,0 +1,9 @@
+{
+  "pack": "Almi's Eye Mountains",
+  "color": "#BFB8BD",
+  "terrain": "land",
+  "climate": { "temperature": 0.25 },
+  "biomes": {
+    "almis_eye_mountains": { "weight": 1, "template": "mountains" }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "pack": "Hot Ocean",
+  "color": "#3B8F93",
+  "terrain": "water",
+  "climate": { "temperature": 0.8, "downfall": 0.5 },
+  "ambience": { "water_color": "#43D5EE" },
+  "biomes": {
+    "hot_ocean": { "weight": 1, "template": "water" }
+  }
+}

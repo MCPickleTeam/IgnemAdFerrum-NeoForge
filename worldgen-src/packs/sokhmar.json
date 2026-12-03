@@ -1,0 +1,9 @@
+{
+  "pack": "Sokh'mar",
+  "color": "#7F8B60",
+  "terrain": "land",
+  "climate": { "temperature": 0.25 },
+  "biomes": {
+    "sokhmar": { "weight": 1, "template": "temperate" }
+  }
+}

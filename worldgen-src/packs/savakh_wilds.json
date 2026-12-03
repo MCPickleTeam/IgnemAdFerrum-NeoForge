@@ -1,0 +1,9 @@
+{
+  "pack": "Savakh Wilds",
+  "color": "#B2AB72",
+  "terrain": "land",
+  "climate": { "temperature": 0.8 },
+  "biomes": {
+    "savakh_wilds": { "weight": 1, "template": "savanna" }
+  }
+}

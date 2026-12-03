@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:mul",
+  "argument1": 0.5,
+  "argument2": {
+    "type": "minecraft:add",
+    "argument1": 1.0,
+    "argument2": {
+      "type": "iaf:fbm",
+      "kind": "cuesta",
+      "octaves": 3.0,
+      "frequency": 0.004545454545454545,
+      "lacunarity": 2.0,
+      "persistence": 0.5,
+      "sharpness": 0.07
+    }
+  }
+}

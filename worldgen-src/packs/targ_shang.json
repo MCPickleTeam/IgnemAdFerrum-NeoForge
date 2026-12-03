@@ -1,0 +1,9 @@
+{
+  "pack": "Targ Shang",
+  "color": "#3D5937",
+  "terrain": "land",
+  "climate": { "temperature": 0.25 },
+  "biomes": {
+    "targ_shang": { "weight": 1, "template": "temperate" }
+  }
+}

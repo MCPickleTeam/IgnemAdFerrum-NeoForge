@@ -1,0 +1,45 @@
+{
+  "pack": "Al-Saam Khil",
+  "color": "#9CA25E",
+  "terrain": "land",
+  "climate": { "temperature": 0.8, "downfall": 0.25 },
+  "biomes": {
+    "al_saam_khil_hills": { "weight": 45, "template": "hills",
+      "relief": { "base_height": 100, "height_multiplier": 0.8, "ridge_strength": 0.2, "ridge_sharpness": 0.1,
+                  "cuesta_height": 26,
+                  "transition": { "radius_blocks": 96, "falloff": 1.4, "width_variation": 0.4, "variation_scale_blocks": 384 } },
+      "ground": { "top": "minecraft:grass_block", "under": "minecraft:coarse_dirt", "under_depth": 2,
+        "patches": [
+          { "block": "minecraft:calcite", "noise": "iaf:terrumbra_surface_grain", "min_threshold": -1.0, "max_threshold": 1.0,
+            "min_neighbor_height_difference": 1 },
+          { "block": "iaf:alabaster_block", "noise": "iaf:terrumbra_surface_variation", "min_threshold": 0.42, "max_threshold": 1.0 },
+          { "block": "minecraft:coarse_dirt", "noise": "iaf:terrumbra_surface_grain", "min_threshold": 0.25, "max_threshold": 1.0 } ] },
+      "flora": { "trees": { "oak": null, "spruce": null,
+                            "olive": { "species": "iaf:olive", "weight": 5 },
+                            "cypress": { "species": "iaf:cypress", "weight": 3 },
+                            "pine": { "species": "iaf:pine", "weight": 1 } },
+                 "density": 1.2 },
+      "features": { "grass": "minecraft:patch_grass_savanna", "dry_grass": "minecraft:patch_dry_grass_badlands",
+                    "rocks": null },
+      "variants": { "chance": 0.35, "large": [["light_forest", 1], ["rolling_hills", 1]], "small": [["shrubland", 1]] } },
+
+    "al_saam_khil_dunes": { "weight": 45, "template": "desert",
+      "relief": { "base_height": 74, "height_multiplier": 0.5,
+                  "transition": { "radius_blocks": 64, "falloff": 1.6, "width_variation": 0.3, "variation_scale_blocks": 384 } },
+      "features": { "cactus": null, "dry_grass": "minecraft:patch_dry_grass_desert" },
+      "variants": { "chance": 0.8, "large": [["dunes", 1]], "small": [] } },
+
+    "al_saam_khil_oasis": { "weight": 10, "template": "lowland",
+      "relief": { "base_height": 57, "height_multiplier": 0.0, "ridge_strength": 0.0,
+                  "transition": { "radius_blocks": 24, "falloff": 2.0, "width_variation": 0.3, "variation_scale_blocks": 384 } },
+      "climate": { "has_precipitation": false, "downfall": 0.2 },
+      "ground": { "top": "minecraft:grass_block", "under": "minecraft:sand", "under_depth": 3,
+                  "marsh": { "noise": "iaf:terrumbra_marsh", "min_threshold": 0.0 },
+                  "underwater_top": [ { "block": "minecraft:sand" } ],
+                  "patches": [ { "block": "minecraft:sand", "noise": "iaf:terrumbra_surface_variation", "min_threshold": 0.35, "max_threshold": 1.0 } ] },
+      "flora": { "trees": { "palm": { "species": "iaf:date_palm", "weight": 1 } }, "density": 3 },
+      "features": { "grass": "minecraft:patch_grass_savanna", "tall_grass": "minecraft:patch_tall_grass",
+                    "sugar_cane": "minecraft:patch_sugar_cane" },
+      "variants": { "chance": 0.0 } }
+  }
+}

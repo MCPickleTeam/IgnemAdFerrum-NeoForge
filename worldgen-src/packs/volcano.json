@@ -1,0 +1,9 @@
+{
+  "pack": "Volcano",
+  "color": "#1F0F14",
+  "terrain": "land",
+  "climate": { "temperature": 2.0 },
+  "biomes": {
+    "volcano": { "weight": 1, "template": "volcanic", "relief": { "base_height": 160, "height_multiplier": 1.6, "ridge_sharpness": 0.7 } }
+  }
+}

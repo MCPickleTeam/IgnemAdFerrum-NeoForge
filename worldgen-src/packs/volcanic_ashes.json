@@ -1,0 +1,9 @@
+{
+  "pack": "Volcanic Ashes",
+  "color": "#33241C",
+  "terrain": "land",
+  "climate": { "temperature": 2.0 },
+  "biomes": {
+    "volcanic_ashes": { "weight": 1, "template": "volcanic", "relief": { "base_height": 96, "height_multiplier": 0.4 } }
+  }
+}

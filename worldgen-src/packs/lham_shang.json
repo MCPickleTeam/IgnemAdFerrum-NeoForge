@@ -1,0 +1,9 @@
+{
+  "pack": "Lham Shang",
+  "color": "#5F6F3A",
+  "terrain": "land",
+  "climate": { "temperature": 0.25 },
+  "biomes": {
+    "lham_shang": { "weight": 1, "template": "temperate" }
+  }
+}

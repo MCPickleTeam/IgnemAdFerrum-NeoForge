@@ -1,0 +1,9 @@
+{
+  "pack": "Terracan",
+  "color": "#5F4F35",
+  "terrain": "land",
+  "climate": { "temperature": 0.25 },
+  "biomes": {
+    "terracan": { "weight": 1, "template": "canyons" }
+  }
+}

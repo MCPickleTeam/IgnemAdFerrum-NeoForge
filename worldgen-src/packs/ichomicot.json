@@ -1,0 +1,9 @@
+{
+  "pack": "Ichomicot",
+  "color": "#2A5A22",
+  "terrain": "land",
+  "climate": { "temperature": 2.0 },
+  "biomes": {
+    "ichomicot": { "weight": 1, "template": "jungle" }
+  }
+}

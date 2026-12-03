@@ -1,0 +1,9 @@
+{
+  "pack": "Lyratar",
+  "color": "#596135",
+  "terrain": "land",
+  "climate": { "temperature": 0.25 },
+  "biomes": {
+    "lyratar": { "weight": 1, "template": "temperate" }
+  }
+}

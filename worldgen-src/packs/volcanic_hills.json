@@ -1,0 +1,9 @@
+{
+  "pack": "Volcanic Hills",
+  "color": "#3A3532",
+  "terrain": "land",
+  "climate": { "temperature": 2.0 },
+  "biomes": {
+    "volcanic_hills": { "weight": 1, "template": "volcanic" }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "pack": "Isfal Crag Mountains",
+  "color": "#DFE3EE",
+  "terrain": "land",
+  "climate": { "temperature": -0.5 },
+  "biomes": {
+    "isfal_crag_mountains": { "weight": 1, "template": "mountains" }
+  }
+}

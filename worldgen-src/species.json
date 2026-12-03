@@ -1,0 +1,115 @@
+{
+  "minecraft:oak":         { "placed": "minecraft:oak_checked" },
+  "minecraft:fancy_oak":   { "placed": "minecraft:fancy_oak_checked" },
+  "minecraft:birch":       { "placed": "minecraft:birch_checked" },
+  "minecraft:spruce":      { "placed": "minecraft:spruce_checked" },
+  "minecraft:acacia":      { "placed": "minecraft:acacia_checked" },
+  "minecraft:jungle":      { "placed": "minecraft:jungle_tree" },
+  "minecraft:jungle_bush": { "placed": "minecraft:jungle_bush" },
+  "minecraft:dark_oak":    { "placed": "minecraft:dark_oak_checked" },
+  "minecraft:cherry":      { "placed": "minecraft:cherry_checked" },
+  "minecraft:mega_spruce": { "placed": "minecraft:mega_spruce_checked" },
+  "minecraft:mega_pine":   { "placed": "minecraft:mega_pine_checked" },
+
+  "iaf:larch": {
+    "log": "iaf:larch_log", "leaves": "iaf:larch_leaves", "sapling": "minecraft:spruce_sapling",
+    "trunk_placer": { "type": "minecraft:straight_trunk_placer", "base_height": 9, "height_rand_a": 6, "height_rand_b": 0 },
+    "foliage_placer": { "type": "minecraft:spruce_foliage_placer",
+                        "radius": { "type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 3 },
+                        "offset": { "type": "minecraft:uniform", "min_inclusive": 0, "max_inclusive": 1 },
+                        "trunk_height": { "type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 3 } },
+    "minimum_size": { "type": "minecraft:two_layers_feature_size", "limit": 2, "lower_size": 0, "upper_size": 2 }
+  },
+
+  "iaf:cypress": {
+    "log": "iaf:cypress_log", "leaves": "iaf:cypress_leaves", "sapling": "minecraft:spruce_sapling",
+    "trunk_placer": { "type": "minecraft:straight_trunk_placer", "base_height": 8, "height_rand_a": 4, "height_rand_b": 0 },
+    "foliage_placer": { "type": "minecraft:spruce_foliage_placer",
+                        "radius": 1,
+                        "offset": { "type": "minecraft:uniform", "min_inclusive": 0, "max_inclusive": 1 },
+                        "trunk_height": 1 },
+    "minimum_size": { "type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 1 }
+  },
+
+  "iaf:olive": {
+    "log": "iaf:olive_log", "leaves": "iaf:olive_leaves", "sapling": "minecraft:oak_sapling",
+    "trunk_placer": { "type": "minecraft:forking_trunk_placer", "base_height": 2, "height_rand_a": 1, "height_rand_b": 1 },
+    "foliage_placer": { "type": "minecraft:acacia_foliage_placer", "radius": 2, "offset": 0 },
+    "minimum_size": { "type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 2 }
+  },
+
+  "iaf:date_palm": {
+    "log": "iaf:palm_log", "leaves": "iaf:palm_leaves", "sapling": "minecraft:dead_bush",
+    "trunk_placer": { "type": "minecraft:bending_trunk_placer", "base_height": 6, "height_rand_a": 3, "height_rand_b": 0,
+                      "bend_length": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 },
+                      "min_height_for_leaves": 4 },
+    "foliage_placer": { "type": "minecraft:acacia_foliage_placer", "radius": 2, "offset": 0 },
+    "minimum_size": { "type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 1 }
+  },
+
+  "iaf:fir": {
+    "log": "iaf:fir_log", "leaves": "iaf:fir_leaves", "sapling": "minecraft:spruce_sapling",
+    "trunk_placer": { "type": "minecraft:straight_trunk_placer", "base_height": 11, "height_rand_a": 6, "height_rand_b": 0 },
+    "foliage_placer": { "type": "minecraft:spruce_foliage_placer",
+                        "radius": { "type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 3 },
+                        "offset": { "type": "minecraft:uniform", "min_inclusive": 0, "max_inclusive": 1 },
+                        "trunk_height": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 } },
+    "minimum_size": { "type": "minecraft:two_layers_feature_size", "limit": 2, "lower_size": 0, "upper_size": 2 }
+  },
+
+  "iaf:pine": {
+    "log": "iaf:pine_log", "leaves": "iaf:pine_leaves", "sapling": "minecraft:spruce_sapling",
+    "trunk_placer": { "type": "minecraft:straight_trunk_placer", "base_height": 10, "height_rand_a": 4, "height_rand_b": 1 },
+    "foliage_placer": { "type": "minecraft:pine_foliage_placer", "radius": 1, "offset": 1,
+                        "height": { "type": "minecraft:uniform", "min_inclusive": 3, "max_inclusive": 4 } },
+    "minimum_size": { "type": "minecraft:two_layers_feature_size", "limit": 2, "lower_size": 0, "upper_size": 2 }
+  },
+
+  "iaf:willow": {
+    "sapling": "minecraft:oak_sapling",
+    "feature": { "type": "iaf:willow_tree", "config": {
+      "log": { "Name": "iaf:willow_log", "Properties": { "axis": "y" } },
+      "leaves": { "Name": "iaf:willow_leaves", "Properties": { "persistent": "false" } },
+      "vine": { "Name": "minecraft:vine" },
+      "roots": { "Name": "minecraft:mangrove_roots" },
+      "muddy_roots": { "Name": "minecraft:muddy_mangrove_roots", "Properties": { "axis": "y" } },
+      "min_height": 7, "max_height": 12 } }
+  },
+
+  "iaf:maple": {
+    "log": "iaf:maple_log", "leaves": "iaf:maple_leaves", "sapling": "minecraft:oak_sapling",
+    "trunk_placer": { "type": "minecraft:straight_trunk_placer", "base_height": 5, "height_rand_a": 2, "height_rand_b": 1 },
+    "foliage_placer": { "type": "minecraft:blob_foliage_placer", "radius": 2, "offset": 0, "height": 4 },
+    "minimum_size": { "type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 1 }
+  },
+
+  "iaf:baobab": {
+    "log": "iaf:baobab_log", "leaves": "iaf:baobab_leaves", "sapling": "minecraft:acacia_sapling",
+    "trunk_placer": { "type": "minecraft:straight_trunk_placer", "base_height": 6, "height_rand_a": 2, "height_rand_b": 0 },
+    "foliage_placer": { "type": "minecraft:acacia_foliage_placer", "radius": 3, "offset": 0 },
+    "minimum_size": { "type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 2 }
+  },
+
+  "iaf:mahogany": {
+    "log": "iaf:mahogany_log", "leaves": "iaf:mahogany_leaves", "sapling": "minecraft:jungle_sapling",
+    "trunk_placer": { "type": "minecraft:straight_trunk_placer", "base_height": 8, "height_rand_a": 4, "height_rand_b": 2 },
+    "foliage_placer": { "type": "minecraft:blob_foliage_placer", "radius": 3, "offset": 0, "height": 3 },
+    "minimum_size": { "type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 2 },
+    "decorators": [ { "type": "minecraft:leave_vine", "probability": 0.2 } ]
+  },
+
+  "iaf:dry_oak_trunk": {
+    "feature": {
+      "type": "minecraft:block_column",
+      "config": {
+        "layers": [ { "height": { "type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 5 },
+                      "provider": { "type": "minecraft:simple_state_provider",
+                                    "state": { "Name": "minecraft:oak_log", "Properties": { "axis": "y" } } } } ],
+        "direction": "up",
+        "allowed_placement": { "type": "minecraft:matching_blocks", "blocks": "minecraft:air" },
+        "prioritize_tip": false
+      }
+    },
+    "sapling": "minecraft:oak_sapling"
+  }
+}

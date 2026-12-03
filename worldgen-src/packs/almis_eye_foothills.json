@@ -1,0 +1,9 @@
+{
+  "pack": "Almi's Eye Foothills",
+  "color": "#A29CA1",
+  "terrain": "land",
+  "climate": { "temperature": 0.25 },
+  "biomes": {
+    "almis_eye_foothills": { "weight": 1, "template": "foothills" }
+  }
+}

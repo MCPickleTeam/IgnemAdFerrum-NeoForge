@@ -1,0 +1,11 @@
+{
+  "pack": "Hautar Cold Swamps",
+  "color": "#0F2A21",
+  "terrain": "land",
+  "variant_selection_scale_blocks": 256,
+  "climate": { "temperature": 0.25 },
+  "biomes": {
+    "hautar_cold_swamps": { "weight": 4, "template": "swamp" },
+    "hautar_cold_swamps_upland": { "weight": 1, "template": "swamp_upland" }
+  }
+}

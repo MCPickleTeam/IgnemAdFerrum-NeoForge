@@ -1,0 +1,10 @@
+{
+  "pack": "Salt Sands",
+  "color": "#E6DCCD",
+  "terrain": "land",
+  "climate": { "temperature": 0.8 },
+  "biomes": {
+    "salt_sands": { "weight": 5, "template": "salt_flat" },
+    "salt_sands_puddles": { "weight": 1, "template": "salt_flat_puddles" }
+  }
+}

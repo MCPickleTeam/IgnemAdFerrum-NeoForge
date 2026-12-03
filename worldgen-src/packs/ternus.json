@@ -1,0 +1,13 @@
+{
+  "pack": "Ternus",
+  "color": "#709066",
+  "terrain": "land",
+  "climate": { "temperature": 0.6, "downfall": 0.8 },
+  "relief": { "height_multiplier": 0.25 },
+  "biomes": {
+    "ternus_plains": { "weight": 1, "template": "plains" },
+    "ternus_steppe": { "weight": 1, "template": "steppe" },
+    "ternus_forest": { "weight": 1, "template": "forest",
+      "flora": { "trees": { "fancy_oak": null, "pine": { "species": "iaf:pine", "weight": 1 } } } }
+  }
+}

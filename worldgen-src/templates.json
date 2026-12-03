@@ -1,0 +1,337 @@
+{
+  "default": {
+    "climate": { "has_precipitation": true, "temperature": 0.8, "downfall": 0.4 },
+    "ambience": { "water_color": "#3F76E4" },
+    "relief": {},
+    "ground": {
+      "top": "minecraft:grass_block",
+      "under": "minecraft:dirt",
+      "under_depth": 2,
+      "rock": null,
+      "patches": [],
+      "height_bands": [],
+      "height_band_noise": "iaf:terrumbra_surface_grain",
+      "height_band_variation": 3,
+      "snow": { "enabled": false, "block": "minecraft:snow_block", "height": 320, "max_slope_difference": 3,
+                "boundary_noise": "iaf:terrumbra_surface_grain", "boundary_variation": 8 }
+    },
+    "flora": { "trees": {}, "density": 0 },
+    "features": {
+      "freeze": { "feature": "minecraft:freeze_top_layer", "step": "top_layer_modification" }
+    },
+    "variants": { "chance": 0.35, "large": [], "small": [] }
+  },
+
+  "water": {
+    "ground": { "top": "minecraft:gravel", "under": null },
+    "variants": { "chance": 0.0 }
+  },
+
+  "lowland": {
+    "relief": { "base_height": 63, "height_multiplier": 0.05, "ridge_strength": 0.0, "ridge_sharpness": 0.0,
+                "transition": { "radius_blocks": 48 } },
+    "ground": { "top": "minecraft:sand", "under": "minecraft:sand", "under_depth": 3 },
+    "features": { "grass": "minecraft:patch_grass_normal" },
+    "variants": { "chance": 0.0 }
+  },
+
+  "plains": {
+    "relief": { "height_multiplier": 0.25, "rampart_height": 16 },
+    "ground": { "patches": [
+      { "block": "minecraft:stone", "noise": "iaf:terrumbra_surface_grain", "min_threshold": -1.0, "max_threshold": 1.0,
+        "min_neighbor_height_difference": 3 } ] },
+    "flora": { "trees": { "oak": { "species": "minecraft:oak", "weight": 3 },
+                          "birch": { "species": "minecraft:birch", "weight": 1 } },
+               "density": 0.2 },
+    "features": { "grass": "minecraft:patch_grass_plain", "flowers": "minecraft:flower_plains" },
+    "variants": { "large": [["steppe", 1], ["rolling_hills", 1]],
+                  "small": [["flowers", 1], ["light_forest", 1]] }
+  },
+
+  "temperate": {
+    "relief": { "height_multiplier": 0.35 },
+    "flora": { "trees": { "oak": { "species": "minecraft:oak", "weight": 4 },
+                          "birch": { "species": "minecraft:birch", "weight": 2 },
+                          "maple": { "species": "iaf:maple", "weight": 1 } },
+               "density": 0.6 },
+    "features": { "grass": "minecraft:patch_grass_normal", "flowers": "minecraft:flower_default" },
+    "variants": { "large": [["light_forest", 2], ["rolling_hills", 2], ["forested_hills", 1], ["old_growth_oak", 1]],
+                  "small": [["flowers", 1], ["clearing", 1], ["shrubland", 1]] }
+  },
+
+  "forest": {
+    "relief": { "height_multiplier": 0.5 },
+    "flora": { "trees": { "oak": { "species": "minecraft:oak", "weight": 4 },
+                          "birch": { "species": "minecraft:birch", "weight": 1 },
+                          "fancy_oak": { "species": "minecraft:fancy_oak", "weight": 1 } },
+               "density": 7 },
+    "features": { "grass": "minecraft:patch_grass_forest", "flowers": "minecraft:flower_default" },
+    "variants": { "large": [["old_growth_oak", 1], ["forested_hills", 1], ["mossy_boulders", 1]],
+                  "small": [["clearing", 2]] }
+  },
+
+  "larch_forest": {
+    "relief": { "height_multiplier": 0.5 },
+    "climate": { "downfall": 0.8 },
+    "flora": { "trees": { "larch": { "species": "iaf:larch", "weight": 6 },
+                          "spruce": { "species": "minecraft:spruce", "weight": 3 } },
+               "density": 6 },
+    "ground": { "patches": [ { "block": "minecraft:podzol", "noise": "iaf:terrumbra_surface_variation",
+                               "min_threshold": 0.45, "max_threshold": 1.0 } ] },
+    "features": { "grass": "minecraft:patch_grass_taiga", "fern": "minecraft:patch_large_fern" },
+    "variants": { "large": [["old_growth_taiga", 2], ["light_forest", 1], ["mossy_boulders", 1]],
+                  "small": [["clearing", 1]] }
+  },
+
+  "hills": {
+    "relief": { "height_multiplier": 0.65,
+                "transition": { "radius_blocks": 256, "falloff": 1.25, "width_variation": 0.5, "variation_scale_blocks": 384 } },
+    "flora": { "trees": { "oak": { "species": "minecraft:oak", "weight": 3 },
+                          "spruce": { "species": "minecraft:spruce", "weight": 1 } },
+               "density": 0.5 },
+    "features": { "grass": "minecraft:patch_grass_normal", "rocks": "minecraft:forest_rock" },
+    "variants": { "large": [["forested_hills", 1], ["mossy_boulders", 1]], "small": [] }
+  },
+
+  "escarpment": {
+    "relief": { "height_multiplier": 0.2, "cuesta_height": 72,
+                "transition": { "radius_blocks": 32, "falloff": 1.5, "width_variation": 0.3, "variation_scale_blocks": 384 } },
+    "ground": { "patches": [
+      { "block": "minecraft:andesite", "noise": "iaf:terrumbra_surface_variation", "min_threshold": 0.25, "max_threshold": 1.0,
+        "min_neighbor_height_difference": 3 },
+      { "block": "minecraft:stone", "noise": "iaf:terrumbra_surface_grain", "min_threshold": -1.0, "max_threshold": 1.0,
+        "min_neighbor_height_difference": 3 },
+      { "block": "minecraft:coarse_dirt", "noise": "iaf:terrumbra_surface_variation", "min_threshold": 0.55, "max_threshold": 1.0 } ] },
+    "flora": { "trees": { "oak": { "species": "minecraft:oak", "weight": 3 },
+                          "birch": { "species": "minecraft:birch", "weight": 1 } },
+               "density": 0.35 },
+    "features": { "grass": "minecraft:patch_grass_normal", "rocks": "minecraft:forest_rock" },
+    "variants": { "chance": 0.55, "large": [["scarp_woods", 3], ["old_growth_larch", 1]], "small": [["scarp_woods", 1]] }
+  },
+
+  "foothills": {
+    "relief": { "base_height": 104, "height_multiplier": 0.8,
+                "transition": { "radius_blocks": 224, "falloff": 1.5, "width_variation": 0.45, "variation_scale_blocks": 320 } },
+    "flora": { "trees": { "spruce": { "species": "minecraft:spruce", "weight": 2 },
+                          "pine": { "species": "iaf:pine", "weight": 1 } },
+               "density": 0.4 },
+    "features": { "grass": "minecraft:patch_grass_taiga", "rocks": "minecraft:forest_rock" },
+    "variants": { "large": [["forested_hills", 1], ["mossy_boulders", 1]], "small": [] }
+  },
+
+  "mountains": {
+    "relief": { "base_height": 128, "height_multiplier": 1.6, "ridge_sharpness": 0.55,
+                "transition": { "radius_blocks": 192, "falloff": 1.6, "width_variation": 0.45, "variation_scale_blocks": 256 } },
+    "ground": { "top": "minecraft:stone", "under": null,
+                "patches": [ { "block": "minecraft:gravel", "noise": "iaf:terrumbra_surface_grain",
+                               "min_threshold": 0.65, "max_threshold": 0.85 } ],
+                "snow": { "enabled": true, "height": 230 } },
+    "climate": { "downfall": 0.5 },
+    "variants": { "chance": 0.0 }
+  },
+
+  "swamp": {
+    "relief": { "base_height": 62.5, "height_multiplier": 0.0, "ridge_strength": 0.0, "ridge_sharpness": 0.0,
+                "transition": { "radius_blocks": 24, "falloff": 2.0, "width_variation": 0.25, "variation_scale_blocks": 384 } },
+    "climate": { "downfall": 0.9 },
+    "ambience": { "water_color": "#4E5B3C", "foliage_color": "#5B6633", "dry_foliage_color": "#6B5434", "grass_color_modifier": "swamp",
+                  "attributes": { "minecraft:visual/fog_color": "#77806C", "minecraft:visual/sky_color": "#8E9C8C",
+                                  "minecraft:visual/fog_start_distance": 12.0, "minecraft:visual/fog_end_distance": 90.0,
+                                  "minecraft:visual/sky_light_factor": 0.8,
+                                  "minecraft:visual/water_fog_color": "#2A2C1C", "minecraft:visual/water_fog_end_distance": 20.0 } },
+    "ground": { "marsh": { "noise": "iaf:terrumbra_marsh", "min_threshold": -0.1,
+                           "rim_block": "iaf:quagmire", "rim_min_threshold": -0.20 },
+                "top": [ { "block": "minecraft:grass_block", "noise": "iaf:terrumbra_surface_grain", "min_threshold": 0.55 },
+                         { "block": "minecraft:mud" } ],
+                "under": "minecraft:mud", "under_depth": 3,
+                "underwater_top": [ { "block": "minecraft:clay", "noise": "iaf:terrumbra_surface_variation", "min_threshold": 0.3 },
+                                    { "block": "minecraft:mud" } ],
+                "patches": [] },
+    "flora": { "trees": { "willow": { "species": "iaf:willow", "weight": 1 } }, "density": 2 },
+    "features": { "quagmire": "iaf:quagmire_patch", "rotten_logs": "iaf:swamp_rotten_logs",
+                  "flowers": "minecraft:flower_swamp", "grass": "minecraft:patch_grass_normal",
+                  "tall_grass": "iaf:swamp_tall_grass", "waterlily": "minecraft:patch_waterlily",
+                  "cattail": "iaf:cattail_patch", "bulrush": "iaf:bulrush_patch", "pondweed": "iaf:swamp_pondweed", "bush": "iaf:swamp_bush", "large_fern": "iaf:swamp_large_fern",
+                  "firefly_bush": "iaf:swamp_firefly_bush", "small_dripleaf": "iaf:swamp_small_dripleaf", "short_grass": "iaf:swamp_short_grass" },
+    "variants": { "chance": 0.0 }
+  },
+
+  "swamp_upland": {
+    "relief": { "base_height": 66, "height_multiplier": 0.08, "ridge_strength": 0.0, "ridge_sharpness": 0.0,
+                "transition": { "radius_blocks": 24, "falloff": 2.0, "width_variation": 0.25, "variation_scale_blocks": 384 } },
+    "climate": { "downfall": 0.9 },
+    "ambience": { "water_color": "#4E5B3C", "foliage_color": "#5B6633", "dry_foliage_color": "#6B5434", "grass_color_modifier": "swamp",
+                  "attributes": { "minecraft:visual/fog_color": "#77806C", "minecraft:visual/sky_color": "#8E9C8C",
+                                  "minecraft:visual/fog_start_distance": 12.0, "minecraft:visual/fog_end_distance": 90.0,
+                                  "minecraft:visual/sky_light_factor": 0.8,
+                                  "minecraft:visual/water_fog_color": "#2A2C1C", "minecraft:visual/water_fog_end_distance": 20.0 } },
+    "ground": { "top": "minecraft:mud", "under": "minecraft:mud", "under_depth": 3,
+                "underwater_top": [ { "block": "minecraft:clay", "noise": "iaf:terrumbra_surface_variation", "min_threshold": 0.3 },
+                                    { "block": "minecraft:mud" } ],
+                "patches": [ { "block": "minecraft:grass_block", "noise": "iaf:terrumbra_surface_grain",
+                               "min_threshold": 0.1, "max_threshold": 1.0 } ] },
+    "flora": { "trees": { "willow": { "species": "iaf:willow", "weight": 1 } }, "density": 4 },
+    "features": { "rotten_logs": "iaf:swamp_rotten_logs", "grass": "minecraft:patch_grass_normal",
+                  "tall_grass": "iaf:swamp_tall_grass", "bush": "iaf:swamp_bush", "large_fern": "iaf:swamp_large_fern",
+                  "firefly_bush": "iaf:swamp_firefly_bush", "short_grass": "iaf:swamp_short_grass" },
+    "variants": { "chance": 0.0 }
+  },
+
+  "steppe": {
+    "relief": { "height_multiplier": 0.2 },
+    "climate": { "downfall": 0.3 },
+    "flora": { "trees": { "oak": { "species": "minecraft:oak", "weight": 1 } }, "density": 0.02 },
+    "features": { "grass": "minecraft:patch_grass_savanna", "dry_grass": "minecraft:patch_dry_grass_desert",
+                  "dead_bush": "minecraft:patch_dead_bush" },
+    "variants": { "large": [["rolling_hills", 1]], "small": [["flowers", 1], ["shrubland", 1]] }
+  },
+
+  "savanna": {
+    "relief": { "height_multiplier": 0.35 },
+    "climate": { "has_precipitation": false, "downfall": 0.1 },
+    "flora": { "trees": { "acacia": { "species": "minecraft:acacia", "weight": 3 },
+                          "baobab": { "species": "iaf:baobab", "weight": 1 } },
+               "density": 1 },
+    "features": { "grass": "minecraft:patch_grass_savanna", "tall_grass": "minecraft:patch_tall_grass" },
+    "variants": { "large": [["rolling_hills", 1], ["light_forest", 1]], "small": [["shrubland", 1]] }
+  },
+
+  "desert": {
+    "relief": { "height_multiplier": 0.3 },
+    "climate": { "has_precipitation": false, "downfall": 0.0 },
+    "ground": { "top": "minecraft:sand", "under": "minecraft:sandstone", "under_depth": 4 },
+    "features": { "dead_bush": "minecraft:patch_dead_bush", "cactus": "minecraft:patch_cactus_desert",
+                  "dry_grass": "minecraft:patch_dry_grass_desert" },
+    "variants": { "large": [["dunes", 1]], "small": [] }
+  },
+
+  "salt_flat": {
+    "relief": { "base_height": 62.5, "height_multiplier": 0.0, "ridge_strength": 0.0, "ridge_sharpness": 0.0,
+                "transition": { "radius_blocks": 48, "falloff": 2.0, "width_variation": 0.3, "variation_scale_blocks": 384 } },
+    "climate": { "has_precipitation": false, "downfall": 0.0 },
+    "ground": { "top": [ { "block": "iaf:salt_sandstone", "noise": "iaf:terrumbra_surface_variation", "min_threshold": 0.45 },
+                         { "block": "iaf:salt_sand" } ],
+                "under": "iaf:salt_sandstone", "under_depth": 5,
+                "underwater_top": [ { "block": "iaf:salt_sandstone" } ] },
+    "features": { "dead_bush": "minecraft:patch_dead_bush_badlands", "salt_crystals": "iaf:salt_crystal_cluster" },
+    "variants": { "chance": 0.0 }
+  },
+
+  "salt_flat_puddles": {
+    "relief": { "base_height": 62.5, "height_multiplier": 0.0, "ridge_strength": 0.0, "ridge_sharpness": 0.0,
+                "transition": { "radius_blocks": 48, "falloff": 2.0, "width_variation": 0.3, "variation_scale_blocks": 384 } },
+    "climate": { "has_precipitation": false, "downfall": 0.0 },
+    "ground": { "marsh": { "noise": "iaf:terrumbra_salt_puddles", "min_threshold": 0.4 },
+                "top": [ { "block": "iaf:salt_sandstone", "noise": "iaf:terrumbra_surface_variation", "min_threshold": 0.45 },
+                         { "block": "iaf:salt_sand" } ],
+                "under": "iaf:salt_sandstone", "under_depth": 5,
+                "underwater_top": [ { "block": "iaf:salt_sandstone_budding", "noise": "iaf:terrumbra_surface_grain", "min_threshold": -0.1 },
+                                    { "block": "iaf:salt_sandstone" } ] },
+    "features": { "salt_crystals": "iaf:salt_crystal_cluster", "puddle_crystals": "iaf:salt_crystal_puddle" },
+    "variants": { "chance": 0.0 }
+  },
+
+  "carpathians": {
+    "relief": { "base_height": 60, "height_multiplier": 0.2, "ridge_strength": 0.0, "ridge_sharpness": 0.0,
+                "fold_height": 110,
+                "transition": { "radius_blocks": 128, "falloff": 1.5, "width_variation": 0.35, "variation_scale_blocks": 384 } },
+    "climate": { "temperature": 0.25, "downfall": 0.85 },
+    "ground": { "patches": [
+      { "block": "minecraft:stone", "noise": "iaf:terrumbra_surface_grain", "min_threshold": -1.0, "max_threshold": 1.0,
+        "min_neighbor_height_difference": 3 },
+      { "block": "minecraft:podzol", "noise": "iaf:terrumbra_surface_variation", "min_threshold": 0.3, "max_threshold": 1.0,
+        "min_y": 106, "max_y": 148 },
+      { "block": "minecraft:mossy_cobblestone", "noise": "iaf:terrumbra_surface_variation", "min_threshold": 0.75, "max_threshold": 1.0,
+        "min_y": 150 } ] },
+    "flora": { "trees": {}, "density": 0,
+      "zones": [
+        { "min_y": 63, "max_y": 108, "density": 3.5,
+          "trees": { "maple": { "species": "iaf:maple", "weight": 3 }, "oak": { "species": "minecraft:oak", "weight": 2 },
+                     "fancy_oak": { "species": "minecraft:fancy_oak", "weight": 1 }, "birch": { "species": "minecraft:birch", "weight": 1 },
+                     "fir": { "species": "iaf:fir", "weight": 1 } } },
+        { "min_y": 104, "max_y": 146, "density": 7,
+          "trees": { "spruce": { "species": "minecraft:spruce", "weight": 5 }, "fir": { "species": "iaf:fir", "weight": 3 },
+                     "mega_spruce": { "species": "minecraft:mega_spruce", "weight": 1 } } },
+        { "min_y": 144, "max_y": 154, "density": 0.5,
+          "trees": { "spruce": { "species": "minecraft:spruce", "weight": 1 } } } ] },
+    "features": { "grass": "minecraft:patch_grass_taiga", "meadow_grass": "minecraft:patch_grass_meadow",
+                  "flowers": "minecraft:flower_meadow", "fern": "minecraft:patch_large_fern",
+                  "rocks": "minecraft:forest_rock", "pondweed": "iaf:canyon_pondweed" },
+    "variants": { "chance": 0.0 }
+  },
+
+  "fjords": {
+    "relief": { "base_height": 32, "height_multiplier": 0.15, "ridge_strength": 0.0, "ridge_sharpness": 0.0,
+                "fjord_height": 150,
+                "transition": { "radius_blocks": 96, "falloff": 1.6, "width_variation": 0.35, "variation_scale_blocks": 384 } },
+    "climate": { "temperature": 0.15, "downfall": 0.9 },
+    "ground": { "top": "minecraft:grass_block", "under": "minecraft:dirt", "under_depth": 1,
+                "underwater_top": [ { "block": "minecraft:stone" } ],
+                "patches": [
+                  { "block": "minecraft:stone", "noise": "iaf:terrumbra_surface_grain", "min_threshold": -1.0, "max_threshold": 1.0,
+                    "min_neighbor_height_difference": 1 },
+                  { "block": "minecraft:mossy_cobblestone", "noise": "iaf:terrumbra_surface_variation", "min_threshold": 0.45, "max_threshold": 1.0 },
+                  { "block": "minecraft:moss_block", "noise": "iaf:terrumbra_surface_grain", "min_threshold": 0.35, "max_threshold": 1.0 },
+                  { "block": "minecraft:coarse_dirt", "noise": "iaf:terrumbra_surface_variation", "min_threshold": -0.2, "max_threshold": 0.05 },
+                  { "block": "minecraft:podzol", "noise": "iaf:terrumbra_surface_grain", "min_threshold": -1.0, "max_threshold": -0.45 } ] },
+    "flora": { "trees": { "spruce": { "species": "minecraft:spruce", "weight": 3 },
+                          "pine": { "species": "iaf:pine", "weight": 1 } },
+               "density": 0.6 },
+    "features": { "grass": "minecraft:patch_grass_taiga_2", "fern": "minecraft:patch_large_fern",
+                  "rocks": "minecraft:forest_rock" },
+    "variants": { "chance": 0.3, "large": [["mossy_boulders", 1]], "small": [["clearing", 1]] }
+  },
+
+  "canyons": {
+    "relief": { "base_height": 60, "height_multiplier": 0.08, "ridge_strength": 0.0, "ridge_sharpness": 0.0,
+                "canyon_height": 87,
+                "transition": { "radius_blocks": 96, "falloff": 1.6, "width_variation": 0.3, "variation_scale_blocks": 384 } },
+    "climate": { "has_precipitation": false, "downfall": 0.0 },
+    "ground": { "top": "minecraft:red_sand", "under": "minecraft:red_sandstone", "under_depth": 3,
+                "strata": { "from": 40, "to": 200, "bands": [
+                  { "block": "iaf:autumn_slate", "thickness": 4 },
+                  { "block": "minecraft:terracotta", "thickness": 2 },
+                  { "block": "minecraft:red_sandstone", "thickness": 3 },
+                  { "block": "iaf:red_slate", "thickness": 3 },
+                  { "block": "minecraft:orange_terracotta", "thickness": 2 },
+                  { "block": "iaf:autumn_slate", "thickness": 3 },
+                  { "block": "minecraft:smooth_red_sandstone", "thickness": 2 } ] },
+                "patches": [
+                  { "block": "iaf:autumn_slate", "noise": "iaf:terrumbra_surface_grain", "min_threshold": -1.0, "max_threshold": 1.0,
+                    "min_neighbor_height_difference": 3 },
+                  { "block": "minecraft:coarse_dirt", "noise": "iaf:terrumbra_surface_grain", "min_threshold": -1.0, "max_threshold": 1.0,
+                    "max_y": 65 },
+                  { "block": "minecraft:coarse_dirt", "noise": "iaf:terrumbra_surface_grain", "min_threshold": 0.1, "max_threshold": 1.0,
+                    "max_y": 67 },
+                  { "block": "minecraft:red_sandstone", "noise": "iaf:terrumbra_surface_variation", "min_threshold": 0.5, "max_threshold": 1.0 } ] },
+    "features": { "dead_bush": "minecraft:patch_dead_bush_badlands",
+                  "bridges": { "feature": "iaf:canyon_bridge", "step": "surface_structures" },
+                  "dry_grass": "minecraft:patch_dry_grass_badlands",
+                  "riverside_plants": "iaf:canyon_riverside_plants",
+                  "redwood_bushes": "iaf:redwood_bush_near_water",
+                  "fallen_redwoods": "iaf:fallen_redwood_lowland",
+                  "pondweed": "iaf:canyon_pondweed",
+                  "hanging_roots": "iaf:canyon_hanging_roots" },
+    "variants": { "chance": 0.0 }
+  },
+
+  "jungle": {
+    "relief": { "height_multiplier": 0.5 },
+    "climate": { "downfall": 0.9 },
+    "flora": { "trees": { "jungle": { "species": "minecraft:jungle", "weight": 4 },
+                          "mahogany": { "species": "iaf:mahogany", "weight": 2 },
+                          "bush": { "species": "minecraft:jungle_bush", "weight": 3 } },
+               "density": 12 },
+    "features": { "grass": "minecraft:patch_grass_jungle", "vines": "minecraft:vines" },
+    "variants": { "large": [["dense_forest", 1]], "small": [["clearing", 1]] }
+  },
+
+  "volcanic": {
+    "relief": { "base_height": 110, "height_multiplier": 0.9, "ridge_sharpness": 0.4 },
+    "climate": { "has_precipitation": false, "downfall": 0.0 },
+    "ground": { "top": "minecraft:basalt", "under": "minecraft:blackstone", "under_depth": 3,
+                "patches": [ { "block": "minecraft:coarse_dirt", "noise": "iaf:terrumbra_surface_grain",
+                               "min_threshold": 0.5, "max_threshold": 1.0 } ] },
+    "variants": { "chance": 0.0 }
+  }
+}

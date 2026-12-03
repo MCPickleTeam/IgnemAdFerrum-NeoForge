@@ -1,0 +1,9 @@
+{
+  "pack": "Terrumbra Wilds",
+  "color": "#1D210D",
+  "terrain": "land",
+  "climate": { "temperature": 0.25 },
+  "biomes": {
+    "terrumbra_wilds": { "weight": 1, "template": "forest" }
+  }
+}

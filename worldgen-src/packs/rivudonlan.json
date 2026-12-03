@@ -1,0 +1,26 @@
+{
+  "pack": "Rivudonlan",
+  "color": "#A6B36C",
+  "terrain": "land",
+  "climate": { "temperature": 0.55, "downfall": 0.5 },
+  "biomes": {
+    "rivudonlan_meadows": { "weight": 60, "template": "plains",
+      "relief": { "base_height": 66, "height_multiplier": 0.1, "rampart_height": 0,
+                  "transition": { "radius_blocks": 64, "falloff": 1.5, "width_variation": 0.3, "variation_scale_blocks": 384 } },
+      "flora": { "trees": { "oak": { "species": "minecraft:oak", "weight": 2 },
+                            "willow": { "species": "iaf:willow", "weight": 1 } },
+                 "density": 0.15 },
+      "features": { "wildflowers": "minecraft:wildflowers_meadow", "firefly_bush": "minecraft:patch_firefly_bush_near_water", "flowers": "minecraft:flower_meadow" },
+      "variants": { "chance": 0.0 } },
+
+    "rivudonlan_hills": { "weight": 40, "template": "hills",
+      "relief": { "base_height": 78, "height_multiplier": 0.4,
+                  "transition": { "radius_blocks": 64, "falloff": 1.5, "width_variation": 0.3, "variation_scale_blocks": 384 } },
+      "flora": { "trees": { "oak": { "species": "minecraft:oak", "weight": 3 },
+                            "birch": { "species": "minecraft:birch", "weight": 1 },
+                            "spruce": null },
+                 "density": 0.8 },
+      "features": { "bush": "minecraft:patch_bush", "rocks": null },
+      "variants": { "chance": 0.0 } }
+  }
+}

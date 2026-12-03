@@ -1,0 +1,30 @@
+{
+  "pack": "South Rivudon",
+  "color": "#5A7A50",
+  "terrain": "land",
+  "climate": { "temperature": 0.55, "downfall": 0.5 },
+  "biomes": {
+    "south_rivudon_steppe": { "weight": 40, "template": "steppe",
+      "relief": { "base_height": 70, "height_multiplier": 0.2 },
+      "climate": { "downfall": 0.4 },
+      "flora": { "density": 0.04 },
+      "features": { "feather_grass": "iaf:steppe_feather_grass", "tall_grass": "minecraft:patch_tall_grass", "grass": "minecraft:patch_grass_plain", "dead_bush": null } },
+
+    "south_rivudon_meadows": { "weight": 30, "template": "plains",
+      "relief": { "base_height": 68, "height_multiplier": 0.15, "rampart_height": 0 },
+      "flora": { "trees": { "oak": { "species": "minecraft:oak", "weight": 2 },
+                            "willow": { "species": "iaf:willow", "weight": 1 } },
+                 "density": 0.12 },
+      "features": { "wildflowers": "minecraft:wildflowers_meadow", "firefly_bush": "minecraft:patch_firefly_bush_near_water", "flowers": "minecraft:flower_meadow" },
+      "variants": { "chance": 0.3, "large": [["light_forest", 1]], "small": [["flowers", 2]] } },
+
+    "south_rivudon_slopes": { "weight": 30, "template": "hills",
+      "relief": { "base_height": 90, "height_multiplier": 0.6,
+                  "transition": { "radius_blocks": 96, "falloff": 1.4, "width_variation": 0.3, "variation_scale_blocks": 384 } },
+      "flora": { "trees": { "oak": { "species": "minecraft:oak", "weight": 2 },
+                            "spruce": { "species": "minecraft:spruce", "weight": 2 },
+                            "birch": { "species": "minecraft:birch", "weight": 1 } },
+                 "density": 0.9 },
+      "features": { "bush": "minecraft:patch_bush", "fallen_trees": "iaf:fallen_oak_sparse" } }
+  }
+}
