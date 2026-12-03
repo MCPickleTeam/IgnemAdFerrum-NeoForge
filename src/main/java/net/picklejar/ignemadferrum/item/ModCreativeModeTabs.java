@@ -30,7 +30,7 @@ public final class ModCreativeModeTabs {
     public static final Supplier<CreativeModeTab> IAF_BLOCKS_TAB = CREATIVE_MODE_TAB.register(
             "iaf_blocks_tab",
             () -> CreativeModeTab.builder()
-                    .icon(() -> new ItemStack(ensureItem("polished_alabaster")))
+                    .icon(() -> new ItemStack(ensureItem("alabaster_polished")))
                     .withTabsBefore(ensureLocation("iaf_ores_tab"))
                     .title(ensureComponent("creativetab.iaf.blocks"))
                     .build());

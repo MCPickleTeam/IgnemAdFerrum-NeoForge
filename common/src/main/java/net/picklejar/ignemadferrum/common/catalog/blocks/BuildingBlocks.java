@@ -27,29 +27,29 @@ public final class BuildingBlocks {
     public enum Entry implements BlockCatalogEntry.Data {
         // red slate variants
         RED_SLATE("red_slate", BlockType.NATURAL_STONE, true),
-        POLISHED_RED_SLATE("polished_red_slate", BlockType.ARTIFICIAL_STONE),
+        RED_SLATE_POLISHED("red_slate_polished", BlockType.ARTIFICIAL_STONE),
         RED_SLATE_BRICKS("red_slate_bricks", BlockType.ARTIFICIAL_STONE),
         RED_SLATE_TILES_BRICKS("red_slate_tiles_bricks", BlockType.ARTIFICIAL_STONE),
-        MOSSY_RED_SLATE_BRICKS("mossy_red_slate_bricks", BlockType.ARTIFICIAL_STONE, "minecraft:mossy_stone_bricks"),
+        RED_SLATE_BRICKS_MOSSY("red_slate_bricks_mossy", BlockType.ARTIFICIAL_STONE, "minecraft:mossy_stone_bricks"),
         // alabaster variants
         ALABASTER_BLOCK("alabaster_block", BlockType.NATURAL_STONE, true),
-        POLISHED_ALABASTER("polished_alabaster", BlockType.ARTIFICIAL_STONE),
+        ALABASTER_POLISHED("alabaster_polished", BlockType.ARTIFICIAL_STONE),
         ALABASTER_BRICKS("alabaster_bricks", BlockType.ARTIFICIAL_STONE),
         ALABASTER_TILES_BRICKS("alabaster_tiles_bricks", BlockType.ARTIFICIAL_STONE),
-        CRACKED_ALABASTER_TILES_BRICKS("cracked_alabaster_tiles_bricks", BlockType.ARTIFICIAL_STONE, "minecraft:cracked_stone_bricks"),
-        MOSSY_ALABASTER_BRICKS("mossy_alabaster_bricks", BlockType.ARTIFICIAL_STONE, "minecraft:mossy_stone_bricks"),
+        ALABASTER_TILES_BRICKS_CRACKED("alabaster_tiles_bricks_cracked", BlockType.ARTIFICIAL_STONE, "minecraft:cracked_stone_bricks"),
+        ALABASTER_BRICKS_MOSSY("alabaster_bricks_mossy", BlockType.ARTIFICIAL_STONE, "minecraft:mossy_stone_bricks"),
         // grey granite variants
         GREY_GRANITE("grey_granite", BlockType.NATURAL_STONE, true),
-        POLISHED_GREY_GRANITE("polished_grey_granite", BlockType.ARTIFICIAL_STONE),
+        GREY_GRANITE_POLISHED("grey_granite_polished", BlockType.ARTIFICIAL_STONE),
         GREY_GRANITE_BRICKS("grey_granite_bricks", BlockType.ARTIFICIAL_STONE),
         GREY_GRANITE_TILES_BRICKS("grey_granite_tiles_bricks", BlockType.ARTIFICIAL_STONE),
-        MOSSY_GREY_GRANITE_BRICKS("mossy_grey_granite_bricks", BlockType.ARTIFICIAL_STONE, "minecraft:mossy_stone_bricks"),
+        GREY_GRANITE_BRICKS_MOSSY("grey_granite_bricks_mossy", BlockType.ARTIFICIAL_STONE, "minecraft:mossy_stone_bricks"),
         // autumn slate variants
         AUTUMN_SLATE("autumn_slate", BlockType.NATURAL_STONE, true),
-        POLISHED_AUTUMN_SLATE("polished_autumn_slate", BlockType.ARTIFICIAL_STONE),
+        AUTUMN_SLATE_POLISHED("autumn_slate_polished", BlockType.ARTIFICIAL_STONE),
         AUTUMN_SLATE_BRICKS("autumn_slate_bricks", BlockType.ARTIFICIAL_STONE),
         AUTUMN_SLATE_TILES_BRICKS("autumn_slate_tiles_bricks", BlockType.ARTIFICIAL_STONE),
-        MOSSY_AUTUMN_SLATE_BRICKS("mossy_autumn_slate_bricks", BlockType.ARTIFICIAL_STONE, "minecraft:mossy_stone_bricks"),
+        AUTUMN_SLATE_BRICKS_MOSSY("autumn_slate_bricks_mossy", BlockType.ARTIFICIAL_STONE, "minecraft:mossy_stone_bricks"),
         // limestone variants
         LIMESTONE("limestone", BlockType.NATURAL_STONE, true),
         LIMESTONE_POLISHED("limestone_polished", BlockType.ARTIFICIAL_STONE),
@@ -109,8 +109,10 @@ public final class BuildingBlocks {
         WILLOW_PLANKS("willow_planks", BlockType.PLANKS),
         WILLOW_LEAVES("willow_leaves", BlockType.LEAVES, new SaplingDrop("minecraft:oak_sapling")),
         OLIVE_LOG("olive_log", BlockType.LOG),
+        OLIVE_PLANKS("olive_planks", BlockType.PLANKS),
         OLIVE_LEAVES("olive_leaves", BlockType.LEAVES, new SaplingDrop("minecraft:oak_sapling")),
         PALM_LOG("palm_log", BlockType.LOG),
+        PALM_PLANKS("palm_planks", BlockType.PLANKS),
         PALM_LEAVES("palm_leaves", BlockType.LEAVES, new SaplingDrop("minecraft:jungle_sapling")),
 
         // stone columns

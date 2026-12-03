@@ -76,6 +76,61 @@ public static class TexGen {
         return b;
     }
 
+    // Vertical boards (4 px wide) with their own tone, long grain along y and shaded seams: the body of doors and trapdoors.
+    static double Boards(int seed, int x, int y) {
+        int board = x / 4, col = x % 4;
+        double grain = Noise(seed + board * 7, col, y, 16, 4) * 0.5 + Noise(seed + 11, x, y, 16, 2) * 0.5;
+        double v = 0.45 + (R(seed, board, 77) - 0.5) * 0.12 + (grain - 0.5) * 0.28;
+        if (col == 3) v -= 0.18;
+        else if (col == 0) v += 0.05;
+        return v;
+    }
+
+    static readonly Color Iron = Color.FromArgb(255, 58, 58, 60);
+    static readonly Color IronLight = Color.FromArgb(255, 104, 104, 108);
+
+    // Door half: framed vertical boards. Bottom: two cross bars joined by a diagonal brace, hinges on the left, handle
+    // on the right. Top: one cross bar with its hinge and a four-pane window.
+    public static Bitmap Door(int seed, Color[] wood, bool top) {
+        var b = New();
+        for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+            double v = Boards(seed, x, y);
+            bool bar = top ? (y == 12 || y == 13) : (y == 3 || y == 4 || y == 11 || y == 12);
+            if (bar) v = 0.58 + (Noise(seed + 5, x, y, 16, 2) - 0.5) * 0.12 - ((y == 4 || y == 12 || y == 13) ? 0.1 : 0);
+            if (!top && x >= 2 && x <= 13 && y > 4 && y < 11) {
+                double line = 10.5 - (x - 2) * 5.0 / 11.0;
+                if (Math.Abs(y - line) < 0.75) v = 0.55;
+            }
+            if (x == 0 || x == 15 || (!top && y == 15) || (top && y == 0)) v = 0.22;
+            b.SetPixel(x, y, Lerp(wood, v));
+        }
+        int[] hinges = top ? new[] { 12 } : new[] { 3, 11 };
+        foreach (int h in hinges) for (int x = 1; x <= 3; x++) { b.SetPixel(x, h, IronLight); b.SetPixel(x, h + 1, Iron); }
+        if (top) {
+            for (int y = 3; y <= 9; y++) for (int x = 3; x <= 12; x++) {
+                bool mullion = x == 7 || x == 8 || y == 6;
+                bool rim = x == 3 || x == 12 || y == 3 || y == 9;
+                if (rim || mullion) b.SetPixel(x, y, Lerp(wood, rim ? 0.3 : 0.5));
+                else b.SetPixel(x, y, Color.Transparent);
+            }
+        } else {
+            b.SetPixel(13, 7, IronLight); b.SetPixel(13, 8, Iron); b.SetPixel(12, 8, Iron);
+        }
+        return b;
+    }
+
+    // Trapdoor: a two-pixel frame round vertical boards, four small openings.
+    public static Bitmap Trapdoor(int seed, Color[] wood) {
+        var b = New();
+        for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+            int edge = Math.Min(Math.Min(x, 15 - x), Math.Min(y, 15 - y));
+            double v = edge == 0 ? 0.24 : edge == 1 ? 0.5 + (Noise(seed + 4, x, y, 4, 4) - 0.5) * 0.1 : Boards(seed, x, y);
+            bool hole = (x == 4 || x == 5 || x == 10 || x == 11) && (y == 4 || y == 5 || y == 10 || y == 11);
+            b.SetPixel(x, y, hole ? Color.Transparent : Lerp(wood, v));
+        }
+        return b;
+    }
+
     // Leaves: soft clumps, transparent gaps between them, darker towards the clump edge.
     public static Bitmap Leaves(int seed, Color[] leaf) {
         var b = New();
