@@ -47,3 +47,9 @@ datacraft-neoforge/
 
 ### libs/ — only MagicUtils is ignored (resolved from Maven) ###
 libs/magicutils*.jar
+
+### Game logs ###
+logs/
+
+### Private lore notes ###
+*.xlsx

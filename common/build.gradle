@@ -17,13 +17,16 @@ repositories {
 
 dependencies {
     // DataCraft core library (catalog + pack generator) — JAR from libs/
-    api files('../libs/datacraft-0.1.0.jar', '../libs/datacraft-neoforge-0.1.0.jar')
+    api files("../libs/datacraft-${datacraft_version}.jar", "../libs/datacraft-neoforge-${datacraft_version}.jar")
 
     // MagicUtils core (config annotations only — the full bundle is a mod loaded at runtime)
     compileOnly 'dev.ua.theroer:magicutils-neoforge-bundle:1.27.4+java25'
 
     // Gson for DataCraft
     implementation 'com.google.code.gson:gson:2.11.0'
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
     // Lombok
     compileOnly 'org.projectlombok:lombok:1.18.42'
@@ -34,12 +37,42 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+    inputs.dir(project(':').file('worldgen-src'))
+    inputs.file(project(':').file('src/main/resources/data/iaf/maps/terral_map.json'))
+    systemProperty 'iaf.worldgen.source', project(':').file('worldgen-src').absolutePath
+    systemProperty 'iaf.worldgen.map', project(':').file('src/main/resources/data/iaf/maps/terral_map.json').absolutePath
+}
+
+// Expands worldgen-src (biome packs + templates/variants/species libraries) into biome JSON, tree features,
+// the biome tag, noise settings and the runtime biome index. Kept apart from packGen, whose --clean wipes its output.
+tasks.register('worldgenGen', JavaExec) {
+    group = 'datagen'
+    description = 'Generates Terrumbra biomes and features from worldgen-src'
+    mainClass.set('net.picklejar.ignemadferrum.common.worldgen.WorldgenDataGenerator')
+    classpath = sourceSets.main.runtimeClasspath
+    inputs.dir(project(':').file('worldgen-src'))
+    inputs.file(project(':').file('src/main/resources/data/iaf/maps/terral_map.json'))
+    outputs.dir(project(':').file('src/generated/worldgen'))
+    args('--source', project(':').file('worldgen-src').absolutePath,
+            '--map', project(':').file('src/main/resources/data/iaf/maps/terral_map.json').absolutePath,
+            '--output', project(':').file('src/generated/worldgen').absolutePath, '--clean')
+}
+
+tasks.withType(Test).configureEach {
+    systemProperty 'iaf.worldgen.generated', project(':').file('src/generated/worldgen').absolutePath
+    systemProperty 'iaf.resources', project(':').file('src/main/resources').absolutePath
+    inputs.dir(project(':').file('src/main/resources/data/iaf/worldgen'))
+}
+
 // Generates the Ignem Ad Ferrum datapack/resources into the mod's generated resources.
 tasks.register('packGen', JavaExec) {
     group = 'datagen'
     description = 'Generates Ignem Ad Ferrum datapack/resources'
     mainClass.set('net.picklejar.ignemadferrum.common.datagen.RunPackGenerator')
     classpath = sourceSets.main.runtimeClasspath
+    systemProperty 'iaf.worldgen.source', project(':').file('worldgen-src').absolutePath
     args('--output', project(':').file('src/generated/resources').absolutePath, '--clean',
             '--textures', project(':').file('src/main/resources/assets/iaf/textures').absolutePath)
 }
