@@ -1,0 +1,12 @@
+{
+  "feature": "iaf:salt_crystal_wet",
+  "placement": [
+    { "type": "minecraft:count", "count": 160 },
+    { "type": "minecraft:in_square" },
+    { "type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR" },
+    { "type": "minecraft:biome" },
+    { "type": "minecraft:block_predicate_filter", "predicate": { "type": "minecraft:all_of", "predicates": [
+      { "type": "minecraft:matching_blocks", "blocks": "minecraft:water" },
+      { "type": "minecraft:matching_blocks", "offset": [0, -1, 0], "blocks": "iaf:salt_sandstone_budding" } ] } }
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "type": "iaf:water_plant_patch",
+  "config": { "state": { "Name": "iaf:cattail" } }
+}

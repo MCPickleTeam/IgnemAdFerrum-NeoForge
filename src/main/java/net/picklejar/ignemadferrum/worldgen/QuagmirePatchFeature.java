@@ -22,23 +22,29 @@ public final class QuagmirePatchFeature extends DiskFeature {
         BlockPos placement = context.origin();
         int x = placement.getX();
         int z = placement.getZ();
-        int waterY = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) - 1;
-        BlockPos waterPos = new BlockPos(x, waterY, z);
-        if (!isWater(level, waterPos) || !hasAdjacentWater(level, waterPos)) {
+        // The first block above the ground must be water with water beside it. The disk then turns the bed
+        // under the water into quagmire; the quagmire on dry land is the marsh rim of the surface rule instead.
+        int waterY = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
+        if (!isWater(level, new BlockPos(x, waterY, z)) || !hasAdjacentWater(level, new BlockPos(x, waterY, z))) {
             return false;
         }
-
-        FeaturePlaceContext<DiskConfiguration> waterContext = new FeaturePlaceContext<>(context.topFeature(), level,
-                context.chunkGenerator(), context.random(), waterPos, context.config());
-        return super.place(waterContext);
+        int groundY = waterY - 1;
+        FeaturePlaceContext<DiskConfiguration> groundContext = new FeaturePlaceContext<>(context.topFeature(), level,
+                context.chunkGenerator(), context.random(), new BlockPos(x, groundY, z), context.config());
+        return super.place(groundContext);
     }
 
     @Override
     protected boolean placeColumn(DiskConfiguration config, WorldGenLevel level, RandomSource random,
                                   int top, int bottom, BlockPos.MutableBlockPos pos) {
+        // only columns under water, and only below their bed
+        int waterY = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, pos.getX(), pos.getZ());
+        if (!isWater(level, new BlockPos(pos.getX(), waterY, pos.getZ()))) {
+            return false;
+        }
         boolean placedAny = false;
         boolean placedAbove = false;
-        for (int y = top; y > bottom; y--) {
+        for (int y = Math.min(top, waterY - 1); y > bottom; y--) {
             pos.setY(y);
             if (!config.target().test(level, pos)) {
                 placedAbove = false;
