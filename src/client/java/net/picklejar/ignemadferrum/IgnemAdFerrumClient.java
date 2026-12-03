@@ -20,6 +20,8 @@ import net.picklejar.ignemadferrum.client.IafMenuScreen;
 import net.picklejar.ignemadferrum.client.IafMenuScreens;
 import net.picklejar.ignemadferrum.client.IafTitleScreen;
 import net.picklejar.ignemadferrum.client.InteractionTimingClientHandler;
+import net.picklejar.ignemadferrum.client.MapFog;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import org.lwjgl.glfw.GLFW;
 
 // This class will not load on dedicated servers. Accessing client side code from here is safe.
@@ -45,6 +47,15 @@ public class IgnemAdFerrumClient {
         NeoForge.EVENT_BUS.addListener(this::onClientTick);
         NeoForge.EVENT_BUS.addListener(this::onScreenOpening);
         NeoForge.EVENT_BUS.addListener(IafMenuScreens::onScreenBackground);
+
+        // fog of war of the world map: explored cells come from the server, forgotten on leaving it
+        MapFog.install();
+        net.picklejar.ignemadferrum.map.LoreBookItem.openOnClient = () -> Minecraft.getInstance()
+                .setScreen(new net.picklejar.ignemadferrum.client.LoreBookScreen(null));
+        // the mod's own settings, also from the mods list
+        container.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class,
+                (mod, parent) -> new net.picklejar.ignemadferrum.client.IafSettingsScreen(parent));
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> MapFog.clear());
     }
 
     public void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
@@ -78,5 +89,8 @@ public class IgnemAdFerrumClient {
     public void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
         Identifier layerId = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "interaction_progress");
         event.registerAboveAll(layerId, (gui, deltaTracker) -> InteractionProgressBarRenderer.renderProgressBar(gui, deltaTracker));
+        // "new territory on the map" note at the side of the screen
+        event.registerAboveAll(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "territory_toast"),
+                (gui, deltaTracker) -> net.picklejar.ignemadferrum.client.TerritoryToast.render(gui));
     }
 }

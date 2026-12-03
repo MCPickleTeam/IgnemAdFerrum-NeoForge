@@ -2,8 +2,8 @@
 # Usage: powershell -NoProfile -File tools/texgen/generate.ps1  (writes tools/texgen/out; copy the results into src/main/resources/assets/iaf/textures)
 $s = $PSScriptRoot
 Add-Type -AssemblyName System.Drawing
-Add-Type -ReferencedAssemblies System.Drawing -Path "$s\TexGen.cs"
-$out = "$s\out"; New-Item -ItemType Directory -Force "$out\block", "$out\item" | Out-Null
+Add-Type -ReferencedAssemblies System.Drawing -Path "$s\TexGen.cs", "$s\UiGen.cs"
+$out = "$s\out"; New-Item -ItemType Directory -Force "$out\block", "$out\item", "$out\gui\map", "$out\menu" | Out-Null
 # source textures (red slate, mossy red slate bricks, raw silver) are read from the mod
 $T = (Resolve-Path "$s\..\..\src\main\resources\assets\iaf\textures").Path
 function Pal { [TexGen]::Ramp([string[]]$args) }
@@ -29,6 +29,9 @@ foreach ($name in $species.Keys) {
   [TexGen]::Save([TexGen]::LogTop($seed, $p[1], $p[2]), "$out\block\${name}_log_top.png")
   [TexGen]::Save([TexGen]::Planks($seed, $p[3]), "$out\block\${name}_planks.png")
   [TexGen]::Save([TexGen]::Leaves($seed, $p[4]), "$out\block\${name}_leaves.png")
+  [TexGen]::Save([TexGen]::Door($seed, $p[3], $false), "$out\block\${name}_planks_door_bottom.png")
+  [TexGen]::Save([TexGen]::Door($seed, $p[3], $true), "$out\block\${name}_planks_door_top.png")
+  [TexGen]::Save([TexGen]::Trapdoor($seed, $p[3]), "$out\block\${name}_planks_trapdoor.png")
 }
 
 # stone: autumn slate is our red slate in an autumn palette; its bricks are built from it
@@ -36,16 +39,16 @@ foreach ($name in $species.Keys) {
 [TexGen]::Save([TexGen]::BricksFrom("$out\block\autumn_slate.png", 5, -34), "$out\block\autumn_slate_bricks.png")
 [TexGen]::Save([TexGen]::BricksFrom("$T\block\red_slate.png", 3, -30), "$out\block\red_slate_bricks.png")
 # mossy autumn bricks: the moss of the mossy red slate bricks over the new autumn bricks
-$moss = New-Object System.Drawing.Bitmap "$T\block\mossy_red_slate_bricks.png"
+$moss = New-Object System.Drawing.Bitmap "$T\block\red_slate_bricks_mossy.png"
 $bricks = New-Object System.Drawing.Bitmap "$out\block\autumn_slate_bricks.png"
 for ($y = 0; $y -lt 16; $y++) { for ($x = 0; $x -lt 16; $x++) { $m = $moss.GetPixel($x, $y); if ($m.G -gt $m.R + 8 -and $m.G -gt $m.B + 8) { $bricks.SetPixel($x, $y, $m) } } }
-$bricks.Save("$out\block\mossy_autumn_slate_bricks.png"); $bricks.Dispose(); $moss.Dispose()
+$bricks.Save("$out\block\autumn_slate_bricks_mossy.png"); $bricks.Dispose(); $moss.Dispose()
 
 # limestone: our grey granite family in a pale, warm limestone palette; the moss of the mossy bricks is kept
 $lime = Pal "#8E8778" "#A39C8C" "#B7B1A1" "#C9C4B5" "#D9D5C8"
-foreach ($pair in @(@("grey_granite", "limestone"), @("polished_grey_granite", "limestone_polished"),
+foreach ($pair in @(@("grey_granite", "limestone"), @("grey_granite_polished", "limestone_polished"),
                     @("grey_granite_bricks", "limestone_bricks"), @("grey_granite_tiles_bricks", "limestone_tiles_bricks"),
-                    @("grey_granite_column", "limestone_column"), @("mossy_grey_granite_bricks", "limestone_bricks_mossy"))) {
+                    @("grey_granite_column", "limestone_column"), @("grey_granite_bricks_mossy", "limestone_bricks_mossy"))) {
   $img = [TexGen]::Recolour("$T\block\$($pair[0]).png", $lime)
   $src = New-Object System.Drawing.Bitmap "$T\block\$($pair[0]).png"
   for ($y = 0; $y -lt $src.Height; $y++) { for ($x = 0; $x -lt $src.Width; $x++) { $m = $src.GetPixel($x, $y); if ($m.G -gt $m.R + 8 -and $m.G -gt $m.B + 8) { $img.SetPixel($x, $y, $m) } } }
@@ -182,3 +185,62 @@ Sprite "block\feather_grass" @(
 ".f...F.f..sfFf..", ".f..F..f..s.f.f.", "w..f...s.s..f..f", "...f..s..s...f.w",
 "..w..s..s.....F.", ".....s.s........", "....Ss.s..S.....", "....S.sS.S......",
 "...S..sSsS......", "...S.SoSoS......", "....SoooS.......", "....oooo........") $fgChars $fgCols
+
+# ---- olive and palm planks, doors and trapdoors (their wood a step darker than the end grain) ----
+foreach ($w in @(@("olive", 51, (Pal "#7E6D50" "#927F5F" "#A5916F" "#B5A17E" "#C3AF8C")), @("palm", 52, (Pal "#8A7352" "#9E8661" "#B19871" "#C0A780" "#CDB58E")))) {
+  [TexGen]::Save([TexGen]::Planks($w[1], $w[2]), "$out\block\$($w[0])_planks.png")
+  [TexGen]::Save([TexGen]::Door($w[1], $w[2], $false), "$out\block\$($w[0])_planks_door_bottom.png")
+  [TexGen]::Save([TexGen]::Door($w[1], $w[2], $true), "$out\block\$($w[0])_planks_door_top.png")
+  [TexGen]::Save([TexGen]::Trapdoor($w[1], $w[2]), "$out\block\$($w[0])_planks_trapdoor.png")
+}
+
+# ---- map scroll: o outline, p/P/s paper (light, mid, shade), i ink marks, r/R red ribbon and seal ----
+$scChars = "opPsirR"
+$scCols = "#3E2A1A", "#E6D6B0", "#C9B488", "#A48D62", "#6B5236", "#A0282A", "#6E1A1C"
+Sprite "item\map_scroll" @(
+"................", "................", "................", "..oooooooooooo..",
+".oPppppppppppPPo", "oPpPppippiprpPPo", "oPppiippppRrRpso", "oPpppppiprRrRpso",
+"oPppippppppRpPso", "oPPPPPPPPPrRPPso", ".oossssssrRsssPo", "..ooooooorRoooo.",
+".........rR.....", "........rR......", "................", "................") $scChars $scCols
+
+# ---- interface: a campaign map on a dark table, ink on paper ----
+[UiGen]::Table(41).Save("$out\gui\map\table.png")
+# map controls, white 10x10 glyphs (tinted in game): plus, minus, fit, centre, back, full screen, ink drop, labels,
+# flag, figure, eye, flag with plus, cross, quill, share, closed eye, cloud
+$glyphs = @(
+"..........|....##....|....##....|....##....|.########.|.########.|....##....|....##....|....##....|..........",
+"..........|..........|..........|..........|.########.|.########.|..........|..........|..........|..........",
+"###....###|#........#|#........#|..........|..........|..........|..........|#........#|#........#|###....###",
+"....##....|..######..|.##....##.|.#..##..#.|###.##.###|###.##.###|.#..##..#.|.##....##.|..######..|....##....",
+"..........|...#......|..##......|.#########|##########|.#########|..##......|...#......|..........|..........",
+"##########|#........#|#.######.#|#.#....#.#|#.#....#.#|#.#....#.#|#.#....#.#|#.######.#|#........#|##########",
+"....#.....|....#.....|...###....|...###....|..#####...|.#######..|.###+###..|.##+####..|..#####...|...###....",
+"...####...|..##..##..|.##....##.|.##....##.|.########.|.##....##.|.##....##.|.##....##.|.##....##.|..........",
+".#........|.#######..|.########.|.#######..|.######...|.#........|.#........|.#........|.#........|###.......",
+"....##....|...####...|....##....|..######..|.#.####.#.|...####...|...#..#...|...#..#...|..##..##..|..........",
+"..........|...####...|.##....##.|#...##...#|#..####..#|#...##...#|.##....##.|...####...|..........|..........",
+".#........|.#####....|.######...|.#####.#..|.####.###.|.#.....#..|.#........|.#........|.#........|###.......",
+"..........|.##....##.|..##..##..|...####...|....##....|...####...|..##..##..|.##....##.|..........|..........",
+"........##|.......###|......###.|.....###..|....###...|...###....|..##+.....|.##.......|##........|#.........",
+".....#####|.......###|......##.#|.....##..#|##..##....|#..##.....|#.........|#.........|#.......#.|#########.",
+"..........|..........|..........|#........#|.##....##.|...####...|..#.#..#..|.#..#...#.|..........|..........",
+"..........|...###....|..#####.#.|.########.|##########|##########|.########.|..........|..........|..........")
+[UiGen]::Glyphs([string[]]$glyphs).Save("$out\gui\map\icons.png")
+[UiGen]::Compass().Save("$out\gui\map\compass.png")
+# markers (o outline, f fill): player pin, waypoint flag, target
+$markers = @(
+"....oooo....|...offffo...|..offffffo..|..offffffo..|..offffffo..|...offffo...|...offffo...|....offo....|....offo....|.....oo.....|............|............",
+"..oo........|..ofoooooo..|..offffffo..|..offfffo...|..offfffo...|..offffffo..|..ooooooo...|..o.........|..o.........|..o.........|.ooo........|............",
+"....oooo....|..oo.ff.oo..|.o...ff...o.|.o...ff...o.|o....ff....o|offffffffffo|offffffffffo|o....ff....o|.o...ff...o.|.o...ff...o.|..oo.ff.oo..|....oooo....")
+[UiGen]::Markers([string[]]$markers).Save("$out\gui\map\markers.png")
+# menu icons lifted off their dark tiles, to lie on paper
+[UiGen]::StripTiles("$s\sources\menu_icons_tiles.png").Save("$out\menu\menu_icons.png")
+
+# ---- chronicle of Terrumbra: o outline, l/L/d leather (dark, mid, light), p/P page edges, g bone clasp, r oxblood ribbon ----
+$lbChars = "olLdpPgr"
+$lbCols = "#1E120C", "#4A1E18", "#6A2A20", "#84382A", "#E6D6B0", "#BFA982", "#D8C8A0", "#A0282A"
+Sprite "item\lore_book" @(
+"................", "...oooooooooo...", "..oLLLLLLLLLLo..", "..oLddddddddLoo.",
+"..oLdLLLLLLdLoPo", "..oLdLggggLdLoPo", "..oLdLgllgLdLoPo", "..oLdLggggLdLopo",
+"..oLdLLLLLLdLoPo", "..oLddddddddLoPo", "..oLLLLLLLLLLoPo", "..olllllllllloPo",
+"..oooooooooooopo", "....r.oPPPPPPPo.", "....r..ooooooo..", "................") $lbChars $lbCols

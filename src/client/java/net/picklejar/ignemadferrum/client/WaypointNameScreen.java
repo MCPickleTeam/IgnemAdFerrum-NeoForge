@@ -56,10 +56,15 @@ final class WaypointNameScreen extends Screen {
         int dialogWidth = Math.min(280, width - 24);
         int left = (width - dialogWidth) / 2;
         int top = height / 2 - 42;
-        graphics.fill(left - 2, top - 2, left + dialogWidth + 2, top + 80, 0xFF17110C);
-        graphics.fill(left - 1, top - 1, left + dialogWidth + 1, top + 79, 0xFF987344);
-        graphics.fill(left, top, left + dialogWidth, top + 78, 0xFF21180F);
-        graphics.centeredText(font, title.getString(), width / 2, top + 7, 0xFFFFE6B0);
+        // a note of paper in the map's style, inked border, title in oxblood
+        MapFog.Theme style = MapFog.theme();
+        int ink = 0xFF000000 | style.ink;
+        graphics.fill(left + 1, top + 1, left + dialogWidth + 3, top + 81, 0x60000000);
+        graphics.fill(left - 2, top - 2, left + dialogWidth + 2, top + 80, 0xFF000000 | style.paper);
+        graphics.outline(left - 2, top - 2, dialogWidth + 4, 82, ink);
+        graphics.outline(left, top, dialogWidth, 78, (0x70 << 24) | style.ink);
+        String text = title.getString();
+        graphics.text(font, text, width / 2 - font.width(text) / 2, top + 7, 0xFF000000 | style.accent, false);
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
     }
 

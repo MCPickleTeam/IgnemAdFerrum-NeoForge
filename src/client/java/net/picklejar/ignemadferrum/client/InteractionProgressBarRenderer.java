@@ -447,14 +447,14 @@ public class InteractionProgressBarRenderer {
         // If interaction is active, draw the normal progress ring
         if (InteractionProgressRenderer.isActive()) {
             float progress = InteractionProgressRenderer.getProgress();
-            drawRing(gui, centerX, centerY, 32, 14, 3, progress, 0xFFFFFFFF, 0x999999, 255);
+            drawRing(gui, centerX, centerY, 32, 14, 3, progress, 0xFFE8D5B0, 0x3A2A22, 255);   // bone over dark ink
         }
 
         // If cancel flash is active, draw a separate wider red ring on top
         if (isCancelFlash) {
             // Wider ring: radius 14, thickness 5 (1 pixel wider on each side = 2 pixels wider total)
             int alpha = (int) (255 * cancelFlashAlpha);
-            drawRing(gui, centerX, centerY, 36, 14, 5, 1.0f, 0xFF3333, 0x333333, alpha);
+            drawRing(gui, centerX, centerY, 36, 14, 5, 1.0f, 0xA33A2C, 0x2B1D14, alpha);   // oxblood
         }
     }
 
