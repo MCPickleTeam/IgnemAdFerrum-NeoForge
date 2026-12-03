@@ -19,6 +19,10 @@ public class PacketRegistration {
                 CancelInteractionC2S.TYPE,
                 CancelInteractionC2S.STREAM_CODEC,
                 CancelInteractionC2S::handle);
+        builder.playToServer(
+                MapTeleportC2S.TYPE,
+                MapTeleportC2S.STREAM_CODEC,
+                MapTeleportC2S::handle);
 
         // ConfigSyncS2C — registered here because it doesn't need client-side methods
         builder.playToClient(

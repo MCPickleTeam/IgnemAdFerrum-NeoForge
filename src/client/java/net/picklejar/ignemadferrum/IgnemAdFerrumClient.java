@@ -29,6 +29,8 @@ public class IgnemAdFerrumClient {
             "key.iaf.open_menu", GLFW.GLFW_KEY_N, KeyMapping.Category.MISC);
     public static final KeyMapping OPEN_MAP_KEY = new KeyMapping(
             "key.iaf.open_map", GLFW.GLFW_KEY_M, KeyMapping.Category.MISC);
+    public static final KeyMapping MAP_TELEPORT_KEY = new KeyMapping(
+            "key.iaf.map_teleport", GLFW.GLFW_KEY_T, KeyMapping.Category.MISC);
 
     public IgnemAdFerrumClient(IEventBus modEventBus, ModContainer container) {
         // Register client-side interaction timing handler on the game event bus
@@ -48,6 +50,7 @@ public class IgnemAdFerrumClient {
     public void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(OPEN_MENU_KEY);
         event.register(OPEN_MAP_KEY);
+        event.register(MAP_TELEPORT_KEY);
     }
 
     public void onClientTick(ClientTickEvent.Post event) {

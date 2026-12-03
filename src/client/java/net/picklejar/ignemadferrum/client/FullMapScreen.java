@@ -14,10 +14,19 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.IgnemAdFerrumClient;
 import net.picklejar.ignemadferrum.common.map.MapDescriptor;
 import net.picklejar.ignemadferrum.common.map.MapProjection;
+import net.minecraft.server.permissions.Permissions;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.picklejar.ignemadferrum.map.MapDescriptorLoader;
+import net.picklejar.ignemadferrum.network.MapTeleportC2S;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -36,6 +45,12 @@ public class FullMapScreen extends Screen {
     private static int mapWidth;
     private static int mapHeight;
     private static String loadError;
+    /** Biome pack of every map pixel (index into packNames, -1 for an unnamed colour) and each pack's centre. */
+    private static short[] pixelPack;
+    private static String[] packNames = new String[0];
+    private static int[] packCentreX = new int[0];
+    private static int[] packCentreZ = new int[0];
+    private static final double PACK_LABEL_MIN_ZOOM = 2.0;
 
     private static final double MIN_ZOOM = 1.0;
     private static final double MAX_ZOOM = 14.0;
@@ -45,6 +60,7 @@ public class FullMapScreen extends Screen {
     private static final int MAP_TEXTURE_SIZE = 256;
     private static final int PLAYER_MARKER_U = 0;
     private static final int PLAYER_MARKER_V = 200;
+    private static final int PLAYER_MARKER_SIZE = 12;
     private static final int COMPASS_U = 224;
     private static final int COMPASS_V = 200;
     private static final int COMPASS_SIZE = 32;
@@ -77,6 +93,8 @@ public class FullMapScreen extends Screen {
     private boolean initialViewConfigured;
     private boolean compactView;
     private int selectedWaypoint = -1;
+    private int lastMouseX;
+    private int lastMouseY;
 
     private enum MapAction {
         ADD_WAYPOINT, DELETE_WAYPOINT, RENAME_WAYPOINT, SHARE_WAYPOINT, HIDE_WAYPOINT,
@@ -109,9 +127,9 @@ public class FullMapScreen extends Screen {
         controls.clear();
         controls.add(new MapControl(MapAction.ZOOM_IN, 6, 6, 30, 0, "map.iaf.zoom_in"));
         controls.add(new MapControl(MapAction.ZOOM_OUT, 6, 20, 40, 0, "map.iaf.zoom_out"));
-        controls.add(new MapControl(MapAction.FIT, 20, 20, -1, 0, "map.iaf.fit"));
-        controls.add(new MapControl(MapAction.CENTER_PLAYER, 34, 20, -1, 0, "map.iaf.center_player"));
-        controls.add(new MapControl(MapAction.CLOSE, 48, 20, -1, 0, "map.iaf.back"));
+        controls.add(new MapControl(MapAction.FIT, 20, 20, 10, 20, "map.iaf.fit"));
+        controls.add(new MapControl(MapAction.CENTER_PLAYER, 34, 20, 20, 20, "map.iaf.center_player"));
+        controls.add(new MapControl(MapAction.CLOSE, 48, 20, 30, 20, "map.iaf.back"));
         controls.add(new MapControl(MapAction.TOGGLE_FULLSCREEN, 20, 6, 50, 0, "map.iaf.fullscreen"));
         controls.add(new MapControl(MapAction.TOGGLE_SEPIA, 34, 6, 60, 0, "map.iaf.sepia"));
         controls.add(new MapControl(MapAction.TOGGLE_LABELS, -72, 6, 70, 0, "map.iaf.toggle_labels"));
@@ -170,6 +188,7 @@ public class FullMapScreen extends Screen {
             int loadedMapHeight = image.getHeight();
             MapProjection loadedProjection = new MapProjection(
                     config.blocksPerPixel(), config.originX(), config.originZ(), loadedMapWidth, loadedMapHeight);
+            readPackNames(minecraft, image, loadedMapWidth, loadedMapHeight);
             minecraft.getTextureManager().register(MAP_TEXTURE_ID,
                     new DynamicTexture(() -> "IAF world map", image));
             mapWidth = loadedMapWidth;
@@ -178,6 +197,75 @@ public class FullMapScreen extends Screen {
         } catch (IOException | RuntimeException exception) {
             loadError = exception.getMessage() == null ? exception.getClass().getSimpleName() : exception.getMessage();
         }
+    }
+
+    /**
+     * Reads the biome pack names ({@code color_names} of the map descriptor) and notes, for every map pixel, which
+     * pack it shows, plus the centre of each pack (for its label). A pack colour missing from the names stays blank.
+     */
+    private static void readPackNames(Minecraft minecraft, NativeImage image, int width, int height) {
+        try {
+            var resource = minecraft.getResourceManager().getResource(
+                    Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "maps/terral_map.json"));
+            if (resource.isEmpty()) {
+                return;
+            }
+            JsonObject names;
+            try (InputStreamReader reader = new InputStreamReader(resource.get().open(), StandardCharsets.UTF_8)) {
+                names = JsonParser.parseReader(reader).getAsJsonObject().getAsJsonObject("color_names");
+            }
+            if (names == null) {
+                return;
+            }
+            Map<Integer, Integer> indexByColor = new HashMap<>();
+            List<String> list = new ArrayList<>();
+            for (var entry : names.entrySet()) {
+                indexByColor.put(Integer.parseInt(entry.getKey().substring(1), 16), list.size());
+                list.add(entry.getValue().getAsString());
+            }
+            short[] packs = new short[width * height];
+            long[] sumX = new long[list.size()];
+            long[] sumZ = new long[list.size()];
+            long[] count = new long[list.size()];
+            for (int z = 0; z < height; z++) {
+                for (int x = 0; x < width; x++) {
+                    int argb = image.getPixel(x, z);
+                    Integer index = indexByColor.get(argb & 0xFFFFFF);
+                    if (index == null) {
+                        // the image may hold ABGR: try the swapped channels
+                        int abgr = (argb & 0xFF00FF00) | ((argb & 0xFF) << 16) | ((argb >> 16) & 0xFF);
+                        index = indexByColor.get(abgr & 0xFFFFFF);
+                    }
+                    int pack = index == null ? -1 : index;
+                    packs[z * width + x] = (short) pack;
+                    if (pack >= 0) {
+                        sumX[pack] += x;
+                        sumZ[pack] += z;
+                        count[pack]++;
+                    }
+                }
+            }
+            int[] centreX = new int[list.size()];
+            int[] centreZ = new int[list.size()];
+            for (int i = 0; i < list.size(); i++) {
+                centreX[i] = count[i] == 0 ? -1 : (int) (sumX[i] / count[i]);
+                centreZ[i] = count[i] == 0 ? -1 : (int) (sumZ[i] / count[i]);
+            }
+            pixelPack = packs;
+            packNames = list.toArray(new String[0]);
+            packCentreX = centreX;
+            packCentreZ = centreZ;
+        } catch (IOException | RuntimeException exception) {
+            pixelPack = null;
+        }
+    }
+
+    private static String packNameAt(int pixelX, int pixelZ) {
+        if (pixelPack == null || pixelX < 0 || pixelZ < 0 || pixelX >= mapWidth || pixelZ >= mapHeight) {
+            return null;
+        }
+        int pack = pixelPack[pixelZ * mapWidth + pixelX];
+        return pack < 0 ? null : packNames[pack];
     }
 
     private void calculateMapBounds() {
@@ -280,6 +368,8 @@ public class FullMapScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        lastMouseX = mouseX;
+        lastMouseY = mouseY;
 
         graphics.fill(0, 0, width, height, 0xFF100C08);
 
@@ -299,6 +389,25 @@ public class FullMapScreen extends Screen {
         graphics.enableScissor(viewportX, viewportY, viewportX + viewportWidth, viewportY + viewportHeight);
         graphics.blit(RenderPipelines.GUI_TEXTURED, MAP_TEXTURE_ID, mapX, mapY,
                 0.0F, 0.0F, drawnMapWidth, drawnMapHeight, mapWidth, mapHeight, mapWidth, mapHeight);
+
+        // biome pack names at the centre of each pack, once zoomed in enough to read them
+        if (showWaypointLabels && zoom >= PACK_LABEL_MIN_ZOOM && pixelPack != null) {
+            for (int pack = 0; pack < packNames.length; pack++) {
+                if (packCentreX[pack] < 0) {
+                    continue;
+                }
+                int labelX = mapX + (int) Math.round((packCentreX[pack] + 0.5) * drawnMapWidth / mapWidth);
+                int labelY = mapY + (int) Math.round((packCentreZ[pack] + 0.5) * drawnMapHeight / mapHeight);
+                if (labelX < viewportX - 100 || labelX > viewportX + viewportWidth + 100
+                        || labelY < viewportY - 10 || labelY > viewportY + viewportHeight + 10) {
+                    continue;
+                }
+                String name = packNames[pack];
+                int half = font.width(name) / 2;
+                graphics.fill(labelX - half - 2, labelY - 5, labelX + half + 2, labelY + 6, 0x8817110C);
+                graphics.centeredText(font, name, labelX, labelY - 4, 0xFFFFE6B0);
+            }
+        }
 
         if (hasTarget()) {
             int targetX = mapX + (int) Math.round((targetPixelX + 0.5) * drawnMapWidth / mapWidth);
@@ -355,13 +464,29 @@ public class FullMapScreen extends Screen {
         if (cursor != null) {
             String coordinates = Component.translatable("map.iaf.coordinates", cursor.pixelX(), cursor.pixelZ(),
                     cursor.worldX(), cursor.worldZ()).getString();
+            String teleport = canTeleport() ? Component.translatable("map.iaf.teleport",
+                    IgnemAdFerrumClient.MAP_TELEPORT_KEY.getTranslatedKeyMessage()).getString() : null;
+            String pack = packNameAt(cursor.pixelX(), cursor.pixelZ());
+            int textWidth = Math.max(font.width(coordinates), teleport == null ? 0 : font.width(teleport));
+            if (pack != null) {
+                textWidth = Math.max(textWidth, font.width(pack));
+            }
+            int textHeight = 10 + (teleport == null ? 0 : 11) + (pack == null ? 0 : 11);
             int tooltipX = Math.clamp(mouseX + 12, viewportX + 6,
-                    Math.max(viewportX + 6, viewportX + viewportWidth - font.width(coordinates) - 12));
+                    Math.max(viewportX + 6, viewportX + viewportWidth - textWidth - 12));
             int tooltipY = Math.clamp(mouseY + 12, viewportY + 6,
-                    Math.max(viewportY + 6, viewportY + viewportHeight - 20));
+                    Math.max(viewportY + 6, viewportY + viewportHeight - textHeight - 10));
             drawPanel(graphics, tooltipX - 5, tooltipY - 4,
-                    tooltipX + font.width(coordinates) + 5, tooltipY + 14);
-            graphics.text(font, coordinates, tooltipX, tooltipY, 0xFFFFFFFF);
+                    tooltipX + textWidth + 5, tooltipY + textHeight + 4);
+            int line = tooltipY;
+            if (pack != null) {
+                graphics.text(font, pack, tooltipX, line, 0xFFFFE6B0);
+                line += 11;
+            }
+            graphics.text(font, coordinates, tooltipX, line, 0xFFFFFFFF);
+            if (teleport != null) {
+                graphics.text(font, teleport, tooltipX, line + 11, 0xFFFFD86B);
+            }
         }
 
         int footerY = height - 29;
@@ -403,14 +528,9 @@ public class FullMapScreen extends Screen {
             graphics.fill(x - 1, y - 1, x + MAP_WIDGET_SIZE + 1, y + MAP_WIDGET_SIZE + 1, FRAME_COLOR);
             graphics.fill(x, y, x + MAP_WIDGET_SIZE, y + MAP_WIDGET_SIZE, border);
             graphics.fill(x + 1, y + 1, x + MAP_WIDGET_SIZE - 1, y + MAP_WIDGET_SIZE - 1, fill);
-            if (control.textureU() >= 0) {
-                int textureV = controlTextureV(control, enabled);
-                graphics.blit(RenderPipelines.GUI_TEXTURED, MAP_SCREEN_TEXTURE_ID,
-                        x, y, control.textureU(), textureV, MAP_WIDGET_SIZE, MAP_WIDGET_SIZE,
-                        MAP_WIDGET_SIZE, MAP_WIDGET_SIZE, MAP_TEXTURE_SIZE, MAP_TEXTURE_SIZE);
-            } else {
-                drawCustomControlIcon(graphics, control.action(), x, y, enabled);
-            }
+            graphics.blit(RenderPipelines.GUI_TEXTURED, MAP_SCREEN_TEXTURE_ID,
+                    x, y, control.textureU(), controlTextureV(control, enabled), MAP_WIDGET_SIZE, MAP_WIDGET_SIZE,
+                    MAP_WIDGET_SIZE, MAP_WIDGET_SIZE, MAP_TEXTURE_SIZE, MAP_TEXTURE_SIZE);
             if (hovered) {
                 String tooltip = Component.translatable(control.tooltipKey()).getString();
                 int tooltipX = Math.clamp(x + MAP_WIDGET_SIZE + 6, 4,
@@ -532,27 +652,6 @@ public class FullMapScreen extends Screen {
         return textureV + (alternateFrame ? MAP_WIDGET_SIZE : 0);
     }
 
-    private void drawCustomControlIcon(GuiGraphicsExtractor graphics, MapAction action,
-                                       int x, int y, boolean enabled) {
-        int color = enabled ? 0xFFFFE6B0 : 0xFF82776B;
-        if (action == MapAction.FIT) {
-            graphics.fill(x + 2, y + 2, x + 4, y + 4, color);
-            graphics.fill(x + 6, y + 2, x + 8, y + 4, color);
-            graphics.fill(x + 2, y + 6, x + 4, y + 8, color);
-            graphics.fill(x + 6, y + 6, x + 8, y + 8, color);
-        } else if (action == MapAction.CENTER_PLAYER) {
-            graphics.fill(x + 4, y + 2, x + 6, y + 8, color);
-            graphics.fill(x + 2, y + 4, x + 8, y + 6, color);
-            graphics.fill(x + 4, y + 4, x + 6, y + 6, 0xFF17110C);
-        } else if (action == MapAction.CLOSE) {
-            graphics.fill(x + 2, y + 2, x + 4, y + 4, color);
-            graphics.fill(x + 6, y + 2, x + 8, y + 4, color);
-            graphics.fill(x + 4, y + 4, x + 6, y + 6, color);
-            graphics.fill(x + 2, y + 6, x + 4, y + 8, color);
-            graphics.fill(x + 6, y + 6, x + 8, y + 8, color);
-        }
-    }
-
     private static void drawPanel(GuiGraphicsExtractor graphics, int left, int top, int right, int bottom) {
         drawFrame(graphics, left, top, right, bottom);
         graphics.fill(left + 1, top + 1, right - 1, bottom - 1, 0xFF302317);
@@ -576,7 +675,8 @@ public class FullMapScreen extends Screen {
 
     private static void drawAtlasMarker(GuiGraphicsExtractor graphics, int x, int y) {
         graphics.blit(RenderPipelines.GUI_TEXTURED, MAP_SCREEN_TEXTURE_ID,
-                x - 4, y - 4, PLAYER_MARKER_U, PLAYER_MARKER_V, 8, 8, 8, 8,
+                x - PLAYER_MARKER_SIZE / 2, y - PLAYER_MARKER_SIZE / 2, PLAYER_MARKER_U, PLAYER_MARKER_V,
+                PLAYER_MARKER_SIZE, PLAYER_MARKER_SIZE, PLAYER_MARKER_SIZE, PLAYER_MARKER_SIZE,
                 MAP_TEXTURE_SIZE, MAP_TEXTURE_SIZE);
     }
 
@@ -705,7 +805,22 @@ public class FullMapScreen extends Screen {
         if (IgnemAdFerrumClient.OPEN_MAP_KEY.matches(event)) {
             return true;
         }
+        if (IgnemAdFerrumClient.MAP_TELEPORT_KEY.matches(event) && canTeleport()) {
+            MapCursor cursor = cursorAt(lastMouseX, lastMouseY);
+            if (cursor != null) {
+                ClientPacketDistributor.sendToServer(new MapTeleportC2S(cursor.worldX(), cursor.worldZ()));
+                minecraft.setScreen(null);
+                return true;
+            }
+        }
         return super.keyPressed(event);
+    }
+
+    /** Only players who may use /tp; the server checks again. */
+    private static boolean canTeleport() {
+        var player = Minecraft.getInstance().player;
+        return projection != null && player != null
+                && player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
     }
 
     @Override
