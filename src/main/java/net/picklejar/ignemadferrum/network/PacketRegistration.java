@@ -24,6 +24,11 @@ public class PacketRegistration {
                 MapTeleportC2S.STREAM_CODEC,
                 MapTeleportC2S::handle);
 
+        builder.playToClient(
+                MapExploredS2C.TYPE,
+                MapExploredS2C.STREAM_CODEC,
+                MapExploredS2C::handle);
+
         // ConfigSyncS2C — registered here because it doesn't need client-side methods
         builder.playToClient(
                 ConfigSyncS2C.TYPE,

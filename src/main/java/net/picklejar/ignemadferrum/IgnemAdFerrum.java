@@ -17,6 +17,8 @@ import net.picklejar.ignemadferrum.commands.InteractionCommands;
 import net.picklejar.ignemadferrum.commands.MapCommands;
 import net.picklejar.ignemadferrum.common.config.ModConfigs;
 import net.picklejar.ignemadferrum.map.MapDescriptorLoader;
+import net.picklejar.ignemadferrum.map.MapExploration;
+import net.picklejar.ignemadferrum.map.MapScrollItem;
 import net.picklejar.ignemadferrum.common.map.MapDescriptor;
 import net.picklejar.ignemadferrum.common.map.MapProjection;
 import net.picklejar.ignemadferrum.item.ModCreativeModeTabs;
@@ -82,6 +84,11 @@ public class IgnemAdFerrum {
 
         // Register network packets
         modEventBus.register(new PacketRegistration());
+
+        // Fog of war of the world map (per-player explored cells)
+        MapExploration.register(modEventBus);
+        MapScrollItem.register(modEventBus);
+        net.picklejar.ignemadferrum.map.LoreBookItem.register(modEventBus);
 
         // Register runtime recipe and loot table generation (game event bus)
         ModCatalogContent.registerRuntimeData(NeoForge.EVENT_BUS);
@@ -209,6 +216,17 @@ public class IgnemAdFerrum {
     /**
      * Send timing config to a single player (on login).
      */
+    /**
+     * After the timing settings were changed in game (the mod's settings screen, own world only): saves them and
+     * sends them again to everyone on the server.
+     */
+    public static void applyTimingChange(net.minecraft.server.MinecraftServer server) {
+        ModConfigs.saveTiming();
+        net.picklejar.ignemadferrum.timing.model.TimerResolver.instance()
+                .setGlobalMultiplier(ModConfigs.getTiming().getGlobalMultiplier());
+        server.execute(() -> server.getPlayerList().getPlayers().forEach(IgnemAdFerrum::sendConfigSyncToPlayer));
+    }
+
     private static void sendConfigSyncToPlayer(net.minecraft.server.level.ServerPlayer player) {
         ConfigSyncS2C packet = buildConfigPacket();
         PacketDistributor.sendToPlayer(player, packet);
