@@ -1,0 +1,8 @@
+{
+  "comment": "The turned cuffs at the top of the boots.",
+  "texture_size": [64, 32],
+  "cubes": [
+    { "part": "right_leg", "from": [-2.5, 3.5, -2.5], "size": [5, 1, 5], "grow": [0.1, 0, 0.1], "uv": [0, 0], "material": "leather", "color": "#6E4C2E", "dyed": true },
+    { "part": "left_leg", "from": [-2.5, 3.5, -2.5], "size": [5, 1, 5], "grow": [0.1, 0, 0.1], "uv": [0, 0], "mirror": true, "material": "leather", "color": "#6E4C2E", "dyed": true }
+  ]
+}

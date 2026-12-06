@@ -26,6 +26,9 @@ public final class IgnemAdFerrumCatalogs {
         BlockRegistry.registerCatalog(namespace, BuildingBlocks.Entry.values());
         ItemRegistry.registerCatalog(namespace, RawOreItems.Entry.values());
         ItemRegistry.registerCatalog(namespace, CoreItems.Entry.values());
+        ItemRegistry.registerCatalog(namespace, net.picklejar.ignemadferrum.common.catalog.items.GearItems.Entry.values());
+        ItemRegistry.registerCatalog(namespace, net.picklejar.ignemadferrum.common.catalog.items.SpecialItems.Entry.values());
+        RemovedVanillaGear.contribute();
         initialized = true;
     }
 }

@@ -6,74 +6,63 @@ import java.util.function.Supplier;
 import javax.annotation.Nonnull;
 
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
-import net.picklejar.ignemadferrum.registry.ModCatalogContent;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+/**
+ * The mod's creative tabs, one for each kind of thing, in this order: stone, wood, nature, ores and metals,
+ * materials, food, weapons, clothing and armour, travel. What goes in which is decided where things are listed
+ * (the DataCraft catalogs through {@code CatalogTabs}, the mod's own items where they are registered).
+ */
 public final class ModCreativeModeTabs {
     private static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TAB =
             DeferredRegister.create(Objects.requireNonNull(Registries.CREATIVE_MODE_TAB), IgnemAdFerrum.MODID);
 
-    public static final Supplier<CreativeModeTab> IAF_ORES_TAB = CREATIVE_MODE_TAB.register(
-            "iaf_ores_tab",
-            () -> CreativeModeTab.builder()
-                    .icon(() -> new ItemStack(ensureItem("tin_ore")))
-                    .title(ensureComponent("creativetab.iaf.ores"))
-                    .build());
+    public static final Supplier<CreativeModeTab> STONE = tab("iaf_stone_tab", "stone", "alabaster_polished", null);
+    public static final Supplier<CreativeModeTab> WOOD = tab("iaf_wood_tab", "wood", "aspen_planks", "iaf_stone_tab");
+    public static final Supplier<CreativeModeTab> NATURE = tab("iaf_nature_tab", "nature", "lavender", "iaf_wood_tab");
+    public static final Supplier<CreativeModeTab> METALS = tab("iaf_ores_tab", "ores", "raw_tin", "iaf_nature_tab");
+    public static final Supplier<CreativeModeTab> MATERIALS =
+            tab("iaf_ingredients_tab", "ingredients", "cordage", "iaf_ores_tab");
+    public static final Supplier<CreativeModeTab> FOOD = tab("iaf_food_tab", "food", "cattail_root", "iaf_ingredients_tab");
+    public static final Supplier<CreativeModeTab> WEAPONS =
+            tab("iaf_weapons_tab", "weapons", "rusty_longsword", "iaf_food_tab");
+    public static final Supplier<CreativeModeTab> EQUIPMENT =
+            tab("iaf_equipment_tab", "equipment", "rusty_mail_hauberk", "iaf_weapons_tab");
+    public static final Supplier<CreativeModeTab> TRAVEL = tab("iaf_travel_tab", "travel", "map_scroll", "iaf_equipment_tab");
 
-    public static final Supplier<CreativeModeTab> IAF_BLOCKS_TAB = CREATIVE_MODE_TAB.register(
-            "iaf_blocks_tab",
-            () -> CreativeModeTab.builder()
-                    .icon(() -> new ItemStack(ensureItem("alabaster_polished")))
-                    .withTabsBefore(ensureLocation("iaf_ores_tab"))
-                    .title(ensureComponent("creativetab.iaf.blocks"))
-                    .build());
+    private ModCreativeModeTabs() {
+    }
 
-    public static final Supplier<CreativeModeTab> IAF_INGREDIENTS_TAB = CREATIVE_MODE_TAB.register(
-            "iaf_ingredients_tab",
-            () -> CreativeModeTab.builder()
-                    .icon(() -> new ItemStack(ensureItem("steel_ingot")))
-                    .withTabsBefore(ensureLocation("iaf_blocks_tab"))
-                    .title(ensureComponent("creativetab.iaf.ingredients"))
-                    .build());
+    private static Supplier<CreativeModeTab> tab(String id, String title, String icon, String after) {
+        return CREATIVE_MODE_TAB.register(id, () -> {
+            CreativeModeTab.Builder builder = CreativeModeTab.builder()
+                    .icon(() -> new ItemStack(BuiltInRegistries.ITEM.getValue(
+                            Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, icon))))
+                    .title(ensureComponent("creativetab.iaf." + title));
+            if (after != null) {
+                builder.withTabsBefore(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, after));
+            }
+            return builder.build();
+        });
+    }
 
-    public static final Supplier<CreativeModeTab> IAF_FOOD_TAB = CREATIVE_MODE_TAB.register(
-            "iaf_food_tab",
-            () -> CreativeModeTab.builder()
-                    .icon(() -> new ItemStack(ensureItem("cattail_root")))
-                    .withTabsBefore(ensureLocation("iaf_blocks_tab"))
-                    .title(ensureComponent("creativetab.iaf.food"))
-                    .build());
-
-    public static final Supplier<CreativeModeTab> IAF_COMBAT_TAB = CREATIVE_MODE_TAB.register(
-            "iaf_combat_tab",
-            () -> CreativeModeTab.builder()
-                    .icon(() -> new ItemStack(ensureItem("steel_zwiehander")))
-                    .withTabsBefore(ensureLocation("iaf_ingredients_tab"))
-                    .title(ensureComponent("creativetab.iaf.combat"))
-                    .build());
+    /** Whether a tab key is this mod tab (for the mod's own items, which add themselves). */
+    public static boolean is(net.minecraft.resources.ResourceKey<CreativeModeTab> key, String id) {
+        return key.identifier().equals(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, id));
+    }
 
     public static void register(IEventBus eventBus) {
         CREATIVE_MODE_TAB.register(Objects.requireNonNull(eventBus));
     }
 
-    private static @Nonnull Item ensureItem(String id) {
-        return ModCatalogContent.item(id)
-                .map(s -> s.get())
-                .orElseThrow(() -> new IllegalStateException("Unknown item for creative tab icon: " + id));
-    }
-
     private static @Nonnull Component ensureComponent(@Nonnull String key) {
         return Objects.requireNonNull(Component.translatable(key));
-    }
-
-    private static @Nonnull Identifier ensureLocation(@Nonnull String tabId) {
-        return Objects.requireNonNull(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, tabId));
     }
 }

@@ -55,7 +55,7 @@ public class IafMenuScreen extends Screen {
         sheetTop = (height - gridHeight) / 2 - MARGIN_TOP;
         sheetBottom = sheetTop + gridHeight + MARGIN_TOP + MARGIN_BOTTOM;
 
-        addEntry(0, "menu.iaf.info", 0, 0, false, () -> {});
+        addEntry(0, "menu.iaf.info", 0, 0, true, () -> minecraft.setScreen(new InfoScreen(this)));
         addEntry(1, "menu.iaf.settings", 1, 0, true, () -> minecraft.setScreen(new IafSettingsScreen(this)));
         addEntry(2, "menu.iaf.quests", 2, 0, false, () -> {});
         addEntry(3, "menu.iaf.open_map", 3, 0, true, this::openMap);

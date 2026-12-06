@@ -244,3 +244,157 @@ Sprite "item\lore_book" @(
 "..oLdLLLLLLdLoPo", "..oLdLggggLdLoPo", "..oLdLgllgLdLoPo", "..oLdLggggLdLopo",
 "..oLdLLLLLLdLoPo", "..oLddddddddLoPo", "..oLLLLLLLLLLoPo", "..olllllllllloPo",
 "..oooooooooooopo", "....r.oPPPPPPPo.", "....r..ooooooo..", "................") $lbChars $lbCols
+
+# ---- clothing: o outline, a/b/c cloth (dark, mid, light), s stitches or straps ----
+function Cloth($name, $rows, $cols) { Sprite "item\$name" $rows "oabcs" $cols }
+Cloth "gambeson" @(
+"................", "....oooooooo....", "..oobbbsbbbbo...", ".obbcbbsbbcbbbo.", "obcbbbbsbbbbcbbo", "obbb.obsbbo.bbbo",
+"obss.obsbbo.ssbo", ".oo..obsbbo..oo.", ".....ocsbco.....", ".....obsbbo.....", ".....ocsbco.....", ".....obsbbo.....",
+".....oassaao....", ".....ooooooo....", "................", "................") @("#3A3020", "#7A6A48", "#948258", "#AE9A6C", "#5A4A30")
+
+# ---- weapons: laid along the diagonal from the pommel (bottom left, t=0) to the tip (top right, t=15) ----
+# o outline, l/b/d steel light/mid/dark, r/R rust, h/H grip leather, g iron fittings, w/W wood
+$wChars = "olbdrRhHgwW"
+$wCols = "#1A1512", "#A39E92", "#77726A", "#4E4A44", "#94522A", "#62341C", "#5E3E24", "#3C2616", "#3E3A36", "#7E5E3A", "#523C24"
+function Weapon($name, $steps, $n = 16) {
+  # long weapons get a larger sheet (24, 36 px) for the in-hand model, at the same pixel size as the rest
+  $g = New-Object 'char[,]' $n, $n
+  for ($r = 0; $r -lt $n; $r++) { for ($c = 0; $c -lt $n; $c++) { $g[$r, $c] = '.' } }
+  foreach ($step in $steps) {
+    $a = $step -split ' '
+    switch ($a[0]) {
+      # the line of the weapon itself
+      'axis' { for ($t = [int]$a[1]; $t -le [int]$a[2]; $t++) { $g[($n - 1 - $t), $t] = $a[3][($t - [int]$a[1]) % $a[3].Length] } }
+      # the edge above it (a blade two pixels wide)
+      'edge' { for ($t = [int]$a[1]; $t -le [int]$a[2]; $t++) { if ($t -le $n - 2) { $g[($n - 2 - $t), $t] = $a[3][($t - [int]$a[1]) % $a[3].Length] } } }
+      # the side below it (shading of a wide blade)
+      'under' { for ($t = [int]$a[1]; $t -le [int]$a[2]; $t++) { if ($t -ge 1) { $g[($n - $t), $t] = $a[3][($t - [int]$a[1]) % $a[3].Length] } } }
+      # as cross, but solid (fills the gaps between neighbouring crosses): for a broad head
+      'crossw' { $t = [int]$a[1]; for ($k = [int]$a[2]; $k -le [int]$a[3]; $k++) { foreach ($dc in 0, 1) { $rr = $n - 1 - $t + $k; $cc = $t + $k + $dc
+                if ($rr -ge 0 -and $rr -lt $n -and $cc -ge 0 -and $cc -lt $n) { $g[$rr, $cc] = $a[4][($k - [int]$a[2]) % $a[4].Length] } } } }
+      # across the line at one point (a guard, a head): k cells down-right (+) or up-left (-)
+      'cross' { $t = [int]$a[1]; for ($k = [int]$a[2]; $k -le [int]$a[3]; $k++) { $rr = $n - 1 - $t + $k; $cc = $t + $k
+                if ($rr -ge 0 -and $rr -lt $n -and $cc -ge 0 -and $cc -lt $n) { $g[$rr, $cc] = $a[4][($k - [int]$a[2]) % $a[4].Length] } } }
+    }
+  }
+  $rows = @()
+  for ($r = 0; $r -lt $n; $r++) {
+    $line = ''
+    for ($c = 0; $c -lt $n; $c++) {
+      $ch = $g[$r, $c]
+      if ($ch -eq '.') {
+        foreach ($d in @(@(-1, 0), @(1, 0), @(0, -1), @(0, 1))) {
+          $nr = $r + $d[0]; $nc = $c + $d[1]
+          if ($nr -ge 0 -and $nr -lt $n -and $nc -ge 0 -and $nc -lt $n -and $g[$nr, $nc] -ne '.' -and $g[$nr, $nc] -ne 'o') { $ch = 'o'; break }
+        }
+      }
+      $line += $ch
+    }
+    $rows += $line
+  }
+  Sprite "item\$name" $rows $wChars $wCols
+  # the bloodied twin: blood on the outer part of the blade or head (x dried, y fresh), unevenly, thickest at the tip
+  $bloody = @()
+  for ($r = 0; $r -lt $n; $r++) {
+    $line = ''
+    for ($c = 0; $c -lt $n; $c++) {
+      $ch = $rows[$r][$c]
+      $along = ($c + ($n - 1 - $r)) / 2.0
+      $k = ($r * 7 + $c * 13) % 7
+      if ('lbrRd'.Contains([string]$ch) -and $along -ge $n * 0.5 -and ($k -lt 3 -or ($along -ge $n * 0.72 -and $k -lt 5))) {
+        $ch = if ($k % 2 -eq 0) { 'y' } else { 'x' }
+      }
+      $line += $ch
+    }
+    $bloody += $line
+  }
+  Sprite "item\${name}_bloody" $bloody ($wChars + "xy") ($wCols + @("#5E1010", "#8E1A16"))
+}
+Weapon "rusty_hunting_sword" @("axis 1 1 g", "axis 2 4 hHh", "cross 5 -2 2 g", "axis 6 12 bbrbRbb", "edge 6 11 llrlll", "axis 13 13 l")
+Weapon "rusty_short_sword" @("axis 1 1 g", "axis 2 4 hHh", "cross 5 -2 2 g", "axis 6 13 bRbbbrbb", "edge 6 12 lllrlll", "axis 14 14 l")
+Weapon "rusty_longsword" @("axis 0 0 g", "axis 1 4 hHhH", "cross 5 -3 3 dgggggd", "axis 6 14 bbbrbbRbb", "edge 6 13 lllrllll", "axis 15 15 l")
+Weapon "rusty_mace" @("axis 1 1 g", "axis 2 5 hHhH", "axis 6 9 dbdb", "cross 10 -1 1 dbd", "cross 11 -2 2 dbrbR", "cross 12 -2 2 rblbd", "cross 13 -1 1 dbd", "axis 14 14 g")
+Weapon "rusty_halberd" @("axis 0 10 WwwW", "cross 8 1 3 bbR", "cross 9 1 4 lbbr", "cross 10 1 3 lbd", "cross 9 -2 -1 dd", "axis 11 15 dllbl", "edge 11 13 bbl")
+# the long weapons in the hand, drawn at full length (the icons above stay 16 px)
+Weapon "rusty_longsword_large" @("axis 0 0 d", "cross 1 -1 1 gdg", "axis 2 6 hHhHh", "cross 7 -3 3 dgggggd", "axis 8 8 d",
+  "axis 9 21 bbbbrbbbbRbbb", "edge 9 20 lllllrllllll", "under 9 20 ddddddddRddd", "axis 22 23 ll") 24
+Weapon "rusty_halberd_large" @("axis 0 1 dd", "axis 2 28 WwwW", "axis 9 12 hHhH", "axis 24 27 dgdg",
+  "crossw 24 1 2 dd", "crossw 25 1 4 bbbl", "crossw 26 1 5 bbrbl", "crossw 27 1 6 bbbbbl", "crossw 28 1 6 bRbbbl",
+  "crossw 29 1 6 bbbbrl", "crossw 30 1 5 bbbbl", "cross 31 1 3 bbl",
+  "crossw 27 -2 -1 dd", "crossw 28 -3 -1 bdd", "cross 29 -4 -3 lb",
+  "axis 29 35 ddbbbll", "edge 30 34 bblll") 36
+# ---- linen bandage: a rolled strip of linen with a loose end (o outline, a/b/c linen dark/mid/light, s stitched edge)
+Sprite "item\linen_bandage" @(
+"................", "................", "................", ".....oooooo.....", "....obbcccbo....", "...obcccccccbo..",
+"...obccaaaccbo..", "...obcab..acbo..", "...obca....bo...", "...obcca..abo...", "...obbcccccbooo.", "....obbbbbbbcco.",
+".....oooooo.obco", "............oaao", ".............oo.", "................") "oabcs" @("#4E4232", "#9C8E70", "#CDBF9C", "#E8DDC0", "#7A6A50")
+# ---- fencing manual: a leather-bound book with a sword tooled on the cover, the page edges showing
+#      (o outline, a/b/c leather dark/mid/light, p/q pages light/shadow, s tooled steel)
+Sprite "item\fencing_manual" @(
+"................", "...oooooooooo...", "..obbbbbbbbbbo..", "..obcbbbbbbbbo..", "..obcbbbsbbbbpo.", "..obcbbbsbbbbpo.",
+"..obcbbbsbbbbpo.", "..obcbbsssbbbpo.", "..obcbbbsbbbbpo.", "..obcbbbabbbbpo.", "..obcbbbabbbbqo.", "..obcbbbbbbbbqo.",
+"..obbbbbbbbbbqo.", "..oaaaaaaaaaaoo.", "...oooooooooo...", "................") "oabcpqs" @("#2E2216", "#4A2E1A", "#6E4528", "#8E5C36", "#E8DDC0", "#BFAF8C", "#C8CCD0")
+# ---- gambeson: a quilted padded jacket, diamond stitching, leather collar and cuffs
+#      (o outline, a hem shadow, b padding, c padding in light, s stitching, l leather)
+$g = New-Object 'char[,]' 16, 16
+for ($y = 0; $y -lt 16; $y++) { for ($x = 0; $x -lt 16; $x++) {
+  $body = $y -ge 2 -and $y -le 14 -and $x -ge 3 -and $x -le 12
+  $sleeve = $y -ge 3 -and $y -le 9 -and ($x -le 2 -or $x -ge 13) -and $x -ge 1 -and $x -le 14
+  $ch = '.'
+  if ($body -or $sleeve) {
+    $ch = if ((($x + $y) % 3) -eq 0 -or ((($x - $y) % 3 + 3) % 3) -eq 0) { 's' } elseif ($x -lt 7 -and $y -lt 9) { 'c' } else { 'b' }
+    if ($y -eq 2 -and $x -ge 6 -and $x -le 9) { $ch = 'l' }
+    if ($y -eq 14 -and $body) { $ch = 'a' }
+    if ($y -eq 9 -and $sleeve) { $ch = 'l' }
+  }
+  $g[$y, $x] = $ch
+} }
+$rows = @()
+for ($y = 0; $y -lt 16; $y++) { $line = ''; for ($x = 0; $x -lt 16; $x++) {
+  $ch = $g[$y, $x]
+  if ($ch -eq '.') { foreach ($d in @(@(-1, 0), @(1, 0), @(0, -1), @(0, 1))) { $ny = $y + $d[0]; $nx = $x + $d[1]
+      if ($ny -ge 0 -and $ny -lt 16 -and $nx -ge 0 -and $nx -lt 16 -and $g[$ny, $nx] -ne '.') { $ch = 'o'; break } } }
+  $line += $ch } ; $rows += $line }
+Sprite "item\gambeson" $rows "oabcsl" @("#3A2A18", "#6E5634", "#A88E5A", "#C4AA78", "#7C6440", "#5A4030")
+# ---- waffenrock: a long red surcoat with a gold-yellow trim at the collar and hem, a leather belt with a buckle
+#      (o outline, r red in shadow, R red, h red in light, y trim, b belt, k buckle)
+Sprite "item\waffenrock" @(
+"................", "....oo....oo....", "...oyyo..oyyo...", "..oRRRyyyyRRRo..", "..oRhRRRRRRRro..", "..oRhRRRRRRRro..",
+"..oRhRRRRRRRro..", "..obbbbkkbbbbo..", "..oRhRRRRRRRro..", ".oRRhRRRRRRRrro.", ".oRRhRRRRRRRrro.", "oRRRhRRrRRRRrrro",
+"oRRRhRRrRRRRrrro", "oyyyyyyyyyyyyyyo", ".oooooooooooooo.", "................") "orRhybk" @("#3A1210", "#6A1814", "#8E2420", "#B23A32", "#C8A048", "#3E2A1A", "#D8C080")
+# ---- padded coif: a quilted linen cap round the head and neck, the face open, tie strings below
+#      (o outline, a shadow, b linen, c light, s stitching, t ties)
+Sprite "item\padded_coif" @(
+"................", "................", ".....oooooo.....", "....obcbcbbo....", "...obcsbsbsbo...", "...obsbcbsbbo...",
+"..obcbsbsbsbbo..", "..obso....osbo..", "..obso....osbo..", "..obbo....obbo..", "..oabo....obao..", "..oabto..otbao..",
+"...oato..otao...", "....ot....to....", "....o......o....", "................") "oabcst" @("#4A3E2C", "#A89C7C", "#D2C6A4", "#E6DCC0", "#9A8E6E", "#8A7A5A")
+# ---- wool cotte: the everyday red over-tunic, a gold trim at the neck and cuffs, a dark belt
+#      (o outline, a hem shadow, b wool, c wool in light, s belt, y trim)
+Sprite "item\wool_cotte" @(
+"................", "....oooooooo....", "...oyyyyyyyyo...", "..obbbbbbbbbbo..", ".obbcbbbbbbbbbo.", "obbbcbbbbbbbbbbo",
+"obbbcbbbbbbbbbbo", "obbocbbbbbbbobbo", "oyyocbbbbbbboyyo", ".ooossssssssooo.", "...obcbbbbbbo...", "...obcbbbbbbo...",
+"...obcbbbbbbo...", "...oaaaaaaaao...", "...oooooooooo...", "................") "oabcsy" @("#2A1810", "#5A2418", "#8C3E2C", "#A8543C", "#3A2618", "#C8A860")
+# ---- wool hose: two close legs of green wool, pointed at the waist
+#      (o outline, a shadow, b wool, c wool in light, y the points)
+Sprite "item\wool_hose" @(
+"................", "..oooooooooooo..", "..oyyyyyyyyyyo..", "..obbbbbbbbbbo..", "..obcbbbbbbcbo..", "..obcbboobbcbo..",
+"..obcbo..obcbo..", "..obcbo..obcbo..", "..obcbo..obcbo..", "..obabo..obabo..", "..obcbo..obcbo..", "..obcbo..obcbo..",
+"..obcbo..obcbo..", "..oaaao..oaaao..", "..ooooo..ooooo..", "................") "oabcy" @("#1E2414", "#3A4428", "#4E5A3A", "#66744C", "#C8B88A")
+# ---- aketon: a light padded coat quilted in upright channels, buttoned down the front, a standing collar
+#      (o outline, a shadow, b padding, s channel stitching, k buttons)
+Sprite "item\aketon" @(
+"................", "....oooooooo....", "...oaaaaaaaao...", "..obsbsbkbsbso..", ".obsbsbskbsbsbo.", "obsbsbsbkbsbsbso",
+"obsbsbsbsbsbsbso", "obsosbsbkbsbobso", "oaaosbsbsbsboaao", ".ooosbsbkbsbooo.", "...osbsbsbsbo...", "...osbsbkbsbo...",
+"...osbsbsbsbo...", "...oaaaaaaaao...", "...oooooooooo...", "................") "oabsk" @("#3E3626", "#9A8E6E", "#CFC3A0", "#AFA27E", "#7A6440")
+# ---- shoulder mantle: a short blue wool cape with a trimmed edge and a clasp at the neck
+#      (o outline, a shadow, b wool, c wool in light, y trim, k clasp)
+Sprite "item\shoulder_mantle" @(
+"................", "................", "......oooo......", ".....obkkbo.....", "....obbccbbo....", "...obbcbbcbbo...",
+"..obbcbbbbcbbo..", ".obbcbbbbbbcbbo.", "obbcbbbbbbbbcbbo", "obbbbbbbbbbbbbbo", "oyyyyyyyyyyyyyyo", ".oooooooooooooo.",
+"................", "................", "................", "................") "oabcyk" @("#1A2028", "#2A3440", "#3E4A5A", "#56647A", "#B8A070", "#D8C890")
+# ---- tabard: a green poncho-like cloth, front panel with a border and a dark pale, short shoulder flaps
+#      (o outline, a shadow, b cloth, c cloth in light, d pale, y border)
+Sprite "item\tabard" @(
+"................", "...oooo..oooo...", "..oyyyyooyyyyo..", ".oyccbbddbbccyo.", ".oyyybbddbbyyyo.", "...oybbddbbyo...",
+"...oybcddbbyo...", "...oybcddbbyo...", "...oybcddbbyo...", "...oybbddbbyo...", "...oybbddbbyo...", "...oybbddbbyo...",
+"...oybbddbbyo...", "...oyyyyyyyyo...", "...oooooooooo...", "................") "oabcdy" @("#142A1A", "#1E4028", "#2E5A3A", "#40744E", "#22442C", "#D8C890")

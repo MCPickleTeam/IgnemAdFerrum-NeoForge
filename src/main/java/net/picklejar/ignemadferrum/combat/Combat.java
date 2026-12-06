@@ -1,0 +1,40 @@
+package net.picklejar.ignemadferrum.combat;
+
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.picklejar.ignemadferrum.network.CombatDataS2C;
+
+/** Wires the combat system: its data, the damage rule, and sending the data to players. */
+public final class Combat {
+    private Combat() {
+    }
+
+    public static void register(net.neoforged.bus.api.IEventBus modEventBus) {
+        Stamina.register(modEventBus);
+        net.picklejar.ignemadferrum.skills.Skills.register(modEventBus);
+        Combos.register(modEventBus);
+        Guard.register(modEventBus);
+        Swing.register();
+        Wounds.register(modEventBus);
+        Archery.register();
+        FistGuard.register();
+        MobSwing.register();
+        BeastLunge.register();
+        Threat.register();
+        WeaponBlood.register();
+        MobGuard.register();
+        Executions.register();
+        NeoForge.EVENT_BUS.addListener((AddServerReloadListenersEvent event) ->
+                event.addListener(CombatData.Loader.ID, new CombatData.Loader()));
+        NeoForge.EVENT_BUS.addListener(CombatDamage::onIncomingDamage);
+        NeoForge.EVENT_BUS.addListener((OnDatapackSyncEvent event) ->
+                event.getRelevantPlayers().forEach(Combat::sendData));
+    }
+
+    private static void sendData(ServerPlayer player) {
+        PacketDistributor.sendToPlayer(player, new CombatDataS2C(CombatData.serialized()));
+    }
+}

@@ -20,6 +20,10 @@ public final class ClientSettings {
     public static boolean showWaypoints = true;
     public static boolean showHiddenWaypoints;
     public static boolean showPlayerMarker = true;
+    /** The strip of how each blow went through the layers (off: the condition screen tells it). */
+    public static boolean showHitStrip;
+    /** The paper doll at the bottom left while wounded. */
+    public static boolean showDoll = true;
 
     private static boolean loaded;
 
@@ -48,6 +52,8 @@ public final class ClientSettings {
         showWaypoints = flag(properties, "show_waypoints", showWaypoints);
         showHiddenWaypoints = flag(properties, "show_hidden_waypoints", showHiddenWaypoints);
         showPlayerMarker = flag(properties, "show_player_marker", showPlayerMarker);
+        showHitStrip = flag(properties, "show_hit_strip", showHitStrip);
+        showDoll = flag(properties, "show_doll", showDoll);
     }
 
     public static void save() {
@@ -58,6 +64,8 @@ public final class ClientSettings {
         properties.setProperty("show_waypoints", Boolean.toString(showWaypoints));
         properties.setProperty("show_hidden_waypoints", Boolean.toString(showHiddenWaypoints));
         properties.setProperty("show_player_marker", Boolean.toString(showPlayerMarker));
+        properties.setProperty("show_hit_strip", Boolean.toString(showHitStrip));
+        properties.setProperty("show_doll", Boolean.toString(showDoll));
         try {
             Files.createDirectories(file().getParent());
             try (Writer writer = Files.newBufferedWriter(file(), StandardCharsets.UTF_8)) {

@@ -48,6 +48,9 @@ Example mod description.
 #[[accessTransformers]]
 #file="META-INF/accesstransformer.cfg"
 
+[[mixins]]
+config="iaf.mixins.json"
+
 # A dependency - use the . to indicate dependency for a specific modid. Dependencies are optional.
 [[dependencies.${mod_id}]] #optional
     # the modid of the dependency

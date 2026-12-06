@@ -33,7 +33,9 @@ public final class MapFog {
     public enum Theme {
         PARCHMENT("parchment", 0xE0D3B8, 0x3A2A22, 0x7A1E1A),
         ASH("ash", 0x6E6468, 0x120C0E, 0xB8402E),
-        BLOOD("blood", 0x872923, 0x1A0706, 0xE8D5B0);
+        BLOOD("blood", 0x872923, 0x1A0706, 0xE8D5B0),
+        COZY("cozy", 0xF0E2C4, 0x4A3322, 0x8A3A22),
+        MOSS("moss", 0xB4BD96, 0x3B2A1C, 0x6A2A1A);
 
         final String id;
         final int paper;

@@ -17,9 +17,9 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
  * the client's business ({@link #openOnClient}, set by the client).
  */
 public final class LoreBookItem extends Item {
-    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(IgnemAdFerrum.MODID);
+    /** Registered by DataCraft from the catalog (common: SpecialItems), made by the factory below. */
     public static final DeferredItem<LoreBookItem> LORE_BOOK =
-            ITEMS.registerItem("lore_book", LoreBookItem::new, properties -> properties.stacksTo(1));
+            DeferredItem.createItem(net.minecraft.resources.Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "lore_book"));
 
     public static volatile Runnable openOnClient;
 
@@ -28,12 +28,7 @@ public final class LoreBookItem extends Item {
     }
 
     public static void register(IEventBus modEventBus) {
-        ITEMS.register(modEventBus);
-        modEventBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
-            if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
-                event.accept(LORE_BOOK.get());
-            }
-        });
+        dev.theroer.datacraft.neoforge.registry.ItemFactories.register("iaf:lore_book", (entry, properties) -> new LoreBookItem(properties));
     }
 
     @Override

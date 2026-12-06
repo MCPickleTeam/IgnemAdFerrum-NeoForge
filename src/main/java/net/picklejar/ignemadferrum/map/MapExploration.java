@@ -99,7 +99,7 @@ public final class MapExploration {
 
     private static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % UPDATE_INTERVAL_TICKS != 0
-                || !IgnemAdFerrum.TERRUMBRA_LEVEL.equals(player.level().dimension())) {
+                || !IgnemAdFerrum.isTerrumbra(player.level().dimension())) {
             return;
         }
         MapDescriptor map = descriptor(player.level().getServer());

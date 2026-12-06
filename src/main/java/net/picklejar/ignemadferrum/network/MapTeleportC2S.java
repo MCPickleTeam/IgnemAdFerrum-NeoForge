@@ -39,7 +39,7 @@ public record MapTeleportC2S(int blockX, int blockZ) implements CustomPacketPayl
                     || !player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
                 return;
             }
-            ServerLevel level = player.level().getServer().getLevel(IgnemAdFerrum.TERRUMBRA_LEVEL);
+            ServerLevel level = IgnemAdFerrum.terrumbra(player.level().getServer());
             if (level == null || !level.getWorldBorder().isWithinBounds(packet.blockX(), packet.blockZ())) {
                 return;
             }

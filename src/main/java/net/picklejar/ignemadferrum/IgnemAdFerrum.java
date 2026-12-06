@@ -55,9 +55,23 @@ public class IgnemAdFerrum {
     public static final String MODID = "iaf";
     private static final String MAGICUTILS_COMMAND_REGISTRY = "MagicUtils";
     public static final ResourceKey<Level> TERRUMBRA_LEVEL = ResourceKey.create(
+            Registries.DIMENSION, Identifier.fromNamespaceAndPath(MODID, "terrumbra"));
+    /** The id Terrumbra had before (a typo): worlds made then keep it, and are still recognised. */
+    public static final ResourceKey<Level> LEGACY_TERRUMBRA_LEVEL = ResourceKey.create(
             Registries.DIMENSION, Identifier.fromNamespaceAndPath(MODID, "terrubra"));
     private static final ResourceKey<LevelStem> TERRUMBRA_STEM = ResourceKey.create(
-            Registries.LEVEL_STEM, Identifier.fromNamespaceAndPath(MODID, "terrubra"));
+            Registries.LEVEL_STEM, Identifier.fromNamespaceAndPath(MODID, "terrumbra"));
+
+    /** Whether a dimension is Terrumbra (under its id, or the old one of worlds made before). */
+    public static boolean isTerrumbra(ResourceKey<Level> dimension) {
+        return TERRUMBRA_LEVEL.equals(dimension) || LEGACY_TERRUMBRA_LEVEL.equals(dimension);
+    }
+
+    /** The world's Terrumbra level (under either id), or null if it has none. */
+    public static net.minecraft.server.level.ServerLevel terrumbra(net.minecraft.server.MinecraftServer server) {
+        net.minecraft.server.level.ServerLevel level = server.getLevel(TERRUMBRA_LEVEL);
+        return level != null ? level : server.getLevel(LEGACY_TERRUMBRA_LEVEL);
+    }
     public static Logger LOGGER;
 
     public IgnemAdFerrum(@Nonnull IEventBus modEventBus, @Nonnull ModContainer modContainer) {
@@ -89,6 +103,22 @@ public class IgnemAdFerrum {
         MapExploration.register(modEventBus);
         MapScrollItem.register(modEventBus);
         net.picklejar.ignemadferrum.map.LoreBookItem.register(modEventBus);
+
+        // Layered equipment and the inventory that shows it
+        net.picklejar.ignemadferrum.equipment.PlayerEquipment.register(modEventBus);
+        net.picklejar.ignemadferrum.equipment.EquipmentItems.register(modEventBus);
+        net.picklejar.ignemadferrum.equipment.IafInventoryMenu.register(modEventBus);
+
+        // Combat in the manner of Kingdom Come: damage kinds, body parts, layered armour
+        net.picklejar.ignemadferrum.combat.BandageItem.register(modEventBus);
+        net.picklejar.ignemadferrum.combat.FencingManualItem.register(modEventBus);
+        net.picklejar.ignemadferrum.equipment.WornSync.register();
+        net.picklejar.ignemadferrum.equipment.Soiling.register();
+        net.picklejar.ignemadferrum.equipment.Carrying.register();
+        net.picklejar.ignemadferrum.equipment.Layering.register();
+        net.picklejar.ignemadferrum.entity.ModEntities.register(modEventBus);
+        net.picklejar.ignemadferrum.combat.Combat.register(modEventBus);
+        net.picklejar.ignemadferrum.combat.VanillaGearRemoval.register(modEventBus);
 
         // Register runtime recipe and loot table generation (game event bus)
         ModCatalogContent.registerRuntimeData(NeoForge.EVENT_BUS);

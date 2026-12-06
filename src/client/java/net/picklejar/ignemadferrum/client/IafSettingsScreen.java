@@ -46,8 +46,8 @@ public class IafSettingsScreen extends Screen {
         rows.clear();
         headings.clear();
         boolean ownWorld = minecraft.getSingleplayerServer() != null;
-        int rowCount = 6 + 4;
-        int sheetHeight = 30 + 2 * 16 + rowCount * ROW_HEIGHT + 34;
+        int rowCount = 6 + 2 + 4;
+        int sheetHeight = 30 + 3 * 16 + rowCount * ROW_HEIGHT + 34;
         sheetLeft = (width - SHEET_WIDTH) / 2;
         sheetRight = sheetLeft + SHEET_WIDTH;
         sheetTop = Math.max(14, (height - sheetHeight) / 2);
@@ -68,6 +68,13 @@ public class IafSettingsScreen extends Screen {
                 () -> ClientSettings.showHiddenWaypoints = !ClientSettings.showHiddenWaypoints);
         y = add(y, "settings.iaf.player_marker", true, () -> yesNo(ClientSettings.showPlayerMarker),
                 () -> ClientSettings.showPlayerMarker = !ClientSettings.showPlayerMarker);
+
+        headings.add(new Heading("settings.iaf.section.combat", y));
+        y += 16;
+        y = add(y, "settings.iaf.hit_strip", true, () -> yesNo(ClientSettings.showHitStrip),
+                () -> ClientSettings.showHitStrip = !ClientSettings.showHitStrip);
+        y = add(y, "settings.iaf.doll", true, () -> yesNo(ClientSettings.showDoll),
+                () -> ClientSettings.showDoll = !ClientSettings.showDoll);
 
         headings.add(new Heading(ownWorld ? "settings.iaf.section.timing" : "settings.iaf.section.timing_server", y));
         y += 16;

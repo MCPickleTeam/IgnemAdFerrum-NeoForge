@@ -16,7 +16,7 @@ public final class RawOreItems {
     private RawOreItems() {}
 
     private static final List<CreativeTabEntry> TABS = List.of(
-            CatalogTabs.INGREDIENTS_IAF,
+            CatalogTabs.METALS_IAF,
             CatalogTabs.INGREDIENTS_VANILLA);
 
     public enum Entry implements ItemDefinition {

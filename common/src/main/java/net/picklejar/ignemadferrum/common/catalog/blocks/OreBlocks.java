@@ -16,9 +16,8 @@ import java.util.List;
  * onto ALL registered ore hosts (vanilla + custom) at RegisterEvent via OreHostRegistry.
  */
 public final class OreBlocks {
-    private static final CreativeTabEntry TAB_IAF_ORES = CatalogTabs.ORES_IAF;
-    private static final CreativeTabEntry TAB_NATURAL_BLOCKS = CatalogTabs.ORES_NATURAL;
-    private static final List<CreativeTabEntry> TABS = List.of(TAB_IAF_ORES, TAB_NATURAL_BLOCKS);
+    /** Ores (every variant on every host rock) go in the mod's ores and metals tab. */
+    private static final List<CreativeTabEntry> TABS = List.of(CatalogTabs.METALS_IAF);
 
     private OreBlocks() {
     }
@@ -48,6 +47,7 @@ public final class OreBlocks {
             BlockEntry.Builder builder = BlockPresets.ore(id)
                     .dropItem(drop.id())
                     .smelting(id, smeltResult, 0.7f, 200, 100);
+            builder.creativeTabs(TABS);
             drop.applyCookingRecipes(builder);
             return builder.build();
         }

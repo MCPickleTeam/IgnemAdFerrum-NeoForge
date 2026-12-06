@@ -1,0 +1,80 @@
+{
+    "items":  {
+                  "minecraft:wooden_sword":  {
+                                                 "damage_panel":  {
+                                                                      "thrust":  0.2,
+                                                                      "strike":  0.5,
+                                                                      "slash":  0.2
+                                                                  },
+                                                 "attack_speed_multiplier":  1.0,
+                                                 "block_impact_mitigation":  0.78,
+                                                 "armor_break_multiplier":  0.1
+                                             },
+                  "minecraft:mace":  {
+                                         "damage_panel":  {
+                                                              "thrust":  0.0,
+                                                              "strike":  1.7,
+                                                              "slash":  0.0
+                                                          },
+                                         "attack_speed_multiplier":  0.8,
+                                         "base_impact":  40.0,
+                                         "block_impact_mitigation":  0.65,
+                                         "armor_break_multiplier":  0.2
+                                     },
+                  "minecraft:trident":  {
+                                            "damage_panel":  {
+                                                                 "thrust":  1.2,
+                                                                 "strike":  0.2,
+                                                                 "slash":  0.8
+                                                             },
+                                            "attack_speed_multiplier":  1.0,
+                                            "base_impact":  50.0,
+                                            "block_impact_mitigation":  0.85,
+                                            "armor_break_multiplier":  0.5
+                                        },
+                  "minecraft:wooden_spear":  {
+                                                 "aliases":  [
+                                                                 "minecraft:stone_spear",
+                                                                 "minecraft:copper_spear",
+                                                                 "minecraft:iron_spear",
+                                                                 "minecraft:golden_spear",
+                                                                 "minecraft:diamond_spear",
+                                                                 "minecraft:netherite_spear"
+                                                             ],
+                                                 "damage_panel":  {
+                                                                      "thrust":  1.0,
+                                                                      "strike":  0.35,
+                                                                      "slash":  0.65
+                                                                  },
+                                                 "attack_speed_multiplier":  1.0,
+                                                 "base_impact":  50.0,
+                                                 "block_impact_mitigation":  0.70,
+                                                 "armor_break_multiplier":  0.45
+                                             },
+                  "iaf:copper_poleaxe":  {
+                                             "minimum_durability_panel_multiplier":  0.90
+                                         },
+                  "iaf:golden_poleaxe":  {
+                                             "minimum_durability_panel_multiplier":  0.90
+                                         },
+                  "iaf:iron_poleaxe":  {
+                                           "minimum_durability_panel_multiplier":  0.90
+                                       },
+                  "iaf:diamond_poleaxe":  {
+                                              "minimum_durability_panel_multiplier":  0.90
+                                          },
+                  "iaf:netherite_poleaxe":  {
+                                                "minimum_durability_panel_multiplier":  0.90
+                                            },
+                  "iaf:wooden_longsword":  {
+                                               "damage_panel":  {
+                                                                    "thrust":  0.2,
+                                                                    "strike":  0.5,
+                                                                    "slash":  0.2
+                                                                },
+                                               "attack_speed_multiplier":  1.0,
+                                               "block_impact_mitigation":  0.79,
+                                               "armor_break_multiplier":  0.1
+                                           }
+              }
+}

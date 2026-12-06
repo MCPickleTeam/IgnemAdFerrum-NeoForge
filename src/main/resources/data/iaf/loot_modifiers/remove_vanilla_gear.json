@@ -1,0 +1,5 @@
+{
+  "type": "iaf:remove_items",
+  "conditions": [],
+  "tag": "iaf:removed_vanilla_gear"
+}

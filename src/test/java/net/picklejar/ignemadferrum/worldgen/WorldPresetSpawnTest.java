@@ -17,10 +17,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class WorldPresetSpawnTest {
     @Test
     void terrumbraPresetUsesVoidOverworldStubAndMapDrivenNoiseDimension() throws Exception {
-        JsonObject preset = readJson("/data/iaf/worldgen/world_preset/terrubra.json");
+        JsonObject preset = readJson("/data/iaf/worldgen/world_preset/terrumbra.json");
 
         JsonObject dimensions = preset.getAsJsonObject("dimensions");
-        assertEquals(Set.of("minecraft:overworld", "iaf:terrubra"), dimensions.keySet());
+        assertEquals(Set.of("minecraft:overworld", "iaf:terrumbra"), dimensions.keySet());
 
         JsonObject overworld = dimensions.getAsJsonObject("minecraft:overworld");
         assertEquals("minecraft:overworld", overworld.get("type").getAsString());
@@ -33,8 +33,8 @@ class WorldPresetSpawnTest {
         assertEquals(false, flatSettings.get("lakes").getAsBoolean());
         assertEquals(0, flatSettings.getAsJsonArray("structure_overrides").size());
 
-        JsonObject terrumbra = dimensions.getAsJsonObject("iaf:terrubra");
-        assertEquals("iaf:terrubra", terrumbra.get("type").getAsString());
+        JsonObject terrumbra = dimensions.getAsJsonObject("iaf:terrumbra");
+        assertEquals("iaf:terrumbra", terrumbra.get("type").getAsString());
         JsonObject terrumbraGenerator = terrumbra.getAsJsonObject("generator");
         assertEquals("iaf:terrumbra_surface", terrumbraGenerator.get("type").getAsString());
         assertEquals("iaf:terrumbra", terrumbraGenerator.get("settings").getAsString());
@@ -58,7 +58,7 @@ class WorldPresetSpawnTest {
 
     @Test
     void terrumbraVerticalRangeCoversRequestedBoundsOnSectionBoundaries() throws Exception {
-        JsonObject dimensionType = readJson("/data/iaf/dimension_type/terrubra.json");
+        JsonObject dimensionType = readJson("/data/iaf/dimension_type/terrumbra.json");
         JsonObject settings = readJson("/data/iaf/worldgen/noise_settings/terrumbra.json");
         JsonObject finalDensity = readJson("/data/iaf/worldgen/density_function/terrumbra/final_density.json");
         JsonObject verticalGradient = finalDensity.getAsJsonObject("argument2");

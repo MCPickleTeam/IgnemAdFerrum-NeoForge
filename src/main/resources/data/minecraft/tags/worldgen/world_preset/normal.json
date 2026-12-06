@@ -1,6 +1,11 @@
 {
-  "replace": false,
+  "replace": true,
   "values": [
-    "iaf:terrubra"
+    "minecraft:normal",
+    "iaf:terrumbra",
+    "minecraft:flat",
+    "minecraft:large_biomes",
+    "minecraft:amplified",
+    "minecraft:single_biome_surface"
   ]
 }

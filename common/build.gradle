@@ -74,5 +74,6 @@ tasks.register('packGen', JavaExec) {
     classpath = sourceSets.main.runtimeClasspath
     systemProperty 'iaf.worldgen.source', project(':').file('worldgen-src').absolutePath
     args('--output', project(':').file('src/generated/resources').absolutePath, '--clean',
-            '--textures', project(':').file('src/main/resources/assets/iaf/textures').absolutePath)
+            '--textures', project(':').file('src/main/resources/assets/iaf/textures').absolutePath,
+            '--lang', project(':').file('src/main/lang').absolutePath)
 }

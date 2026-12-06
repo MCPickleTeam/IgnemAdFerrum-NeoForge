@@ -36,9 +36,9 @@ public final class MapScrollItem extends Item {
             COMPONENTS.registerComponentType("map_pack",
                     builder -> builder.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
 
-    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(IgnemAdFerrum.MODID);
+    /** Registered by DataCraft from the catalog (common: SpecialItems), made by the factory below. */
     public static final DeferredItem<MapScrollItem> MAP_SCROLL =
-            ITEMS.registerItem("map_scroll", MapScrollItem::new, properties -> properties.stacksTo(16));
+            DeferredItem.createItem(net.minecraft.resources.Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "map_scroll"));
 
     public MapScrollItem(Properties properties) {
         super(properties);
@@ -46,7 +46,7 @@ public final class MapScrollItem extends Item {
 
     public static void register(IEventBus modEventBus) {
         COMPONENTS.register(modEventBus);
-        ITEMS.register(modEventBus);
+        dev.theroer.datacraft.neoforge.registry.ItemFactories.register("iaf:map_scroll", (entry, properties) -> new MapScrollItem(properties));
         modEventBus.addListener(MapScrollItem::fillCreativeTab);
     }
 
@@ -58,7 +58,8 @@ public final class MapScrollItem extends Item {
     }
 
     private static void fillCreativeTab(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
+        if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES
+                    || net.picklejar.ignemadferrum.item.ModCreativeModeTabs.is(event.getTabKey(), "iaf_travel_tab")) {
             for (String pack : MapPackInfo.all().keySet()) {
                 event.accept(of(pack));
             }

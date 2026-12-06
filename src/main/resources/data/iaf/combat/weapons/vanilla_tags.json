@@ -1,0 +1,92 @@
+{
+    "items":  {
+                  "#iaf:vanilla_swords":  {
+                                              "damage_panel":  {
+                                                                   "thrust":  1.2,
+                                                                   "strike":  0.2,
+                                                                   "slash":  1.2
+                                                               },
+                                              "attack_speed_multiplier":  1.0,
+                                              "base_impact":  18.0,
+                                              "block_impact_mitigation":  0.75,
+                                              "armor_break_multiplier":  0.35
+                                          },
+                  "#iaf:vanilla_pickaxes":  {
+                                                "damage_panel":  {
+                                                                     "thrust":  2.1,
+                                                                     "strike":  1.4,
+                                                                     "slash":  0.0
+                                                                 },
+                                                "attack_speed_multiplier":  1.0,
+                                                "base_impact":  30.0,
+                                                "block_impact_mitigation":  0.65,
+                                                "armor_break_multiplier":  1.5
+                                            },
+                  "#iaf:vanilla_axes":  {
+                                            "damage_panel":  {
+                                                                 "thrust":  0.0,
+                                                                 "strike":  0.6,
+                                                                 "slash":  0.9
+                                                             },
+                                            "attack_speed_multiplier":  1.0,
+                                            "base_impact":  35.0,
+                                            "block_impact_mitigation":  0.65,
+                                            "armor_break_multiplier":  1.3
+                                        },
+                  "#iaf:vanilla_shovels":  {
+                                               "damage_panel":  {
+                                                                    "thrust":  0.0,
+                                                                    "strike":  0.5,
+                                                                    "slash":  0.5
+                                                                },
+                                               "attack_speed_multiplier":  1.0,
+                                               "base_impact":  25.0,
+                                               "block_impact_mitigation":  0.65,
+                                               "armor_break_multiplier":  0.2
+                                           },
+                  "#iaf:vanilla_hoes":  {
+                                            "damage_panel":  {
+                                                                 "thrust":  0.0,
+                                                                 "strike":  0.5,
+                                                                 "slash":  0.5
+                                                             },
+                                            "attack_speed_multiplier":  1.0,
+                                            "base_impact":  25.0,
+                                            "block_impact_mitigation":  0.65,
+                                            "armor_break_multiplier":  0.2
+                                        },
+                  "#iaf:vanilla_maces":  {
+                                             "damage_panel":  {
+                                                                  "thrust":  0.0,
+                                                                  "strike":  1.7,
+                                                                  "slash":  0.0
+                                                              },
+                                             "attack_speed_multiplier":  0.8,
+                                             "base_impact":  40.0,
+                                             "block_impact_mitigation":  0.65,
+                                             "armor_break_multiplier":  0.2
+                                         },
+                  "#iaf:vanilla_tridents":  {
+                                                "damage_panel":  {
+                                                                     "thrust":  1.2,
+                                                                     "strike":  0.2,
+                                                                     "slash":  0.8
+                                                                 },
+                                                "attack_speed_multiplier":  1.0,
+                                                "base_impact":  50.0,
+                                                "block_impact_mitigation":  0.85,
+                                                "armor_break_multiplier":  0.5
+                                            },
+                  "#iaf:vanilla_spears":  {
+                                              "damage_panel":  {
+                                                                   "thrust":  1.0,
+                                                                   "strike":  0.35,
+                                                                   "slash":  0.65
+                                                               },
+                                              "attack_speed_multiplier":  1.0,
+                                              "base_impact":  50.0,
+                                              "block_impact_mitigation":  0.7,
+                                              "armor_break_multiplier":  0.45
+                                          }
+              }
+}

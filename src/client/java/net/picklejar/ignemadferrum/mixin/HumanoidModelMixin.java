@@ -1,0 +1,27 @@
+package net.picklejar.ignemadferrum.mixin;
+
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.picklejar.ignemadferrum.client.anim.CombatAnimator;
+import net.picklejar.ignemadferrum.client.anim.EntityIdHolder;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/** Lays the combat animations (stance, swings, blocks, staggers) over a player's vanilla pose. */
+@Mixin(HumanoidModel.class)
+public abstract class HumanoidModelMixin {
+    @Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/HumanoidRenderState;)V", at = @At("TAIL"))
+    private void iaf$combatAnimation(HumanoidRenderState state, CallbackInfo info) {
+        if (state instanceof AvatarRenderState avatar) {
+            CombatAnimator.apply((HumanoidModel<?>) (Object) this, avatar.id);
+            if ((Object) this instanceof net.minecraft.client.model.player.PlayerModel player) {
+                net.picklejar.ignemadferrum.client.WornLayer.hideCoveredSkin(player, avatar.id);
+            }
+        } else if (state instanceof EntityIdHolder holder && holder.iaf$entityId() >= 0) {
+            CombatAnimator.apply((HumanoidModel<?>) (Object) this, holder.iaf$entityId());
+        }
+    }
+}

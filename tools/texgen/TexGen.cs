@@ -190,8 +190,10 @@ public static class TexGen {
 
     // Sprites drawn per pixel with a palette; for plants and items.
     public static Bitmap Sprite(string[] rows, string chars, Color[] colours) {
-        var b = New();
-        for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+        // a sprite is as large as its rows (16 px, or larger for long weapons)
+        int h = rows.Length, w = rows[0].Length;
+        var b = new Bitmap(w, h, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
             int i = chars.IndexOf(rows[y][x]); if (i < 0) continue; b.SetPixel(x, y, colours[i]);
         }
         return b;

@@ -1,0 +1,9 @@
+{
+  "comment": "A sword belt with its buckle, a purse on the hip.",
+  "texture_size": [64, 32],
+  "cubes": [
+    { "part": "body", "from": [-5, 7, -3], "size": [10, 1, 6], "grow": [-0.15, 0, -0.15], "uv": [0, 0], "material": "leather", "color": "#3A2618" },
+    { "part": "body", "from": [-1, 6.5, -3.2], "size": [2, 2, 1], "grow": [-0.2, -0.2, -0.3], "uv": [0, 8], "material": "brass", "color": "#C8A048" },
+    { "part": "body", "from": [-5.3, 7.5, -1], "size": [1, 2, 2], "grow": [0, 0, 0], "uv": [8, 8], "material": "leather", "color": "#5A3E26" }
+  ]
+}

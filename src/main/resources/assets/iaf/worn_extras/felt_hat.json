@@ -1,0 +1,7 @@
+{
+  "comment": "A wide brim.",
+  "texture_size": [64, 32],
+  "cubes": [
+    { "part": "head", "from": [-6, -5.5, -6], "size": [12, 1, 12], "grow": [0, -0.35, 0], "uv": [0, 0], "material": "felt", "color": "#4E3A28", "dyed": true }
+  ]
+}

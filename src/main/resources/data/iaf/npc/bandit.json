@@ -1,0 +1,48 @@
+{
+  "comment": "A bandit: a man of the roads in what he could get, often in rusty mail or plate taken from the dead, a rusty weapon in hand.",
+  "faces": { "prefix": "iaf:textures/entity/npc/face_", "count": 16 },
+  "height": [0.92, 1.04],
+  "palettes": {
+    "drab": ["#6B4A2B", "#4E5A3A", "#5A2E2A", "#3E3E46", "#7A6A4A", "#2E3A4A", "#4A3A2E", "#6E6252", "#3A4A3A", "#5C4632"],
+    "linen": ["#CFC3A0", "#BFB08A", "#A89A78", "#D8CCAE"],
+    "leather": ["#4A3220", "#5A3E26", "#3A2618", "#6A4A30"]
+  },
+  "outfit": [
+    { "slot": "shirt", "options": [
+      { "item": "iaf:linen_shirt", "weight": 4, "palette": "linen" },
+      { "item": "iaf:wool_cotte", "weight": 3, "palette": "drab" },
+      { "item": "iaf:gambeson", "weight": 3, "palette": "drab" },
+      { "item": "iaf:aketon", "weight": 2, "palette": "linen" } ] },
+    { "slot": "trousers", "options": [
+      { "item": "iaf:linen_trousers", "weight": 3, "palette": "drab" },
+      { "item": "iaf:wool_hose", "weight": 2, "palette": "drab" } ] },
+    { "slot": "shoes", "chance": 0.9, "options": [
+      { "item": "iaf:leather_shoes", "weight": 3, "palette": "leather" },
+      { "item": "iaf:riding_boots", "weight": 2, "palette": "leather" } ] },
+    { "slot": "socks", "chance": 0.3, "options": [ { "item": "iaf:foot_wraps", "palette": "linen" } ] },
+    { "slot": "hat", "chance": 0.55, "options": [ { "item": "iaf:padded_coif", "palette": "linen" } ] },
+    { "slot": "gloves", "chance": 0.4, "options": [ { "item": "iaf:leather_gloves", "palette": "leather" } ] },
+    { "slot": "sleeve", "chance": 0.15, "options": [ { "item": "iaf:padded_sleeves", "palette": "drab" } ] },
+    { "slot": "chainmail", "chance": 0.35, "options": [ { "item": "iaf:rusty_mail_hauberk" } ] },
+    { "slot": "coif", "chance": 0.3, "options": [ { "item": "iaf:rusty_mail_coif" } ] },
+    { "slot": "chausses", "chance": 0.25, "options": [ { "item": "iaf:rusty_mail_chausses" } ] },
+    { "slot": "helmet", "chance": 0.45, "options": [
+      { "item": "iaf:rusty_helmet", "weight": 2 },
+      { "item": "iaf:felt_hat", "weight": 3, "palette": "drab" } ] },
+    { "slot": "cuirass", "chance": 0.15, "options": [ { "item": "iaf:rusty_cuirass" } ] },
+    { "slot": "greaves", "chance": 0.12, "options": [ { "item": "iaf:rusty_greaves" } ] },
+    { "slot": "vambrace", "chance": 0.15, "options": [ { "item": "iaf:rusty_vambraces" } ] },
+    { "slot": "tabard", "chance": 0.3, "options": [
+      { "item": "iaf:waffenrock", "palette": "drab" },
+      { "item": "iaf:tabard", "palette": "drab" },
+      { "item": "iaf:shoulder_mantle", "palette": "drab" } ] }
+  ],
+  "weapons": [
+    { "item": "iaf:rusty_hunting_sword", "weight": 3 },
+    { "item": "iaf:rusty_short_sword", "weight": 3 },
+    { "item": "iaf:rusty_mace", "weight": 2 },
+    { "item": "iaf:rusty_longsword", "weight": 1 },
+    { "item": "iaf:rusty_halberd", "weight": 1 }
+  ],
+  "drops": { "layers": [0.22, 0.16, 0.12, 0.2], "weapon": 0.3 }
+}

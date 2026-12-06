@@ -16,9 +16,18 @@ import java.util.List;
 public final class BuildingBlocks {
     private BuildingBlocks() {}
 
-    private static final CreativeTabEntry TAB_IAF_BLOCKS = CatalogTabs.BLOCKS_IAF;
-    private static final CreativeTabEntry TAB_BUILDING_BLOCKS = CatalogTabs.BLOCKS_BUILDING;
-    private static final List<CreativeTabEntry> TABS = List.of(TAB_IAF_BLOCKS, TAB_BUILDING_BLOCKS);
+    private static final List<CreativeTabEntry> STONE_TABS = List.of(CatalogTabs.STONE_IAF, CatalogTabs.BLOCKS_BUILDING);
+    private static final List<CreativeTabEntry> WOOD_TABS = List.of(CatalogTabs.WOOD_IAF, CatalogTabs.BLOCKS_BUILDING);
+    private static final List<CreativeTabEntry> NATURE_TABS = List.of(CatalogTabs.NATURE_IAF, CatalogTabs.NATURAL_VANILLA);
+
+    /** Each block in the tab of its kind: stone, wood (and what is made of it), or nature. */
+    static List<CreativeTabEntry> tabsFor(BlockType type) {
+        return switch (type.name()) {
+            case "LOG", "PLANKS" -> WOOD_TABS;
+            case "NATURAL_STONE", "ARTIFICIAL_STONE", "COLUMN" -> STONE_TABS;
+            default -> NATURE_TABS;
+        };
+    }
 
     private record SaplingDrop(String itemId) {}
     /** BUDDING: the crystal block it grows; CRYSTAL: the shard item a full cluster drops. */
@@ -195,7 +204,7 @@ public final class BuildingBlocks {
         @Override public String linkedId() { return linkedId; }
 
         public BlockEntry toEntry() {
-            return BlockCatalogEntry.build(this, TABS);
+            return BlockCatalogEntry.build(this, tabsFor(type));
         }
     }
 }
