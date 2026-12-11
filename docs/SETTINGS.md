@@ -21,13 +21,18 @@ features:
   smithing_aim: true   # off = every anvil blow counts as true (skill still caps the grade)
   smithing_heat: true  # off = hot metal stays hot
   weapon_blood: true
+  directional_combat: true  # off = no combat rose: each blow goes the way that suits the weapon, any guard in front holds
+  body_aim: true       # off = blows land on a random body part
+  layer_rules: true    # off = mail n plate go on over anything
+  map_fog: true        # off = the whole map is shown
 ```
 
 Timing has its own file, `timing.yml` (see [TIMING.md](TIMING.md)); it's changed from the same Server tab.
 
 ## Presets
 
-- **Simple** — casual inventory; no stamina, wounds, dirt, aiming at the anvil, cooling metal, timed actions; no dirt drawn
+- **Simple** — casual inventory; no stamina, wounds, dirt, aiming at the anvil, cooling metal, timed actions, combat rose,
+  body-part aiming or layer rules; no dirt drawn
 - **Normal** — standard inventory, everything on
 - **Hardcore** — hard inventory, everything on
 
@@ -36,4 +41,4 @@ shows "Custom".
 
 ## Not switchable (yet)
 
-KCD combat itself (directional blows, guard), armour layers, worldgen, vanilla gear removal, map fog.
+the armour damage model itself (layers vs blow kinds), worldgen, vanilla gear removal (its recipes are off by data).

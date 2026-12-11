@@ -73,7 +73,8 @@ public final class CombatData {
                 ? net.picklejar.ignemadferrum.smithing.ModularTools.in(stack, "head") : null;
         var module = head == null ? null : net.picklejar.ignemadferrum.smithing.ModularTools.byKey(head);
         String template = module == null ? null : switch (module.kind()) {
-            case "hammer" -> "iaf:war_hammer";
+            case "hammer" -> "iaf:smith_hammer";
+            case "war_hammer" -> "iaf:war_hammer";
             case "broad_axe" -> "iaf:rusty_axe";
             case "hunting_sword", "dagger" -> "iaf:rusty_hunting_sword";
             case "short_sword" -> "iaf:rusty_short_sword";

@@ -1102,5 +1102,12 @@
   "settings.iaf.feature.smithing_heat": "Метал холоне",
   "settings.iaf.feature.weapon_blood": "Кров на зброї",
   "item.iaf.modular_tool.rusty": "%s (іржа)",
-  "item.iaf.rusty_part": "%s (іржа)"
+  "item.iaf.rusty_part": "%s (іржа)",
+  "settings.iaf.feature.directional_combat": "Напрямкові удари й блок",
+  "settings.iaf.feature.body_aim": "Прицілювання по частинах тіла",
+  "settings.iaf.feature.layer_rules": "Що під чим носити",
+  "settings.iaf.feature.map_fog": "Туман на мапі",
+  "item.iaf.modular_tool.war_hammer": "Бойовий молот",
+  "item.iaf.modular_tool.head.war_hammer": "Головка бойового молота",
+  "item.iaf.modular_tool.pole.war_hammer": "Древковий бойовий молот"
 }

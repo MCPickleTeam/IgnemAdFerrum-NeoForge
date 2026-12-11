@@ -1102,5 +1102,12 @@ Warmth of clothing: %s",
   "settings.iaf.feature.smithing_heat": "Metal cools down",
   "settings.iaf.feature.weapon_blood": "Blood on weapons",
   "item.iaf.modular_tool.rusty": "Rusty %s",
-  "item.iaf.rusty_part": "Rusty %s"
+  "item.iaf.rusty_part": "Rusty %s",
+  "settings.iaf.feature.directional_combat": "Directional blows & guard",
+  "settings.iaf.feature.body_aim": "Aiming at body parts",
+  "settings.iaf.feature.layer_rules": "What goes under what",
+  "settings.iaf.feature.map_fog": "Map fog of war",
+  "item.iaf.modular_tool.war_hammer": "War Hammer",
+  "item.iaf.modular_tool.head.war_hammer": "War Hammer Head",
+  "item.iaf.modular_tool.pole.war_hammer": "Pole Hammer"
 }

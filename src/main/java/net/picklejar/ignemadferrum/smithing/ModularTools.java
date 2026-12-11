@@ -144,10 +144,10 @@ public final class ModularTools {
     /** Blades on a tang: a short grip under them takes a guard, rivets hold them. */
     public static final java.util.Set<String> BLADES = java.util.Set.of("hunting_sword", "short_sword", "long_sword", "dagger");
     /** Heads with an eye the handle goes through: a wedge holds them. */
-    public static final java.util.Set<String> EYED = java.util.Set.of("pick", "axe", "hatchet", "broad_axe", "hammer", "hoe");
+    public static final java.util.Set<String> EYED = java.util.Set.of("pick", "axe", "hatchet", "broad_axe", "hammer", "hoe", "war_hammer");
     /** The kinds of head that are weapons only: blades and mace heads (they mine nothing). */
     public static final java.util.Set<String> WEAPONS = java.util.Set.of("hunting_sword", "short_sword", "long_sword", "spear", "dagger",
-            "cudgel", "mace");
+            "cudgel", "mace", "war_hammer");
 
     /** What a binding of this kind holds: a wedge an eye, rivets a tang or a socket (anything but an eye), a lashing anything. */
     private static boolean holds(String holds, String kind) {
@@ -311,7 +311,7 @@ public final class ModularTools {
         return switch (kind) {
             case "hatchet" -> 1.25F;                           // light and quick
             case "broad_axe" -> 0.85F;                         // heavy
-            case "hammer" -> 0.9F;
+            case "hammer", "war_hammer" -> 0.9F;
             default -> 1.0F;
         };
     }
@@ -322,6 +322,7 @@ public final class ModularTools {
             case "hatchet" -> 2.0F;
             case "broad_axe" -> 5.0F;
             case "hammer" -> 2.5F;
+            case "war_hammer" -> 4.5F;
             case "shovel" -> 1.5F;
             case "hoe" -> 0.5F;
             case "hunting_sword" -> 3.5F;
@@ -345,7 +346,7 @@ public final class ModularTools {
             case "cudgel" -> -2.6;
             case "long_sword" -> -2.8;
             case "spear", "mace" -> -2.9;
-            case "hammer" -> -3.0;
+            case "hammer", "war_hammer" -> -3.0;
             default -> axeLike(kind) ? -3.0 : -2.8;
         };
     }

@@ -65,7 +65,8 @@ $weaponSteps = [ordered]@{
   long_sword = @("under 7 13 bbbbbbb", "axis 6 14 lllllllll", "edge 6 13 wwwwwwww", "axis 15 15 w")
   dagger = @("under 7 9 bbb", "axis 6 10 lllll", "edge 6 9 wwww", "axis 11 11 w")
   spear = @("axis 7 10 gdgd", "under 12 13 bb", "axis 11 14 llll", "edge 11 13 www", "axis 15 15 w")
-  cudgel = @("crossw 12 -1 1 dgd", "crossw 14 -1 0 gd", "axis 11 15 gdgdl")
+  # a cudgel: a club end shod in iron - a cap w/ two dark hoops round it, a rounded top. plain, historical
+  cudgel = @("crossw 9 -1 0 gd", "crossw 10 -1 0 bl", "crossw 11 -1 0 bl", "crossw 12 -1 0 gd", "crossw 13 -1 0 bl", "axis 14 14 d")
   # a real mace: a heavy plain lump of metal on the end of the haft (no spikes, no fantasy): a collar, a short thick
   # rounded head
   mace = @("px 10 5 g", "px 11 4 g", "px 12 1 b", "px 13 1 l", "px 11 2 b", "px 12 2 l", "px 13 2 w", "px 14 2 l", "px 11 3 d", "px 12 3 b", "px 13 3 l", "px 14 3 b", "px 12 4 d", "px 13 4 d")
@@ -111,15 +112,16 @@ function BladeGrid($steps, $n = 16) {
   return $b
 }
 
-$kinds = [ordered]@{ pick = "v:item/iron_pickaxe"; axe = "v:item/iron_axe"; hatchet = "v:item/iron_axe"; broad_axe = "v:item/iron_axe"; hammer = "v:item/iron_axe"; shovel = "v:item/iron_shovel"; hoe = "v:item/iron_hoe" }
+$kinds = [ordered]@{ pick = "v:item/iron_pickaxe"; axe = "v:item/iron_axe"; hatchet = "v:item/iron_axe"; broad_axe = "v:item/iron_axe"; hammer = "v:item/iron_axe"; shovel = "v:item/iron_shovel"; hoe = "v:item/iron_hoe"; war_hammer = "compose" }
 foreach ($w in $weaponSteps.Keys) { $kinds[$w] = "grid" }
 $oneSided = @()                                                  # heads are whole now (a pick, an axe as forged, with its poll)
-$partOf = @{ pick = "pick_half"; axe = "axe_half"; shovel = "shovel_head"; hoe = "hoe_head"; hatchet = "hatchet_blade"; broad_axe = "broad_axe_blade"; hammer = "hammer_head"
+$partOf = @{ war_hammer = "war_hammer_head"; pick = "pick_half"; axe = "axe_half"; shovel = "shovel_head"; hoe = "hoe_head"; hatchet = "hatchet_blade"; broad_axe = "broad_axe_blade"; hammer = "hammer_head"
   hunting_sword = "hunting_sword_blade"; short_sword = "short_sword_blade"; long_sword = "long_sword_blade"; spear = "spear_head"
   dagger = "dagger_blade"; cudgel = "cudgel_head"; mace = "mace_head"
   hunting_sword_moremia = "moremian_tesak_blade"; long_sword_moremia = "moremian_long_sword_blade"; spear_moremia = "moremian_spear_head" }
 foreach ($kind in $kinds.Keys) {
   $ref = $kinds[$kind]
+  if ($ref -eq "compose") { continue }                                # made of others below (the war hammer)
   $src = if ($ref -eq "grid") { BladeGrid $weaponSteps[$kind] } elseif ($ref.StartsWith("v:")) { Vanilla $ref.Substring(2) } else { Ingot $ref }
   foreach ($m in $metals.Keys) {
     $left = New16; $right = New16
@@ -165,6 +167,32 @@ foreach ($kind in $kinds.Keys) {
     Set-Content -Path "$assets\models\item\module\${kind}_${m}_head.json" -Encoding ascii `
       -Value "{ `"parent`": `"minecraft:item/handheld`", `"textures`": { `"layer0`": `"iaf:item/module/${kind}_${m}_head`" } }"
   }
+}
+
+# a war hammer (a horseman's hammer, Renaissance): the hammer's face one side, the pick's beak the other
+foreach ($m in $metals.Keys) {
+  $hammer = New-Object System.Drawing.Bitmap("$assets\textures\item\module\hammer_${m}_head.png")
+  $pick = New-Object System.Drawing.Bitmap("$assets\textures\item\module\pick_${m}_head.png")
+  $b = New16
+  for ($y = 0; $y -lt 16; $y++) { for ($x = 0; $x -lt 16; $x++) {
+    $c = if (($x + $y) -le 15) { $hammer.GetPixel($x, $y) } else { $pick.GetPixel($x, $y) }
+    if ($c.A -ge 128) { $b.SetPixel($x, $y, $c) }
+  } }
+  $hammer.Dispose(); $pick.Dispose()
+  Save $b "module/war_hammer_${m}_head"
+  Set-Content -Path "$assets\models\item\module\war_hammer_${m}_head.json" -Encoding ascii `
+    -Value "{ `"parent`": `"minecraft:item/handheld`", `"textures`": { `"layer0`": `"iaf:item/module/war_hammer_${m}_head`" } }"
+  if (-not (Test-Path (Join-Path $PSScriptRoot "overrides/item/${m}_war_hammer_head.png"))) { Save $b "${m}_war_hammer_head" }
+}
+# stone heads for the start: the vanilla stone tools' own heads (no tint, they're stone already)
+$stoneKinds = [ordered]@{ pick = "stone_pickaxe"; axe = "stone_axe"; shovel = "stone_shovel"; hoe = "stone_hoe" }
+foreach ($k in $stoneKinds.Keys) {
+  $src = Vanilla "item/$($stoneKinds[$k])"
+  $b = New16
+  for ($y = 0; $y -lt 16; $y++) { for ($x = 0; $x -lt 16; $x++) { $c = $src.GetPixel($x, $y); if ($c.A -ge 128 -and -not (IsWood $c)) { $b.SetPixel($x, $y, $c) } } }
+  Save $b "module/${k}_stone_head"; Save $b "stone_${k}_head"
+  Set-Content -Path "$assets\models\item\module\${k}_stone_head.json" -Encoding ascii `
+    -Value "{ `"parent`": `"minecraft:item/handheld`", `"textures`": { `"layer0`": `"iaf:item/module/${k}_stone_head`" } }"
 }
 
 # handles, in two makes, by what is on them:
@@ -268,6 +296,13 @@ foreach ($w in $wraps.Keys) {
   $p.Save("$assets\textures\item\module\pole\$pname.png", [System.Drawing.Imaging.ImageFormat]::Png)
 }
 Copy-Item "$assets\textures\item\module\pole\haft.png" "$assets\textures\item\haft.png" -Force   # the haft alone: as long as it is
+foreach ($k in $stoneKinds.Keys) {
+  $src = New-Object System.Drawing.Bitmap("$assets\textures\item\module\${k}_stone_head.png")
+  $p = New-Object System.Drawing.Bitmap(32, 32, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+  for ($y = 0; $y -lt 16; $y++) { for ($x = 0; $x -lt 16; $x++) { $c = $src.GetPixel($x, $y); if ($c.A -ge 128) { $p.SetPixel($x + 16, $y, $c) } } }
+  $src.Dispose()
+  $p.Save("$assets\textures\item\module\pole\${k}_stone_head.png", [System.Drawing.Imaging.ImageFormat]::Png)
+}
 foreach ($k in $kinds.Keys) { foreach ($m in $metals.Keys) {
   $src = New-Object System.Drawing.Bitmap("$assets\textures\item\module\${k}_${m}_head.png")
   $p = New-Object System.Drawing.Bitmap(32, 32, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
@@ -312,10 +347,10 @@ New-Item -ItemType Directory -Force "$assets\textures\item\module\large" | Out-N
 $largeBase = @'
 { "parent": "minecraft:item/handheld",
   "display": {
-    "thirdperson_righthand": { "rotation": [0, -90, 55], "translation": [0, 5.0, 0.7], "scale": [1.05, 1.05, 1.05] },
-    "thirdperson_lefthand": { "rotation": [0, 90, -55], "translation": [0, 5.0, 0.7], "scale": [1.05, 1.05, 1.05] },
-    "firstperson_righthand": { "rotation": [0, -90, 25], "translation": [1.13, 3.6, 1.13], "scale": [0.84, 0.84, 0.84] },
-    "firstperson_lefthand": { "rotation": [0, 90, -25], "translation": [1.13, 3.6, 1.13], "scale": [0.84, 0.84, 0.84] } } }
+    "thirdperson_righthand": { "rotation": [0, -90, 55], "translation": [0, 6.0, 1.0], "scale": [1.35, 1.35, 1.35] },
+    "thirdperson_lefthand": { "rotation": [0, 90, -55], "translation": [0, 6.0, 1.0], "scale": [1.35, 1.35, 1.35] },
+    "firstperson_righthand": { "rotation": [0, -90, 25], "translation": [1.13, 4.6, 1.13], "scale": [1.08, 1.08, 1.08] },
+    "firstperson_lefthand": { "rotation": [0, 90, -25], "translation": [1.13, 4.6, 1.13], "scale": [1.08, 1.08, 1.08] } } }
 '@
 Set-Content -Path "$assets\models\item\module\large_base.json" -Value $largeBase -Encoding ascii
 function SaveLarge($b, $name) {
@@ -510,6 +545,7 @@ function ByWrap($make) {
 }
 function Heads($prefix) {
   $cases = @(); foreach ($k in $kinds.Keys) { foreach ($m in $metals.Keys) { $cases += "{ `"when`": `"${k}_$m`", `"model`": $(Model "$prefix${k}_${m}_head") }" } }
+  foreach ($k in $stoneKinds.Keys) { $cases += "{ `"when`": `"${k}_stone`", `"model`": $(Model "$prefix${k}_stone_head") }" }
   $rusty = @(); foreach ($k in $kinds.Keys) { foreach ($m in $rustMetals) { $rusty += "{ `"when`": `"${k}_$m`", `"model`": $(Model "$prefix${k}_${m}_head_rusty") }" } }
   # a rusty head (iaf:head_rust) its rusty look, else the clean one
   return "{ `"type`": `"minecraft:select`", `"property`": `"minecraft:component`", `"component`": `"iaf:head_rust`", `"cases`": [ { `"when`": true, `"model`": $(Pick "head_left" $rusty) } ], `"fallback`": $(Pick "head_left" $cases) }"

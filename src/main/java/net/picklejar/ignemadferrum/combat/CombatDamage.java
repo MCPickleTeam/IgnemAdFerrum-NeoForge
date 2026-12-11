@@ -81,7 +81,8 @@ public final class CombatDamage {
                 * Swing.masterDamage()
                 * direction.effectiveness(weapon.panel())
                 * net.picklejar.ignemadferrum.skills.Skills.meleeDamage(attacker, weapon.style());   // the hand that throws it
-        BodyPart part = attacker instanceof Player ? direction.part(aimedPart(attacker, target)) : randomPart(attacker.getRandom());
+        BodyPart part = attacker instanceof Player && net.picklejar.ignemadferrum.settings.Features.on(net.picklejar.ignemadferrum.settings.Features.Feature.BODY_AIM)
+                ? direction.part(aimedPart(attacker, target)) : randomPart(attacker.getRandom());
         // perks that pick a kind of foe: is the struck part under mail or plate?
         boolean armoured = worn(target).stream().anyMatch(layer -> layer.column() == 2 && layer.stats().coverOf(part) != null);
         base *= net.picklejar.ignemadferrum.skills.Skills.againstArmour(attacker, weapon.style(), armoured);

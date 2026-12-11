@@ -157,6 +157,9 @@ public final class Guard {
 
     /** Whether the defender's guard (their pick on the rose) is on the side the attacker's blow comes in from. */
     public static boolean guardsSide(LivingEntity defender, LivingEntity attacker) {
+        if (!net.picklejar.ignemadferrum.settings.Features.on(net.picklejar.ignemadferrum.settings.Features.Feature.DIRECTIONAL_COMBAT)) {
+            return true;                                       // no sides: a guard in front holds
+        }
         return AttackDirection.of(defender) == AttackDirection.of(attacker).asSeenByDefender();
     }
 

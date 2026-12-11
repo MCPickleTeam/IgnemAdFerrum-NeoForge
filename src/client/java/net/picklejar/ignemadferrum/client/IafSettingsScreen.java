@@ -180,7 +180,8 @@ public class IafSettingsScreen extends Screen {
      */
     private enum Preset {
         SIMPLE(Carrying.Preset.CASUAL, java.util.Set.of(Features.Feature.STAMINA, Features.Feature.WOUNDS, Features.Feature.SOILING,
-                Features.Feature.SMITHING_AIM, Features.Feature.SMITHING_HEAT), false, false),
+                Features.Feature.SMITHING_AIM, Features.Feature.SMITHING_HEAT, Features.Feature.DIRECTIONAL_COMBAT, Features.Feature.BODY_AIM,
+                Features.Feature.LAYER_RULES), false, false),
         NORMAL(Carrying.Preset.STANDARD, java.util.Set.of(), true, true),
         HARD(Carrying.Preset.HARD, java.util.Set.of(), true, true),
         CUSTOM(null, null, true, true);

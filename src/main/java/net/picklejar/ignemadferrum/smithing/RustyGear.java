@@ -14,10 +14,16 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class RustyGear {
     /** what each old rusty weapon is made of: head, handle, binding, guard (or null), wrap chance */
-    private record Kit(String head, String handle, String binding, String guard, float wrap) {
+    private record Kit(String head, String handle, String binding, String guard, float wrap, boolean rusty) {
+        Kit(String head, String handle, String binding, String guard, float wrap) {
+            this(head, handle, binding, guard, wrap, true);
+        }
     }
 
     private static final Map<String, Kit> KITS = Map.of(
+            // the old fixed hammers (not rusty: they just became modular)
+            "iaf:smith_hammer", new Kit("iaf:iron_hammer_head", "iaf:tool_handle", "iaf:wedge", null, 0.0F, false),
+            "iaf:war_hammer", new Kit("iaf:steel_war_hammer_head", "iaf:tool_handle", "iaf:wedge", null, 0.6F, false),
             "iaf:rusty_hunting_sword", new Kit("iaf:iron_hunting_sword_blade", "iaf:short_handle", "iaf:iron_nails", "iaf:iron_guard", 0.5F),
             "iaf:rusty_short_sword", new Kit("iaf:iron_short_sword_blade", "iaf:short_handle", "iaf:iron_nails", "iaf:iron_guard", 0.35F),
             "iaf:rusty_longsword", new Kit("iaf:iron_long_sword_blade", "iaf:short_handle", "iaf:iron_nails", "iaf:iron_guard", 0.6F),
@@ -124,15 +130,21 @@ public final class RustyGear {
             return ItemStack.EMPTY;
         }
         ItemStack head = item(kit.head());
-        ModularTools.rustPart(head);
-        Quality.set(head, 3 + random.nextInt(16));             // rust ate it: terrible-ish, sometimes poor
+        if (kit.rusty()) {
+            ModularTools.rustPart(head);
+            Quality.set(head, 3 + random.nextInt(16));         // rust ate it: terrible-ish, sometimes poor
+        } else {
+            Quality.set(head, 40 + random.nextInt(20));        // an old hammer made modular: a fair one
+        }
         ItemStack tool = ModularTools.asTool(head);
         ItemStack handle = item(kit.handle());
         Quality.set(handle, 10 + random.nextInt(25));
         tool = ModularTools.install(tool, "handle", handle, part -> { });
         if (kit.guard() != null) {
             ItemStack guard = item(kit.guard());
-            ModularTools.rustPart(guard);
+            if (kit.rusty()) {
+                ModularTools.rustPart(guard);
+            }
             Quality.set(guard, 5 + random.nextInt(20));
             tool = ModularTools.install(tool, "guard", guard, part -> { });
         }
@@ -142,7 +154,7 @@ public final class RustyGear {
         if (random.nextFloat() < kit.wrap()) {
             tool = ModularTools.install(tool, "wrap", item("minecraft" + ":leather"), part -> { });
         }
-        if (tool.isDamageableItem()) {
+        if (tool.isDamageableItem() && kit.rusty()) {
             tool.setDamageValue(Math.min(tool.getMaxDamage() - 1, Math.round(tool.getMaxDamage() * (0.3F + random.nextFloat() * 0.4F))));
         }
         return tool;
@@ -156,7 +168,7 @@ public final class RustyGear {
         ItemStack tool = make(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(), random);
         if (stack.isDamageableItem() && tool.isDamageableItem()) {
             float worn = (float) stack.getDamageValue() / stack.getMaxDamage();
-            tool.setDamageValue(Math.min(tool.getMaxDamage() - 1, Math.round(tool.getMaxDamage() * Math.max(worn, 0.3F))));
+            tool.setDamageValue(Math.min(tool.getMaxDamage() - 1, Math.round(tool.getMaxDamage() * worn)));
         }
         return tool;
     }

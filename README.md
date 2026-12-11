@@ -21,10 +21,12 @@ wounds n bleeding, skills n perks, bandits on the roads.
 - alloys in crucibles (bronze, brass, bell bronze, billon, sterling silver) in proper proportions
 - forge bed of coal over ash, dig it out w/ a shovel; coal smoulders down, it doesn't just die
 
-**Modular tools n weapons** — on the assembly bench: a head (pick, axe, hatchet, broad axe, hammer, shovel, hoe,
+**Modular tools n weapons** — on the assembly bench: a head (pick, axe, hatchet, broad axe, hammer, war hammer, shovel, hoe,
 swords, dagger, spear, mace...), a handle you carve yourself (short grip / handle / haft), a guard on blades, a binding
 (wedge, rivets, twine) and a wrap. every part keeps its own quality; mix anything (a long sword on a haft? sure).
 swords look LOTR-ish n have proper lengths; in hand they use large 32px sheets.
+to start, before a forge: stone heads (pick, flint axe, shovel, hoe) from the crafting grid, lashed onto a carved handle.
+vanilla tools, weapons n armour are gone.
 
 **Armour** — mail per metal, plate armour three ways (shaped at the anvil, riveted coat of plates, Moremian), fittings
 (mail at the joints, lining) you can see on it. old armour is stripped at the bench n burnt back to its parts in the forge.
@@ -41,7 +43,8 @@ the bench is crafted 2x2 in the inventory's crafting tab; the vanilla crafting t
 `N` opens the IAF menu → Settings (or Mods → Ignem Ad Ferrum → Config). Three tabs:
 - **Map** n **Look** — yours only (map style, HUD, station camera lean, grade gleam, dirt on clothes, smoke)
 - **Server** — gameplay switches (stamina, wounds, dirt, carrying, skills, aiming at the anvil, cooling metal, weapon
-  blood), inventory size, interaction timing. only the world's owner or an operator can change these
+  blood, directional combat, body-part aiming, layer rules, map fog), inventory size, interaction timing.
+  only the world's owner or an operator can change these
 - **Presets** (Simple / Normal / Hardcore) flip a bunch at once, graphics too
 
 Files: `config/ignemadferrum/gameplay.yml`, `timing.yml`, `ores.yml`.

@@ -129,7 +129,7 @@ public final class MapFog {
 
     /** Fog is drawn only once the server has told us what was explored (a server without the mod shows all). */
     public static boolean active() {
-        return received;
+        return received && net.picklejar.ignemadferrum.settings.Features.on(net.picklejar.ignemadferrum.settings.Features.Feature.MAP_FOG);   // fog off on the server: the whole map
     }
 
     public static int version() {

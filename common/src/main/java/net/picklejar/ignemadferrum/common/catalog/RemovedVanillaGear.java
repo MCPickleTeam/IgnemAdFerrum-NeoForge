@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The vanilla weapons and armour the mod replaces: listed once here, they make the item tag
+ * The vanilla weapons, tools and armour the mod replaces: listed once here, they make the item tag
  * {@code iaf:removed_vanilla_gear} (kept out of creative tabs, loot, trades and mobs' hands by the mod) and switch
  * their recipes off (their dyeing and smithing too).
  */
@@ -14,7 +14,8 @@ public final class RemovedVanillaGear {
     private static final String[] ARMOUR_MATERIALS = {"leather", "chainmail", "copper", "iron", "golden", "diamond", "netherite"};
     private static final String[] ARMOUR_PIECES = {"helmet", "chestplate", "leggings", "boots"};
     private static final String[] WEAPON_MATERIALS = {"wooden", "stone", "copper", "iron", "golden", "diamond", "netherite"};
-    private static final String[] WEAPONS = {"sword", "spear", "axe"};   // the axes give way to the rusty axe
+    // the tools too: metal ones are forged now, stone ones are modular heads made in the crafting grid
+    private static final String[] WEAPONS = {"sword", "spear", "axe", "pickaxe", "shovel", "hoe"};
 
     private RemovedVanillaGear() {
     }

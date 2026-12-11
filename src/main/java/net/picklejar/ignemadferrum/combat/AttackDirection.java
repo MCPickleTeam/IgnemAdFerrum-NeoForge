@@ -44,7 +44,22 @@ public enum AttackDirection {
 
     /** What a fighter has picked: a player on their rose, a foe for the blow it is winding up (right if none). */
     public static AttackDirection of(LivingEntity entity) {
+        if (!net.picklejar.ignemadferrum.settings.Features.on(net.picklejar.ignemadferrum.settings.Features.Feature.DIRECTIONAL_COMBAT)) {
+            return best(entity);                               // no rose: the way that suits the weapon best
+        }
         return CHOSEN.getOrDefault(entity.getUUID(), RIGHT);
+    }
+
+    /** the direction this entity's weapon hits hardest from */
+    public static AttackDirection best(LivingEntity entity) {
+        DamageProfile panel = CombatData.weapon(entity.getMainHandItem()).panel();
+        AttackDirection best = RIGHT;
+        for (AttackDirection direction : values()) {
+            if (direction.effectiveness(panel) > best.effectiveness(panel)) {
+                best = direction;
+            }
+        }
+        return best;
     }
 
     public static void choose(LivingEntity entity, AttackDirection direction) {

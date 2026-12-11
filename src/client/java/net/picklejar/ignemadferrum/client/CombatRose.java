@@ -177,6 +177,9 @@ public final class CombatRose {
     }
 
     public static void render(GuiGraphicsExtractor graphics) {
+        if (!net.picklejar.ignemadferrum.settings.Features.on(net.picklejar.ignemadferrum.settings.Features.Feature.DIRECTIONAL_COMBAT)) {
+            return;                                            // no rose when directional combat is off
+        }
         Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
         if (player == null || minecraft.options.hideGui || minecraft.screen != null || player.isSpectator()

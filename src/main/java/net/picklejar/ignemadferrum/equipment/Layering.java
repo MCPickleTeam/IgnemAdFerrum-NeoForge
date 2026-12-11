@@ -32,6 +32,9 @@ public final class Layering {
 
     /** The places one of which must be worn under this thing in this place (empty if it stands alone). */
     public static List<EquipmentSlotKind> basesFor(EquipmentSlotKind kind, ItemStack stack) {
+        if (!net.picklejar.ignemadferrum.settings.Features.on(net.picklejar.ignemadferrum.settings.Features.Feature.LAYER_RULES)) {
+            return List.of();                                  // layer rules off: anything goes on over anything
+        }
         return switch (kind) {
             case CHAINMAIL, CUIRASS, VAMBRACE -> List.of(EquipmentSlotKind.SHIRT);
             case CHAUSSES, GREAVES -> List.of(EquipmentSlotKind.TROUSERS);
@@ -79,6 +82,9 @@ public final class Layering {
      * vanilla armour place without its base is taken off again, into the inventory or onto the ground.
      */
     private static void onTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
+        if (!net.picklejar.ignemadferrum.settings.Features.on(net.picklejar.ignemadferrum.settings.Features.Feature.LAYER_RULES)) {
+            return;
+        }
         if (!(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) || player.tickCount % 10 != 0
                 || player.isCreative() || player.isSpectator()) {
             return;

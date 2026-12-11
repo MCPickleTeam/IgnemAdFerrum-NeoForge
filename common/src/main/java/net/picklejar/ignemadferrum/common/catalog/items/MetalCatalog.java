@@ -174,6 +174,8 @@ public enum MetalCatalog {
     public static final Part BROAD_AXE_BLADE = new Part("broad_axe_blade", "Broad Axe Blade", "широке лезо сокири", 2, false);
     public static final Part HAMMER_HEAD = new Part("hammer_head", "Hammer Head", "головка молота", 1, false);
     public static final Part SHOVEL_HEAD = new Part("shovel_head", "Shovel Blade", "полотно лопати", 2, false);
+    /** a horseman's war hammer: a hammer face one side, a beak the other */
+    public static final Part WAR_HAMMER_HEAD = new Part("war_hammer_head", "War Hammer Head", "головка бойового молота", 1, false);
     public static final Part HOE_HEAD = new Part("hoe_head", "Hoe Head", "головка мотики", 1, false);
     // weapon blades and heads: a hard metal's work, forged on the anvil, fitted at the bench on a grip, a haft, a rod
     public static final Part HUNTING_SWORD_BLADE = new Part("hunting_sword_blade", "Hunting Sword Blade", "лезо мисливського меча", 2, false);
@@ -210,6 +212,7 @@ public enum MetalCatalog {
             new Head("broad_axe", BROAD_AXE_BLADE, "ingot", 1, "plate", 1.8F, 2, false),
             new Head("hammer", HAMMER_HEAD, "ingot", 1, "plate", 1.6F, 2, false),
             new Head("shovel", SHOVEL_HEAD, "plate", 1, null, 0.8F, 1, false),
+            new Head("war_hammer", WAR_HAMMER_HEAD, "ingot", 1, "plate", 1.8F, 2, true),
             new Head("hoe", HOE_HEAD, "plate", 1, null, 0.7F, 1, false),
             new Head("hunting_sword", HUNTING_SWORD_BLADE, "plate", 1, null, 1.3F, 2, true),
             new Head("short_sword", SHORT_SWORD_BLADE, "plate", 2, null, 1.6F, 2, true),
