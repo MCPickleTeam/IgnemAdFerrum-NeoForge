@@ -59,6 +59,9 @@ public final class WeaponBlood {
 
     /** Marks a weapon bloody (from now). */
     public static void bloody(ItemStack weapon, long now) {
+        if (!net.picklejar.ignemadferrum.settings.Features.on(net.picklejar.ignemadferrum.settings.Features.Feature.WEAPON_BLOOD)) {
+            return;
+        }
         CustomData.update(DataComponents.CUSTOM_DATA, weapon, tag -> tag.putLong(KEY, now));
         weapon.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(true), List.of(), List.of()));
     }

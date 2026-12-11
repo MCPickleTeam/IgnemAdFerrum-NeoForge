@@ -1,0 +1,13 @@
+{ "parent": "minecraft:block/block", "textures": { "particle": "minecraft:block/bricks", "base": "minecraft:block/cobbled_deepslate", "brick": "minecraft:block/bricks", "rim": "minecraft:block/deepslate_bricks", "floor": "minecraft:block/cobbled_deepslate" },
+  "elements": [
+    { "from": [0, 0, 0], "to": [16, 2, 16], "faces": { "north": {"texture": "#base"}, "south": {"texture": "#base"}, "east": {"texture": "#base"}, "west": {"texture": "#base"}, "up": {"texture": "#base"}, "down": {"texture": "#base"} } },
+    { "from": [0.5, 2, 0.5], "to": [15.5, 8, 15.5], "faces": { "north": {"texture": "#brick"}, "south": {"texture": "#brick"}, "east": {"texture": "#brick"}, "west": {"texture": "#brick"}, "up": {"texture": "#floor"} } },
+    { "from": [0.5, 8, 0.5], "to": [15.5, 14, 2], "faces": { "north": {"texture": "#brick"}, "south": {"texture": "#brick"}, "east": {"texture": "#brick"}, "west": {"texture": "#brick"} } },
+    { "from": [0.5, 8, 14], "to": [15.5, 14, 15.5], "faces": { "north": {"texture": "#brick"}, "south": {"texture": "#brick"}, "east": {"texture": "#brick"}, "west": {"texture": "#brick"} } },
+    { "from": [0.5, 8, 2], "to": [2, 14, 14], "faces": { "east": {"texture": "#brick"}, "west": {"texture": "#brick"} } },
+    { "from": [14, 8, 2], "to": [15.5, 14, 14], "faces": { "east": {"texture": "#brick"}, "west": {"texture": "#brick"} } },
+    { "from": [0, 14, 0], "to": [16, 16, 2.5], "faces": { "north": {"texture": "#rim"}, "south": {"texture": "#rim"}, "east": {"texture": "#rim"}, "west": {"texture": "#rim"}, "up": {"texture": "#rim"}, "down": {"texture": "#rim"} } },
+    { "from": [0, 14, 13.5], "to": [16, 16, 16], "faces": { "north": {"texture": "#rim"}, "south": {"texture": "#rim"}, "east": {"texture": "#rim"}, "west": {"texture": "#rim"}, "up": {"texture": "#rim"}, "down": {"texture": "#rim"} } },
+    { "from": [0, 14, 2.5], "to": [2.5, 16, 13.5], "faces": { "north": {"texture": "#rim"}, "south": {"texture": "#rim"}, "east": {"texture": "#rim"}, "west": {"texture": "#rim"}, "up": {"texture": "#rim"}, "down": {"texture": "#rim"} } },
+    { "from": [13.5, 14, 2.5], "to": [16, 16, 13.5], "faces": { "north": {"texture": "#rim"}, "south": {"texture": "#rim"}, "east": {"texture": "#rim"}, "west": {"texture": "#rim"}, "up": {"texture": "#rim"}, "down": {"texture": "#rim"} } }
+  ] }

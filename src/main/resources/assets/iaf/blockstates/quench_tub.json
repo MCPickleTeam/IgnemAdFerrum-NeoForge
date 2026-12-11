@@ -1,0 +1,1 @@
+{ "variants": { "level=0": { "model": "iaf:block/quench_tub" }, "level=1": { "model": "iaf:block/quench_tub_1" }, "level=2": { "model": "iaf:block/quench_tub_2" }, "level=3": { "model": "iaf:block/quench_tub_3" } } }

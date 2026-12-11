@@ -23,19 +23,20 @@ public final class OreBlocks {
     }
 
     public enum Entry implements dev.theroer.datacraft.common.catalog.blocks.BlockDefinition {
-        TIN_ORE("tin_ore", RawOreItems.Entry.RAW_TIN, "iaf:tin_ingot"),
-        POOR_TIN_ORE("poor_tin_ore", RawOreItems.Entry.RAW_POOR_TIN, "iaf:tin_nugget"),
-        SILVER_ORE("silver_ore", RawOreItems.Entry.RAW_SILVER, "iaf:silver_ingot"),
-        POOR_SILVER_ORE("poor_silver_ore", RawOreItems.Entry.RAW_POOR_SILVER, "iaf:silver_nugget"),
-        POOR_IRON_ORE("poor_iron_ore", RawOreItems.Entry.RAW_POOR_IRON, "minecraft:iron_nugget"),
-        POOR_COPPER_ORE("poor_copper_ore", RawOreItems.Entry.RAW_POOR_COPPER, "minecraft:copper_nugget"),
-        POOR_GOLD_ORE("poor_gold_ore", RawOreItems.Entry.RAW_POOR_GOLD, "minecraft:gold_nugget");
+        TIN_ORE("tin_ore", "iaf:stony_tin_ore", "iaf:tin_ingot"),
+        POOR_TIN_ORE("poor_tin_ore", "iaf:small_stony_tin_ore", "iaf:tin_nugget"),
+        SILVER_ORE("silver_ore", "iaf:stony_silver_ore", "iaf:silver_ingot"),
+        POOR_SILVER_ORE("poor_silver_ore", "iaf:small_stony_silver_ore", "iaf:silver_nugget"),
+        POOR_IRON_ORE("poor_iron_ore", "iaf:small_stony_iron_ore", "minecraft:iron_nugget"),
+        POOR_COPPER_ORE("poor_copper_ore", "iaf:small_stony_copper_ore", "minecraft:copper_nugget"),
+        POOR_GOLD_ORE("poor_gold_ore", "iaf:small_stony_gold_ore", "minecraft:gold_nugget");
 
         private final String id;
-        private final RawOreItems.Entry drop;
+        /** What it gives when mined: stony ore (smithing). */
+        private final String drop;
         private final String smeltResult;
 
-        Entry(String id, RawOreItems.Entry drop, String smeltResult) {
+        Entry(String id, String drop, String smeltResult) {
             this.id = id;
             this.drop = drop;
             this.smeltResult = smeltResult;
@@ -45,10 +46,8 @@ public final class OreBlocks {
 
         public BlockEntry toEntry() {
             BlockEntry.Builder builder = BlockPresets.ore(id)
-                    .dropItem(drop.id())
-                    .smelting(id, smeltResult, 0.7f, 200, 100);
+                    .dropItem(drop);
             builder.creativeTabs(TABS);
-            drop.applyCookingRecipes(builder);
             return builder.build();
         }
     }

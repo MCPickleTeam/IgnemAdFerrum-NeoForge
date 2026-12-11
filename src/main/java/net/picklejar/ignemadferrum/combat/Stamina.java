@@ -71,8 +71,9 @@ public final class Stamina {
         NeoForge.EVENT_BUS.addListener(Stamina::onMobTick);
         NeoForge.EVENT_BUS.addListener((AttackEntityEvent event) -> {
             Player player = event.getEntity();
-            if (Swing.isStriking()) {
-                return;                                        // a swing already paid when it started
+            if (Swing.isStriking() || event.getTarget() instanceof LivingEntity
+                    && !(event.getTarget() instanceof net.minecraft.world.entity.decoration.ArmorStand)) {
+                return;                                        // a swing already paid when it started; a jab at a body does nothing
             }
             WeaponStats weapon = CombatData.weapon(player.getMainHandItem());
             spend(player, (ATTACK_COST + weapon.baseImpact() * 0.15) * AttackDirection.of(player).staminaCost
@@ -127,6 +128,9 @@ public final class Stamina {
 
     /** Spends stamina (it may run out, never below zero); true if there was enough. */
     public static boolean spend(LivingEntity entity, double amount) {
+        if (!net.picklejar.ignemadferrum.settings.Features.on(net.picklejar.ignemadferrum.settings.Features.Feature.STAMINA)) {
+            return true;                                       // stamina turned off on this server
+        }
         if (!tires(entity) || entity instanceof Player p && (p.isCreative() || p.isSpectator())) {
             return true;
         }

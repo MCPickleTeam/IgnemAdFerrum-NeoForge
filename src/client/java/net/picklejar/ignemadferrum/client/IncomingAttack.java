@@ -75,9 +75,15 @@ public final class IncomingAttack {
         double angle = Math.toRadians(degrees);
         // the wedge itself tells the moment: red while the blow winds up, green in the moment for a parry if the
         // guard (the rose pick) is on its side, blinking red in that moment if the guard is on the wrong side
-        long windowStart = hitAtMs - net.picklejar.ignemadferrum.skills.Skills.perfectWindow(net.minecraft.client.Minecraft.getInstance().player) * 50L;
+        // with a shield in the other hand any side is right, and the moment is longer by the shield's measure
+        var player = net.minecraft.client.Minecraft.getInstance().player;
+        var shield = net.picklejar.ignemadferrum.combat.CombatData.shield(player.getOffhandItem());
+        boolean shielded = net.picklejar.ignemadferrum.combat.CombatData.isShield(player.getOffhandItem())
+                && !net.picklejar.ignemadferrum.combat.Shields.twoHanded(player.getMainHandItem());
+        long windowStart = hitAtMs - Math.round(net.picklejar.ignemadferrum.skills.Skills.perfectWindow(player)
+                * (shielded ? shield.perfectWindow() : 1.0)) * 50L;
         boolean window = now >= windowStart && now <= hitAtMs + 50;
-        boolean rightSide = CombatRose.chosen() == direction.asSeenByDefender();
+        boolean rightSide = shielded || CombatRose.chosen() == direction.asSeenByDefender();
         boolean blink = (now / 70) % 2 == 0;
         int colour = window && rightSide ? 0x5FD04A : window ? (blink ? 0xFF5A40 : 0x8A2018) : rightSide ? 0xD8A040 : 0xC0473A;
         int red = alpha << 24 | colour;

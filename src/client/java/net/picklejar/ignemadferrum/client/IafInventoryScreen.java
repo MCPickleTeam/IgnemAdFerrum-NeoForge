@@ -93,10 +93,10 @@ public class IafInventoryScreen extends AbstractContainerScreen<IafInventoryMenu
      * hand below; where there are none the row is plain panel.
      */
     private void extractRows(GuiGraphicsExtractor graphics) {
-        int places = net.picklejar.ignemadferrum.equipment.Carrying.bagPlaces(minecraft.player);
+        int places = net.picklejar.ignemadferrum.equipment.Carrying.mainPlaces(minecraft.player);
         int onPage = Math.max(0, Math.min(9, places - menu.page() * 9));
         recess(graphics, BOX_MAIN_Y, onPage);
-        recess(graphics, BOX_HOTBAR_Y, net.picklejar.ignemadferrum.equipment.Carrying.HANDS);
+        recess(graphics, BOX_HOTBAR_Y, net.picklejar.ignemadferrum.equipment.Carrying.hands());
         if (places == 0) {
             Component none = Component.translatable("equipment.iaf.no_bag_short");
             graphics.text(font, none, leftPos + (STRIP_X + STRIP_END - font.width(none)) / 2, topPos + BOX_MAIN_Y + 5,
@@ -170,7 +170,7 @@ public class IafInventoryScreen extends AbstractContainerScreen<IafInventoryMenu
     /** Page arrows and page number, the crafting button. */
     private void extractBoxes(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         int page = menu.page() + 1;
-        int places = net.picklejar.ignemadferrum.equipment.Carrying.bagPlaces(minecraft.player);
+        int places = net.picklejar.ignemadferrum.equipment.Carrying.mainPlaces(minecraft.player);
         if (menu.pages() > 1) {
             centred(graphics, "‹", BOX_LEFT_X, BOX_MAIN_Y, over(mouseX, mouseY, BOX_LEFT_X, BOX_MAIN_Y));
             centred(graphics, "›", BOX_RIGHT_X, BOX_MAIN_Y, over(mouseX, mouseY, BOX_RIGHT_X, BOX_MAIN_Y));
@@ -216,7 +216,7 @@ public class IafInventoryScreen extends AbstractContainerScreen<IafInventoryMenu
         ScreenTabs.render(graphics, font, ScreenTabs.Page.INVENTORY, leftPos, topPos, imageWidth, imageHeight, mouseX, mouseY);
         if (mouseY >= topPos + IafInventoryMenu.MAIN_Y && mouseY < topPos + IafInventoryMenu.MAIN_Y + 16
                 && mouseX >= leftPos + IafInventoryMenu.ROW_X && mouseX < leftPos + IafInventoryMenu.ROW_X + 162
-                && net.picklejar.ignemadferrum.equipment.Carrying.bagPlaces(minecraft.player) == 0 && menu.getCarried().isEmpty()) {
+                && net.picklejar.ignemadferrum.equipment.Carrying.mainPlaces(minecraft.player) == 0 && menu.getCarried().isEmpty()) {
             graphics.setTooltipForNextFrame(font, Component.translatable("equipment.iaf.no_bag"), mouseX, mouseY);
         }
         if (over(mouseX, mouseY, BOX_RIGHT_X, BOX_HOTBAR_Y) && menu.getCarried().isEmpty()) {

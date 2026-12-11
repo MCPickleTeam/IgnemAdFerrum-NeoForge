@@ -89,7 +89,7 @@ public final class IafInventoryMenu extends AbstractContainerMenu {
 
     /** How many pages the worn bag fills (one, empty, with no bag). */
     public int pages() {
-        return Math.max(1, Math.min(PAGES, (Carrying.bagPlaces(player) + 8) / 9));
+        return Math.max(1, Math.min(PAGES, (Carrying.mainPlaces(player) + 8) / 9));
     }
 
     @Override

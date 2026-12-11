@@ -154,6 +154,9 @@ public final class Skills {
 
     /** Learns by doing (server side; in creative mode too, nothing in spectator mode). */
     public static void gain(Player player, Skill skill, double amount) {
+        if (!net.picklejar.ignemadferrum.settings.Features.on(net.picklejar.ignemadferrum.settings.Features.Feature.SKILLS)) {
+            return;
+        }
         if (!(player instanceof ServerPlayer server) || amount <= 0 || !skill.active || server.isSpectator()) {
             return;
         }
@@ -258,6 +261,14 @@ public final class Skills {
         if (shooter instanceof Player player) {
             gain(player, Skill.BOW, 8 + distance * 0.3);
             gain(player, Skill.AGILITY, 2);
+        }
+    }
+
+    /** A thrown spear found its mark, from so far. */
+    public static void thrown(LivingEntity thrower, double distance) {
+        if (thrower instanceof Player player) {
+            gain(player, Skill.POLEARM, 6 + distance * 0.3);
+            gain(player, Skill.STRENGTH, 2);
         }
     }
 
@@ -491,6 +502,8 @@ public final class Skills {
             if (event.getSource().getDirectEntity() == killer) {
                 gain(killer, Skill.forStyle(net.picklejar.ignemadferrum.combat.CombatData.weapon(killer.getMainHandItem()).style()), 15);
                 gain(killer, Skill.WARFARE, 10);
+            } else if (event.getSource().getDirectEntity() instanceof net.picklejar.ignemadferrum.entity.ThrownSpear) {
+                gain(killer, Skill.POLEARM, 12);
             } else if (event.getSource().getDirectEntity() instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow) {
                 gain(killer, Skill.BOW, 12);
             }

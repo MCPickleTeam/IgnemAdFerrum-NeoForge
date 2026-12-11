@@ -1,0 +1,270 @@
+{
+    "parent":  "minecraft:block/block",
+    "textures":  {
+                     "particle":  "minecraft:block/oak_planks",
+                     "plank":  "minecraft:block/oak_planks",
+                     "post":  "minecraft:block/oak_log",
+                     "post_top":  "minecraft:block/oak_log_top",
+                     "band":  "minecraft:block/stripped_oak_log",
+                     "iron":  "minecraft:block/iron_block"
+                 },
+    "elements":  [
+                     {
+                         "comment":  "the body of boards",
+                         "from":  [
+                                      1,
+                                      0,
+                                      1
+                                  ],
+                         "to":  [
+                                    15,
+                                    12,
+                                    15
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#plank"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#plank"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#plank"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#plank"
+                                                },
+                                       "down":  {
+                                                    "texture":  "#plank"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#plank"
+                                              }
+                                   }
+                     },
+                     {
+                         "comment":  "corner posts",
+                         "from":  [
+                                      0,
+                                      0,
+                                      0
+                                  ],
+                         "to":  [
+                                    2,
+                                    13,
+                                    2
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#post"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#post"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#post"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#post"
+                                                },
+                                       "down":  {
+                                                    "texture":  "#post_top"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#post_top"
+                                              }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      14,
+                                      0,
+                                      0
+                                  ],
+                         "to":  [
+                                    16,
+                                    13,
+                                    2
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#post"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#post"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#post"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#post"
+                                                },
+                                       "down":  {
+                                                    "texture":  "#post_top"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#post_top"
+                                              }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      0,
+                                      0,
+                                      14
+                                  ],
+                         "to":  [
+                                    2,
+                                    13,
+                                    16
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#post"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#post"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#post"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#post"
+                                                },
+                                       "down":  {
+                                                    "texture":  "#post_top"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#post_top"
+                                              }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      14,
+                                      0,
+                                      14
+                                  ],
+                         "to":  [
+                                    16,
+                                    13,
+                                    16
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#post"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#post"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#post"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#post"
+                                                },
+                                       "down":  {
+                                                    "texture":  "#post_top"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#post_top"
+                                              }
+                                   }
+                     },
+                     {
+                         "comment":  "bands round the body",
+                         "from":  [
+                                      0.5,
+                                      2,
+                                      0.5
+                                  ],
+                         "to":  [
+                                    15.5,
+                                    3.5,
+                                    15.5
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#band"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#band"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#band"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#band"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      0.5,
+                                      8.5,
+                                      0.5
+                                  ],
+                         "to":  [
+                                    15.5,
+                                    10,
+                                    15.5
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#band"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#band"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#band"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#band"
+                                                }
+                                   }
+                     },
+                     {
+                         "comment":  "the lid",
+                         "from":  [
+                                      0.5,
+                                      12,
+                                      0.5
+                                  ],
+                         "to":  [
+                                    15.5,
+                                    14,
+                                    15.5
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "texture":  "#plank"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#plank"
+                                                 },
+                                       "east":  {
+                                                    "texture":  "#plank"
+                                                },
+                                       "west":  {
+                                                    "texture":  "#plank"
+                                                },
+                                       "down":  {
+                                                    "texture":  "#plank"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#plank"
+                                              }
+                                   },
+                         "rotation":  {
+                                          "origin":  [
+                                                         8,
+                                                         12,
+                                                         15.5
+                                                     ],
+                                          "axis":  "x",
+                                          "angle":  -45
+                                      }
+                     }
+                 ]
+}

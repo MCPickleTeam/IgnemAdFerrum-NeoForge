@@ -32,7 +32,8 @@ public final class Dodge {
         }
         LAST.put(player.getUUID(), now);
         Stamina.spend(player, COST * (1 + Stamina.armourCostIncrease(player))
-                * net.picklejar.ignemadferrum.skills.Skills.dodgeCost(player));
+                * net.picklejar.ignemadferrum.skills.Skills.dodgeCost(player)
+                * CombatData.shield(player.getOffhandItem()).dodgeStaminaCost());     // a heavy shield is a burden to throw aside
         EVADING_UNTIL.put(player.getUUID(), now + EVADE_TICKS);
         net.picklejar.ignemadferrum.equipment.Soiling.add(net.picklejar.ignemadferrum.equipment.Soiling.outer(player, Wounds.FEET),
                 net.picklejar.ignemadferrum.equipment.Soiling.DIRT, 0.015);

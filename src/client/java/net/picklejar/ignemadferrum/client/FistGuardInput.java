@@ -21,7 +21,8 @@ public final class FistGuardInput {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
         boolean now = player != null && minecraft.screen == null && CombatRose.inFight() && !player.isSpectator()
-                && player.getMainHandItem().isEmpty() && minecraft.options.keyUse.isDown();
+                && player.getMainHandItem().isEmpty() && minecraft.options.keyUse.isDown()
+                && !net.picklejar.ignemadferrum.combat.CombatData.isShield(player.getOffhandItem());   // a shield is raised instead
         if (now != raised && minecraft.getConnection() != null
                 && minecraft.getConnection().hasChannel(FistGuardC2S.TYPE)) {
             raised = now;

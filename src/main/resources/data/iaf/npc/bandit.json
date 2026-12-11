@@ -38,11 +38,11 @@
       { "item": "iaf:shoulder_mantle", "palette": "drab" } ] }
   ],
   "weapons": [
-    { "item": "iaf:rusty_hunting_sword", "weight": 3 },
-    { "item": "iaf:rusty_short_sword", "weight": 3 },
-    { "item": "iaf:rusty_mace", "weight": 2 },
-    { "item": "iaf:rusty_longsword", "weight": 1 },
-    { "item": "iaf:rusty_halberd", "weight": 1 }
+    { "item": "iaf:bandit_weapon", "weight": 15 },
+    { "item": "iaf:cudgel", "weight": 3 }
   ],
+  "offhand": { "chance": 0.25, "options": [
+    { "item": "iaf:wooden_round_shield", "weight": 3, "worn": [0.2, 0.7] },
+    { "item": "iaf:rusty_pentagonal_shield", "weight": 1 } ] },
   "drops": { "layers": [0.22, 0.16, 0.12, 0.2], "weapon": 0.3 }
 }

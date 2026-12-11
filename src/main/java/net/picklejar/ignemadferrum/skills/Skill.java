@@ -25,6 +25,8 @@ public enum Skill {
     HORSEMANSHIP(Category.OTHER, false),
     SURVIVAL(Category.OTHER, false),
     CRAFTSMANSHIP(Category.OTHER, false),
+    /** Working metal at the forge and the anvil. */
+    SMITHING(Category.OTHER, true),
     STEALTH(Category.OTHER, false),
     ALCHEMY(Category.OTHER, false);
 
@@ -62,6 +64,7 @@ public enum Skill {
             case WeaponStats.POLEARM -> POLEARM;
             case WeaponStats.HEAVY -> BLUNT;
             case WeaponStats.FISTS -> UNARMED;
+            case WeaponStats.SHIELD -> WARFARE;                 // guarding with a shield is the art of the fight itself
             default -> SHORT_BLADE;
         };
     }

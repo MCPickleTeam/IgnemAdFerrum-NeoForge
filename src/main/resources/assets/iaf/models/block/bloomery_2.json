@@ -1,0 +1,13 @@
+{ "parent": "minecraft:block/block", "textures": { "particle": "minecraft:block/terracotta", "clay": "minecraft:block/terracotta", "band": "minecraft:block/brown_terracotta", "mouth": "iaf:block/bloomery_mouth_2", "flue": "iaf:block/bloomery_mouth_2" },
+  "elements": [
+    { "from": [0.5, 0, 0.5], "to": [15.5, 3, 15.5], "faces": { "north": {"texture": "#band"}, "south": {"texture": "#band"}, "east": {"texture": "#band"}, "west": {"texture": "#band"}, "up": {"texture": "#band"}, "down": {"texture": "#band"} } },
+    { "from": [1.5, 3, 1.5], "to": [14.5, 10, 14.5], "faces": { "north": {"texture": "#clay"}, "south": {"texture": "#clay"}, "east": {"texture": "#clay"}, "west": {"texture": "#clay"} } },
+    { "from": [1.3, 6.5, 1.3], "to": [14.7, 7.5, 14.7], "faces": { "north": {"texture": "#band"}, "south": {"texture": "#band"}, "east": {"texture": "#band"}, "west": {"texture": "#band"} } },
+    { "from": [2.5, 10, 2.5], "to": [13.5, 16, 13.5], "faces": { "north": {"texture": "#clay"}, "south": {"texture": "#clay"}, "east": {"texture": "#clay"}, "west": {"texture": "#clay"}, "down": {"texture": "#clay"} } },
+    { "from": [2.3, 13, 2.3], "to": [13.7, 14, 13.7], "faces": { "north": {"texture": "#band"}, "south": {"texture": "#band"}, "east": {"texture": "#band"}, "west": {"texture": "#band"} } },
+    { "from": [4, 16, 4], "to": [12, 21, 12], "faces": { "north": {"texture": "#clay"}, "south": {"texture": "#clay"}, "east": {"texture": "#clay"}, "west": {"texture": "#clay"} } },
+    { "from": [3.5, 21, 3.5], "to": [12.5, 23, 12.5], "faces": { "north": {"texture": "#band"}, "south": {"texture": "#band"}, "east": {"texture": "#band"}, "west": {"texture": "#band"}, "up": {"texture": "#flue"} } },
+    { "from": [4, 0, 0.2], "to": [12, 7.5, 1.6], "faces": { "north": {"texture": "#band"}, "east": {"texture": "#band"}, "west": {"texture": "#band"}, "up": {"texture": "#band"} } },
+    { "from": [5, 1, 0.1], "to": [11, 6, 0.2], "faces": { "north": {"texture": "#mouth"} } },
+    { "from": [14.5, 4, 7], "to": [16.2, 6, 9], "faces": { "north": {"texture": "#band"}, "south": {"texture": "#band"}, "east": {"texture": "#band"}, "up": {"texture": "#band"}, "down": {"texture": "#band"} } }
+  ] }

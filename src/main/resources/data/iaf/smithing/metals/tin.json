@@ -1,0 +1,1 @@
+{ "items": ["iaf:raw_tin", "iaf:raw_poor_tin", "iaf:tin_ingot", "iaf:tin_nugget", "iaf:tin_bloom"], "work": [60, 180], "burns": 225, "hardness": 0.35 }

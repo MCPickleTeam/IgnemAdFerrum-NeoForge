@@ -37,14 +37,9 @@ public final class CoreItems {
     public enum Entry implements ItemDefinition {
         // Steel
         STEEL_INGOT("steel_ingot", Category.MATERIAL),
-        STEEL_PLATE("steel_plate", Category.MATERIAL),
-        STEEL_CHAINS("steel_chains", Category.MATERIAL),
-        STEEL_WIRE("steel_wire", Category.MATERIAL),
         STEEL_SPRING("steel_spring", Category.MATERIAL),
         // Iron
-        IRON_CHAINS("iron_chains", Category.MATERIAL),
         IRON_SPRING("iron_spring", Category.MATERIAL),
-        IRON_PLATE("iron_plate", Category.MATERIAL),
         // Weapons
         IRON_MESSER("iron_messer", Category.WEAPON, ToolTier.IRON, 3.0f, -2.4f),
         STEEL_ZWIEHANDER("steel_zwiehander", Category.WEAPON, ToolTier.IRON, 3.0f, -2.4f),
@@ -52,24 +47,20 @@ public final class CoreItems {
         RUSTY_HUNTING_SWORD("rusty_hunting_sword", WeaponForm.SHORT, ToolTier.STONE, 3.5f, -2.1f),
         RUSTY_SHORT_SWORD("rusty_short_sword", WeaponForm.SHORT, ToolTier.STONE, 4.0f, -2.3f),
         RUSTY_MACE("rusty_mace", WeaponForm.SHORT, ToolTier.STONE, 5.0f, -2.7f),
+        // a cudgel: two sticks bound with twine, the poor man's club
+        CUDGEL("cudgel", WeaponForm.SHORT, ToolTier.STONE, 2.0f, -2.4f),
         RUSTY_LONGSWORD("rusty_longsword", WeaponForm.LONGSWORD, ToolTier.STONE, 5.5f, -2.8f),
         RUSTY_HALBERD("rusty_halberd", WeaponForm.POLEARM, ToolTier.STONE, 6.0f, -3.1f),
         // Copper
-        COPPER_PLATE("copper_plate", Category.MATERIAL),
         // Tin
         TIN_INGOT("tin_ingot", Category.MATERIAL),
         TIN_NUGGET("tin_nugget", Category.MATERIAL),
-        TIN_PLATE("tin_plate", Category.MATERIAL),
         // Silver
-        SILVER_PLATE("silver_plate", Category.MATERIAL),
         SILVER_INGOT("silver_ingot", Category.MATERIAL),
         SILVER_NUGGET("silver_nugget", Category.MATERIAL),
         // Armor plates
-        STEEL_ARMOR_PLATE("steel_armor_plate", Category.MATERIAL),
-        IRON_ARMOR_PLATE("iron_armor_plate", Category.MATERIAL),
         DEFAULT_KEY("default_key", Category.MATERIAL),
         SALT_SHARD("salt_shard", Category.MATERIAL),
-        GOLD_PLATE("gold_plate", Category.MATERIAL),
         RIVETS("rivets", Category.MATERIAL),
         // Black steel
         BLACK_STEEL_INGOT("black_steel_ingot", Category.MATERIAL),

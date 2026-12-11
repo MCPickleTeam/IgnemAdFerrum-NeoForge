@@ -63,6 +63,13 @@ public final class Swing {
 
     static void register() {
         NeoForge.EVENT_BUS.addListener(Swing::onTick);
+        // no vanilla jab ever hurts a living thing: only a swing does (a frame, a boat, an armour stand still break)
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.AttackEntityEvent event) -> {
+            if (!striking && event.getTarget() instanceof net.minecraft.world.entity.LivingEntity
+                    && !(event.getTarget() instanceof net.minecraft.world.entity.decoration.ArmorStand)) {
+                event.setCanceled(true);
+            }
+        });
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) ->
                 ACTIVE.remove(event.getEntity().getUUID()));
         // a foe who strikes a player in close combat becomes their target
@@ -114,11 +121,17 @@ public final class Swing {
         return Math.clamp(Math.round(BASE_TICKS / speed * Stamina.swingSlowdown(staminaRatio)), 8, 48);
     }
 
+    /** As above, with what is in the other hand: a heavy shield slows the swing. */
+    public static int durationTicks(ItemStack weapon, double staminaRatio, ItemStack offhand) {
+        double shield = Math.max(0.3, CombatData.shield(offhand).attackSpeed());
+        return Math.clamp(Math.round(durationTicks(weapon, staminaRatio) / shield), 8, 60);
+    }
+
     /** A player asks to swing (a click with a weapon). */
     public static void start(ServerPlayer player, AttackDirection direction) {
         ItemStack weapon = player.getMainHandItem();
-        if (!player.isAlive() || player.isSpectator() || player.isUsingItem()
-                || !CombatData.isWeapon(weapon) && !weapon.isEmpty()) {
+        // whatever is in hand swings: a weapon as itself, anything else as fists (its stats are a fist's)
+        if (!player.isAlive() || player.isSpectator() || player.isUsingItem()) {
             return;
         }
         long now = player.level().getGameTime();
@@ -130,15 +143,15 @@ public final class Swing {
             Guard.tell(player, "combat.iaf.winded");
             return;                                            // out of breath: no strength for a blow
         }
-        if (!weapon.isEmpty() && Executions.tryStart(player)) {
+        if (CombatData.isWeapon(weapon) && Executions.tryStart(player)) {   // finishing blows and combos only with a weapon
             return;                                            // a finishing blow instead of a swing
         }
         AttackDirection.choose(player, direction);
-        int duration = (int) Math.round(durationTicks(weapon, Stamina.ratio(player)) * Wounds.swingSlowdown(player));
+        int duration = (int) Math.round(durationTicks(weapon, Stamina.ratio(player), player.getOffhandItem()) * Wounds.swingSlowdown(player));
         boolean master = now <= MASTER_UNTIL.getOrDefault(player.getUUID(), Long.MIN_VALUE);
         MASTER_UNTIL.remove(player.getUUID());
         double bonus = master ? MASTER_DAMAGE : 1.0;
-        Combos.Combo combo = master || weapon.isEmpty() ? null : Combos.starting(player, direction);
+        Combos.Combo combo = master || !CombatData.isWeapon(weapon) ? null : Combos.starting(player, direction);
         if (master) {
             Guard.tell(player, "combat.iaf.master_strike");
         } else if (combo != null) {
@@ -153,7 +166,8 @@ public final class Swing {
         WeaponStats stats = CombatData.weapon(weapon);
         Stamina.spend(player, (6.0 + stats.baseImpact() * 0.15) * direction.staminaCost
                 * (1 + Stamina.armourCostIncrease(player))
-                * net.picklejar.ignemadferrum.skills.Skills.swingCost(player, stats.style()));
+                * net.picklejar.ignemadferrum.skills.Skills.swingCost(player, stats.style())
+                * CombatData.shield(player.getOffhandItem()).attackStaminaCost());   // a heavy shield tires the swing
         if (combo != null) {
             broadcast(player, SwingS2C.COMBO, direction, duration, Combos.index(combo));
         } else {

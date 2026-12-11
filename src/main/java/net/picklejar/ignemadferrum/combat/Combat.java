@@ -14,6 +14,11 @@ public final class Combat {
 
     public static void register(net.neoforged.bus.api.IEventBus modEventBus) {
         Stamina.register(modEventBus);
+        Clubs.register(modEventBus);
+        Shields.register(modEventBus);
+        Axes.register();
+        SpearItem.register();
+        CombatMode.register();
         net.picklejar.ignemadferrum.skills.Skills.register(modEventBus);
         Combos.register(modEventBus);
         Guard.register(modEventBus);

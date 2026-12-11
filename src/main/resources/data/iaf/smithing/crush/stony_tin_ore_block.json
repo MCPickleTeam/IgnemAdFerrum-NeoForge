@@ -1,0 +1,1 @@
+{ "block": "iaf:stony_tin_ore_block", "strikes": 5, "drops": [ { "item": "iaf:stony_tin_ore", "count": 3 }, { "item": "iaf:stony_tin_ore", "chance": 0.5 }, { "item": "iaf:small_stony_tin_ore", "count": 2, "chance": 0.5 } ] }

@@ -27,6 +27,12 @@ public final class ModEntities {
             () -> EntityType.Builder.of(Bandit::new, MobCategory.MONSTER).sized(0.6F, 1.8F).clientTrackingRange(8)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "bandit"))));
 
+    /** A spear in flight (see combat/SpearItem). */
+    public static final DeferredHolder<EntityType<?>, EntityType<ThrownSpear>> THROWN_SPEAR = ENTITIES.register("thrown_spear",
+            () -> EntityType.Builder.<ThrownSpear>of(ThrownSpear::new, MobCategory.MISC).noLootTable().sized(0.5F, 0.5F)
+                    .clientTrackingRange(4).updateInterval(20)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "thrown_spear"))));
+
     /** Registered by DataCraft from the catalog (common: SpecialItems); a spawn egg's payload is its creature's id. */
     public static final DeferredItem<SpawnEggItem> BANDIT_SPAWN_EGG =
             DeferredItem.createItem(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "bandit_spawn_egg"));

@@ -6,7 +6,8 @@
   "mixins": [
     "VillagerMixin",
     "InventoryMixin",
-    "SlotMixin"
+    "SlotMixin",
+    "SlotPositionAccessor"
   ],
   "client": [
     "CameraMixin",
@@ -14,6 +15,9 @@
     "HumanoidRenderStateMixin",
     "LivingEntityRendererMixin",
     "ItemInHandRendererMixin",
+    "ItemInHandLayerMixin",
+    "ItemModelResolverMixin",
+    "ItemStackRenderStateMixin",
     "CreativeInventoryMixin"
   ],
   "injectors": {

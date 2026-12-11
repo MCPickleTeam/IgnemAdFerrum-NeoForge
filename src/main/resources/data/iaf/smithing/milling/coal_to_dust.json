@@ -1,0 +1,2 @@
+{ "type": "create:milling", "ingredients": [ { "tag": "minecraft:coals" } ], "processing_time": 100,
+  "results": [ { "id": "iaf:charcoal_dust", "count": 2 }, { "id": "iaf:charcoal_dust", "chance": 0.5 } ] }

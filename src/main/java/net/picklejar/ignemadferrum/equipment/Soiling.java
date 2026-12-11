@@ -157,6 +157,9 @@ public final class Soiling {
 
     /** A cut on a zone: blood on the clothes next to the skin, and through to the outer ones if it is a bad one. */
     public static void cut(Player player, int zone, double damage) {
+        if (!net.picklejar.ignemadferrum.settings.Features.on(net.picklejar.ignemadferrum.settings.Features.Feature.SOILING)) {
+            return;
+        }
         List<ItemStack> layers = zone(player, zone);
         double amount = Math.min(0.5, 0.15 + damage * 0.04);
         for (ItemStack stack : layers) {
@@ -167,6 +170,9 @@ public final class Soiling {
 
     /** Bleeding soaks the clothes of the cut zones, inside out. */
     public static void bleeding(Player player, int zone, int level) {
+        if (!net.picklejar.ignemadferrum.settings.Features.on(net.picklejar.ignemadferrum.settings.Features.Feature.SOILING)) {
+            return;
+        }
         double amount = 0.012 * level;
         for (ItemStack stack : zone(player, zone)) {
             double before = get(stack, BLOOD);
@@ -180,6 +186,9 @@ public final class Soiling {
 
     /** A foe cut close by: a splash on the outer clothes of the body and arms. */
     public static void splash(Player player, double amount) {
+        if (!net.picklejar.ignemadferrum.settings.Features.on(net.picklejar.ignemadferrum.settings.Features.Feature.SOILING)) {
+            return;
+        }
         add(outer(player, Wounds.TORSO), BLOOD, amount);
         add(outer(player, Wounds.ARMS), BLOOD, amount * 0.8);
         add(outer(player, Wounds.HEAD), BLOOD, amount * 0.3);
@@ -187,6 +196,9 @@ public final class Soiling {
 
     /** A roll on the ground (a dodge, a fall): earth on the body and legs. */
     public static void rolled(Player player, double amount) {
+        if (!net.picklejar.ignemadferrum.settings.Features.on(net.picklejar.ignemadferrum.settings.Features.Feature.SOILING)) {
+            return;
+        }
         if (!dirtyGround(player.level(), player.blockPosition().below())) {
             amount *= 0.3;
         }
@@ -199,6 +211,9 @@ public final class Soiling {
     // ---- each second ----
 
     private static void onTick(PlayerTickEvent.Post event) {
+        if (!net.picklejar.ignemadferrum.settings.Features.on(net.picklejar.ignemadferrum.settings.Features.Feature.SOILING)) {
+            return;
+        }
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 20 != 0 || player.isSpectator()) {
             return;
         }

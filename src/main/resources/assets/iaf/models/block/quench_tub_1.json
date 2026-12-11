@@ -1,0 +1,8 @@
+{ "parent": "minecraft:block/block", "textures": { "particle": "minecraft:block/barrel_side", "side": "minecraft:block/barrel_side", "bottom": "minecraft:block/barrel_bottom", "water": "iaf:block/tub_water" },
+  "elements": [
+    { "from": [1, 0, 1], "to": [15, 11, 2.5], "faces": { "north": {"texture": "#side"}, "south": {"texture": "#side"}, "east": {"texture": "#side"}, "west": {"texture": "#side"}, "up": {"texture": "#side"}, "down": {"texture": "#side"} } },
+    { "from": [1, 0, 13.5], "to": [15, 11, 15], "faces": { "north": {"texture": "#side"}, "south": {"texture": "#side"}, "east": {"texture": "#side"}, "west": {"texture": "#side"}, "up": {"texture": "#side"}, "down": {"texture": "#side"} } },
+    { "from": [1, 0, 2.5], "to": [2.5, 11, 13.5], "faces": { "north": {"texture": "#side"}, "south": {"texture": "#side"}, "east": {"texture": "#side"}, "west": {"texture": "#side"}, "up": {"texture": "#side"}, "down": {"texture": "#side"} } },
+    { "from": [13.5, 0, 2.5], "to": [15, 11, 13.5], "faces": { "north": {"texture": "#side"}, "south": {"texture": "#side"}, "east": {"texture": "#side"}, "west": {"texture": "#side"}, "up": {"texture": "#side"}, "down": {"texture": "#side"} } },
+    { "from": [2.5, 0, 2.5], "to": [13.5, 1, 13.5], "faces": { "north": {"texture": "#bottom"}, "south": {"texture": "#bottom"}, "east": {"texture": "#bottom"}, "west": {"texture": "#bottom"}, "up": {"texture": "#bottom"}, "down": {"texture": "#bottom"} } }, { "from": [2.5, 1, 2.5], "to": [13.5, 4, 13.5], "faces": { "up": {"texture": "#water"} } }
+  ] }

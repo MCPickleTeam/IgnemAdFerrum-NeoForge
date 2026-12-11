@@ -35,6 +35,7 @@ public final class Guard {
     /** What can guard: the mod's weapons (DataCraft) and, until the new sets come, axes. */
     private static final List<String> GUARDING_WEAPONS = List.of("iaf:iron_messer", "iaf:steel_zwiehander",
             "iaf:rusty_hunting_sword", "iaf:rusty_short_sword", "iaf:rusty_mace", "iaf:rusty_longsword", "iaf:rusty_halberd",
+            "iaf:rusty_axe", "iaf:rusty_spear", "iaf:smith_hammer", "iaf:war_hammer",
             "minecraft:wooden_axe", "minecraft:stone_axe", "minecraft:copper_axe", "minecraft:iron_axe",
             "minecraft:golden_axe", "minecraft:diamond_axe", "minecraft:netherite_axe");
 
@@ -62,9 +63,15 @@ public final class Guard {
     private static void onBlock(LivingShieldBlockEvent event) {
         LivingEntity defender = event.getEntity();
         ItemStack guard = defender.getItemBlockingWith();
-        if (guard == null || !event.getBlocked() || !CombatData.isWeapon(guard)) {
-            return;                                            // a real shield: vanilla rules for now
+        if (SpearItem.drawing(defender)) {
+            event.setBlocked(false);                           // a spear drawn back to throw guards nothing
+            return;
         }
+        boolean isShield = guard != null && CombatData.isShield(guard);
+        if (guard == null || !event.getBlocked() || !(isShield || CombatData.isWeapon(guard))) {
+            return;                                            // a vanilla shield: vanilla rules
+        }
+        ShieldStats shield = isShield ? CombatData.shield(guard) : ShieldStats.NONE;
         if (Swing.isMasterStrike()) {
             // a master strike comes round the guard
             event.setBlocked(false);
@@ -75,10 +82,22 @@ public final class Guard {
         LivingEntity attacker = event.getDamageSource().getEntity() instanceof LivingEntity living ? living : null;
         double impact = attacker == null ? 10 : CombatData.weapon(attacker.getMainHandItem()).baseImpact();
         WeaponStats weapon = CombatData.weapon(guard);
-        // the guard is raised on the side picked on the rose; it parries only a blow from that side
-        boolean rightSide = attacker == null || guardsSide(defender, attacker);
-        if (rightSide && defender.getTicksUsingItem() <= net.picklejar.ignemadferrum.skills.Skills.perfectWindow(defender)) {
-            net.picklejar.ignemadferrum.skills.Skills.guarded(defender, weapon.style(), true);
+        // a weapon guards the side picked on the rose and parries only a blow from that side; a shield covers whatever
+        // comes within its reach in front (a small one a narrower cone, a large one all the front), from any side
+        boolean rightSide;
+        if (isShield) {
+            if (attacker != null && !withinShield(defender, attacker, shield)) {
+                event.setBlocked(false);                       // round the edge of it
+                return;
+            }
+            rightSide = true;
+        } else {
+            rightSide = attacker == null || guardsSide(defender, attacker);
+        }
+        int window = (int) Math.round(net.picklejar.ignemadferrum.skills.Skills.perfectWindow(defender) * (isShield ? shield.perfectWindow() : 1.0));
+        double guardMitigation = isShield ? shield.blockImpactMitigation() : weapon.blockImpactMitigation();
+        if (rightSide && defender.getTicksUsingItem() <= window) {
+            net.picklejar.ignemadferrum.skills.Skills.guarded(defender, isShield ? WeaponStats.SHIELD : weapon.style(), true);
             event.setBlockedDamage((float) damage);
             Stamina.spend(defender, net.picklejar.ignemadferrum.skills.Skills.has(defender, net.picklejar.ignemadferrum.skills.Perk.Kind.BATTLE_READY) ? 0 : PERFECT_COST);
             Swing.openMasterStrike(defender);
@@ -95,14 +114,15 @@ public final class Guard {
             }
             return;
         }
-        double cost = impact * (1.0 - weapon.blockImpactMitigation() * 0.5) * (1 + Stamina.armourCostIncrease(defender))
+        double cost = impact * (1.0 - guardMitigation * 0.5) * (1 + Stamina.armourCostIncrease(defender))
                 * net.picklejar.ignemadferrum.skills.Skills.blockCost(defender, weapon.style())
                 * (attacker != null && net.picklejar.ignemadferrum.skills.Skills.has(attacker, net.picklejar.ignemadferrum.skills.Perk.Kind.BRUTE) ? 1.25 : 1.0);   // a brute's blow is heavy on the guard
         if (!Stamina.spend(defender, cost)) {
             // out of stamina: the guard is beaten down
             event.setBlockedDamage(0.0F);
             if (defender instanceof Player player) {
-                player.getCooldowns().addCooldown(guard, 30);
+                // a large shield beaten down by a spent arm stays down a while
+                player.getCooldowns().addCooldown(guard, Math.max(30, shield.exhaustedDisableTicks()));
                 player.stopUsingItem();
             }
             stagger(defender, 25);
@@ -111,9 +131,9 @@ public final class Guard {
             return;
         }
         // a guard on the wrong side still catches the blow, badly: half of what it would stop
-        double mitigation = weapon.blockImpactMitigation() * (rightSide ? 1.0 : 0.5);
+        double mitigation = guardMitigation * (rightSide ? 1.0 : 0.5);
         event.setBlockedDamage((float) (damage * mitigation));
-        net.picklejar.ignemadferrum.skills.Skills.guarded(defender, weapon.style(), false);
+        net.picklejar.ignemadferrum.skills.Skills.guarded(defender, isShield ? WeaponStats.SHIELD : weapon.style(), false);
         if (attacker != null) {
             // a blow that meets a guard spends the striker too
             Stamina.spend(attacker, 6.0 + impact * 0.15);
@@ -122,6 +142,17 @@ public final class Guard {
             tell(defender, "combat.iaf.wrong_side");
         }
         sound(defender, false);
+    }
+
+    /** Whether the attacker stands within what the defender's shield covers (a cone ahead, 90 degrees each way for a full one). */
+    static boolean withinShield(LivingEntity defender, LivingEntity attacker, ShieldStats shield) {
+        net.minecraft.world.phys.Vec3 look = defender.getViewVector(1.0F).multiply(1, 0, 1).normalize();
+        net.minecraft.world.phys.Vec3 to = attacker.position().subtract(defender.position()).multiply(1, 0, 1);
+        if (to.lengthSqr() < 0.01) {
+            return true;
+        }
+        double half = Math.toRadians(90.0 * Math.clamp(shield.blockingAngle(), 0.1, 1.0));
+        return to.normalize().dot(look) >= Math.cos(half);
     }
 
     /** Whether the defender's guard (their pick on the rose) is on the side the attacker's blow comes in from. */

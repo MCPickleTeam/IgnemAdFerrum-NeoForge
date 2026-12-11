@@ -22,7 +22,10 @@ public final class HandsHotbar {
     private static final Identifier OFFHAND_LEFT = Identifier.withDefaultNamespace("hud/hotbar_offhand_left");
     private static final Identifier OFFHAND_RIGHT = Identifier.withDefaultNamespace("hud/hotbar_offhand_right");
     /** The width of the five-place bar (the vanilla bar cut after the fifth place). */
-    public static final int WIDTH = 1 + Carrying.HANDS * 20 + 1;
+    /** The hotbar's width for the places in hand (182, the vanilla bar, with nine). */
+    public static int width() {
+        return 1 + Carrying.hands() * 20 + 1;
+    }
 
     private HandsHotbar() {
     }
@@ -41,20 +44,20 @@ public final class HandsHotbar {
     }
 
     private static void render(GuiGraphicsExtractor graphics, Minecraft minecraft, LocalPlayer player) {
-        int x = graphics.guiWidth() / 2 - WIDTH / 2;
+        int x = graphics.guiWidth() / 2 - width() / 2;
         int y = graphics.guiHeight() - 22;
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR, 182, 22, 0, 0, x, y, WIDTH - 1, 22);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR, 182, 22, 181, 0, x + WIDTH - 1, y, 1, 22);
-        int selected = Math.min(Carrying.HANDS - 1, player.getInventory().getSelectedSlot());
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR, 182, 22, 0, 0, x, y, width() - 1, 22);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR, 182, 22, 181, 0, x + width() - 1, y, 1, 22);
+        int selected = Math.min(Carrying.hands() - 1, player.getInventory().getSelectedSlot());
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SELECTION, x - 1 + selected * 20, y - 1, 24, 23);
         ItemStack offhand = player.getOffhandItem();
         boolean leftHanded = player.getMainArm() == HumanoidArm.LEFT;
         if (!offhand.isEmpty()) {
-            int ox = leftHanded ? x + WIDTH : x - 29;
+            int ox = leftHanded ? x + width() : x - 29;
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, leftHanded ? OFFHAND_RIGHT : OFFHAND_LEFT, ox, y - 1, 29, 24);
             item(graphics, minecraft, player, offhand, ox + (leftHanded ? 10 : 3), y + 3, 0);
         }
-        for (int i = 0; i < Carrying.HANDS; i++) {
+        for (int i = 0; i < Carrying.hands(); i++) {
             item(graphics, minecraft, player, player.getInventory().getItem(i), x + 3 + i * 20, y + 3, i + 1);
         }
     }
@@ -77,15 +80,15 @@ public final class HandsHotbar {
         }
         event.setCanceled(true);
         int step = event.getScrollDeltaY() > 0 ? -1 : 1;
-        int selected = Math.min(Carrying.HANDS - 1, player.getInventory().getSelectedSlot());
-        player.getInventory().setSelectedSlot(Math.floorMod(selected + step, Carrying.HANDS));
+        int selected = Math.min(Carrying.hands() - 1, player.getInventory().getSelectedSlot());
+        player.getInventory().setSelectedSlot(Math.floorMod(selected + step, Carrying.hands()));
     }
 
     /** The number keys past the fifth pick nothing. */
     public static void clampSelection() {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player != null && player.getInventory().getSelectedSlot() >= Carrying.HANDS) {
-            player.getInventory().setSelectedSlot(Carrying.HANDS - 1);
+        if (player != null && player.getInventory().getSelectedSlot() >= Carrying.hands()) {
+            player.getInventory().setSelectedSlot(Carrying.hands() - 1);
         }
     }
 }

@@ -1,0 +1,1 @@
+{ "parent": "minecraft:item/handheld", "textures": { "layer0": "iaf:item/module/handle_bronze_rod_brass_wire_blade" } }

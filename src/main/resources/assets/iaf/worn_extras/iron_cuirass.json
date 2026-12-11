@@ -1,0 +1,8 @@
+﻿{
+  "comment": "A plain breastplate: only a low ridge down the breast, hidden under a garment worn over it.",
+  "texture_size": [64, 32],
+  "cubes": [
+    { "part": "body", "from": [-0.5, 1, -3], "size": [1, 8, 1], "grow": [-0.1, 0, -0.3], "uv": [0, 0], "material": "plate", "covered": true }
+  ]
+}
+

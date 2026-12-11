@@ -60,9 +60,22 @@ public class IgnemAdFerrumClient {
         modEventBus.addListener(net.picklejar.ignemadferrum.client.IafInventoryScreens::registerScreens);
         NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.IafInventoryScreens::onScreenOpening);
         NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.IafInventoryScreens::onForeground);
+        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.IafInventoryScreens::onBackground);
         NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.HandsHotbar::onRenderLayer);
         NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.HandsHotbar::onScroll);
         NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.FistGuardInput::onClientTick);
+        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.CombatModeSync::onClientTick);
+        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.smithing.SmithingClient::onClientTick);
+        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.smithing.SmithingClient::onTooltip);
+        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.smithing.StationView::onTick);
+        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.smithing.StationView::onFov);
+        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.smithing.StationView::onScreenOpening);
+        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.smithing.StationView::onMouseButton);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, net.picklejar.ignemadferrum.client.smithing.StationView::onScroll);
+        net.picklejar.ignemadferrum.smithing.Smithing.openStation = net.picklejar.ignemadferrum.client.smithing.StationView::enter;
+        // a hammer blow at a block: told even though the click is stopped (a hammer does not mine)
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, true,
+                net.picklejar.ignemadferrum.client.smithing.SmithingClient::onLeftClick);
         NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.CombatFeedback::onCameraAngles);
         NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.SwingTrail::onRenderLevel);
         NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.LockOn::onRenderLevel);
@@ -87,6 +100,10 @@ public class IgnemAdFerrumClient {
         modEventBus.addListener(net.picklejar.ignemadferrum.client.BodyBlood::addLayers);
         modEventBus.addListener(net.picklejar.ignemadferrum.client.BanditRenderer::registerLayers);
         modEventBus.addListener(net.picklejar.ignemadferrum.client.BanditRenderer::registerRenderers);
+        modEventBus.addListener(net.picklejar.ignemadferrum.client.ThrownSpearRenderer::registerRenderers);
+        modEventBus.addListener(net.picklejar.ignemadferrum.client.SpearDraw::registerProperties);
+        modEventBus.addListener(net.picklejar.ignemadferrum.client.smithing.SmithingClient::registerProperties);
+        modEventBus.addListener(net.picklejar.ignemadferrum.client.smithing.SmithingClient::registerRenderers);
         modEventBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.AddLayers event) -> net.picklejar.ignemadferrum.client.WornLayer.addLayers(event));
         net.picklejar.ignemadferrum.client.LockOn.install();
         NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.LockOn::onCameraAngles);
@@ -123,6 +140,7 @@ public class IgnemAdFerrumClient {
         event.register(net.picklejar.ignemadferrum.client.CombatRose.READY_KEY);
         event.register(net.picklejar.ignemadferrum.client.LockOn.LOCK_KEY);
         event.register(net.picklejar.ignemadferrum.client.DodgeInput.DODGE_KEY);
+        event.register(net.picklejar.ignemadferrum.client.smithing.StationView.MODE_KEY);
     }
 
     public void onClientTick(ClientTickEvent.Post event) {
@@ -179,5 +197,7 @@ public class IgnemAdFerrumClient {
                 (gui, deltaTracker) -> net.picklejar.ignemadferrum.client.IncomingAttack.render(gui));
         event.registerAboveAll(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "status"),
                 (gui, deltaTracker) -> net.picklejar.ignemadferrum.client.StatusHud.render(gui));
+        event.registerAboveAll(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "station_book"),
+                (gui, deltaTracker) -> net.picklejar.ignemadferrum.client.smithing.StationBook.render(gui));
     }
 }

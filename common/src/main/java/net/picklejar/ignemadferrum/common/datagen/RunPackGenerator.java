@@ -13,5 +13,11 @@ public final class RunPackGenerator {
         IgnemAdFerrumCatalogs.bootstrap();
         CatalogValidator.validate(BlockRegistry.all(), ItemRegistry.all());
         PackGenerator.main(args);
+        // the metals' parts: anvil work, tool modules, the list the texture scripts colour by
+        for (int i = 0; i < args.length - 1; i++) {
+            if (args[i].equals("--output")) {
+                net.picklejar.ignemadferrum.common.catalog.items.MetalData.generate(java.nio.file.Path.of(args[i + 1]));
+            }
+        }
     }
 }

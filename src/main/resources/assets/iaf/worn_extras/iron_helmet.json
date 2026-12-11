@@ -1,0 +1,10 @@
+﻿{
+  "comment": "A rim round the brow, a comb along the crown, a nasal over the nose.",
+  "texture_size": [64, 32],
+  "cubes": [
+    { "part": "head", "from": [-5, -5.5, -5], "size": [10, 1, 10], "grow": [0, -0.25, 0], "uv": [0, 0], "material": "plate" },
+    { "part": "head", "from": [-0.5, -9.5, -4], "size": [1, 1, 8], "grow": [0, 0, 0.2], "uv": [0, 12], "material": "plate" },
+    { "part": "head", "from": [-0.5, -5.2, -5], "size": [1, 3, 1], "grow": [-0.1, 0, -0.25], "uv": [20, 12], "material": "plate" }
+  ]
+}
+

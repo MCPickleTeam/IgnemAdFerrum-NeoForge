@@ -107,7 +107,9 @@ public class InteractionTimer {
 
                 InteractionContext.Kind stateKind = state.getKind();
                 TimerClass stateTimerClass = state.getTimerClass();
-                if (stateTimerClass == TimerClass.MOUNT) {
+                if (stateTimerClass.getExecutorType() == TimerClass.ExecutorType.CUSTOM && state.getTargetPos() != null) {
+                    completeCustomBlockInteraction(player, state);
+                } else if (stateTimerClass == TimerClass.MOUNT) {
                     // Mount: use startRiding(true) to bypass EntityMountEvent
                     // Must check BEFORE ENTITY_ITEM, because mount context kind is ENTITY_ITEM
                     MountMountHandler.completeMount(player, state.getTargetEntityIdNum());
@@ -273,6 +275,32 @@ public class InteractionTimer {
                     player.getScoreboardName(), describeTarget(state), reason);
             PacketDistributor.sendToPlayer(player, new ConfirmCancelS2C());
         }
+    }
+
+    /** Timed works on blocks that are not the block's own use (a bench carved from two logs): the first that takes it does it. */
+    public static final java.util.List<java.util.function.BiPredicate<ServerPlayer, net.minecraft.world.phys.BlockHitResult>> CUSTOM_COMPLETIONS =
+            new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /**
+     * A CUSTOM block interaction (the smith's stations): the block's own use is replayed whole, with what is in hand
+     * now, as vanilla does it (useItemOn, then useWithoutItem if it asks for an empty hand). The block plays its sounds.
+     */
+    private static void completeCustomBlockInteraction(ServerPlayer player, InteractionState state) {
+        if (!validateItemInHand(player, state, "custom")) return;
+        for (var completion : CUSTOM_COMPLETIONS) {
+            if (completion.test(player, state.getHitVec())) {
+                player.swing(state.getHand(), true);
+                return;                                        // done by its own hand (a bench carved from logs)
+            }
+        }
+        Level level = player.level();
+        BlockState blockState = level.getBlockState(state.getTargetPos());
+        InteractionHand hand = state.getHand();
+        net.minecraft.world.InteractionResult result = blockState.useItemOn(player.getItemInHand(hand), level, player, hand, state.getHitVec());
+        if (result instanceof net.minecraft.world.InteractionResult.TryEmptyHandInteraction && hand == InteractionHand.MAIN_HAND) {
+            blockState.useWithoutItem(level, player, state.getHitVec());
+        }
+        player.swing(hand, true);
     }
 
     /**

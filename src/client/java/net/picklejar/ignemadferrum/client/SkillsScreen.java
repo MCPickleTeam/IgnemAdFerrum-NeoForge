@@ -85,7 +85,13 @@ public final class SkillsScreen extends Screen {
         }
         y = header(graphics, "skills.iaf.category.other", LEFT_X, y + 6);
         for (Skill skill : Skill.values()) {
-            if (skill.category == Skill.Category.OTHER) {
+            if (skill.category == Skill.Category.OTHER && skill.active) {
+                // a skill that can be learned already (smithing): a full row with its level
+                if (row(graphics, player, skill, LEFT_X, y, mouseX, mouseY)) {
+                    hovered = skill;
+                }
+                y += ROW_H;
+            } else if (skill.category == Skill.Category.OTHER) {
                 graphics.text(font, Skills.name(skill), left + LEFT_X + 4, top + y, DIM, false);
                 if (mouseX >= left + LEFT_X && mouseX < left + LEFT_X + COLUMN_W && mouseY >= top + y - 1
                         && mouseY < top + y + 10) {

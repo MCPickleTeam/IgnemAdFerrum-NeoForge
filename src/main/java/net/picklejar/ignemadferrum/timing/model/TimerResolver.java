@@ -61,6 +61,14 @@ public class TimerResolver {
         bindings.add(binding);
     }
 
+    /** Adds a binding that is tried before all the others (a narrow case that must win over a broad one: a bench hewn from logs over stripping them). */
+    public void addBindingFirst(TimerBinding binding) {
+        priority.add(binding);
+    }
+
+    /** Bindings tried before everything, exemptions too (a narrow case over a broad exempt one). */
+    private final List<TimerBinding> priority = new ArrayList<>();
+
     /**
      * Adds a block tag binding — all blocks in the tag get the given timer class.
      * This is the primary way for addon makers to add timer bindings via data packs.
@@ -180,6 +188,17 @@ public class TimerResolver {
      * 5. No match → null (vanilla behavior)
      */
     public TimerResolution resolve(InteractionContext context) {
+        for (TimerBinding binding : priority) {
+            if (binding.matches(context)) {
+                TimerClass timerClass = binding.getTimerClass();
+                double multiplier = binding.getMultiplier() * globalMultiplier;
+                Double classMult = configClassMultipliers.get(timerClass.getId().getPath());
+                if (classMult != null) {
+                    multiplier *= classMult;
+                }
+                return new TimerResolution(timerClass, multiplier, Math.max(0, (int) Math.round(timerClass.getBaseTicks() * multiplier)));
+            }
+        }
         // Check exemptions first
         if (isExempt(context)) {
             return null;

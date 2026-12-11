@@ -85,8 +85,7 @@ public final class MobGuard {
             return;
         }
         String id = choices.get(mob.getRandom().nextInt(choices.size()));
-        mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(BuiltInRegistries.ITEM.getValue(
-                Identifier.fromNamespaceAndPath("iaf", id))));
+        mob.setItemSlot(EquipmentSlot.MAINHAND, net.picklejar.ignemadferrum.smithing.RustyGear.make("iaf:" + id, mob.getRandom()));
         mob.setDropChance(EquipmentSlot.MAINHAND, 0.15F);
     }
 
@@ -187,10 +186,16 @@ public final class MobGuard {
         if (Stamina.winded(mob)) {
             return false;                                      // out of breath: no guard, no jump
         }
-        if (state.guard == direction && mob.getRandom().nextDouble() < state.blockChance) {
+        // a shield in the other hand catches what comes at its face from any side, and more often than a blade
+        ItemStack offhand = mob.getOffhandItem();
+        boolean shielded = CombatData.isShield(offhand) && Guard.withinShield(mob, attacker, CombatData.shield(offhand));
+        double chance = state.blockChance + (shielded ? 0.25 : 0.0);
+        if ((state.guard == direction || shielded) && mob.getRandom().nextDouble() < chance) {
             // holding the blow costs the foe breath, as it does a player; without it the guard is beaten down
             double impact = CombatData.weapon(attacker.getMainHandItem()).baseImpact();
-            double cost = impact * (1.0 - CombatData.weapon(mob.getMainHandItem()).blockImpactMitigation() * 0.5)
+            double mitigation = shielded ? CombatData.shield(offhand).blockImpactMitigation()
+                    : CombatData.weapon(mob.getMainHandItem()).blockImpactMitigation();
+            double cost = impact * (1.0 - mitigation * 0.5)
                     * (1 + Stamina.armourCostIncrease(mob));
             if (!Stamina.spend(mob, cost * (Stamina.novice(mob) ? 1.5 : 1.0))) {
                 Guard.stagger(mob, 25);

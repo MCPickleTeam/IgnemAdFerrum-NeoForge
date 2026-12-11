@@ -74,6 +74,12 @@ public final class CombatRose {
                 || minecraft.hitResult != null && minecraft.hitResult.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
             return;
         }
+        // a thing that is not alive (a frame, a boat, a cart, an armour stand) is struck the vanilla way, to break it
+        if (minecraft.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit
+                && (!(hit.getEntity() instanceof net.minecraft.world.entity.LivingEntity)
+                        || hit.getEntity() instanceof net.minecraft.world.entity.decoration.ArmorStand)) {
+            return;
+        }
         if (minecraft.getConnection() == null || !minecraft.getConnection().hasChannel(
                 net.picklejar.ignemadferrum.network.AttackStartC2S.TYPE)) {
             return;                                            // a server without the mod: vanilla attacks
@@ -94,13 +100,13 @@ public final class CombatRose {
         ClientPacketDistributor.sendToServer(new net.picklejar.ignemadferrum.network.AttackStartC2S(chosen.ordinal()));
         net.picklejar.ignemadferrum.client.anim.CombatAnimator.start(player.getId(),
                 net.picklejar.ignemadferrum.network.SwingS2C.ATTACK, chosen,
-                net.picklejar.ignemadferrum.combat.Swing.durationTicks(player.getMainHandItem(), StaminaHud.ratio()) / 20F,
+                net.picklejar.ignemadferrum.combat.Swing.durationTicks(player.getMainHandItem(), StaminaHud.ratio(), player.getOffhandItem()) / 20F,
                 net.picklejar.ignemadferrum.combat.Swing.style(player.getMainHandItem()));
     }
 
-    /** A weapon in hand, or bare fists. */
+    /** Whatever is in hand fights: a weapon as itself, anything else (or nothing) as fists. */
     private static boolean armed(Player player) {
-        return CombatData.isWeapon(player.getMainHandItem()) || player.getMainHandItem().isEmpty();
+        return true;
     }
 
     public static void onClientTick(ClientTickEvent.Post event) {

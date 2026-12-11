@@ -133,7 +133,7 @@ public final class GearItems {
             default -> null;
         };
         if (vanilla != null) {
-            boolean metal = id.startsWith("rusty_");
+            boolean metal = !dyeable;                          // metal pieces clank on, cloth and leather rustle
             builder.equip(vanilla, "iaf:worn", metal ? "minecraft:item.armor.equip_iron" : "minecraft:item.armor.equip_leather");
         }
         if (recipe != null) {

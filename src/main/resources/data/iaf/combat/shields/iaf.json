@@ -1,0 +1,26 @@
+{
+  "items": {
+    "iaf:wooden_round_shield": {
+      "type": "small",
+      "block_impact_mitigation": 0.8,
+      "attack_stamina_cost_multiplier": 1.0,
+      "dodge_stamina_cost_multiplier": 1.0,
+      "locked_movement_speed_multiplier": 1.0,
+      "attack_speed_multiplier": 1.0,
+      "blocking_angle_multiplier": 0.6,
+      "perfect_window_multiplier": 1.4,
+      "exhausted_disable_ticks": 0
+    },
+    "iaf:rusty_pentagonal_shield": {
+      "type": "large",
+      "block_impact_mitigation": 0.9,
+      "attack_stamina_cost_multiplier": 1.3,
+      "dodge_stamina_cost_multiplier": 1.5,
+      "locked_movement_speed_multiplier": 0.85,
+      "attack_speed_multiplier": 0.9,
+      "blocking_angle_multiplier": 1.0,
+      "perfect_window_multiplier": 1.8,
+      "exhausted_disable_ticks": 50
+    }
+  }
+}

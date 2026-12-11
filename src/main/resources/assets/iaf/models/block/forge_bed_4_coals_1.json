@@ -1,0 +1,4 @@
+{ "parent": "minecraft:block/block", "textures": { "particle": "iaf:block/forge_coals_1", "bed": "iaf:block/forge_coals_1" },
+  "elements": [
+    { "from": [2, 8, 2], "to": [14, 12, 14], "faces": { "up": {"texture": "#bed"} } }
+  ] }

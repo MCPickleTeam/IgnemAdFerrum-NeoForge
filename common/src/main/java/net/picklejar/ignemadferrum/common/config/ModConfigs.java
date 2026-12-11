@@ -13,6 +13,9 @@ public final class ModConfigs {
     @Getter
     private static TimingConfig timing;
 
+    @Getter
+    private static GameplayConfig gameplay;
+
     private static ConfigManager manager;
 
     private ModConfigs() {}
@@ -21,6 +24,14 @@ public final class ModConfigs {
         manager = configManager;
         ores = configManager.register(OreConfig.class);
         timing = configManager.register(TimingConfig.class);
+        gameplay = configManager.register(GameplayConfig.class);
+    }
+
+    /** Writes the gameplay settings back to their file (after they were changed in game). */
+    public static void saveGameplay() {
+        if (manager != null && gameplay != null) {
+            manager.save(gameplay);
+        }
     }
 
     /** Writes the timing settings back to their file (after they were changed in game). */

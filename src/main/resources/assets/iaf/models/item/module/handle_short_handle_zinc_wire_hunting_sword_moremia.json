@@ -1,0 +1,1 @@
+{ "parent": "minecraft:item/handheld", "textures": { "layer0": "iaf:item/module/handle_short_handle_zinc_wire_hunting_sword_moremia" } }

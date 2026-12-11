@@ -64,6 +64,7 @@ public final class Archery {
         return switch (id) {
             case "arrow", "spectral_arrow" -> new DamageProfile(1.1, 0.1, 0.0);
             case "trident" -> new DamageProfile(1.2, 0.5, 0.0);
+            case "thrown_spear" -> new DamageProfile(1.3, 0.3, 0.0);
             default -> new DamageProfile(0.0, 0.5, 0.0);
         };
     }
@@ -78,7 +79,8 @@ public final class Archery {
         BodyPart part = CombatDamage.partAt(target, projectile.position(), from);
         LivingEntity owner = projectile.getOwner() instanceof LivingEntity living ? living : null;
         // the bow hand that loosed it: a newcomer's arrow flies weak
-        double base = event.getAmount() * (owner != null && projectile instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow
+        boolean spear = projectile instanceof net.picklejar.ignemadferrum.entity.ThrownSpear;
+        double base = event.getAmount() * (owner != null && !spear && projectile instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow
                 ? net.picklejar.ignemadferrum.skills.Skills.bowDamage(owner)
                         * (net.picklejar.ignemadferrum.skills.Skills.has(owner, net.picklejar.ignemadferrum.skills.Perk.Kind.LONG_SHOT) && owner.distanceTo(target) > 20 ? 1.15 : 1.0) : 1.0);
         CombatDamage.Hit hit = CombatDamage.resolveLayers(base, panel(projectile), part, CombatDamage.worn(target),
@@ -103,7 +105,9 @@ public final class Archery {
         CombatDamage.hitSound(target, hit);
         if (!event.isCanceled()) {
             Wounds.afterHit(target, hit);
-            if (shooter != null && projectile instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow) {
+            if (shooter != null && spear) {
+                net.picklejar.ignemadferrum.skills.Skills.thrown(shooter, shooter.distanceTo(target));
+            } else if (shooter != null && projectile instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow) {
                 net.picklejar.ignemadferrum.skills.Skills.shot(shooter, shooter.distanceTo(target));
             }
         }

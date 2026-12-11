@@ -140,6 +140,10 @@ public class Bandit extends Monster {
         }
         person.worn().forEach(this::wear);
         setItemSlot(EquipmentSlot.MAINHAND, person.weapon());
+        // a shield goes with a one-handed weapon only
+        if (!person.offhand().isEmpty() && !net.picklejar.ignemadferrum.combat.Shields.twoHanded(person.weapon())) {
+            setItemSlot(EquipmentSlot.OFFHAND, person.offhand());
+        }
         return result;
     }
 
@@ -163,6 +167,10 @@ public class Bandit extends Monster {
         ItemStack weapon = getMainHandItem();
         if (!weapon.isEmpty() && getRandom().nextFloat() < (recipe != null ? recipe.weaponDrop() : 0.3F)) {
             spawnAtLocation(level, weapon.copy());
+        }
+        ItemStack shield = getOffhandItem();
+        if (!shield.isEmpty() && getRandom().nextFloat() < (recipe != null ? recipe.weaponDrop() : 0.3F)) {
+            spawnAtLocation(level, shield.copy());
         }
     }
 

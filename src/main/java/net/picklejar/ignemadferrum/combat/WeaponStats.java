@@ -17,6 +17,8 @@ public record WeaponStats(DamageProfile panel, double baseImpact, double blockIm
     public static final int HEAVY = 3;
     /** Bare fists (and claws): punches, their own animations. */
     public static final int FISTS = 4;
+    /** A shield (only ever a guard): what its guarding trains. */
+    public static final int SHIELD = 5;
 
     /** How far a weapon reaches from the eye to what it hits (metres), when its data does not say. */
     public static final double DEFAULT_REACH = 2.3;

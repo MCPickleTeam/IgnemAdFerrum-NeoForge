@@ -9,14 +9,13 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.MinecraftServer;
-import net.picklejar.ignemadferrum.IgnemAdFerrum;
-import net.picklejar.ignemadferrum.common.config.ModConfigs;
-import net.picklejar.ignemadferrum.common.config.TimingConfig;
+import net.picklejar.ignemadferrum.equipment.Carrying;
+import net.picklejar.ignemadferrum.settings.Features;
 
 /**
- * The mod's settings, on a sheet of paper: the player's own map settings, and the interaction timing, which can be
- * changed only on the player's own world (on a server it is the server's and is only shown).
+ * the mod's settings on a sheet of paper, three tabs: the map, the look (both just this player's), and the server
+ * (gameplay switches, inventory size, timing) - those change the game for everyone, so only the world's owner or an op
+ * can flip them (SettingC2S), everyone else just sees them. presets flip a bunch at once, graphics included.
  */
 public class IafSettingsScreen extends Screen {
     private static final int SHEET_WIDTH = 300;
@@ -40,20 +39,62 @@ public class IafSettingsScreen extends Screen {
         this.parent = parent;
     }
 
+    /** The page shown: 0 the map, 1 the look, 2 the server's gameplay. */
+    private static int page;
+    /** how far the sheet is scrolled up (px), when it doesn't fit */
+    private int scroll;
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        scroll -= (int) Math.round(scrollY * 16);
+        rebuildWidgets();
+        return true;
+    }
+    private static final String[] PAGES = {"settings.iaf.page.map", "settings.iaf.page.look", "settings.iaf.page.server"};
+
     @Override
     protected void init() {
         ClientSettings.load();
         rows.clear();
         headings.clear();
-        boolean ownWorld = minecraft.getSingleplayerServer() != null;
-        int rowCount = 6 + 2 + 4;
-        int sheetHeight = 30 + 3 * 16 + rowCount * ROW_HEIGHT + 34;
+        int rowCount = switch (page) {
+            case 0 -> 6;
+            case 1 -> 6;
+            default -> 2 + Features.Feature.values().length + 4;
+        };
+        int headingCount = page == 2 ? 3 : 2;
+        int sheetHeight = 30 + 16 + headingCount * 16 + rowCount * ROW_HEIGHT + 34;
         sheetLeft = (width - SHEET_WIDTH) / 2;
         sheetRight = sheetLeft + SHEET_WIDTH;
-        sheetTop = Math.max(14, (height - sheetHeight) / 2);
+        // too tall for the window? then it scrolls w/ the wheel
+        int overflow = Math.max(0, sheetHeight + 12 - height);
+        scroll = Math.clamp(scroll, 0, overflow);
+        sheetTop = (overflow > 0 ? 6 : (height - sheetHeight) / 2) - scroll;
         sheetBottom = sheetTop + sheetHeight;
 
-        int y = sheetTop + 30;
+        // the pages, as tabs under the title
+        int tabWidth = (SHEET_WIDTH - 2 * MARGIN_X) / PAGES.length;
+        for (int i = 0; i < PAGES.length; i++) {
+            int index = i;
+            addRenderableWidget(new TabButton(sheetLeft + MARGIN_X + i * tabWidth, sheetTop + 26, tabWidth,
+                    Component.translatable(PAGES[i]), i == page, () -> {
+                        page = index;
+                        scroll = 0;
+                        rebuildWidgets();
+                    }));
+        }
+        int y = sheetTop + 46;
+        switch (page) {
+            case 0 -> y = mapPage(y);
+            case 1 -> y = lookPage(y);
+            default -> y = serverPage(y);
+        }
+
+        done = new DoneButton(width / 2 - 40, sheetBottom - 22, Component.translatable("gui.done"), this::onClose);
+        addRenderableWidget(done);
+    }
+
+    private int mapPage(int y) {
         headings.add(new Heading("settings.iaf.section.map", y));
         y += 16;
         y = add(y, "settings.iaf.fog_theme", true, () -> themeName(MapFog.theme()),
@@ -68,28 +109,164 @@ public class IafSettingsScreen extends Screen {
                 () -> ClientSettings.showHiddenWaypoints = !ClientSettings.showHiddenWaypoints);
         y = add(y, "settings.iaf.player_marker", true, () -> yesNo(ClientSettings.showPlayerMarker),
                 () -> ClientSettings.showPlayerMarker = !ClientSettings.showPlayerMarker);
+        return y;
+    }
 
+    private int lookPage(int y) {
         headings.add(new Heading("settings.iaf.section.combat", y));
         y += 16;
         y = add(y, "settings.iaf.hit_strip", true, () -> yesNo(ClientSettings.showHitStrip),
                 () -> ClientSettings.showHitStrip = !ClientSettings.showHitStrip);
         y = add(y, "settings.iaf.doll", true, () -> yesNo(ClientSettings.showDoll),
                 () -> ClientSettings.showDoll = !ClientSettings.showDoll);
-
-        headings.add(new Heading(ownWorld ? "settings.iaf.section.timing" : "settings.iaf.section.timing_server", y));
+        headings.add(new Heading("settings.iaf.section.look", y));
         y += 16;
-        y = add(y, "settings.iaf.timing", ownWorld, () -> yesNo(InteractionProgressRenderer.isEnabled()),
-                () -> changeTiming(timing -> timing.setEnabled(!timing.isEnabled())));
-        y = add(y, "settings.iaf.hold_to_use", ownWorld, () -> yesNo(InteractionProgressRenderer.isHoldToUse()),
-                () -> changeTiming(timing -> timing.setHoldToUse(!timing.isHoldToUse())));
-        y = add(y, "settings.iaf.skip_creative", ownWorld, () -> yesNo(InteractionProgressRenderer.isSkipInCreative()),
-                () -> changeTiming(timing -> timing.setSkipInCreative(!timing.isSkipInCreative())));
-        add(y, "settings.iaf.duration", ownWorld,
-                () -> "×" + trim(InteractionProgressRenderer.getGlobalMultiplier()),
-                () -> changeTiming(timing -> timing.setGlobalMultiplier(nextMultiplier(timing.getGlobalMultiplier()))));
+        y = add(y, "settings.iaf.station_lean", true, () -> yesNo(ClientSettings.stationLean),
+                () -> ClientSettings.stationLean = !ClientSettings.stationLean);
+        y = add(y, "settings.iaf.grade_look", true, () -> yesNo(ClientSettings.gradeLook),
+                () -> ClientSettings.gradeLook = !ClientSettings.gradeLook);
+        y = add(y, "settings.iaf.worn_soiling", true, () -> yesNo(ClientSettings.wornSoiling), () -> {
+            ClientSettings.wornSoiling = !ClientSettings.wornSoiling;
+            WornLayer.clear();
+        });
+        y = add(y, "settings.iaf.smoke", true, () -> yesNo(ClientSettings.smoke),
+                () -> ClientSettings.smoke = !ClientSettings.smoke);
+        return y;
+    }
 
-        done = new DoneButton(width / 2 - 40, sheetBottom - 22, Component.translatable("gui.done"), this::onClose);
-        addRenderableWidget(done);
+    /** Whether this player may change the server's settings: on their own world, or as an operator. */
+    private boolean canEdit() {
+        return minecraft.getSingleplayerServer() != null || (minecraft.player != null
+                && minecraft.player.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER));
+    }
+
+    private static void send(String key, String value) {
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new net.picklejar.ignemadferrum.network.SettingC2S(key, value));
+    }
+
+    private int serverPage(int y) {
+        boolean edit = canEdit();
+        headings.add(new Heading(edit ? "settings.iaf.section.gameplay" : "settings.iaf.section.gameplay_server", y));
+        y += 16;
+        // a preset: the server's systems (if one may) and one's own look at once
+        y = add(y, "settings.iaf.preset", true, () -> Component.translatable("settings.iaf.preset." + Preset.current().name().toLowerCase()).getString(),
+                () -> Preset.current().next().apply(edit));
+        y = add(y, "settings.iaf.inventory", edit,
+                () -> Component.translatable("settings.iaf.inventory." + Carrying.preset.name().toLowerCase()).getString(),
+                () -> send("inventory", Carrying.Preset.values()[(Carrying.preset.ordinal() + 1) % Carrying.Preset.values().length].name()));
+        headings.add(new Heading("settings.iaf.section.systems", y));
+        y += 16;
+        for (Features.Feature feature : Features.Feature.values()) {
+            y = add(y, "settings.iaf.feature." + feature.key(), edit, () -> yesNo(Features.on(feature)),
+                    () -> send("feature." + feature.key(), Boolean.toString(!Features.on(feature))));
+        }
+        headings.add(new Heading("settings.iaf.section.timing", y));
+        y += 16;
+        y = add(y, "settings.iaf.timing", edit, () -> yesNo(InteractionProgressRenderer.isEnabled()),
+                () -> send("timing.enabled", Boolean.toString(!InteractionProgressRenderer.isEnabled())));
+        y = add(y, "settings.iaf.hold_to_use", edit, () -> yesNo(InteractionProgressRenderer.isHoldToUse()),
+                () -> send("timing.hold", Boolean.toString(!InteractionProgressRenderer.isHoldToUse())));
+        y = add(y, "settings.iaf.skip_creative", edit, () -> yesNo(InteractionProgressRenderer.isSkipInCreative()),
+                () -> send("timing.skip_creative", Boolean.toString(!InteractionProgressRenderer.isSkipInCreative())));
+        y = add(y, "settings.iaf.duration", edit, () -> "×" + trim(InteractionProgressRenderer.getGlobalMultiplier()),
+                () -> send("timing.multiplier", Double.toString(nextMultiplier(InteractionProgressRenderer.getGlobalMultiplier()))));
+        return y;
+    }
+
+    /**
+     * Presets: the server's systems and timing (sent if one may change them) and one's own look, at once.
+     * Simple: the inventory roomy, no stamina, wounds, dirt, aiming or cooling metal, no waiting on actions, no dirt
+     * drawn; Normal: the vanilla inventory's size, everything on; Hard: the hands and a pouch, everything on.
+     */
+    private enum Preset {
+        SIMPLE(Carrying.Preset.CASUAL, java.util.Set.of(Features.Feature.STAMINA, Features.Feature.WOUNDS, Features.Feature.SOILING,
+                Features.Feature.SMITHING_AIM, Features.Feature.SMITHING_HEAT), false, false),
+        NORMAL(Carrying.Preset.STANDARD, java.util.Set.of(), true, true),
+        HARD(Carrying.Preset.HARD, java.util.Set.of(), true, true),
+        CUSTOM(null, null, true, true);
+
+        private final Carrying.Preset inventory;
+        private final java.util.Set<Features.Feature> off;
+        private final boolean timing;
+        private final boolean look;
+
+        Preset(Carrying.Preset inventory, java.util.Set<Features.Feature> off, boolean timing, boolean look) {
+            this.inventory = inventory;
+            this.off = off;
+            this.timing = timing;
+            this.look = look;
+        }
+
+        /** The preset the settings now match (else custom). */
+        static Preset current() {
+            for (Preset preset : new Preset[] {SIMPLE, NORMAL, HARD}) {
+                boolean match = Carrying.preset == preset.inventory && InteractionProgressRenderer.isEnabled() == preset.timing
+                        && ClientSettings.wornSoiling == preset.look;
+                for (Features.Feature feature : Features.Feature.values()) {
+                    match &= Features.on(feature) != preset.off.contains(feature);
+                }
+                if (match) {
+                    return preset;
+                }
+            }
+            return CUSTOM;
+        }
+
+        Preset next() {
+            return switch (this) {
+                case SIMPLE -> NORMAL;
+                case NORMAL -> HARD;
+                default -> SIMPLE;
+            };
+        }
+
+        void apply(boolean server) {
+            ClientSettings.wornSoiling = look;
+            ClientSettings.gradeLook = true;
+            ClientSettings.stationLean = true;
+            ClientSettings.smoke = true;
+            WornLayer.clear();
+            if (server) {
+                send("inventory", inventory.name());
+                for (Features.Feature feature : Features.Feature.values()) {
+                    send("feature." + feature.key(), Boolean.toString(!off.contains(feature)));
+                }
+                send("timing.enabled", Boolean.toString(timing));
+            }
+        }
+    }
+
+    /** A page's tab under the title: its name, underlined and in oxblood when it is the page shown. */
+    private final class TabButton extends AbstractButton {
+        private final boolean shown;
+        private final Runnable action;
+
+        private TabButton(int x, int y, int width, Component label, boolean shown, Runnable action) {
+            super(x, y, width, 12, label);
+            this.shown = shown;
+            this.action = action;
+        }
+
+        @Override
+        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+            String text = getMessage().getString();
+            int x = getX() + (width - font.width(text)) / 2;
+            boolean lit = shown || isHoveredOrFocused();
+            graphics.text(font, text, x, getY() + 2, lit ? PaperUi.accent() : PaperUi.ink(), false);
+            if (shown) {
+                graphics.fill(getX() + 4, getY() + 12, getX() + width - 4, getY() + 13, PaperUi.accent());
+            }
+        }
+
+        @Override
+        public void onPress(InputWithModifiers input) {
+            action.run();
+        }
+
+        @Override
+        protected void updateWidgetNarration(NarrationElementOutput narration) {
+            defaultButtonNarrationText(narration);
+        }
     }
 
     private int add(int y, String key, boolean active, Supplier<String> value, Runnable change) {
@@ -102,16 +279,6 @@ public class IafSettingsScreen extends Screen {
         addRenderableWidget(row);
         rows.add(row);
         return y + ROW_HEIGHT;
-    }
-
-    private void changeTiming(java.util.function.Consumer<TimingConfig> change) {
-        MinecraftServer server = minecraft.getSingleplayerServer();
-        TimingConfig timing = ModConfigs.getTiming();
-        if (server == null || timing == null) {
-            return;
-        }
-        change.accept(timing);
-        IgnemAdFerrum.applyTimingChange(server);
     }
 
     @Override

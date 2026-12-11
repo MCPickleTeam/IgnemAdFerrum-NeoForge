@@ -196,7 +196,7 @@ public final class Wounds {
             }
             return;
         }
-        if (player.isCreative()) {
+        if (player.isCreative() || !net.picklejar.ignemadferrum.settings.Features.on(net.picklejar.ignemadferrum.settings.Features.Feature.WOUNDS)) {
             return;
         }
         if (target instanceof Player) {
@@ -324,6 +324,9 @@ public final class Wounds {
     }
 
     private static void onTick(PlayerTickEvent.Post event) {
+        if (!net.picklejar.ignemadferrum.settings.Features.on(net.picklejar.ignemadferrum.settings.Features.Feature.WOUNDS)) {
+            return;
+        }
         if (!(event.getEntity() instanceof ServerPlayer player) || player.isSpectator()) {
             return;
         }

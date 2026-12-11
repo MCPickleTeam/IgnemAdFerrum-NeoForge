@@ -87,7 +87,7 @@ public final class WornLayer<S extends HumanoidRenderState, M extends HumanoidMo
     }
 
     /** One worn thing as sent: its id, how dirty, bloody and wet (0..1), and its dye (or -1). */
-    private record Worn(String id, float dirt, float blood, float wet, int dye) {
+    private record Worn(String id, float dirt, float blood, float wet, int dye, String construction, boolean chained, boolean lined) {
         /** Parsed entries, kept: the same few strings come every frame for everyone in sight. */
         private static final Map<String, Worn> PARSED = new HashMap<>();
 
@@ -97,11 +97,25 @@ public final class WornLayer<S extends HumanoidRenderState, M extends HumanoidMo
 
         private static Worn read(String entry) {
             String[] parts = entry.split("#");
+            // the id, and after "@" how it was made and what was fitted to it (WornSync.variant)
+            String[] idAndVariant = parts[0].split("@", 2);
+            String id = idAndVariant[0];
+            String construction = "";
+            boolean chained = false;
+            boolean lined = false;
+            if (idAndVariant.length > 1) {
+                String[] variant = idAndVariant[1].split(",", -1);
+                construction = variant[0];
+                for (int i = 1; i < variant.length; i++) {
+                    chained |= variant[i].equals("c");
+                    lined |= variant[i].equals("l");
+                }
+            }
             if (parts.length < 2 || parts[1].length() < 3) {
-                return new Worn(parts[0], 0, 0, 0, -1);
+                return new Worn(id, 0, 0, 0, -1, construction, chained, lined);
             }
             int dye = parts.length > 2 ? Integer.parseInt(parts[2], 16) : -1;
-            return new Worn(parts[0], digit(parts[1], 0), digit(parts[1], 1), digit(parts[1], 2), dye);
+            return new Worn(id, digit(parts[1], 0), digit(parts[1], 1), digit(parts[1], 2), dye, construction, chained, lined);
         }
 
         private static float digit(String digits, int at) {
@@ -110,8 +124,22 @@ public final class WornLayer<S extends HumanoidRenderState, M extends HumanoidMo
 
         Identifier texture(String suffix) {
             Identifier item = Identifier.parse(id);
+            if (!construction.isEmpty() && (suffix.isEmpty() || suffix.startsWith("_extra"))) {
+                // a coat of plates: its own covered look, if there is one
+                Identifier own = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID,
+                        "textures/entity/worn/" + item.getPath() + "_" + construction + suffix + ".png");
+                if (exists(own)) {
+                    return own;
+                }
+            }
             return Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID,
                     "textures/entity/worn/" + item.getPath() + suffix + ".png");
+        }
+
+        private static final Map<Identifier, Boolean> EXISTS = new HashMap<>();
+
+        static boolean exists(Identifier texture) {
+            return EXISTS.computeIfAbsent(texture, t -> net.minecraft.client.Minecraft.getInstance().getResourceManager().getResource(t).isPresent());
         }
     }
 
@@ -132,10 +160,17 @@ public final class WornLayer<S extends HumanoidRenderState, M extends HumanoidMo
         } else {
             passes.add(new Object[]{thing.texture(""), wet, false});
         }
-        if (thing.dirt() > 0) {
+        // mail at the joints showing where the plate leaves the body bare, a lining's edge under the plate
+        if (thing.chained() && Worn.exists(thing.texture("_chained"))) {
+            passes.add(new Object[]{thing.texture("_chained"), wet, false});
+        }
+        if (thing.lined() && Worn.exists(thing.texture("_lined"))) {
+            passes.add(new Object[]{thing.texture("_lined"), wet, false});
+        }
+        if (thing.dirt() > 0 && ClientSettings.wornSoiling) {
             passes.add(new Object[]{thing.texture("_dirt"), alpha(thing.dirt()), true});
         }
-        if (thing.blood() > 0) {
+        if (thing.blood() > 0 && ClientSettings.wornSoiling) {
             passes.add(new Object[]{thing.texture("_blood"), alpha(thing.blood()), true});
         }
         return passes;

@@ -40,7 +40,9 @@ authors="PickleJar Team"
 
 # The description text for the mod (multi line!) (#mandatory)
 description='''
-Example mod description.
+Renaissance-era survival: KCD-style combat w/ layered armour, smithing in the world (forge, bloomery, anvil, tongs, quench) - no crafting windows,
+modular tools n weapons you put together on the bench, wounds, skills, carrying limits, its own worldgen n map.
+Every big system n most of the small ones can be switched off in the settings (server-side ones by the owner or an op).
 '''
 
 # The [[accessTransformers]] block allows you to declare where your AT file is.

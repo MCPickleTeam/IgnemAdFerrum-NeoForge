@@ -16,6 +16,22 @@ public class PacketRegistration {
 
         // C2S packets
         builder.playToServer(
+                HammerStrikeC2S.TYPE,
+                HammerStrikeC2S.STREAM_CODEC,
+                HammerStrikeC2S::handle);
+        builder.playToServer(
+                StationActionC2S.TYPE,
+                StationActionC2S.STREAM_CODEC,
+                StationActionC2S::handle);
+        builder.playToServer(
+                StationC2S.TYPE,
+                StationC2S.STREAM_CODEC,
+                StationC2S::handle);
+        builder.playToServer(
+                CombatModeC2S.TYPE,
+                CombatModeC2S.STREAM_CODEC,
+                CombatModeC2S::handle);
+        builder.playToServer(
                 CancelInteractionC2S.TYPE,
                 CancelInteractionC2S.STREAM_CODEC,
                 CancelInteractionC2S::handle);
@@ -98,6 +114,9 @@ public class PacketRegistration {
 
         builder.playToClient(FoeStaminaS2C.TYPE, FoeStaminaS2C.STREAM_CODEC, FoeStaminaS2C::handle);
         builder.playToClient(ThreatS2C.TYPE, ThreatS2C.STREAM_CODEC, ThreatS2C::handle);
+
+        builder.playToClient(InventoryPresetS2C.TYPE, InventoryPresetS2C.STREAM_CODEC, InventoryPresetS2C::handle);
+        builder.playToServer(SettingC2S.TYPE, SettingC2S.STREAM_CODEC, SettingC2S::handle);
 
         // ConfigSyncS2C — registered here because it doesn't need client-side methods
         builder.playToClient(

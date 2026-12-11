@@ -24,11 +24,16 @@ public final class IgnemAdFerrumCatalogs {
         BlockRegistry.registerCatalog(namespace, OreBlocks.Entry.values());
         BlockRegistry.registerCatalog(namespace, StorageBlocks.Entry.values());
         BlockRegistry.registerCatalog(namespace, BuildingBlocks.Entry.values());
+        BlockRegistry.registerCatalog(namespace, net.picklejar.ignemadferrum.common.catalog.blocks.SmithingBlocks.Entry.values());
+        BlockRegistry.registerCatalog(namespace, net.picklejar.ignemadferrum.common.catalog.blocks.StonyOreBlocks.Entry.values());
         ItemRegistry.registerCatalog(namespace, RawOreItems.Entry.values());
         ItemRegistry.registerCatalog(namespace, CoreItems.Entry.values());
         ItemRegistry.registerCatalog(namespace, net.picklejar.ignemadferrum.common.catalog.items.GearItems.Entry.values());
         ItemRegistry.registerCatalog(namespace, net.picklejar.ignemadferrum.common.catalog.items.SpecialItems.Entry.values());
+        ItemRegistry.registerCatalog(namespace, net.picklejar.ignemadferrum.common.catalog.items.SmithingItems.Entry.values());
+        ItemRegistry.registerCatalog(namespace, net.picklejar.ignemadferrum.common.catalog.items.MetalCatalog.definitions());
         RemovedVanillaGear.contribute();
+        OreSmelting.contribute();
         initialized = true;
     }
 }

@@ -86,6 +86,18 @@ public final class TimerBindings {
      * @param multiplier duration multiplier
      * @param predicate returns true if the block state should be timed
      */
+    /** As {@link #forBlock}, tried before every other binding. */
+    public static void forBlockFirst(TimerClass timerClass, double multiplier, BiPredicate<BlockState, InteractionContext> predicate) {
+        TimerResolver.instance().addBindingFirst(TimerBinding.builder()
+                .target(timerClass)
+                .multiplier(multiplier)
+                .targetFilter((ctx, binding) -> {
+                    if (!ctx.hasBlockTarget()) return false;
+                    BlockState state = ctx.player().level().getBlockState(ctx.targetPos());
+                    return predicate.test(state, ctx);
+                }).build());
+    }
+
     public static void forBlock(TimerClass timerClass, double multiplier, BiPredicate<BlockState, InteractionContext> predicate) {
         TimerResolver.instance().addBinding(TimerBinding.builder()
                 .target(timerClass)

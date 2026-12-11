@@ -52,7 +52,7 @@ public final class RawOreItems {
         }
 
         public void applyCookingRecipes(Builder builder) {
-            builder.smelting(id, smeltResult, exp, smeltTime, blastTime);
+            // ore is not smelted in a furnace: it goes through the bloomery and the anvil (smithing)
         }
 
         @Override public ItemEntry toItemEntry() {

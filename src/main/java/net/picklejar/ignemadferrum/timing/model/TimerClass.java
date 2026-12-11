@@ -28,7 +28,9 @@ public enum TimerClass {
     SHEAR("iaf:shear", 20, ExecutorType.VANILLA_USE),
     MILK("iaf:milk", 20, ExecutorType.VANILLA_USE),
     PLACE_BLOCK("iaf:place_block", 10, ExecutorType.VANILLA_USE),
-    BUCKET("iaf:bucket", 15, ExecutorType.VANILLA_USE);
+    BUCKET("iaf:bucket", 15, ExecutorType.VANILLA_USE),
+    /** Work at a smith's station (laying, taking, a step of assembling): the block's own use, replayed whole. */
+    SMITHING("iaf:smithing", 10, ExecutorType.CUSTOM);
 
     private static final Map<Identifier, TimerClass> BY_ID = new HashMap<>();
 

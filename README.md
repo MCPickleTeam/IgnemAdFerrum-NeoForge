@@ -1,60 +1,61 @@
 # Ignem Ad Ferrum
 
-**Version:** 0.1.1 | **License:** [Apache 2.0](LICENSE.md)
+**Version:** 0.3.0 | **License:** [Apache 2.0](LICENSE.md)
 
-A medieval Minecraft mod with configurable mechanics and addon support.
+A Renaissance-era survival mod for Minecraft (NeoForge 26.1.2). Think Kingdom Come: Deliverance-ish combat n smithing,
+done in the world instead of crafting windows. Almost everything can be turned off if it's too much for you.
 
 ---
 
 ## For Players
 
-### What's Included
+### What's in it
 
-**Ores** — Tin, silver, and poor variants of iron, copper, and gold. Ores appear on all stone types including vanilla stones (stone, diorite, granite, andesite, tuff, deepslate, basalt, blackstone, netherrack, end_stone) and custom IAF stones (red slate, grey granite).
+**Combat** — KCD-style: directional blows, guard, stamina, armour in layers (shirt, mail, plate...), body parts,
+wounds n bleeding, skills n perks, bandits on the roads.
 
-**Building Blocks** — Four stone families (red slate, alabaster, grey granite, autumn slate), each with:
-- Natural stone with slabs, stairs, walls, buttons, and pressure plates
-- Polished variants with slabs, stairs, and walls
-- Bricks and tiles with slabs, stairs, and walls
-- Mossy and cracked variants
-- Columns with decorative side/end textures
+**Smithing, in the world** (see [docs/SMITHING.md](docs/SMITHING.md))
+- bloomery for ore → bloom, forge w/ a bellows, tongs for hot stuff, anvil n hammer, quench tub (or any water cauldron)
+- the anvil's grade follows *your* aim: hit the mark, keep the rhythm. a master hammering anywhere makes junk
+- plates, rods, nails, wire, guards, blades, heads; re-forge a bad part w/ a couple of nuggets
+- alloys in crucibles (bronze, brass, bell bronze, billon, sterling silver) in proper proportions
+- forge bed of coal over ash, dig it out w/ a shovel; coal smoulders down, it doesn't just die
 
-**Wood** — Rotten log with full wood-derived shapes (slabs, stairs, fence, fence gate, buttons, pressure plates, doors, trapdoors).
+**Modular tools n weapons** — on the assembly bench: a head (pick, axe, hatchet, broad axe, hammer, shovel, hoe,
+swords, dagger, spear, mace...), a handle you carve yourself (short grip / handle / haft), a guard on blades, a binding
+(wedge, rivets, twine) and a wrap. every part keeps its own quality; mix anything (a long sword on a haft? sure).
+swords look LOTR-ish n have proper lengths; in hand they use large 32px sheets.
 
-**Items** — Medieval-style ingredients (ingots, plates, chains, springs, wire), weapons (Iron Messer, Steel Zweihander), and food (Cattail Root).
+**Armour** — mail per metal, plate armour three ways (shaped at the anvil, riveted coat of plates, Moremian), fittings
+(mail at the joints, lining) you can see on it. old armour is stripped at the bench n burnt back to its parts in the forge.
+
+**Rust** — bandits n mobs carry rusty modular junk; take it apart, re-forge the blade, the rust's gone.
+
+**The bench** — left half is a plain workbench (Tab at the bench switches workbench / assembly), right half assembles.
+the bench is crafted 2x2 in the inventory's crafting tab; the vanilla crafting table is gone.
+
+**Inventory** — what you carry is limited (hands + a pouch). presets: Hard 5+7, Standard 9+9, Casual 9+9+9.
+
+### Settings
+
+`N` opens the IAF menu → Settings (or Mods → Ignem Ad Ferrum → Config). Three tabs:
+- **Map** n **Look** — yours only (map style, HUD, station camera lean, grade gleam, dirt on clothes, smoke)
+- **Server** — gameplay switches (stamina, wounds, dirt, carrying, skills, aiming at the anvil, cooling metal, weapon
+  blood), inventory size, interaction timing. only the world's owner or an operator can change these
+- **Presets** (Simple / Normal / Hardcore) flip a bunch at once, graphics too
+
+Files: `config/ignemadferrum/gameplay.yml`, `timing.yml`, `ores.yml`.
+
+### Interaction timing
+
+Opening chests, working at stations etc takes a moment: hold right-click till the ring fills. see [docs/TIMING.md](docs/TIMING.md).
+`/iaf interaction status`, `/iaf interaction reload`.
 
 ### Dependencies
 
-- **Minecraft** 26.1.2`(NeoForge 26.1.2)
+- **Minecraft** 26.1.2 (NeoForge 26.1.2)
 - **Java** 25
-- **MagicUtils** 1.27.4+java25 — place this JAR in your `mods/` folder alongside IAF
-
-### Configuration
-
-Ore generation and other settings are configurable via MagicUtils. In-game, use:
-
-- `/magicutils config` — view and edit configuration
-- `/magicutils diagnostics` — check mod status
-
-Config files are stored in `config/iaf/` (YAML format).
-
-### Creative Tabs
-
-The mod adds 5 creative tabs: Ores, Blocks, Ingredients, Food, and Combat.
-
-### Interaction Timing
-
-Opening chests, furnaces, crafting tables, and other blocks takes time. Hold right-click to start a progress ring around your crosshair. When the ring fills, the action completes. Release the button or look away to cancel.
-
-**Configured blocks:** Chests, trapped chests, ender chests, barrels, shulker boxes, furnaces, crafting tables, anvils, and beds.
-
-**Configuration:** Timing settings are in `config/iaf/timing.yml`. You can enable/disable the module, adjust durations per block, and set a global multiplier. Changes take effect after `/iaf interaction reload`.
-
-**Commands:**
-- `/iaf interaction status` — list all blocks with timers (paginated, 12 per page)
-- `/iaf interaction reload` — reload timing configuration
-
-If the module is disabled, blocks open instantly as in vanilla Minecraft.
+- **MagicUtils** 1.27.4+java25 — put the jar in `mods/` next to IAF
 
 ---
 
@@ -66,7 +67,7 @@ If the module is disabled, blocks open instantly as in vanilla Minecraft.
 gradlew.bat build
 ```
 
-Output: `build/libs/iaf-0.1.1.jar`
+Output: `build/libs/iaf-0.3.0.jar`
 
 ### Creating Addons
 

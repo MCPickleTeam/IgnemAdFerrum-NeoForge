@@ -40,8 +40,9 @@ public final class FirstPersonBody {
             return;
         }
         if (event.getHand() == InteractionHand.OFF_HAND) {
-            if (player.getOffhandItem().isEmpty()) {
-                event.setCanceled(true);                       // the left arm is drawn with the right one
+            if (player.getOffhandItem().isEmpty()
+                    || net.picklejar.ignemadferrum.combat.CombatData.isShield(player.getOffhandItem())) {
+                event.setCanceled(true);                       // the left arm (and its shield) is drawn with the right one
             }
             return;
         }
@@ -77,12 +78,25 @@ public final class FirstPersonBody {
         // what is worn on the arms, over them
         net.picklejar.ignemadferrum.client.WornLayer.submitFirstPersonArms(player.getId(), model, poseStack, collector, light);
 
+        // a shield in the left hand, held by the animated arm as the third-person hand holds it (it rises with the guard)
+        ItemStack shield = player.getOffhandItem();
+        if (net.picklejar.ignemadferrum.combat.CombatData.isShield(shield)) {
+            poseStack.pushPose();
+            model.leftArm.translateAndRotate(poseStack);
+            poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
+            poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+            poseStack.translate(-1.0F / 16.0F, 2.0F / 16.0F, -10.0F / 16.0F);
+            minecraft.getEntityRenderDispatcher().getItemInHandRenderer().renderItem(player, shield,
+                    ItemDisplayContext.THIRD_PERSON_LEFT_HAND, poseStack, collector, light);
+            poseStack.popPose();
+        }
         // the weapon in the right hand, placed as the third-person hand holds it
         ItemStack weapon = player.getMainHandItem();
         model.rightArm.translateAndRotate(poseStack);
         poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
         poseStack.translate(1.0F / 16.0F, 2.0F / 16.0F, -10.0F / 16.0F);
+        CombatAnimator.applyItemPose(poseStack, player.getId());
         minecraft.getEntityRenderDispatcher().getItemInHandRenderer().renderItem(player, weapon,
                 ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, poseStack, collector, light);
         poseStack.popPose();

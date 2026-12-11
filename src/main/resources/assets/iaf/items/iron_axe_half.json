@@ -1,0 +1,1 @@
+{ "model": { "type": "minecraft:select", "property": "minecraft:component", "component": "iaf:rusted", "cases": [ { "when": true, "model": { "type": "minecraft:model", "model": "iaf:item/iron_axe_half_rusty" } } ], "fallback": { "type": "minecraft:model", "model": "iaf:item/iron_axe_half" } } }

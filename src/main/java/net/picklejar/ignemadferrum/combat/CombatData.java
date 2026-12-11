@@ -31,6 +31,7 @@ public final class CombatData {
 
     private static volatile List<Entry> weapons = List.of();
     private static volatile List<Entry> armor = List.of();
+    private static volatile List<Entry> shields = List.of();
     private static final Map<Item, WeaponStats> weaponCache = new ConcurrentHashMap<>();
     private static final Map<Item, ArmorStats> armorCache = new ConcurrentHashMap<>();
     private static volatile String serialized = "{}";
@@ -43,7 +44,112 @@ public final class CombatData {
             return WeaponStats.UNARMED;
         }
         JsonObject json = find(weapons, stack);
+        if (json == null) {
+            json = byTool(stack);
+        }
         return json == null ? WeaponStats.UNARMED : WeaponStats.read(json);
+    }
+
+    /** The kinds of tool, by what they mine, and the entry each fights as. */
+    private static final Map<TagKey<net.minecraft.world.level.block.Block>, String> TOOL_KINDS = Map.of(
+            net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE, "#iaf:vanilla_pickaxes",
+            net.minecraft.tags.BlockTags.MINEABLE_WITH_AXE, "#iaf:vanilla_axes",
+            net.minecraft.tags.BlockTags.MINEABLE_WITH_SHOVEL, "#iaf:vanilla_shovels",
+            net.minecraft.tags.BlockTags.MINEABLE_WITH_HOE, "#iaf:vanilla_hoes");
+
+    /**
+     * A tool with no combat values of its own (a modular tool, a tool from another mod) fights as what it is: by what
+     * it mines, as the vanilla pickaxes, axes, shovels or hoes do. One that is several (a pick and an axe on one haft)
+     * fights as both: the best of each blow, the middle of the rest.
+     */
+    private static JsonObject byTool(ItemStack stack) {
+        var tool = stack.get(net.minecraft.core.component.DataComponents.TOOL);
+        if (tool == null) {
+            return null;
+        }
+        List<JsonObject> kinds = new ArrayList<>();
+        // heads that fight their own way: a hammer as a war hammer, a broad axe as a heavy axe
+        String head = net.picklejar.ignemadferrum.smithing.ModularTools.isTool(stack)
+                ? net.picklejar.ignemadferrum.smithing.ModularTools.in(stack, "head") : null;
+        var module = head == null ? null : net.picklejar.ignemadferrum.smithing.ModularTools.byKey(head);
+        String template = module == null ? null : switch (module.kind()) {
+            case "hammer" -> "iaf:war_hammer";
+            case "broad_axe" -> "iaf:rusty_axe";
+            case "hunting_sword", "dagger" -> "iaf:rusty_hunting_sword";
+            case "short_sword" -> "iaf:rusty_short_sword";
+            case "long_sword" -> "iaf:rusty_longsword";
+            case "spear" -> "iaf:rusty_spear";
+            case "cudgel" -> "iaf:cudgel";
+            case "mace" -> "iaf:rusty_mace";
+            default -> null;
+        };
+        if (template != null) {
+            for (Entry entry : weapons) {
+                if (entry.key().equals(template)) {
+                    JsonObject json = entry.json().deepCopy();
+                    if (module.kind().equals("dagger")) {
+                        json.addProperty("reach", 1.6);                // close work: short, quick, a thrusting point
+                        json.addProperty("attack_speed_multiplier", 1.2);
+                    } else if (module.kind().equals("spear") && !net.picklejar.ignemadferrum.smithing.ModularTools.isPole(stack)) {
+                        json.addProperty("style", "one_handed");      // a spear head on a short handle: a javelin-like short spear
+                        json.addProperty("reach", 2.4);
+                    }
+                    return polearm(stack, json);
+                }
+            }
+        }
+        for (var rule : tool.rules()) {
+            if (rule.correctForDrops().orElse(false)) {
+                rule.blocks().unwrapKey().map(TOOL_KINDS::get).ifPresent(key -> {
+                    for (Entry entry : weapons) {
+                        if (entry.key().equals(key) && !kinds.contains(entry.json())) {
+                            kinds.add(entry.json());
+                        }
+                    }
+                });
+            }
+        }
+        if (kinds.isEmpty()) {
+            return null;
+        }
+        JsonObject merged = kinds.get(0).deepCopy();
+        if (net.picklejar.ignemadferrum.smithing.ModularTools.isPole(stack)) {
+            // on a long haft: a polearm, in both hands, reaching further, swung heavier and slower
+            merged.addProperty("style", "polearm");
+            merged.addProperty("reach", 3.0);
+        }
+        if (kinds.size() == 1) {
+            return polearm(stack, merged);
+        }
+        for (String field : List.of("base_impact", "block_impact_mitigation", "armor_break_multiplier", "attack_speed_multiplier")) {
+            double sum = 0;
+            for (JsonObject kind : kinds) {
+                sum += kind.has(field) ? kind.get(field).getAsDouble() : 1.0;
+            }
+            merged.addProperty(field, sum / kinds.size());
+        }
+        JsonObject panel = new JsonObject();
+        for (String blow : List.of("thrust", "strike", "slash")) {
+            double best = 0;
+            for (JsonObject kind : kinds) {
+                JsonObject own = kind.getAsJsonObject("damage_panel");
+                if (own != null && own.has(blow)) {
+                    best = Math.max(best, own.get(blow).getAsDouble());
+                }
+            }
+            panel.addProperty(blow, best);
+        }
+        merged.add("damage_panel", panel);
+        return polearm(stack, merged);
+    }
+
+    /** A tool on a haft hits harder (the long lever) and swings slower. */
+    private static JsonObject polearm(ItemStack stack, JsonObject json) {
+        if (net.picklejar.ignemadferrum.smithing.ModularTools.isPole(stack)) {
+            json.addProperty("base_impact", WeaponStats.number(json, "base_impact", 25) * 1.25);
+            json.addProperty("attack_speed_multiplier", WeaponStats.number(json, "attack_speed_multiplier", 1.0) * 0.85);
+        }
+        return json;
     }
 
     /** Combat values of a worn piece; {@link ArmorStats#NONE} if it has none. */
@@ -52,12 +158,55 @@ public final class CombatData {
             return ArmorStats.NONE;
         }
         JsonObject json = find(armor, stack);
-        return json == null ? ArmorStats.NONE : ArmorStats.read(json);
+        if (json == null) {
+            return ArmorStats.NONE;
+        }
+        ArmorStats stats = ArmorStats.read(json);
+        // as it was made at the bench: a wool lining softens blunt blows; plate with mail at its joints covers more
+        boolean lined = stack.has(net.picklejar.ignemadferrum.smithing.Smithing.LINING.get());
+        boolean chained = Boolean.TRUE.equals(stack.get(net.picklejar.ignemadferrum.smithing.Smithing.CHAINED.get()));
+        // armour plates riveted on leather (a coat of plates, splints) guard less than parts shaped on the anvil
+        String construction = stack.get(net.picklejar.ignemadferrum.smithing.Smithing.CONSTRUCTION.get());
+        boolean riveted = "riveted".equals(construction) || "moremian".equals(construction);
+        // its grade (how well it was made): 0.6 Terrible .. 1.6 Legendary of its defense, softened (armour is armour)
+        boolean graded = stack.has(net.picklejar.ignemadferrum.smithing.Smithing.QUALITY.get());
+        if (lined || chained || riveted || graded) {
+            DamageProfile defense = lined ? stats.defense().plus(new DamageProfile(2, 7, 2)) : stats.defense();
+            defense = riveted ? defense.scale("moremian".equals(construction) ? 0.95 : 0.8) : defense;   // cloth-covered, close-riveted plates
+            defense = graded ? defense.scale(0.7 + 0.3 * net.picklejar.ignemadferrum.smithing.Quality.factor(stack)) : defense;
+            java.util.Map<BodyPart, ArmorStats.Cover> parts = new java.util.EnumMap<>(BodyPart.class);
+            parts.putAll(stats.parts());
+            if (chained) {
+                String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+                String joint = id.endsWith("_helmet") ? "neck" : id.endsWith("_cuirass") ? "thigh" : id.endsWith("_vambraces") ? "hand"
+                        : id.endsWith("_greaves") ? "foot" : null;
+                BodyPart part = joint == null ? null : BodyPart.byId(joint);
+                if (part != null) {
+                    parts.merge(part, new ArmorStats.Cover(0.85, 0.14), (a, b) -> a.protection() >= b.protection() ? a : b);
+                }
+            }
+            stats = new ArmorStats(defense, java.util.Map.copyOf(parts), stats.staminaCostIncrease(), stats.attackSpeedPenalty(),
+                    stats.movementSpeedPenalty());
+        }
+        return stats;
+    }
+
+    /** What a shield does; {@link ShieldStats#NONE} if the item is no shield. */
+    public static ShieldStats shield(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return ShieldStats.NONE;
+        }
+        JsonObject json = find(shields, stack);
+        return json == null ? ShieldStats.NONE : ShieldStats.read(json);
+    }
+
+    public static boolean isShield(ItemStack stack) {
+        return !stack.isEmpty() && find(shields, stack) != null;
     }
 
     /** Whether the item has weapon values of its own (not the bare-hand default). */
     public static boolean isWeapon(ItemStack stack) {
-        return !stack.isEmpty() && find(weapons, stack) != null;
+        return !stack.isEmpty() && (find(weapons, stack) != null || byTool(stack) != null);
     }
 
     private static JsonObject find(List<Entry> entries, ItemStack stack) {
@@ -85,7 +234,7 @@ public final class CombatData {
     /** Takes the set sent by the server (client side). */
     public static void accept(String json) {
         JsonObject root = JsonParser.parseString(json).getAsJsonObject();
-        set(entries(root.getAsJsonObject("weapons")), entries(root.getAsJsonObject("armor")));
+        set(entries(root.getAsJsonObject("weapons")), entries(root.getAsJsonObject("armor")), entries(root.getAsJsonObject("shields")));
     }
 
     private static List<Entry> entries(JsonObject items) {
@@ -100,14 +249,16 @@ public final class CombatData {
         return list;
     }
 
-    private static void set(List<Entry> newWeapons, List<Entry> newArmor) {
+    private static void set(List<Entry> newWeapons, List<Entry> newArmor, List<Entry> newShields) {
         weapons = List.copyOf(newWeapons);
         armor = List.copyOf(newArmor);
+        shields = List.copyOf(newShields);
         weaponCache.clear();
         armorCache.clear();
         JsonObject root = new JsonObject();
         root.add("weapons", toJson(newWeapons));
         root.add("armor", toJson(newArmor));
+        root.add("shields", toJson(newShields));
         serialized = root.toString();
     }
 
@@ -125,12 +276,12 @@ public final class CombatData {
 
         @Override
         protected List<List<Entry>> prepare(ResourceManager resources, ProfilerFiller profiler) {
-            return List.of(read(resources, "combat/weapons"), read(resources, "combat/armor"));
+            return List.of(read(resources, "combat/weapons"), read(resources, "combat/armor"), read(resources, "combat/shields"));
         }
 
         @Override
         protected void apply(List<List<Entry>> loaded, ResourceManager resources, ProfilerFiller profiler) {
-            set(loaded.get(0), loaded.get(1));
+            set(loaded.get(0), loaded.get(1), loaded.get(2));
             IgnemAdFerrum.LOGGER.info("Combat data: " + loaded.get(0).size() + " weapon and "
                     + loaded.get(1).size() + " armour entries");
         }

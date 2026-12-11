@@ -1,0 +1,6 @@
+{ "parent": "minecraft:block/block", "textures": { "particle": "minecraft:block/smooth_stone", "stone": "minecraft:block/smooth_stone", "side": "minecraft:block/smooth_stone_slab_side", "wood": "minecraft:block/oak_log" },
+  "elements": [
+    { "from": [1, 0, 1], "to": [15, 5, 15], "faces": { "north": {"texture": "#side"}, "south": {"texture": "#side"}, "east": {"texture": "#side"}, "west": {"texture": "#side"}, "up": {"texture": "#stone"}, "down": {"texture": "#stone", "cullface": "down"} } },
+    { "from": [2, 5, 2], "to": [14, 9, 14], "faces": { "north": {"texture": "#side"}, "south": {"texture": "#side"}, "east": {"texture": "#side"}, "west": {"texture": "#side"}, "up": {"texture": "#stone"}, "down": {"texture": "#stone"} } },
+    { "from": [11, 9, 7], "to": [13, 14, 9], "faces": { "north": {"texture": "#wood"}, "south": {"texture": "#wood"}, "east": {"texture": "#wood"}, "west": {"texture": "#wood"}, "up": {"texture": "#wood"} } }
+  ] }

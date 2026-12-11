@@ -64,11 +64,28 @@ public final class WornSync {
             // the id, and after # how dirty, bloody and wet it is (a digit each, 0..9), so others see it on them
             // and after a second # its dye, if dyed
             var dyed = stack.get(net.minecraft.core.component.DataComponents.DYED_COLOR);
-            ids.add(BuiltInRegistries.ITEM.getKey(stack.getItem()) + "#" + digit(stack, Soiling.DIRT)
+            ids.add(BuiltInRegistries.ITEM.getKey(stack.getItem()) + variant(stack) + "#" + digit(stack, Soiling.DIRT)
                     + digit(stack, Soiling.BLOOD) + digit(stack, Soiling.WET)
                     + (dyed == null ? "" : String.format("#%06x", dyed.rgb() & 0xFFFFFF)));
         }
         return ids;
+    }
+
+    /**
+     * How a piece was made and what was fitted to it, seen on it: "@" then its construction (riveted, moremian; none
+     * for a shaped piece) and "c" for mail at its joints, "l" for a lining, by commas; nothing if none of it.
+     */
+    private static String variant(ItemStack stack) {
+        List<String> parts = new ArrayList<>();
+        String construction = stack.get(net.picklejar.ignemadferrum.smithing.Smithing.CONSTRUCTION.get());
+        parts.add(construction == null || construction.equals("shaped") ? "" : construction);
+        if (Boolean.TRUE.equals(stack.get(net.picklejar.ignemadferrum.smithing.Smithing.CHAINED.get()))) {
+            parts.add("c");
+        }
+        if (stack.has(net.picklejar.ignemadferrum.smithing.Smithing.LINING.get())) {
+            parts.add("l");
+        }
+        return parts.size() == 1 && parts.get(0).isEmpty() ? "" : "@" + String.join(",", parts);
     }
 
     private static int digit(ItemStack stack, String key) {

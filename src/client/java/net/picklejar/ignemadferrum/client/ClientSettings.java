@@ -24,6 +24,11 @@ public final class ClientSettings {
     public static boolean showHitStrip;
     /** The paper doll at the bottom left while wounded. */
     public static boolean showDoll = true;
+    /** The look: leaning in over a station, the grade seen on things (grime, gleam), dirt and blood on what is worn, smoke. */
+    public static boolean stationLean = true;
+    public static boolean gradeLook = true;
+    public static boolean wornSoiling = true;
+    public static boolean smoke = true;
 
     private static boolean loaded;
 
@@ -54,6 +59,11 @@ public final class ClientSettings {
         showPlayerMarker = flag(properties, "show_player_marker", showPlayerMarker);
         showHitStrip = flag(properties, "show_hit_strip", showHitStrip);
         showDoll = flag(properties, "show_doll", showDoll);
+        stationLean = flag(properties, "station_lean", stationLean);
+        gradeLook = flag(properties, "grade_look", gradeLook);
+        wornSoiling = flag(properties, "worn_soiling", wornSoiling);
+        smoke = flag(properties, "smoke", smoke);
+        net.picklejar.ignemadferrum.settings.Features.smoke = smoke;
     }
 
     public static void save() {
@@ -66,6 +76,11 @@ public final class ClientSettings {
         properties.setProperty("show_player_marker", Boolean.toString(showPlayerMarker));
         properties.setProperty("show_hit_strip", Boolean.toString(showHitStrip));
         properties.setProperty("show_doll", Boolean.toString(showDoll));
+        properties.setProperty("station_lean", Boolean.toString(stationLean));
+        properties.setProperty("grade_look", Boolean.toString(gradeLook));
+        properties.setProperty("worn_soiling", Boolean.toString(wornSoiling));
+        properties.setProperty("smoke", Boolean.toString(smoke));
+        net.picklejar.ignemadferrum.settings.Features.smoke = smoke;
         try {
             Files.createDirectories(file().getParent());
             try (Writer writer = Files.newBufferedWriter(file(), StandardCharsets.UTF_8)) {

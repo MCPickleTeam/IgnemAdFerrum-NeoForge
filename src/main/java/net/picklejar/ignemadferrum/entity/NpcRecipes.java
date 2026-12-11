@@ -40,6 +40,7 @@ import net.picklejar.ignemadferrum.equipment.Layering;
  *     { "slot": "helmet", "chance": 0.4, "options": [ { "item": "iaf:rusty_helmet", "worn": [0.2, 0.65] } ] }
  *   ],
  *   "weapons": [ { "item": "iaf:rusty_short_sword", "weight": 2 } ],
+ *   "offhand": { "chance": 0.25, "options": [ { "item": "iaf:wooden_round_shield" } ] },
  *   "drops": { "layers": [0.22, 0.16, 0.12, 0.2], "weapon": 0.3 }
  * }
  * </pre>
@@ -65,7 +66,8 @@ public final class NpcRecipes {
 
     /** A recipe: faces, height, colours, the outfit place by place, weapons, drops. */
     public record Recipe(List<Identifier> faces, float heightMin, float heightMax, Map<String, List<Integer>> palettes,
-            List<Slot> outfit, List<Option> weapons, float[] layerDrops, float weaponDrop) {
+            List<Slot> outfit, List<Option> weapons, float offhandChance, List<Option> offhand, float[] layerDrops,
+            float weaponDrop) {
 
         /** Who comes out of it this time. */
         public Person roll(RandomSource random) {
@@ -94,10 +96,17 @@ public final class NpcRecipes {
                 }
             }
             Option weapon = pick(weapons, random);
-            return new Person(face, height, worn, weapon == null ? ItemStack.EMPTY : make(weapon, random));
+            Option held = random.nextFloat() < offhandChance ? pick(offhand, random) : null;
+            return new Person(face, height, worn, weapon == null ? ItemStack.EMPTY : make(weapon, random),
+                    held == null ? ItemStack.EMPTY : make(held, random));
         }
 
         private ItemStack make(Option option, RandomSource random) {
+            // a rusty weapon: a modular one w/ rusty parts, not the old flat item
+            ItemStack rusty = net.picklejar.ignemadferrum.smithing.RustyGear.make(option.item(), random);
+            if (!rusty.isEmpty()) {
+                return rusty;
+            }
             ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(option.item())));
             if (stack.isDamageableItem()) {
                 float worn = option.wornMin() + random.nextFloat() * (option.wornMax() - option.wornMin());
@@ -127,7 +136,8 @@ public final class NpcRecipes {
     }
 
     /** One person as rolled: face, height (1 = a player's), what is worn where, the weapon. */
-    public record Person(Identifier face, float height, Map<EquipmentSlotKind, ItemStack> worn, ItemStack weapon) {
+    public record Person(Identifier face, float height, Map<EquipmentSlotKind, ItemStack> worn, ItemStack weapon,
+            ItemStack offhand) {
     }
 
     private static Recipe parse(JsonObject json) {
@@ -165,6 +175,14 @@ public final class NpcRecipes {
             }
         }
         List<Option> weapons = json.has("weapons") ? options(json.getAsJsonArray("weapons")) : List.of();
+        // the other hand (a shield): a chance, and the choices
+        float offhandChance = 0;
+        List<Option> offhand = List.of();
+        if (json.has("offhand")) {
+            JsonObject held = json.getAsJsonObject("offhand");
+            offhandChance = held.has("chance") ? held.get("chance").getAsFloat() : 1.0F;
+            offhand = options(held.getAsJsonArray("options"));
+        }
         float[] layerDrops = {0, 0, 0, 0};
         float weaponDrop = 0;
         if (json.has("drops")) {
@@ -177,7 +195,7 @@ public final class NpcRecipes {
             }
             weaponDrop = drops.has("weapon") ? drops.get("weapon").getAsFloat() : 0;
         }
-        return new Recipe(faces, height[0], height[1], palettes, outfit, weapons, layerDrops, weaponDrop);
+        return new Recipe(faces, height[0], height[1], palettes, outfit, weapons, offhandChance, offhand, layerDrops, weaponDrop);
     }
 
     private static List<Option> options(JsonArray array) {

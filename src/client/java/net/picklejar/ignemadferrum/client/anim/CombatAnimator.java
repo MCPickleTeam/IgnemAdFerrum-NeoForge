@@ -170,9 +170,9 @@ public final class CombatAnimator {
     private static final Map<Integer, Long> LAST_FIGHT_MS = new HashMap<>();
     private static final long FIGHT_MEMORY_MS = 6000;
 
-    /** Bare fists raised: an empty hand in a fight (the player locked on a foe), or while punching. */
+    /** Fists raised: no weapon in hand (empty, or anything that is no weapon) in a fight, or while punching. */
     static boolean fists(Player player) {
-        if (!player.getMainHandItem().isEmpty()) {
+        if (net.picklejar.ignemadferrum.combat.CombatData.isWeapon(player.getMainHandItem())) {
             return false;
         }
         boolean self = player == Minecraft.getInstance().player;
@@ -184,7 +184,8 @@ public final class CombatAnimator {
         if (player == Minecraft.getInstance().player && net.picklejar.ignemadferrum.client.FistGuardInput.raised()) {
             return true;
         }
-        return player.isUsingItem() && using.has(DataComponents.BLOCKS_ATTACKS) && CombatData.isWeapon(using);
+        return player.isUsingItem() && using.has(DataComponents.BLOCKS_ATTACKS) && (CombatData.isWeapon(using) || CombatData.isShield(using))
+                && !net.picklejar.ignemadferrum.combat.SpearItem.drawing(player);   // a spear drawn back to throw
     }
 
     /** The side a foe guards, as last told by the server (null if never told). */
@@ -237,6 +238,7 @@ public final class CombatAnimator {
         if (entity instanceof Player player) {
             applyTo(model, player);
         } else if (entity instanceof net.minecraft.world.entity.LivingEntity foe) {
+            begin(entityId);
             // a foe: its guard (when armed and not swinging), then its actions
             Action action = action(entityId);
             if (CombatData.isWeapon(foe.getMainHandItem()) && !swinging(entityId)) {
@@ -257,6 +259,7 @@ public final class CombatAnimator {
     /** Poses a model's parts as this player's combat animation has them now (over whatever pose they have). */
     public static void applyTo(HumanoidModel<?> model, Player player) {
         int entityId = player.getId();
+        begin(entityId);
         long now = System.currentTimeMillis();
         float frame = Math.min(0.1F, (now - lastFrameMs) / 1000F);
         lastFrameMs = now;
@@ -388,6 +391,35 @@ public final class CombatAnimator {
         model.leftArm.zRot -= 0.32F * w;
     }
 
+    /** The entity whose model is being posed now, and the turn of the weapon in each one's hand this frame. */
+    private static int current = -1;
+    private static final java.util.Map<Integer, float[]> ITEM = new java.util.HashMap<>();
+
+    private static void begin(int entityId) {
+        current = entityId;
+        ITEM.remove(entityId);
+    }
+
+    /**
+     * How the animations turn the weapon in an entity's main hand now (the "item" bone: rotation x, y, z in degrees,
+     * then position x, y, z in pixels), or null.
+     */
+    public static float[] itemPose(int entityId) {
+        return ITEM.get(entityId);
+    }
+
+    /** Turns the weapon in the hand as the animations have it, as Kingdom Come Combat does (its ItemBoneTransformApplier). */
+    public static void applyItemPose(com.mojang.blaze3d.vertex.PoseStack poseStack, int entityId) {
+        float[] pose = ITEM.get(entityId);
+        if (pose == null) {
+            return;
+        }
+        poseStack.translate(-pose[3] / 16.0F, -pose[5] / 16.0F, pose[4] / 16.0F);
+        poseStack.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(-pose[1]));
+        poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-pose[2]));
+        poseStack.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-pose[0]));
+    }
+
     /** One animation layer at a moment, mixed in by {@code weight}. */
     private static void layer(HumanoidModel<?> model, BoneAnimations.Animation animation, float seconds, float weight) {
         if (weight <= 0) {
@@ -400,6 +432,19 @@ public final class CombatAnimator {
         add(model.rightLeg, animation.sample("rightLeg", seconds), weight * 0.6F);
         add(model.leftLeg, animation.sample("leftLeg", seconds), weight * 0.6F);
         add(model.body, animation.sample("torso", seconds), weight);
+        // "item" turns the weapon in the hand (a polearm's haft laid along the arms)
+        BoneAnimations.BonePose item = animation.sample("item", seconds);
+        if (item != null && current >= 0) {
+            float[] pose = ITEM.computeIfAbsent(current, id -> new float[6]);
+            for (int i = 0; i < 3; i++) {
+                if (item.rotation() != null) {
+                    pose[i] = lerp(pose[i], item.rotation()[i], weight);
+                }
+                if (item.position() != null) {
+                    pose[3 + i] = lerp(pose[3 + i], item.position()[i], weight);
+                }
+            }
+        }
         // "body" turns the whole figure (the twist of a swing)
         BoneAnimations.BonePose body = animation.sample("body", seconds);
         if (body != null && body.rotation() != null) {
@@ -407,6 +452,8 @@ public final class CombatAnimator {
             root.xRot += body.rotation()[0] * DEG * weight * 0.5F;
             root.yRot += body.rotation()[1] * DEG * weight;
             root.zRot += body.rotation()[2] * DEG * weight * 0.5F;
+            // the head keeps looking ahead while the body turns (as Kingdom Come Combat turns it back)
+            model.head.yRot -= body.rotation()[1] * DEG * weight;
         }
     }
 

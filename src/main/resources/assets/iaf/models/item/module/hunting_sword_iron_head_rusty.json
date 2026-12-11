@@ -1,0 +1,1 @@
+{ "parent": "minecraft:item/handheld", "textures": { "layer0": "iaf:item/module/hunting_sword_iron_head_rusty" } }

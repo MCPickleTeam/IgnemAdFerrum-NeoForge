@@ -118,6 +118,8 @@ public class IgnemAdFerrum {
         net.picklejar.ignemadferrum.equipment.Layering.register();
         net.picklejar.ignemadferrum.entity.ModEntities.register(modEventBus);
         net.picklejar.ignemadferrum.combat.Combat.register(modEventBus);
+        // Smithing in the world, as in Kingdom Come
+        net.picklejar.ignemadferrum.smithing.Smithing.register(modEventBus);
         net.picklejar.ignemadferrum.combat.VanillaGearRemoval.register(modEventBus);
 
         // Register runtime recipe and loot table generation (game event bus)
@@ -250,6 +252,34 @@ public class IgnemAdFerrum {
      * After the timing settings were changed in game (the mod's settings screen, own world only): saves them and
      * sends them again to everyone on the server.
      */
+    /** The gameplay settings as the config file has them, put in force (on the server; in one's own world for both sides). */
+    public static void loadGameplay() {
+        var gameplay = ModConfigs.getGameplay();
+        if (gameplay == null) {
+            return;
+        }
+        net.picklejar.ignemadferrum.equipment.Carrying.preset = net.picklejar.ignemadferrum.equipment.Carrying.Preset.of(gameplay.getInventory());
+        if (gameplay.getFeatures() != null) {
+            net.picklejar.ignemadferrum.settings.Features.apply(gameplay.getFeatures());
+        }
+    }
+
+    /** Writes the switches in force into the gameplay settings (before they are saved). */
+    public static void storeGameplay() {
+        var gameplay = ModConfigs.getGameplay();
+        if (gameplay != null) {
+            gameplay.setInventory(net.picklejar.ignemadferrum.equipment.Carrying.preset.name().toLowerCase());
+            gameplay.setFeatures(new java.util.LinkedHashMap<>(net.picklejar.ignemadferrum.settings.Features.snapshot()));
+        }
+    }
+
+    /** After the inventory preset was changed in game (own world): saves it, applies it, sends it to everyone. */
+    public static void applyGameplayChange(net.minecraft.server.MinecraftServer server) {
+        storeGameplay();
+        ModConfigs.saveGameplay();
+        server.execute(() -> server.getPlayerList().getPlayers().forEach(IgnemAdFerrum::sendConfigSyncToPlayer));
+    }
+
     public static void applyTimingChange(net.minecraft.server.MinecraftServer server) {
         ModConfigs.saveTiming();
         net.picklejar.ignemadferrum.timing.model.TimerResolver.instance()
@@ -258,6 +288,10 @@ public class IgnemAdFerrum {
     }
 
     private static void sendConfigSyncToPlayer(net.minecraft.server.level.ServerPlayer player) {
+        // the server's gameplay settings: how much a body carries, which systems are on
+        loadGameplay();
+        PacketDistributor.sendToPlayer(player, new net.picklejar.ignemadferrum.network.InventoryPresetS2C(
+                net.picklejar.ignemadferrum.equipment.Carrying.preset.name(), net.picklejar.ignemadferrum.settings.Features.snapshot()));
         ConfigSyncS2C packet = buildConfigPacket();
         PacketDistributor.sendToPlayer(player, packet);
         org.slf4j.LoggerFactory.getLogger(IgnemAdFerrum.class).info(

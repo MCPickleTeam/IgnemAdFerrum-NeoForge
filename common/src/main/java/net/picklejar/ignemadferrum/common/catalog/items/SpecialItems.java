@@ -4,6 +4,7 @@ import dev.theroer.datacraft.common.catalog.items.ItemDefinition;
 import dev.theroer.datacraft.common.catalog.items.RecipePresets;
 import dev.theroer.datacraft.common.spec.CreativeTabEntry;
 import dev.theroer.datacraft.common.spec.ItemEntry;
+import java.util.List;
 import net.picklejar.ignemadferrum.common.catalog.CatalogTabs;
 
 /**
@@ -28,6 +29,43 @@ public final class SpecialItems {
         FENCING_MANUAL_STRONG_EDGE(manual("strong_edge", "Strong Edge", "сильне лезо")),
         BANDIT_SPAWN_EGG(ItemEntry.builder("bandit_spawn_egg").factory("iaf:spawn_egg", "iaf:bandit").tab(SPAWN_EGGS)
                 .name("en_us", "Bandit Spawn Egg").name("uk_ua", "Яйце виклику бандита")),
+        // the rusty axe: a woodsman's axe turned to war, the peasant's weapon, and an axe still (it fells and strips
+        // wood); it takes the place of the vanilla axes
+        RUSTY_AXE(ItemEntry.builder("rusty_axe").factory("iaf:axe").handheld()
+                .weapon(new ItemEntry.WeaponSpec(dev.theroer.datacraft.common.spec.ToolTier.STONE, 3.5F, -2.6F,
+                        dev.theroer.datacraft.common.spec.WeaponForm.SHORT))
+                .tab(CatalogTabs.WEAPONS_IAF).tab(CatalogTabs.COMBAT_VANILLA).tab(TOOLS)
+                .name("en_us", "Rusty Axe").name("uk_ua", "Іржава сокира")),
+        // the rusty spear: a polearm, and thrown out of a fight (combat/SpearItem); it takes the place of the vanilla spears
+        RUSTY_SPEAR(ItemEntry.builder("rusty_spear").factory("iaf:spear").handheld().modelWhen("iaf:drawing_throw", "rusty_spear_drawn")
+                .weapon(new ItemEntry.WeaponSpec(dev.theroer.datacraft.common.spec.ToolTier.STONE, 4.0F, -2.8F,
+                        dev.theroer.datacraft.common.spec.WeaponForm.POLEARM))
+                .tab(CatalogTabs.WEAPONS_IAF).tab(CatalogTabs.COMBAT_VANILLA)
+                .name("en_us", "Rusty Spear").name("uk_ua", "Іржавий спис")),
+        // smith's tongs: hold a piece of hot metal (smithing/TongsItem); another model while they hold one
+        TONGS(ItemEntry.builder("tongs").factory("iaf:tongs").handheld().stack(1).durability(400)
+                .modelWhen("iaf:tongs_holding", "tongs_holding")
+                .tab(CatalogTabs.WEAPONS_IAF).tab(TOOLS)
+                .name("en_us", "Tongs").name("uk_ua", "Ковальські кліщі")),
+        // hammers: 3D models of their own (tools/texgen/hammers.ps1), in the common hammer tag the smithing to come knows
+        SMITH_HAMMER(ItemEntry.builder("smith_hammer").handheld().ownModel(false)
+                .weapon(new ItemEntry.WeaponSpec(dev.theroer.datacraft.common.spec.ToolTier.IRON, 2.5F, -2.6F,
+                        dev.theroer.datacraft.common.spec.WeaponForm.HAMMER))
+                .tab(CatalogTabs.WEAPONS_IAF).tab(TOOLS)
+                .name("en_us", "Smith's Hammer").name("uk_ua", "Ковальський молот")),
+        WAR_HAMMER(ItemEntry.builder("war_hammer").handheld().ownModel(false)
+                .weapon(new ItemEntry.WeaponSpec(dev.theroer.datacraft.common.spec.ToolTier.IRON, 5.0F, -2.9F,
+                        dev.theroer.datacraft.common.spec.WeaponForm.HAMMER))
+                .tab(CatalogTabs.WEAPONS_IAF).tab(CatalogTabs.COMBAT_VANILLA)
+                .name("en_us", "War Hammer").name("uk_ua", "Бойовий молот")),
+        // shields: their own models (a disc, a five-sided heater) laid as the guard animations expect; what they do is in combat/shields
+        WOODEN_ROUND_SHIELD(ItemEntry.builder("wooden_round_shield").factory("iaf:shield").stack(1).durability(180).ownModel(false)
+                .tab(CatalogTabs.WEAPONS_IAF).tab(CatalogTabs.COMBAT_VANILLA)
+                .name("en_us", "Wooden Round Shield").name("uk_ua", "Дерев'яний круглий щит")),
+        // rusty, as all rusty things: only from bandits, never made
+        RUSTY_PENTAGONAL_SHIELD(ItemEntry.builder("rusty_pentagonal_shield").factory("iaf:shield").stack(1).durability(300).ownModel(false)
+                .tab(CatalogTabs.WEAPONS_IAF).tab(CatalogTabs.COMBAT_VANILLA)
+                .name("en_us", "Rusty Pentagonal Shield").name("uk_ua", "Іржавий п'ятикутний щит")),
         LORE_BOOK(ItemEntry.builder("lore_book").factory("iaf:lore_book").stack(1)
                 .tab(CatalogTabs.TRAVEL_IAF).tab(TOOLS)
                 .name("en_us", "Chronicle of Terrumbra").name("uk_ua", "Хроніки Терумбри")),

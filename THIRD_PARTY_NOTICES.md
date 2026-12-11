@@ -41,3 +41,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Hands-On Delight (ideas)
+
+- Source: https://github.com/Pocky-l/handson-delight
+- License: MIT, Copyright (c) 2026 Pocky
+- Use: no code or assets copied. The smithy's in-world feel follows its ideas: marks drawn on a piece to show where to
+  work it, things dropping onto a station and settling with a bounce, a struck piece squashing and springing back.

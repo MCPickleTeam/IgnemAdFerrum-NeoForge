@@ -46,6 +46,14 @@ public abstract class CameraMixin {
     @Inject(method = "alignWithEntity", at = @At("TAIL"))
     private void iaf$overTheShoulder(float partialTick, CallbackInfo ci) {
         Minecraft minecraft = Minecraft.getInstance();
+        // working at a station (first person): the smith leans in over the work, the view a little forward and down
+        if (!isDetached() && entity() == minecraft.player
+                && net.picklejar.ignemadferrum.client.smithing.StationView.blend() > 0) {
+            Vec3 from = position();
+            Vec3 at = from.add(net.picklejar.ignemadferrum.client.smithing.StationView.lean(from));
+            setPosition(at.x, at.y, at.z);
+            return;
+        }
         boolean wanted = LockOn.active() && isDetached() && minecraft.options.getCameraType() == CameraType.THIRD_PERSON_BACK
                 && entity() == minecraft.player;
         iaf$blend = Mth.clamp(iaf$blend + (wanted ? 0.08 : -0.12), 0, 1);

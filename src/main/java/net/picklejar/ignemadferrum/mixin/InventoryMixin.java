@@ -63,9 +63,9 @@ public abstract class InventoryMixin {
 
     @Inject(method = "getSuitableHotbarSlot", at = @At("RETURN"), cancellable = true)
     private void iaf$handsOnly(CallbackInfoReturnable<Integer> cir) {
-        if (cir.getReturnValue() >= Carrying.HANDS) {
+        if (cir.getReturnValue() >= Carrying.hands()) {
             int selected = getSelectedSlot();
-            cir.setReturnValue(selected < Carrying.HANDS ? selected : 0);
+            cir.setReturnValue(selected < Carrying.hands() ? selected : 0);
         }
     }
 }
