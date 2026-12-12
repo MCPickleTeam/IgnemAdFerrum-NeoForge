@@ -62,6 +62,17 @@ public final class Crucibles {
 
     private static final Map<String, Alloy> ALLOYS = new HashMap<>();
 
+    // the alloys as the public api shows them (IafSmithing)
+    public static java.util.List<net.picklejar.ignemadferrum.api.IafSmithing.Alloy> alloysForApi() {
+        java.util.List<net.picklejar.ignemadferrum.api.IafSmithing.Alloy> out = new java.util.ArrayList<>();
+        for (Alloy alloy : ALLOYS.values()) {
+            Map<String, net.picklejar.ignemadferrum.api.IafSmithing.Share> parts = new java.util.LinkedHashMap<>();
+            alloy.parts().forEach((metal, share) -> parts.put(metal, new net.picklejar.ignemadferrum.api.IafSmithing.Share(share[0], share[1])));
+            out.add(new net.picklejar.ignemadferrum.api.IafSmithing.Alloy(alloy.id(), alloy.result(), alloy.melts(), Map.copyOf(parts)));
+        }
+        return java.util.List.copyOf(out);
+    }
+
     private Crucibles() {
     }
 

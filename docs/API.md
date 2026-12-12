@@ -17,6 +17,14 @@ NeoForge.EVENT_BUS.addListener((IafEvents.SkillXp e) -> {
 });
 ```
 
+## читання значень
+
+- `IafCombat.weapon(stack)` — урон за видами, удар, пробиття броні, досяжність, швидкість, стиль
+- `IafCombat.armor(stack)` — захист, покриття частин тіла, ціна носіння (порожньо, якщо не броня)
+- `IafSmithing.quality(stack)`, `grade(stack)`, `gradeName(stack)`, `worth(stack)` — якість кованої речі
+- `IafSmithing.metal(stack)` — з якого металу річ
+- `IafSmithing.alloys()` — сплави, які знають тиглі, зі складом
+
 ## дані (датапаки)
 
 - `data/<ns>/smithing/kinds/<kind>.json` — вид головки (швидкість, удар, що копає, чим кріпиться, як б'ється). опис полів — у `HeadKinds.java`

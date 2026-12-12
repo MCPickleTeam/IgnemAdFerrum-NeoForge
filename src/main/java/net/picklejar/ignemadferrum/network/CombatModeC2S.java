@@ -10,7 +10,6 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.combat.CombatMode;
 
-/** Client → Server: the player went into combat mode (locked on or ready) or out of it. */
 public record CombatModeC2S(boolean inFight) implements CustomPacketPayload {
     public static final Type<CombatModeC2S> TYPE = new Type<>(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "combat_mode"));
     public static final StreamCodec<ByteBuf, CombatModeC2S> STREAM_CODEC =

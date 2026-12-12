@@ -10,9 +10,6 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.timing.InteractionTimer;
 
-/**
- * Client → Server: player cancelled the interaction (released button, changed target, etc.).
- */
 public record CancelInteractionC2S() implements CustomPacketPayload {
 
     public static final Type<CancelInteractionC2S> TYPE =
