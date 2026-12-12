@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.picklejar.ignemadferrum.client.anim.CombatAnimator;
 import net.picklejar.ignemadferrum.combat.AttackDirection;
 
 /**
@@ -31,16 +32,16 @@ public final class CombatFeedback {
     private CombatFeedback() {
     }
 
-    /** The player's own blow landed. */
+    // the player's own blow landed
     public static void landed(AttackDirection blow, float damage) {
         direction = blow;
         strength = Math.min(1.2F, 0.45F + damage * 0.08F);
         shake = SHAKE_TICKS * 0.5F;
         recoil = RECOIL_TICKS;
-        net.picklejar.ignemadferrum.client.anim.CombatAnimator.hitStop(Minecraft.getInstance().player, 70);
+        CombatAnimator.hitStop(Minecraft.getInstance().player, 70);
     }
 
-    /** A blow was taken; it came from the last foe's swing seen aimed at the player, if recent. */
+    // a blow was taken; it came from the last foe's swing seen aimed at the player, if recent
     public static void taken(float damage, boolean throughArmour) {
         direction = System.currentTimeMillis() - incomingMs < 1500 ? incoming : AttackDirection.RIGHT;
         strength = Math.min(1.6F, (throughArmour ? 0.9F : 0.5F) + damage * 0.06F);
@@ -51,13 +52,13 @@ public final class CombatFeedback {
         }
     }
 
-    /** A foe's swing aimed at the player, from this side. */
+    // a foe's swing aimed at the player, from this side
     public static void incoming(AttackDirection side) {
         incoming = side;
         incomingMs = System.currentTimeMillis();
     }
 
-    /** The player threw themselves aside (+1 left, -1 right) or back (0). */
+    // the player threw themselves aside (+1 left, -1 right) or back (0)
     public static void dodged(int side) {
         dodgeSide = side;
         dodge = DODGE_TICKS;
@@ -111,7 +112,7 @@ public final class CombatFeedback {
         }
     }
 
-    /** The reddened edges of sight after a wounding blow. */
+    // the reddened edges of sight after a wounding blow
     public static void render(GuiGraphicsExtractor graphics) {
         if (red <= 0 || Minecraft.getInstance().options.hideGui) {
             return;

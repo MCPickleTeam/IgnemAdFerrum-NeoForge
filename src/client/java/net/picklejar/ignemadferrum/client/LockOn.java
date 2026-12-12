@@ -1,15 +1,34 @@
 package net.picklejar.ignemadferrum.client;
 
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.picklejar.ignemadferrum.IgnemAdFerrumClient;
+import net.picklejar.ignemadferrum.client.anim.CombatAnimator;
+import net.picklejar.ignemadferrum.combat.BladeSweep;
+import net.picklejar.ignemadferrum.combat.CombatDamage;
+import net.picklejar.ignemadferrum.combat.CombatData;
+import net.picklejar.ignemadferrum.network.FoeStaminaS2C;
+import net.picklejar.ignemadferrum.network.LockTargetS2C;
+import net.picklejar.ignemadferrum.network.SwingS2C;
+import org.joml.Matrix4f;
+import org.joml.Vector4f;
 import org.lwjgl.glfw.GLFW;
 
 /**
@@ -22,7 +41,7 @@ import org.lwjgl.glfw.GLFW;
  */
 public final class LockOn {
     public static final KeyMapping LOCK_KEY =
-            new KeyMapping("key.iaf.lock_on", GLFW.GLFW_KEY_LEFT_ALT, KeyMapping.Category.GAMEPLAY);
+            new KeyMapping("key.iaf.lock_on", GLFW.GLFW_KEY_LEFT_ALT, IgnemAdFerrumClient.KEYS);
 
     private static final double SEEK_RANGE = 12.0;
     private static final double KEEP_RANGE = 14.0;
@@ -80,7 +99,7 @@ public final class LockOn {
         }
     }
 
-    /** Locks onto this foe (as the key would on the one nearest the crosshair). */
+    // locks onto this foe (as the key would on the one nearest the crosshair)
     public static void lockOnto(LivingEntity foe) {
         target = foe;
         unseenTicks = 0;
@@ -95,12 +114,10 @@ public final class LockOn {
         holding = false;
     }
 
-    /**
-     * The next foe (R while locked): another hostile creature close by and in front, nearest to where the view
-     * points, other than the one locked on; with none, the lock is let go. True if it switched.
-     */
+    // the next foe (R while locked): another hostile creature close by and in front, nearest to where the view
+    // points, other than the one locked on; with none, the lock is let go. True if it switched
     public static boolean switchTarget() {
-        net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
+        Minecraft minecraft = Minecraft.getInstance();
         if (target == null || minecraft.player == null || minecraft.level == null) {
             return false;
         }
@@ -109,8 +126,8 @@ public final class LockOn {
         LivingEntity best = null;
         double bestScore = -1;
         for (LivingEntity foe : minecraft.level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(12))) {
-            if (foe == target || foe == player || !foe.isAlive() || !(foe instanceof net.minecraft.world.entity.monster.Enemy
-                    || foe instanceof net.minecraft.world.entity.Mob mob && mob.getTarget() == player)) {
+            if (foe == target || foe == player || !foe.isAlive() || !(foe instanceof Enemy
+                    || foe instanceof Mob mob && mob.getTarget() == player)) {
                 continue;
             }
             Vec3 to = foe.getEyePosition().subtract(player.getEyePosition()).normalize();
@@ -128,18 +145,18 @@ public final class LockOn {
         return true;
     }
 
-    /** Lets go of the foe (drawing a bow, for one). */
+    // lets go of the foe (drawing a bow, for one)
     public static void letGo() {
         release();
     }
 
-    /** A fight began with this entity (told by the server): lock on it, unless already locked or running. */
+    // a fight began with this entity (told by the server): lock on it, unless already locked or running
     public static void install() {
-        net.picklejar.ignemadferrum.network.LockTargetS2C.clientHandler = entityId -> {
+        LockTargetS2C.clientHandler = entityId -> {
             Minecraft minecraft = Minecraft.getInstance();
             LocalPlayer player = minecraft.player;
             if (target != null || player == null || minecraft.level == null || player.isSprinting()
-                    || !net.picklejar.ignemadferrum.combat.CombatData.isWeapon(player.getMainHandItem())) {
+                    || !CombatData.isWeapon(player.getMainHandItem())) {
                 return;
             }
             if (minecraft.level.getEntity(entityId) instanceof LivingEntity foe && foe.isAlive()) {
@@ -148,7 +165,7 @@ public final class LockOn {
         };
     }
 
-    /** The living thing nearest the line of sight, within range and in view. */
+    // the living thing nearest the line of sight, within range and in view
     private static LivingEntity seek(LocalPlayer player) {
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getViewVector(1.0F);
@@ -174,10 +191,8 @@ public final class LockOn {
         return best;
     }
 
-    /**
-     * Each frame, after the mouse moved the view: the movement is handed to the rose, and the view is turned back
-     * towards the foe.
-     */
+    // each frame, after the mouse moved the view: the movement is handed to the rose, and the view is turned back
+    // towards the foe
     public static void onCameraAngles(ViewportEvent.ComputeCameraAngles event) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
@@ -212,7 +227,7 @@ public final class LockOn {
         event.setPitch(heldPitch);
         // over the shoulder (third person from behind): the view aims at the foe from where the camera is
         if (event.getCamera().isDetached()
-                && minecraft.options.getCameraType() == net.minecraft.client.CameraType.THIRD_PERSON_BACK) {
+                && minecraft.options.getCameraType() == CameraType.THIRD_PERSON_BACK) {
             Vec3 fromCamera = aim.subtract(event.getCamera().position());
             event.setYaw((float) (Mth.atan2(fromCamera.z, fromCamera.x) * Mth.RAD_TO_DEG) - 90.0F);
             event.setPitch(Mth.clamp((float) -(Mth.atan2(fromCamera.y,
@@ -220,7 +235,7 @@ public final class LockOn {
         }
     }
 
-    /** The foe's name and health at the top of the screen, and brackets around the crosshair. */
+    // the foe's name and health at the top of the screen, and brackets around the crosshair
     public static void render(GuiGraphicsExtractor graphics) {
         Minecraft minecraft = Minecraft.getInstance();
         if (target == null || minecraft.options.hideGui) {
@@ -237,7 +252,7 @@ public final class LockOn {
         graphics.fill(centre - width / 2, barY, centre + width / 2, barY + 3, 0xFF2E2219);
         graphics.fill(centre - width / 2, barY, centre - width / 2 + Math.round(width * ratio), barY + 3, 0xFF8E2A22);
         // its breath, under its health (as in Kingdom Come): gold, dimmed and blinking when winded
-        if (target instanceof net.minecraft.world.entity.player.Player && target != minecraft.player) {
+        if (target instanceof Player && target != minecraft.player) {
             // another player: their stamina is not sent; nothing shown
         } else {
             float[] breath = FOE_STAMINA.getOrDefault(target.getId(), new float[]{1F, 0F});
@@ -268,16 +283,16 @@ public final class LockOn {
         }
         if (finish) {
             // ready to be finished: a mark over the foe's head
-            net.minecraft.network.chat.Component mark = net.minecraft.network.chat.Component.translatable("combat.iaf.finish_ready");
+            Component mark = Component.translatable("combat.iaf.finish_ready");
             graphics.text(minecraft.font, mark, cx - minecraft.font.width(mark) / 2, cy - half - 11, colour, true);
         }
     }
 
-    /** The breath of the foes this client has been told about: ratio, winded (1/0). */
-    private static final java.util.Map<Integer, float[]> FOE_STAMINA = new java.util.HashMap<>();
+    // the breath of the foes this client has been told about: ratio, winded (1/0)
+    private static final Map<Integer, float[]> FOE_STAMINA = new HashMap<>();
 
     public static void installFoeStamina() {
-        net.picklejar.ignemadferrum.network.FoeStaminaS2C.clientHandler = packet -> FOE_STAMINA.put(packet.entityId(),
+        FoeStaminaS2C.clientHandler = packet -> FOE_STAMINA.put(packet.entityId(),
                 new float[]{packet.ratio(), packet.winded() ? 1F : 0F});
     }
 
@@ -286,29 +301,29 @@ public final class LockOn {
     private static float markY;
     private static float markHeight;
 
-    /** Whether the locked foe could be finished now (the same rule as the server's, as far as the client knows). */
+    // whether the locked foe could be finished now (the same rule as the server's, as far as the client knows)
     private static boolean finishable(Minecraft minecraft) {
-        if (!(target instanceof net.minecraft.world.entity.Mob || target instanceof net.minecraft.world.entity.player.Player)
+        if (!(target instanceof Mob || target instanceof Player)
                 || minecraft.player == null
-                || !net.picklejar.ignemadferrum.combat.CombatData.isWeapon(minecraft.player.getMainHandItem())
-                || !target.getType().builtInRegistryHolder().is(net.picklejar.ignemadferrum.combat.CombatDamage.HUMANOID)) {
+                || !CombatData.isWeapon(minecraft.player.getMainHandItem())
+                || !target.typeHolder().is(CombatDamage.HUMANOID)) {
             return false;
         }
         // in reach and in front, as the server asks before it finishes
-        double reach = net.picklejar.ignemadferrum.combat.CombatData.weapon(minecraft.player.getMainHandItem()).reach() + 0.5;
+        double reach = CombatData.weapon(minecraft.player.getMainHandItem()).reach() + 0.5;
         Vec3 to = target.position().subtract(minecraft.player.position()).multiply(1, 0, 1).normalize();
         Vec3 look = minecraft.player.getViewVector(1.0F).multiply(1, 0, 1).normalize();
-        if (!net.picklejar.ignemadferrum.combat.BladeSweep.within(minecraft.player, target, reach) || to.dot(look) <= 0.75) {
+        if (!BladeSweep.within(minecraft.player, target, reach) || to.dot(look) <= 0.75) {
             return false;
         }
         float share = target.getHealth() / Math.max(1.0F, target.getMaxHealth());
-        var action = net.picklejar.ignemadferrum.client.anim.CombatAnimator.action(target.getId());
-        boolean staggered = action != null && action.kind() == net.picklejar.ignemadferrum.network.SwingS2C.STAGGER;
+        var action = CombatAnimator.action(target.getId());
+        boolean staggered = action != null && action.kind() == SwingS2C.STAGGER;
         return share <= 0.15F || share <= 0.35F && staggered;
     }
 
-    /** Places the locked foe on the screen (its middle and its height there), each frame. */
-    public static void onRenderLevel(net.neoforged.neoforge.client.event.RenderLevelStageEvent.AfterTranslucentParticles event) {
+    // places the locked foe on the screen (its middle and its height there), each frame
+    public static void onRenderLevel(RenderLevelStageEvent.AfterTranslucentParticles event) {
         markVisible = false;
         Minecraft minecraft = Minecraft.getInstance();
         if (target == null || minecraft.level == null) {
@@ -328,11 +343,11 @@ public final class LockOn {
         markVisible = true;
     }
 
-    /** A world point on the GUI (scaled) screen, or null if behind the view. */
-    private static float[] project(net.minecraft.client.renderer.state.level.CameraRenderState camera, Vec3 point) {
+    // a world point on the GUI (scaled) screen, or null if behind the view
+    private static float[] project(CameraRenderState camera, Vec3 point) {
         Vec3 rel = point.subtract(camera.pos);
-        org.joml.Vector4f v = new org.joml.Vector4f((float) rel.x, (float) rel.y, (float) rel.z, 1.0F);
-        new org.joml.Matrix4f(camera.projectionMatrix).mul(camera.viewRotationMatrix).transform(v);
+        Vector4f v = new Vector4f((float) rel.x, (float) rel.y, (float) rel.z, 1.0F);
+        new Matrix4f(camera.projectionMatrix).mul(camera.viewRotationMatrix).transform(v);
         if (v.w <= 0.05F) {
             return null;
         }

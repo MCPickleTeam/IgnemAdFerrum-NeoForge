@@ -112,10 +112,8 @@ public final class TerrumbraSurfaceChunkGenerator extends NoiseBasedChunkGenerat
         }
     }
 
-    /**
-     * Horizontal rock beds (canyon walls): every block of the default rock in the column, from just under the
-     * surface down to the bottom of the strata, becomes the bed of its height. Top and under blocks stay as they are.
-     */
+    // horizontal rock beds (canyon walls): every block of the default rock in the column, from just under the
+    // surface down to the bottom of the strata, becomes the bed of its height. Top and under blocks stay as they are
     private void applyStrata(ChunkAccess chunk, TerrumbraMapData.Strata strata, int blockX, int surfaceY, int blockZ,
                              Map<Identifier, BlockState> blocks) {
         BlockState rock = this.generatorSettings().value().defaultBlock();

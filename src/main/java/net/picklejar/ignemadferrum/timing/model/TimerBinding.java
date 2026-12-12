@@ -62,9 +62,7 @@ public class TimerBinding {
         return multiplier;
     }
 
-    /**
-     * Checks if this binding matches the given interaction context.
-     */
+    // checks if this binding matches the given interaction context
     public boolean matches(InteractionContext context) {
         boolean baseMatch;
         switch (targetType) {
@@ -104,7 +102,7 @@ public class TimerBinding {
                        targetFilter.test(context, this);
                 break;
             case CUSTOM_FILTER:
-                // Pure custom filter — no base type, just the predicate
+                // Pure custom filter - no base type, just the predicate
                 baseMatch = targetFilter != null && targetFilter.test(context, this);
                 break;
             default:
@@ -194,11 +192,9 @@ public class TimerBinding {
             return this;
         }
 
-        /**
-         * Add a target filter (e.g., check entity type for shears on sheep, bucket on cow).
-         * Can be chained after itemId, blockId, entityId, etc.
-         * If targetType is not yet set, it defaults to CUSTOM_FILTER so the binding still works.
-         */
+        // add a target filter (e.g., check entity type for shears on sheep, bucket on cow).
+        // Can be chained after itemId, blockId, entityId, etc.
+        // If targetType is not yet set, it defaults to CUSTOM_FILTER so the binding still works
         public Builder targetFilter(BiPredicate<InteractionContext, TimerBinding> filter) {
             this.targetFilter = filter;
             if (this.targetType == null) {

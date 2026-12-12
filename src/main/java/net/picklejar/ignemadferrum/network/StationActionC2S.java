@@ -13,7 +13,9 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.smithing.AnvilBlockEntity;
+import net.picklejar.ignemadferrum.smithing.AssemblyBenchBlock;
 import net.picklejar.ignemadferrum.smithing.AssemblyBenchBlockEntity;
+import net.picklejar.ignemadferrum.smithing.ModularTools;
 import net.picklejar.ignemadferrum.smithing.Smithing;
 
 /**
@@ -31,9 +33,11 @@ public record StationActionC2S(BlockPos station, String action, String value) im
         return TYPE;
     }
 
+    // TODO ліміту на пакети ніякого. наспамиш і сервер буде жувать хоч кулдаун якийсь
     public static void handle(StationActionC2S packet, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (!(context.player() instanceof ServerPlayer player) || player.distanceToSqr(packet.station().getCenter()) > 49) {
+            if (!(context.player() instanceof ServerPlayer player) || player.distanceToSqr(packet.station().getCenter()) > 49
+                    || !net.picklejar.ignemadferrum.smithing.Strikes.mayWork(player, packet.station())) {
                 return;
             }
             var level = player.level();
@@ -45,13 +49,13 @@ public record StationActionC2S(BlockPos station, String action, String value) im
             } else if (packet.action().equals("pick") && level.getBlockEntity(packet.station()) instanceof AssemblyBenchBlockEntity bench) {
                 // a slot and the part for it ("slot|item", the item empty to take the module off), or put away
                 String[] plan = packet.value().split("[|]", -1);
-                if (plan.length == 2 && (plan[0].equals("work") || net.picklejar.ignemadferrum.smithing.ModularTools.SLOTS.contains(plan[0]))) {
+                if (plan.length == 2 && (plan[0].equals("work") || ModularTools.SLOTS.contains(plan[0]))) {
                     bench.plan(plan[0], plan[1]);
                 }
                 level.playSound(null, packet.station(), SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 0.6F, 1.0F);
             } else if (packet.action().equals("craft") && level.getBlockEntity(packet.station()) instanceof AssemblyBenchBlockEntity) {
                 // the bench turned to its workbench: the vanilla crafting grid, seen over the bench
-                net.picklejar.ignemadferrum.smithing.AssemblyBenchBlock.openCrafting(level, packet.station(), player);
+                AssemblyBenchBlock.openCrafting(level, packet.station(), player);
             }
         });
     }

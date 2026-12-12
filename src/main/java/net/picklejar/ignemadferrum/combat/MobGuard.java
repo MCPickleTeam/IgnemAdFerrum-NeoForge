@@ -1,11 +1,12 @@
 package net.picklejar.ignemadferrum.combat;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -19,6 +20,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.picklejar.ignemadferrum.network.SwingS2C;
+import net.picklejar.ignemadferrum.smithing.RustyGear;
 
 /**
  * How armed humanoid foes defend, as in Kingdom Come. A foe fighting a player holds its guard on one side and moves
@@ -35,10 +37,10 @@ public final class MobGuard {
     private static final double BLOCKED_COST = 5.0;
 
     private static final Map<Mob, State> STATES = new HashMap<>();
-    private static final java.util.Set<Mob> CIRCLING = new java.util.HashSet<>();
+    private static final Set<Mob> CIRCLING = new HashSet<>();
 
     private static final class State {
-        /** How long this foe takes to read the player's weapon, and how often it catches a blow on its guard. */
+        // how long this foe takes to read the player's weapon, and how often it catches a blow on its guard
         final int reactionTicks;
         final double blockChance;
         AttackDirection guard = AttackDirection.RIGHT;
@@ -52,7 +54,7 @@ public final class MobGuard {
         }
     }
 
-    /** What humanoid foes may carry when they appear (vanilla weapons are gone): the rusty sets. */
+    // what humanoid foes may carry when they appear (vanilla weapons are gone): the rusty sets
     private static final Map<String, List<String>> ARMS = Map.of(
             "zombie", List.of("rusty_hunting_sword", "rusty_short_sword", "rusty_mace"),
             "husk", List.of("rusty_mace", "rusty_short_sword"),
@@ -70,7 +72,7 @@ public final class MobGuard {
         NeoForge.EVENT_BUS.addListener(MobGuard::onTick);
     }
 
-    /** A humanoid foe newly in the world may be armed (half the time; always for those that fight with weapons). */
+    // a humanoid foe newly in the world may be armed (half the time; always for those that fight with weapons)
     public static void arm(Mob mob) {
         if (!mob.getMainHandItem().isEmpty()) {
             return;
@@ -85,7 +87,7 @@ public final class MobGuard {
             return;
         }
         String id = choices.get(mob.getRandom().nextInt(choices.size()));
-        mob.setItemSlot(EquipmentSlot.MAINHAND, net.picklejar.ignemadferrum.smithing.RustyGear.make("iaf:" + id, mob.getRandom()));
+        mob.setItemSlot(EquipmentSlot.MAINHAND, RustyGear.make("iaf:" + id, mob.getRandom()));
         mob.setDropChance(EquipmentSlot.MAINHAND, 0.15F);
     }
 
@@ -93,7 +95,7 @@ public final class MobGuard {
         return CombatData.isWeapon(mob.getMainHandItem());
     }
 
-    /** Foes fighting a player read their weapon and move their guard to it, a moment late. */
+    // foes fighting a player read their weapon and move their guard to it, a moment late
     private static void onTick(ServerTickEvent.Post event) {
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
             if (player.tickCount % 5 != 0) {
@@ -101,7 +103,7 @@ public final class MobGuard {
             }
             for (Mob mob : player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(FIGHT_RANGE),
                     mob -> mob.getTarget() == player
-                            && mob.getType().builtInRegistryHolder().is(CombatDamage.HUMANOID))) {
+                            && mob.typeHolder().is(CombatDamage.HUMANOID))) {
                 if (armed(mob)) {
                     STATES.computeIfAbsent(mob, m -> {
                         // foes differ: a slow, clumsy one reads late and blocks less (0.5 to 1.1 s, 45 to 70 %)
@@ -137,7 +139,7 @@ public final class MobGuard {
             if (MobSwing.attackingOther(player, mob) && mob.distanceTo(player) < 4.5) {
                 mob.getMoveControl().strafe(-0.2F, (mob.getId() % 2 == 0 ? 0.6F : -0.6F));
             } else if (Swing.style(mob.getMainHandItem()) == WeaponStats.POLEARM && mob.distanceTo(player) < 1.8) {
-                mob.getMoveControl().strafe(-0.6F, 0.0F);             // a polearm keeps its foe at the end of the haft
+                mob.getMoveControl().strafe(-0.6F, 0.0F);  // a polearm keeps its foe at the end of the haft
             }
             if (Stamina.catchingBreath(mob)) {
                 mob.getMoveControl().strafe(-0.7F, (mob.getId() % 2 == 0 ? 0.3F : -0.3F)); // backs off to catch its breath
@@ -158,13 +160,13 @@ public final class MobGuard {
         }
     }
 
-    /** Whether a foe is off balance now (staggered). */
+    // whether a foe is off balance now (staggered)
     static boolean isStaggered(Mob mob) {
         State state = STATES.get(mob);
         return state != null && mob.level().getGameTime() < state.staggeredUntil;
     }
 
-    /** A foe knocked off balance cannot guard for a while. */
+    // a foe knocked off balance cannot guard for a while
     static void staggered(Mob mob, int ticks) {
         State state = STATES.get(mob);
         if (state != null) {
@@ -172,10 +174,8 @@ public final class MobGuard {
         }
     }
 
-    /**
-     * A player's blow is about to land on a foe: whether the foe defends it (a block or a jump back), and if so what
-     * happens. True if the blow is stopped.
-     */
+    // a player's blow is about to land on a foe: whether the foe defends it (a block or a jump back), and if so what
+    // happens. True if the blow is stopped
     static boolean defends(Mob mob, ServerPlayer attacker, AttackDirection direction, boolean master) {
         State state = STATES.get(mob);
         long now = mob.level().getGameTime();
@@ -184,7 +184,7 @@ public final class MobGuard {
             return false;
         }
         if (Stamina.winded(mob)) {
-            return false;                                      // out of breath: no guard, no jump
+            return false;  // out of breath: no guard, no jump
         }
         // a shield in the other hand catches what comes at its face from any side, and more often than a blade
         ItemStack offhand = mob.getOffhandItem();
@@ -226,7 +226,7 @@ public final class MobGuard {
         return false;
     }
 
-    /** The side a foe guards, for its client stance (null if it is not fighting). */
+    // the side a foe guards, for its client stance (null if it is not fighting)
     public static AttackDirection guardOf(Mob mob) {
         State state = STATES.get(mob);
         return state == null ? null : state.guard;

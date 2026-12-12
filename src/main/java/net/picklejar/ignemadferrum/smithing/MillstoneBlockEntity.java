@@ -17,11 +17,11 @@ import net.minecraft.world.level.storage.ValueOutput;
 /** A hand millstone with what is put in it to grind, and how far the turning has got with the piece being ground. */
 public class MillstoneBlockEntity extends BlockEntity {
     public static final int MAX = 16;
-    /** Ticks of grinding one turn of the handle is worth. */
+    // ticks of grinding one turn of the handle is worth
     public static final int TURN = 25;
     private ItemStack input = ItemStack.EMPTY;
     private int progress;
-    /** Client time (ms) of the last turn, for the upper stone to spin. */
+    // client time (ms) of the last turn, for the upper stone to spin
     public long turnedAt;
     public float angle;
 
@@ -33,7 +33,7 @@ public class MillstoneBlockEntity extends BlockEntity {
         return input;
     }
 
-    /** Puts some of a stack in (the same kind only); how many went in. */
+    // puts some of a stack in (the same kind only); how many went in
     public int add(ItemStack stack) {
         if (Milling.of(stack) == null || (!input.isEmpty() && !ItemStack.isSameItemSameComponents(input, stack))) {
             return 0;
@@ -60,7 +60,7 @@ public class MillstoneBlockEntity extends BlockEntity {
         return out;
     }
 
-    /** A turn of the handle: the grinding goes on; a piece ground through drops what it gives. */
+    // a turn of the handle: the grinding goes on; a piece ground through drops what it gives
     void turn() {
         Milling.Grind grind = Milling.of(input);
         if (grind == null || level == null) {

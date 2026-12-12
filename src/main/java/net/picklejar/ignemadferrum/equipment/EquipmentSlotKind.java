@@ -1,10 +1,12 @@
 package net.picklejar.ignemadferrum.equipment;
 
+import java.util.Arrays;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
 /**
@@ -21,17 +23,15 @@ public enum EquipmentSlotKind {
     SHOES(4, 0, null), SOCKS(4, 1, null), BOOTS(4, 2, EquipmentSlot.FEET),
     CHARM(5, 0, null), TABARD(5, 1, null), BAG(5, 2, null);
 
-    /** Row (0 head .. 4 feet, 5 accessories) and column (0 clothing, 1 under-armour, 2 armour) on the screen. */
+    // row (0 head .. 4 feet, 5 accessories) and column (0 clothing, 1 under-armour, 2 armour) on the screen
     public final int row;
     public final int column;
-    /**
-     * The layer it is worn in, from the skin out (0 clothing, 1 mail and padding, 2 plate, 3 a surcoat over it all),
-     * and the zone of the body it covers (0 head .. 4 feet; 5 for the small things). Like the screen's row and
-     * column, except for the surcoat: shown among the accessories, worn outermost on the torso.
-     */
+    // the layer it is worn in, from the skin out (0 clothing, 1 mail and padding, 2 plate, 3 a surcoat over it all),
+    // and the zone of the body it covers (0 head .. 4 feet; 5 for the small things). Like the screen's row and
+    // column, except for the surcoat: shown among the accessories, worn outermost on the torso
     public final int layer;
     public final int zone;
-    /** The vanilla armour slot this place is, or null if the mod keeps it. */
+    // the vanilla armour slot this place is, or null if the mod keeps it
     public final EquipmentSlot vanilla;
     public final TagKey<Item> tag;
 
@@ -45,13 +45,13 @@ public enum EquipmentSlotKind {
         this.tag = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "equipment/" + name));
     }
 
-    /** The name of its empty-slot picture. */
+    // the name of its empty-slot picture
     public String ghost() {
         return name().toLowerCase();
     }
 
-    /** The places the mod keeps, in the order of {@link PlayerEquipment}'s container. */
-    public static final EquipmentSlotKind[] KEPT = java.util.Arrays.stream(values())
+    // the places the mod keeps, in the order of PlayerEquipment's container
+    public static final EquipmentSlotKind[] KEPT = Arrays.stream(values())
             .filter(kind -> kind.vanilla == null).toArray(EquipmentSlotKind[]::new);
 
     public int keptIndex() {
@@ -63,8 +63,8 @@ public enum EquipmentSlotKind {
         return -1;
     }
 
-    /** Whether the item may be worn in this place. */
-    public boolean accepts(net.minecraft.world.item.ItemStack stack) {
+    // whether the item may be worn in this place
+    public boolean accepts(ItemStack stack) {
         if (stack.isEmpty()) {
             return true;
         }

@@ -16,8 +16,8 @@ public final class Hammers {
     private Hammers() {
     }
 
-    /** Whether this can strike at the anvil. */
+    // whether this can strike at the anvil
     public static boolean is(ItemStack stack) {
-        return stack.is(TAG) || ModularTools.isHammer(stack);   // a hammer head on a handle, put together at the bench
+        return stack.is(TAG) || ModularTools.isHammer(stack);  // a hammer head on a handle, put together at the bench
     }
 }

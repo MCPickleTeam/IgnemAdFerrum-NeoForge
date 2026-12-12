@@ -11,7 +11,7 @@ public final class CameraShake {
     private CameraShake() {
     }
 
-    /** Shakes the view by about this many degrees (the stronger of a running and a new jolt wins). */
+    // shakes the view by about this many degrees (the stronger of a running and a new jolt wins)
     public static void kick(float degrees) {
         long now = System.currentTimeMillis();
         float left = current(now);

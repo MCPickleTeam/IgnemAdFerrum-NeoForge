@@ -1,0 +1,1 @@
+{ "type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["C C", "C C", "CCC"], "key": { "C": "minecraft:clay_ball" }, "result": { "id": "iaf:unfired_crucible", "count": 1 } }

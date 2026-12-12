@@ -15,6 +15,8 @@ import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
+import net.picklejar.ignemadferrum.client.WornLayer;
+import net.picklejar.ignemadferrum.combat.CombatData;
 
 /**
  * First person with a weapon in hand, as in Kingdom Come: instead of the floating vanilla item, the player's own arms
@@ -23,11 +25,11 @@ import net.neoforged.neoforge.client.event.RenderHandEvent;
  * under the eye and turn with the view.
  */
 public final class FirstPersonBody {
-    /** Where the neck sits from the eye, in blocks: a little down, and forward (negative back) so the hands come
-     * into view low in the middle, as they do in Kingdom Come. */
+    // where the neck sits from the eye, in blocks: a little down, and forward (negative back) so the hands come
+    // into view low in the middle, as they do in Kingdom Come
     private static final float NECK_DOWN = 0.22F;
     private static final float NECK_BACK = -0.40F;
-    /** The arms drawn a little smaller than life, so a swing does not fill the view. */
+    // the arms drawn a little smaller than life, so a swing does not fill the view
     private static final float SCALE = 0.8F;
 
     private FirstPersonBody() {
@@ -41,8 +43,8 @@ public final class FirstPersonBody {
         }
         if (event.getHand() == InteractionHand.OFF_HAND) {
             if (player.getOffhandItem().isEmpty()
-                    || net.picklejar.ignemadferrum.combat.CombatData.isShield(player.getOffhandItem())) {
-                event.setCanceled(true);                       // the left arm (and its shield) is drawn with the right one
+                    || CombatData.isShield(player.getOffhandItem())) {
+                event.setCanceled(true);  // the left arm (and its shield) is drawn with the right one
             }
             return;
         }
@@ -70,17 +72,17 @@ public final class FirstPersonBody {
         model.leftArm.visible = true;
         model.rightSleeve.visible = player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE);
         model.leftSleeve.visible = player.isModelPartShown(PlayerModelPart.LEFT_SLEEVE);
-        net.picklejar.ignemadferrum.client.WornLayer.hideCoveredSkin(model, player.getId());
+        WornLayer.hideCoveredSkin(model, player.getId());
         collector.submitModelPart(model.rightArm, poseStack, RenderTypes.entityTranslucent(skin), light,
                 OverlayTexture.NO_OVERLAY, null);
         collector.submitModelPart(model.leftArm, poseStack, RenderTypes.entityTranslucent(skin), light,
                 OverlayTexture.NO_OVERLAY, null);
         // what is worn on the arms, over them
-        net.picklejar.ignemadferrum.client.WornLayer.submitFirstPersonArms(player.getId(), model, poseStack, collector, light);
+        WornLayer.submitFirstPersonArms(player.getId(), model, poseStack, collector, light);
 
         // a shield in the left hand, held by the animated arm as the third-person hand holds it (it rises with the guard)
         ItemStack shield = player.getOffhandItem();
-        if (net.picklejar.ignemadferrum.combat.CombatData.isShield(shield)) {
+        if (CombatData.isShield(shield)) {
             poseStack.pushPose();
             model.leftArm.translateAndRotate(poseStack);
             poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));

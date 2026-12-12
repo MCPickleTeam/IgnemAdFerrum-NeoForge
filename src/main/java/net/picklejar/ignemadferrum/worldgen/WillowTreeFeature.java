@@ -34,7 +34,7 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
  * of radius 3, vines 2..6 long. Roots are mangrove roots (waterlogged in water), muddy roots where they reach mud.
  */
 public final class WillowTreeFeature extends Feature<WillowTreeConfiguration> {
-    /** Natural ground: dirt, grass, podzol, mud, moss. */
+    // natural ground: dirt, grass, podzol, mud, moss
     private static final TagKey<Block> GROUND =
             TagKey.create(Registries.BLOCK, Identifier.withDefaultNamespace("substrate_overworld"));
     private static final int CROWN_RADIUS = 3;
@@ -179,7 +179,7 @@ public final class WillowTreeFeature extends Feature<WillowTreeConfiguration> {
         return true;
     }
 
-    /** Sets leaf distances from the logs (as a vanilla tree does), so the crown does not decay. */
+    // sets leaf distances from the logs (as a vanilla tree does), so the crown does not decay
     private static void placeLeaves(WorldGenLevel level, Map<BlockPos, BlockState> leaves, Set<BlockPos> logs) {
         Map<BlockPos, Integer> distance = new HashMap<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
@@ -206,7 +206,7 @@ public final class WillowTreeFeature extends Feature<WillowTreeConfiguration> {
         for (Map.Entry<BlockPos, BlockState> entry : leaves.entrySet()) {
             Integer d = distance.get(entry.getKey());
             if (d == null || d > 6) {
-                continue;                          // would decay at once
+                continue;  // would decay at once
             }
             BlockState state = entry.getValue();
             if (state.hasProperty(LeavesBlock.DISTANCE)) {

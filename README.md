@@ -1,6 +1,6 @@
 # Ignem Ad Ferrum
 
-**Version:** 0.3.0 | **License:** [Apache 2.0](LICENSE.md)
+**Version:** 0.4.0 | **License:** [Pickle License](LICENSE.md) — code by Pickle.jar, the World of Terrumbra by Lyhvyn Maryn
 
 A Renaissance-era survival mod for Minecraft (NeoForge 26.1.2). Think Kingdom Come: Deliverance-ish combat n smithing,
 done in the world instead of crafting windows. Almost everything can be turned off if it's too much for you.
@@ -36,6 +36,10 @@ vanilla tools, weapons n armour are gone.
 **The bench** — left half is a plain workbench (Tab at the bench switches workbench / assembly), right half assembles.
 the bench is crafted 2x2 in the inventory's crafting tab; the vanilla crafting table is gone.
 
+**Getting started** — the path from nothing to the first iron: [docs/PROGRESSION.md](docs/PROGRESSION.md).
+
+**For modpacks and addons** — vanilla changes can be switched off (`vanilla_changes: false`), the KCD fight too; events API and data formats: [docs/API.md](docs/API.md); mixins, conflicts, removing the mod: [docs/COMPAT.md](docs/COMPAT.md); [CHANGELOG.md](CHANGELOG.md).
+
 **Inventory** — what you carry is limited (hands + a pouch). presets: Hard 5+7, Standard 9+9, Casual 9+9+9.
 
 ### Settings
@@ -52,13 +56,13 @@ Files: `config/ignemadferrum/gameplay.yml`, `timing.yml`, `ores.yml`.
 ### Interaction timing
 
 Opening chests, working at stations etc takes a moment: hold right-click till the ring fills. see [docs/TIMING.md](docs/TIMING.md).
-`/iaf interaction status`, `/iaf interaction reload`.
+`/iaf interaction status`; `/iaf interaction reload` and `/iaf config reload` (ops) re-read timing.yml and gameplay.yml.
 
 ### Dependencies
 
 - **Minecraft** 26.1.2 (NeoForge 26.1.2)
 - **Java** 25
-- **MagicUtils** 1.27.4+java25 — put the jar in `mods/` next to IAF
+- **MagicUtils** 1.27.4+java25 — comes inside the IAF jar, nothing to install
 
 ---
 
@@ -70,7 +74,7 @@ Opening chests, working at stations etc takes a moment: hold right-click till th
 gradlew.bat build
 ```
 
-Output: `build/libs/iaf-0.3.0.jar`
+Output: `build/libs/iaf-0.4.0.jar`
 
 ### Creating Addons
 
@@ -116,19 +120,20 @@ repositories {
     maven { url 'https://maven.theroer.dev/releases' }
 }
 
-configurations {
-    embeddedRuntime
-}
-
 dependencies {
-    // DataCraft — from IAF libs
-    compileOnly files('../IAF/libs/datacraft-0.1.0.jar', '../IAF/libs/datacraft-neoforge-0.1.0.jar')
-    add('embeddedRuntime', files('../IAF/libs/datacraft-0.1.0.jar', '../IAF/libs/datacraft-neoforge-0.1.0.jar'))
+    // DataCraft comes with IAF at runtime (IAF ships it). compile against it, DON'T embed it in your jar:
+    // two jars w/ the same dev.theroer.datacraft package and NeoForge refuses to start ("... export package ...")
+    compileOnly files('../IAF/libs/datacraft-0.1.6.jar', '../IAF/libs/datacraft-neoforge-0.1.6.jar')
 
-    // MagicUtils (compileOnly — as a separate mod)
+    // IAF itself (its API: timer bindings, events in net.picklejar.ignemadferrum.api)
+    compileOnly files('../IAF/build/libs/iaf-0.4.0.jar')
+
+    // MagicUtils comes nested inside IAF too (jarJar); compile against it only if you use it
     compileOnly 'dev.ua.theroer:magicutils-neoforge-bundle:1.27.4+java25'
 }
 ```
+
+and in your `neoforge.mods.toml` depend on IAF (`modId="iaf"`, `type="required"`), so it's loaded first.
 
 ### Step 1: Block Catalog
 
@@ -377,7 +382,7 @@ assets/myaddon/textures/
 ```toml
 modLoader="javafml"
 loaderVersion="[4,)"
-license="Apache 2.0"
+license="MIT"   # your addon, your license (Pickle License A2: addons may copy IAF code freely)
 
 [[mods]]
 modId="myaddon"
@@ -449,3 +454,12 @@ To check the mod's status, use `/magicutils diagnostics`.
 - NeoForge Documentation: https://docs.neoforged.net/
 - NeoForged Discord: https://discord.neoforged.net/
 - MagicUtils Documentation: https://magicutils.theroer.dev/docs
+
+## License
+
+[Pickle License 1.0](LICENSE.md), in short:
+- **code and assets** (Pickle.jar, DataCraft too): read, learn, use in modpacks (free to download), fork and build
+  your own (not sold, marked unofficial). donations, Patreon, platform rewards n ads are fine everywhere. **Addons** may copy any of it freely, no strings
+- **the World of Terrumbra** (Lyhvyn Maryn): fan works welcome (non-commercial, credited, not presented as canon);
+  canon is the author's call
+- **third-party parts** stay their authors' under their own licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)

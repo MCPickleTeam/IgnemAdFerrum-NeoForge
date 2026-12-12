@@ -24,7 +24,7 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
  * the start; the others are learned from fencing manuals (and kept through death).
  */
 public final class Combos {
-    /** A combo: its two opening blows, the finishing direction, its animation, length (ticks) and damage. */
+    // a combo: its two opening blows, the finishing direction, its animation, length (ticks) and damage
     public record Combo(String id, List<AttackDirection> opening, AttackDirection finish, String animation,
                         int durationTicks, double damage) {}
 
@@ -40,21 +40,21 @@ public final class Combos {
             new Combo("strong_edge", List.of(AttackDirection.THRUST, AttackDirection.THRUST), AttackDirection.TOP,
                     "combo_strong_edge", 24, 1.5));
 
-    /** The longest pause between blows of one chain. */
+    // the longest pause between blows of one chain
     private static final int CHAIN_TICKS = 50;
 
     private record Landed(AttackDirection direction, long time) {}
 
     private static final Map<UUID, Deque<Landed>> CHAINS = new HashMap<>();
 
-    /** The combo every fighter knows; the rest are learned. */
+    // the combo every fighter knows; the rest are learned
     private static final String KNOWN_FROM_START = "cross_cut";
 
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES =
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, IgnemAdFerrum.MODID);
     private static final Supplier<AttachmentType<Set<String>>> LEARNED = ATTACHMENT_TYPES.register("combos",
             () -> AttachmentType.<Set<String>>builder(() -> new TreeSet<>())
-                    .serialize(Codec.STRING.listOf().<Set<String>>xmap(TreeSet::new, java.util.List::copyOf).fieldOf("learned"))
+                    .serialize(Codec.STRING.listOf().<Set<String>>xmap(TreeSet::new, List::copyOf).fieldOf("learned"))
                     .copyOnDeath().build());
 
     private Combos() {
@@ -73,12 +73,12 @@ public final class Combos {
         return null;
     }
 
-    /** Whether the player knows a combo. */
+    // whether the player knows a combo
     public static boolean knows(Player player, Combo combo) {
         return combo.id().equals(KNOWN_FROM_START) || player.getData(LEARNED).contains(combo.id());
     }
 
-    /** The player learns a combo; false if they knew it already. */
+    // the player learns a combo; false if they knew it already
     static boolean learn(Player player, Combo combo) {
         if (knows(player, combo)) {
             return false;
@@ -89,7 +89,7 @@ public final class Combos {
         return true;
     }
 
-    /** A blow landed: it joins the chain. */
+    // a blow landed: it joins the chain
     static void landed(Player player, AttackDirection direction) {
         Deque<Landed> chain = CHAINS.computeIfAbsent(player.getUUID(), id -> new ArrayDeque<>());
         chain.addLast(new Landed(direction, player.level().getGameTime()));
@@ -98,12 +98,12 @@ public final class Combos {
         }
     }
 
-    /** A blow was blocked or missed: the chain breaks. */
+    // a blow was blocked or missed: the chain breaks
     static void broken(Player player) {
         CHAINS.remove(player.getUUID());
     }
 
-    /** The combo this swing completes, if the two blows before it opened one (the chain is used up then). */
+    // the combo this swing completes, if the two blows before it opened one (the chain is used up then)
     static Combo starting(Player player, AttackDirection direction) {
         Deque<Landed> chain = CHAINS.get(player.getUUID());
         if (chain == null || chain.size() < 2) {

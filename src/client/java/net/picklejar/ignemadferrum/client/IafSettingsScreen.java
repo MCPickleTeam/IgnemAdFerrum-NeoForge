@@ -2,6 +2,7 @@ package net.picklejar.ignemadferrum.client;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Supplier;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
@@ -9,7 +10,10 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.permissions.Permissions;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.picklejar.ignemadferrum.equipment.Carrying;
+import net.picklejar.ignemadferrum.network.SettingC2S;
 import net.picklejar.ignemadferrum.settings.Features;
 
 /**
@@ -39,9 +43,9 @@ public class IafSettingsScreen extends Screen {
         this.parent = parent;
     }
 
-    /** The page shown: 0 the map, 1 the look, 2 the server's gameplay. */
+    // the page shown: 0 the map, 1 the look, 2 the server's gameplay
     private static int page;
-    /** how far the sheet is scrolled up (px), when it doesn't fit */
+    // how far the sheet is scrolled up (px), when it doesn't fit
     private int scroll;
 
     @Override
@@ -134,14 +138,14 @@ public class IafSettingsScreen extends Screen {
         return y;
     }
 
-    /** Whether this player may change the server's settings: on their own world, or as an operator. */
+    // whether this player may change the server's settings: on their own world, or as an operator
     private boolean canEdit() {
         return minecraft.getSingleplayerServer() != null || (minecraft.player != null
-                && minecraft.player.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER));
+                && minecraft.player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER));
     }
 
     private static void send(String key, String value) {
-        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new net.picklejar.ignemadferrum.network.SettingC2S(key, value));
+        ClientPacketDistributor.sendToServer(new SettingC2S(key, value));
     }
 
     private int serverPage(int y) {
@@ -173,32 +177,30 @@ public class IafSettingsScreen extends Screen {
         return y;
     }
 
-    /**
-     * Presets: the server's systems and timing (sent if one may change them) and one's own look, at once.
-     * Simple: the inventory roomy, no stamina, wounds, dirt, aiming or cooling metal, no waiting on actions, no dirt
-     * drawn; Normal: the vanilla inventory's size, everything on; Hard: the hands and a pouch, everything on.
-     */
+    // presets: the server's systems and timing (sent if one may change them) and one's own look, at once.
+    // Simple: the inventory roomy, no stamina, wounds, dirt, aiming or cooling metal, no waiting on actions, no dirt
+    // drawn; Normal: the vanilla inventory's size, everything on; Hard: the hands and a pouch, everything on
     private enum Preset {
-        SIMPLE(Carrying.Preset.CASUAL, java.util.Set.of(Features.Feature.STAMINA, Features.Feature.WOUNDS, Features.Feature.SOILING,
+        SIMPLE(Carrying.Preset.CASUAL, Set.of(Features.Feature.STAMINA, Features.Feature.WOUNDS, Features.Feature.SOILING,
                 Features.Feature.SMITHING_AIM, Features.Feature.SMITHING_HEAT, Features.Feature.DIRECTIONAL_COMBAT, Features.Feature.BODY_AIM,
                 Features.Feature.LAYER_RULES), false, false),
-        NORMAL(Carrying.Preset.STANDARD, java.util.Set.of(), true, true),
-        HARD(Carrying.Preset.HARD, java.util.Set.of(), true, true),
+        NORMAL(Carrying.Preset.STANDARD, Set.of(), true, true),
+        HARD(Carrying.Preset.HARD, Set.of(), true, true),
         CUSTOM(null, null, true, true);
 
         private final Carrying.Preset inventory;
-        private final java.util.Set<Features.Feature> off;
+        private final Set<Features.Feature> off;
         private final boolean timing;
         private final boolean look;
 
-        Preset(Carrying.Preset inventory, java.util.Set<Features.Feature> off, boolean timing, boolean look) {
+        Preset(Carrying.Preset inventory, Set<Features.Feature> off, boolean timing, boolean look) {
             this.inventory = inventory;
             this.off = off;
             this.timing = timing;
             this.look = look;
         }
 
-        /** The preset the settings now match (else custom). */
+        // the preset the settings now match (else custom)
         static Preset current() {
             for (Preset preset : new Preset[] {SIMPLE, NORMAL, HARD}) {
                 boolean match = Carrying.preset == preset.inventory && InteractionProgressRenderer.isEnabled() == preset.timing
@@ -237,7 +239,7 @@ public class IafSettingsScreen extends Screen {
         }
     }
 
-    /** A page's tab under the title: its name, underlined and in oxblood when it is the page shown. */
+    // a page's tab under the title: its name, underlined and in oxblood when it is the page shown
     private final class TabButton extends AbstractButton {
         private final boolean shown;
         private final Runnable action;
@@ -327,7 +329,7 @@ public class IafSettingsScreen extends Screen {
         return value == Math.rint(value) ? Integer.toString((int) value) : Double.toString(value);
     }
 
-    /** A setting: its name in ink on the left, its value in oxblood on the right; a click changes it. */
+    // a setting: its name in ink on the left, its value in oxblood on the right; a click changes it
     private final class Row extends AbstractButton {
         private final Supplier<String> value;
         private final Runnable change;
@@ -365,7 +367,7 @@ public class IafSettingsScreen extends Screen {
         }
     }
 
-    /** "Done", in ink, oxblood with diamonds when under the mouse. */
+    // "Done", in ink, oxblood with diamonds when under the mouse
     private final class DoneButton extends AbstractButton {
         private final Runnable action;
 

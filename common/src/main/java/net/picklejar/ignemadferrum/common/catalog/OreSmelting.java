@@ -1,6 +1,5 @@
 package net.picklejar.ignemadferrum.common.catalog;
 
-import dev.theroer.datacraft.common.data.PackContributions;
 import java.util.List;
 
 /**
@@ -55,7 +54,12 @@ public final class OreSmelting {
     private OreSmelting() {
     }
 
+    // the recipes switched off: they go into the optional iaf_vanilla_changes datapack (RunPackGenerator), not the mod's own data
+    public static List<String> recipes() {
+        return RECIPES;
+    }
+
     public static void contribute() {
-        PackContributions.disableRecipes(RECIPES);
+        // nothing in the mod's own data: the switched-off smelting lives in the iaf_vanilla_changes pack
     }
 }

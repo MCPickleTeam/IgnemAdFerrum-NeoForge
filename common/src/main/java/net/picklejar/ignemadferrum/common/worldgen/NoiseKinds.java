@@ -14,14 +14,14 @@ public final class NoiseKinds {
     private static final long CUESTA_CLIFF_SALT = 0x9FB21C651E98DF25L;
     private static final long CUESTA_DETAIL_SALT = 0xD6E8FEB86659FD93L;
     private static final long CUESTA_TIER_SALT = 0x7A646E4D3E0B56C1L;
-    /** Width of a ledge between two cliffs, relative to the width of one cliff. */
+    // ledge width vs one cliff
     private static final double CUESTA_LEDGE = 2.5;
     private static final long CANYON_MAIN_SALT = 0x3C6EF372FE94F82BL;
     private static final long CANYON_BRANCH_SALT = 0xA54FF53A5F1D36F1L;
     private static final long CANYON_WIDTH_SALT = 0x510E527FADE682D1L;
     private static final long CANYON_TIER_SALT = 0x9B05688C2B3E6C1FL;
     private static final long CANYON_DETAIL_SALT = 0x1F83D9ABFB41BD6BL;
-    /** Share of each tier taken by its cliff; the rest is the ledge above it. */
+    // cliff share per tier, rest is ledge
     private static final double CANYON_CLIFF = 0.35;
     private static final long FJORD_MAIN_SALT = 0x923F82A4AF194F9BL;
     private static final long FJORD_BRANCH_SALT = 0xAB1C5ED5DA6D8118L;
@@ -32,22 +32,22 @@ public final class NoiseKinds {
     private static final long FOLDS_WARP_SALT = 0xE9B5DBA5D8F2B6C5L;
     private static final long FOLDS_SUMMIT_SALT = 0x3956C25BF348B538L;
     private static final long FOLDS_SPUR_SALT = 0x59F111F1B605D019L;
-    /** Folds per field unit, as for the cuestas: the field changes slowly, so ridges run long and side by side. */
+    // folds per field unit like cuestas. field changes slow so ridges run long n parallel
     private static final double FOLDS_FIELD_SPAN = 6.0;
-    /** Height of the valley floor in the folds' range; below it only the river bed. */
+    // valley floor height, below = river bed only
     private static final double FOLDS_FLOOR = 0.06;
-    /** Height of the gorge floor in the canyon's range; below it only the river bed. */
+    // gorge floor same
     private static final double CANYON_FLOOR = 0.07;
-    /** Height of the ordinary plateau; above it only the rare high tablelands, two or three floors up. */
+    // plateau height, above only rare high tablelands 2-3 floors up
     private static final double CANYON_PLATEAU = 0.69;
     private static final long CANYON_HIGH_SALT = 0x428A2F98D728AE22L;
     private static final long CANYON_TALUS_SALT = 0xBB67AE8584CAA73BL;
-    /** How far the talus runs out from the foot of a wall (in wall widths) and how high it climbs (share of a tier). */
+    // talus runout (wall widths) n how high it climbs (tier share)
     private static final double CANYON_TALUS_REACH = 0.35;
     private static final double CANYON_TALUS_HEIGHT = 0.2;
     private static final long CANYON_BUTTE_SALT = 0x5BE0CD19137E2179L;
     private static final long CANYON_RIM_SALT = 0x6A09E667F3BCC908L;
-    /** The strata field is this many times wider than one scarp period. */
+    // strata field is this many scarp periods wide
     private static final double CUESTA_FIELD_SPAN = 16.0;
 
     private NoiseKinds() {
@@ -131,28 +131,24 @@ public final class NoiseKinds {
         return clamp(weightedNoise / totalAmplitude);
     }
 
-    /**
-     * Tilted strata (cuestas): bands cut along the contours of a wide, smooth field, so neighbouring scarps run side by
-     * side and face the same way. Across each band the height rises gently over most of its width (the dip slope) and
-     * falls in a short scarp; a small warp bends the scarps. {@code frequency} is about one band per 1/frequency
-     * blocks, {@code cliffFraction} the share of the band taken by the scarp. Returns -1 at the foot, 1 at the crest.
-     */
+    // cuestas: bands along contours of a wide smooth field so scarps run side by side same way.
+    // gentle dip slope most of the band then a short scarp, small warp bends them. ~1 band per 1/frequency blocks,
+    // cliffFraction = scarp share. -1 foot, 1 crest
     private static double cuesta(long seed, double x, double z, double frequency, double cliffFraction,
                                  double maxTiers) {
         double fieldFrequency = frequency / CUESTA_FIELD_SPAN;
         double field = GradientNoise.sample(seed ^ CUESTA_FIELD_SALT, x * fieldFrequency, z * fieldFrequency)
                 + 0.07 * GradientNoise.sample(seed ^ CUESTA_WARP_SALT, x * frequency * 1.5, z * frequency * 1.5)
                 + 0.025 * GradientNoise.sample(seed ^ CUESTA_WARP_SALT, x * frequency * 4.0, z * frequency * 4.0);
-        // gradient noise changes by about 1.5 per unit, so this many bands per field unit give one per 1/frequency
+        // gradient noise moves ~1.5 per unit, so this many bands per unit = one per 1/frequency
         double band = field * CUESTA_FIELD_SPAN / 1.5;
         double position = band - Math.floor(band);
-        // Nature is uneven: the scarp height and its steepness change along the scarp.
+        // uneven on purpose, height n steepness drift along the scarp
         double heightScale = Math.max(0.35, Math.min(1.0,
                 0.7 + 0.6 * GradientNoise.sample(seed ^ CUESTA_HEIGHT_SALT, x * frequency * 0.8, z * frequency * 0.8)));
         double cliff = Math.max(0.02, Math.min(0.5, cliffFraction
                 * (1.0 + 0.8 * GradientNoise.sample(seed ^ CUESTA_CLIFF_SALT, x * frequency * 1.2, z * frequency * 1.2))));
-        // Tiers (as Slovak castle hills): the scarp may come down in several cliffs with ledges between; their number
-        // drifts smoothly from 1 to maxTiers across the land, blending neighbouring counts so there is no seam.
+        // tiers (like slovak castle hills): scarp in several cliffs w/ ledges, count drifts 1..maxTiers, blended so no seam
         double tiers = 1.0 + Math.max(0.0, maxTiers - 1.0) * 0.5
                 * (1.0 + Math.max(-1.0, Math.min(1.0, 1.6 * GradientNoise.sample(seed ^ CUESTA_TIER_SALT,
                 x * frequency * 0.5, z * frequency * 0.5))));
@@ -161,29 +157,25 @@ public final class NoiseKinds {
         double height = profile(position, cliff, lowerTiers) * (1.0 - tierBlend)
                 + profile(position, cliff, lowerTiers + 1) * tierBlend;
         double descent = Math.min(0.6, cliff * (1.0 + (tiers - 1.0) * (1.0 + CUESTA_LEDGE)));
-        // the faces (and the last stretch before the edge) break up more than the dip slope
+        // faces break up more than the dip slope
         double faceWeight = position >= 1.0 - descent ? 1.0
                 : Math.max(0.2, 1.0 - (1.0 - descent - position) / 0.06);
-        // Roughness: ledges and gullies on the face, a gentle unevenness on the dip slope.
+        // ledges n gullies on the face, slight bumps on the slope
         double detail = 0.65 * GradientNoise.sample(seed ^ CUESTA_DETAIL_SALT, x * frequency * 6.0, z * frequency * 6.0)
                 + 0.35 * GradientNoise.sample(seed ^ CUESTA_DETAIL_SALT, x * frequency * 14.0, z * frequency * 14.0);
         height = height * heightScale + 0.14 * detail * faceWeight;
         return clamp(2.0 * height - 1.0);
     }
 
-    /**
-     * Canyon land (mesas): a flat plateau cut by a network of winding gorges with flat floors. The gorges follow the
-     * zero lines of two smooth fields (a main one that meanders and a wider branch one), so they run on, fork and
-     * join. Their floor width drifts along them; the walls are steep and come down in 1 to {@code maxTiers} cliffs
-     * with ledges between. {@code frequency} is about one gorge per 1/frequency blocks, {@code wall} the wall width in
-     * field units (smaller is steeper). Returns -1 on the gorge floor and 1 on the plateau.
-     */
+    // mesas: flat plateau, winding flat-floored gorges along zero lines of 2 fields (main meanders, branch wider)
+    // so they fork n join. floor width drifts, walls steep, 1..maxTiers cliffs. ~1 gorge per 1/frequency blocks,
+    // wall = wall width in field units (smaller steeper). -1 floor, 1 plateau
     private static double canyon(long seed, double x, double z, double frequency, double wall, double maxTiers) {
         double main = GradientNoise.sample(seed ^ CANYON_MAIN_SALT, x * frequency, z * frequency)
                 + 0.22 * GradientNoise.sample(seed ^ CANYON_MAIN_SALT, x * frequency * 2.7, z * frequency * 2.7);
         double branch = GradientNoise.sample(seed ^ CANYON_BRANCH_SALT, x * frequency * 0.6, z * frequency * 0.6)
                 + 0.18 * GradientNoise.sample(seed ^ CANYON_BRANCH_SALT, x * frequency * 2.1, z * frequency * 2.1);
-        // ragged rims: buttresses and alcoves along the walls instead of smooth curves
+        // ragged rims, buttresses n alcoves
         double rim = 0.6 * GradientNoise.sample(seed ^ CANYON_RIM_SALT, x * frequency * 5.0, z * frequency * 5.0)
                 + 0.4 * GradientNoise.sample(seed ^ CANYON_RIM_SALT, x * frequency * 11.0, z * frequency * 11.0);
         double gorgeCentre = Math.min(Math.abs(main), 1.25 * Math.abs(branch));
@@ -198,15 +190,14 @@ public final class NoiseKinds {
         int lowerTiers = (int) Math.floor(tiers);
         double tierBlend = smoothstep(tiers - lowerTiers);
         double height = terrace(across, lowerTiers) * (1.0 - tierBlend) + terrace(across, lowerTiers + 1) * tierBlend;
-        // talus: a concave apron of fallen rock at the foot of the walls, running out onto the floor; it is bigger
-        // in some stretches than in others
+        // talus apron at the wall foot, bigger in some stretches
         double outFromWall = (distance - Math.max(0.01, width)) / wallWidth;
         if (outFromWall > -CANYON_TALUS_REACH && outFromWall < 0.1) {
             double along = 0.5 + 0.5 * GradientNoise.sample(seed ^ CANYON_TALUS_SALT, x * frequency * 3.0, z * frequency * 3.0);
             double rise = (outFromWall + CANYON_TALUS_REACH) / (CANYON_TALUS_REACH + 0.1);
             height = Math.max(height, CANYON_TALUS_HEIGHT / lowerTiers * (0.4 + 0.6 * along) * Math.pow(rise, 1.8));
         }
-        // buttes and mesas: isolated remnants standing up from the gorge floors, some to the plateau, some lower
+        // buttes n mesas left standing in the gorges
         double butte = GradientNoise.sample(seed ^ CANYON_BUTTE_SALT, x * frequency * 2.2, z * frequency * 2.2)
                 + 0.15 * rim;
         if (butte > 0.38) {
@@ -216,14 +207,13 @@ public final class NoiseKinds {
             height = Math.max(height, top * terrace(rise, lowerTiers));
             across = Math.max(across, rise);
         }
-        // flat on the plateau and the floor; the walls break up into buttresses and gullies
+        // flat top n floor, walls break up
         double onWall = across > 0.0 && across < 1.0 ? 1.0 : 0.0;
         double detail = 0.65 * GradientNoise.sample(seed ^ CANYON_DETAIL_SALT, x * frequency * 8.0, z * frequency * 8.0)
                 + 0.35 * GradientNoise.sample(seed ^ CANYON_DETAIL_SALT, x * frequency * 20.0, z * frequency * 20.0);
         height += detail * (0.015 + 0.06 * onWall);
-        // the floor sits a tenth up; a river cuts its bed down the middle of each gorge (below the floor, so the
-        // template can put it under sea level and it fills with water)
-        // rare high tablelands: a few stretches of the plateau rise two or three more floors, cliff above cliff
+        // floor a tenth up, river bed down the middle below it so the template can sink it under sea lvl n it fills
+        // rare high tablelands, 2-3 more floors
         double highField = GradientNoise.sample(seed ^ CANYON_HIGH_SALT, x * frequency * 0.3, z * frequency * 0.3)
                 + 0.12 * rim;
         double high = 0.0;
@@ -241,13 +231,9 @@ public final class NoiseKinds {
         return clamp(2.0 * shaped - 1.0);
     }
 
-    /**
-     * Folded mountains (the Carpathians): long rounded ridges side by side, bent into arcs, with spurs on their flanks
-     * and flat-floored valleys between them, a river down the middle of each valley. The ridges follow the contours
-     * of a wide smooth field, so neighbouring ridges run alike; their height drifts along them. {@code frequency} is
-     * about one ridge per 1/frequency blocks, {@code valley} the share of each fold that is flat valley floor.
-     * Returns -1 at the river bed, about -0.88 on the valley floor and 1 on the highest crests.
-     */
+    // folded mountains (carpathians): long round ridges in arcs, spurs, flat valleys w/ a river each.
+    // ridges follow a wide field so they run alike, height drifts. ~1 ridge per 1/frequency blocks, valley = flat share.
+    // -1 river bed, ~-0.88 valley floor, 1 top crests
     private static double folds(long seed, double x, double z, double frequency, double valley) {
         double fieldFrequency = frequency / FOLDS_FIELD_SPAN;
         double field = GradientNoise.sample(seed ^ FOLDS_FIELD_SALT, x * fieldFrequency, z * fieldFrequency)
@@ -255,21 +241,21 @@ public final class NoiseKinds {
                 + 0.03 * GradientNoise.sample(seed ^ FOLDS_WARP_SALT, x * frequency * 3.5, z * frequency * 3.5);
         double band = field * FOLDS_FIELD_SPAN / 1.5;
         double position = band - Math.floor(band);
-        // rounded crest in the middle of the fold, valleys at its edges
+        // crest middle, valleys at edges
         double crest = 0.5 - 0.5 * Math.cos(2.0 * Math.PI * position);
         double floor = Math.max(0.0, Math.min(0.45, valley));
         double rise = Math.max(0.0, (crest - floor) / (1.0 - floor));
-        double height = Math.pow(rise, 1.25);                          // concave foot slopes, broad round tops
-        // crest height drifts along the ridges: saddles and higher summits
+        double height = Math.pow(rise, 1.25);  // concave feet, round tops
+        // saddles n higher summits
         double summit = Math.max(0.35, Math.min(1.0, 0.68 + 0.4 * GradientNoise.sample(seed ^ FOLDS_SUMMIT_SALT,
                 x * frequency * 0.7, z * frequency * 0.7)));
         height *= summit;
-        // spurs and side valleys on the flanks
+        // spurs n side valleys
         double spur = 1.0 - Math.abs(GradientNoise.sample(seed ^ FOLDS_SPUR_SALT, x * frequency * 2.6, z * frequency * 2.6));
         height += 0.16 * (spur * spur - 0.5) * Math.sin(Math.PI * Math.min(1.0, rise));
         height = Math.max(0.0, height);
         double shaped = FOLDS_FLOOR + (1.0 - FOLDS_FLOOR) * height;
-        // the river along the middle of each valley
+        // river
         double fromValleyMiddle = Math.min(position, 1.0 - position);
         double riverWidth = 0.035 * (1.0 + 0.4 * GradientNoise.sample(seed ^ FOLDS_SPUR_SALT, x * frequency * 0.9,
                 z * frequency * 0.9));
@@ -279,14 +265,9 @@ public final class NoiseKinds {
         return clamp(2.0 * shaped - 1.0);
     }
 
-    /**
-     * Fjord land: rugged mountains cut by glacial troughs. The troughs follow the zero lines of two smooth fields (a
-     * long main one and a wider branch one), so they run far, fork and join; each has a broad flat bed and U-shaped
-     * walls that rise steeply from the bed and ease off into the mountains above. Away from the troughs the land is
-     * all mountain: ridged peaks and saddles, no flat tops. {@code frequency} is about one trough per 1/frequency
-     * blocks, {@code wall} the width of the trough walls in field units. Returns -1 on the trough bed, up to 1 on the
-     * highest peaks.
-     */
+    // fjords: rough mountains cut by glacial troughs along zero lines of 2 fields (long main + wider branch), fork n join.
+    // flat bed, U walls steep at the foot easing up. off the troughs all mountain, ridged peaks n saddles no flat tops.
+    // ~1 trough per 1/frequency blocks, wall = wall width. -1 bed, up to 1 peaks
     private static double fjords(long seed, double x, double z, double frequency, double wall) {
         double main = GradientNoise.sample(seed ^ FJORD_MAIN_SALT, x * frequency, z * frequency)
                 + 0.05 * GradientNoise.sample(seed ^ FJORD_MAIN_SALT, x * frequency * 2.6, z * frequency * 2.6);
@@ -296,9 +277,9 @@ public final class NoiseKinds {
         double bed = 0.048 * (1.0 + 0.5 * GradientNoise.sample(seed ^ FJORD_WIDTH_SALT, x * frequency * 0.8,
                 z * frequency * 0.8));
         double across = Math.max(0.0, Math.min(1.0, (distance - Math.max(0.005, bed)) / Math.max(0.02, wall)));
-        // U-shaped trough: steep at the foot, easing into the slopes above
+        // U trough
         double rise = 1.0 - Math.pow(1.0 - across, 2.6);
-        // mountains: ridged peaks and saddles everywhere off the troughs, with rough detail
+        // ridged peaks n saddles off the troughs
         double ridges = 1.0 - Math.abs(GradientNoise.sample(seed ^ FJORD_PEAK_SALT, x * frequency * 2.2, z * frequency * 2.2));
         double peaks = 0.65 * ridges * ridges
                 + 0.35 * (0.5 + 0.5 * GradientNoise.sample(seed ^ FJORD_PEAK_SALT, x * frequency * 0.9, z * frequency * 0.9));
@@ -308,7 +289,7 @@ public final class NoiseKinds {
         return clamp(2.0 * height - 1.0);
     }
 
-    /** Height in [0, 1] across a canyon wall of {@code tiers} cliffs, each with a flat ledge above it. */
+    // 0..1 across a tiered canyon wall, flat ledge above each cliff
     private static double terrace(double across, int tiers) {
         if (across >= 1.0) {
             return 1.0;
@@ -319,10 +300,7 @@ public final class NoiseKinds {
         return (tier + smoothstep(Math.min(1.0, inTier / CANYON_CLIFF))) / tiers;
     }
 
-    /**
-     * One band of a tiered cuesta in [0, 1]: a gentle dip slope up to the crest, then the scarp coming down in
-     * {@code tiers} cliffs, each followed by a ledge except the last.
-     */
+    // one tiered cuesta band 0..1: gentle slope to crest then tiered scarp, ledge after each but the last
     private static double profile(double position, double cliff, int tiers) {
         double ledge = cliff * CUESTA_LEDGE;
         double descent = Math.min(0.6, cliff * tiers + ledge * (tiers - 1));

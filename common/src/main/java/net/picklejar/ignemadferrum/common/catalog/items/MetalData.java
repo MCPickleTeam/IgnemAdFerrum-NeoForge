@@ -7,7 +7,10 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Writes what the metals give the smith, from {@link MetalCatalog}: the anvil's work (an ingot forged into a pick half,
@@ -37,8 +40,8 @@ public final class MetalData {
             String plate = "iaf:" + metal.id + "_plate";
             if (metal.tint != null) {
                 // a metal of its own making: forged in its heat, melted in a crucible, and, if an alloy, what makes it
-                if (metal.kind.forge) {                         // a brittle metal is only cast: no working heat
-                    write(smithing.resolve("metals/" + metal.id + ".json"), String.format(java.util.Locale.ROOT,
+                if (metal.kind.forge) {  // a brittle metal is only cast: no working heat
+                    write(smithing.resolve("metals/" + metal.id + ".json"), String.format(Locale.ROOT,
                             "{ \"items\": [\"%s\"], \"work\": [%d, %d], \"burns\": %d, \"hardness\": %.2f }",
                             metal.ingot, metal.workLow, metal.workHigh, metal.burns, metal.hardness));
                 }
@@ -76,7 +79,7 @@ public final class MetalData {
                 }
             }
             if (metal.kind.tools) {
-                write(smithing.resolve("tool_materials/" + metal.id + ".json"), String.format(java.util.Locale.ROOT,
+                write(smithing.resolve("tool_materials/" + metal.id + ".json"), String.format(Locale.ROOT,
                         "{ \"material\": \"%s\", \"tier\": \"%s\", \"speed\": %.1f, \"durability\": %d, \"damage\": %.1f }",
                         metal.id, metal.tier, metal.speed, metal.durability, metal.damage));
                 // blades and heads are forged from a plate
@@ -96,7 +99,7 @@ public final class MetalData {
                         default -> plate;
                     };
                     if (head.from().equals("rod") && !metal.kind.armour) {
-                        continue;                                      // no rod of this metal: no long blade
+                        continue;  // no rod of this metal: no long blade
                     }
                     write(smithing.resolve("anvil/" + metal.id + "_" + head.from() + "_to_" + suffix + ".json"), String.format(
                             "{ \"input\": \"%s\", \"input_count\": %d, %s\"form\": \"%s\", \"result\": \"%s\", \"count\": 1, \"strikes\": %d, \"skill\": %d }",
@@ -137,7 +140,7 @@ public final class MetalData {
             }
             List<String> parts = metal.parts().stream().map(part -> "\"" + part.suffix() + "\"").toList();
             list.add(String.format("  { \"id\": \"%s\", \"kind\": \"%s\", \"ingot\": \"%s\", \"tint\": %s, \"parts\": [%s] }",
-                    metal.id, metal.kind.name().toLowerCase(java.util.Locale.ROOT), metal.ingotTexture,
+                    metal.id, metal.kind.name().toLowerCase(Locale.ROOT), metal.ingotTexture,
                     metal.tint == null ? "null" : "\"" + metal.tint + "\"", String.join(", ", parts)));
         }
         write(resources.getParent().resolve("texgen/metals.json"), "[\n" + String.join(",\n", list) + "\n]");
@@ -152,7 +155,7 @@ public final class MetalData {
         base.put("greaves", "\"stamina_cost_increase\": 0.02, \"movement_speed_penalty\": 0.03, \"defense\": {DEF 50 36 54}, \"protected_parts\": { \"knee\": { \"protection\": 1, \"impact_mitigation\": 0.45 }, \"calf\": { \"protection\": 1, \"impact_mitigation\": 0.42 }, \"thigh\": { \"protection\": 0.5, \"impact_mitigation\": 0.33 } }");
         base.put("gauntlets", "\"stamina_cost_increase\": 0.01, \"defense\": {DEF 40 30 45}, \"protected_parts\": { \"hand\": { \"protection\": 1, \"impact_mitigation\": 0.35 }, \"arm\": { \"protection\": 0.3, \"impact_mitigation\": 0.2 } }");
         List<String> armour = new ArrayList<>();
-        java.util.regex.Pattern def = java.util.regex.Pattern.compile("\\{DEF (\\d+) (\\d+) (\\d+)\\}");
+        Pattern def = Pattern.compile("\\{DEF (\\d+) (\\d+) (\\d+)\\}");
         for (MetalCatalog metal : MetalCatalog.values()) {
             for (MetalCatalog.Part part : metal.parts()) {
                 String values = base.get(part.suffix());
@@ -161,9 +164,9 @@ public final class MetalData {
                 }
                 var m = def.matcher(values);
                 m.find();
-                String defense = String.format(java.util.Locale.ROOT, "{ \"thrust\": %.0f, \"strike\": %.0f, \"slash\": %.0f }",
+                String defense = String.format(Locale.ROOT, "{ \"thrust\": %.0f, \"strike\": %.0f, \"slash\": %.0f }",
                         Integer.parseInt(m.group(1)) * metal.mail, Integer.parseInt(m.group(2)) * metal.mail, Integer.parseInt(m.group(3)) * metal.mail);
-                armour.add("    \"iaf:" + metal.itemId(part) + "\": { " + m.replaceFirst(java.util.regex.Matcher.quoteReplacement(defense)) + " }");
+                armour.add("    \"iaf:" + metal.itemId(part) + "\": { " + m.replaceFirst(Matcher.quoteReplacement(defense)) + " }");
             }
         }
         write(resources.resolve("data/iaf/combat/armor/metals.json"), "{\n  \"items\": {\n" + String.join(",\n", armour) + "\n  }\n}");

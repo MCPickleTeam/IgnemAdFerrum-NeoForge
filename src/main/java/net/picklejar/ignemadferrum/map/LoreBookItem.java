@@ -1,15 +1,14 @@
 package net.picklejar.ignemadferrum.map;
 
+import dev.theroer.datacraft.neoforge.registry.ItemFactories;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
-import net.neoforged.neoforge.registries.DeferredRegister;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
 /**
@@ -17,9 +16,9 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
  * the client's business ({@link #openOnClient}, set by the client).
  */
 public final class LoreBookItem extends Item {
-    /** Registered by DataCraft from the catalog (common: SpecialItems), made by the factory below. */
+    // registered by DataCraft from the catalog (common: SpecialItems), made by the factory below
     public static final DeferredItem<LoreBookItem> LORE_BOOK =
-            DeferredItem.createItem(net.minecraft.resources.Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "lore_book"));
+            DeferredItem.createItem(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "lore_book"));
 
     public static volatile Runnable openOnClient;
 
@@ -28,7 +27,7 @@ public final class LoreBookItem extends Item {
     }
 
     public static void register(IEventBus modEventBus) {
-        dev.theroer.datacraft.neoforge.registry.ItemFactories.register("iaf:lore_book", (entry, properties) -> new LoreBookItem(properties));
+        ItemFactories.register("iaf:lore_book", (entry, properties) -> new LoreBookItem(properties));
     }
 
     @Override

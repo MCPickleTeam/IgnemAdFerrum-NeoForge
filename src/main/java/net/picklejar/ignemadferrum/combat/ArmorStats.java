@@ -14,7 +14,7 @@ public record ArmorStats(DamageProfile defense, Map<BodyPart, Cover> parts, doub
 
     public static final ArmorStats NONE = new ArmorStats(DamageProfile.NONE, Map.of(), 0, 0, 0);
 
-    /** The cover of a part, or of the nearest neighbour this piece covers; null if none. */
+    // the cover of a part, or of the nearest neighbour this piece covers; null if none
     public Cover coverOf(BodyPart part) {
         for (BodyPart candidate : part.withNeighbours()) {
             Cover cover = parts.get(candidate);

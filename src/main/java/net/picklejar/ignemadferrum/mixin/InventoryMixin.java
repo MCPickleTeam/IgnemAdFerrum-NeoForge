@@ -1,6 +1,7 @@
 package net.picklejar.ignemadferrum.mixin;
 
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.picklejar.ignemadferrum.equipment.Carrying;
 import org.spongepowered.asm.mixin.Final;
@@ -8,6 +9,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** Picking things up only fills the places one can carry in ({@link Carrying}). */
@@ -15,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class InventoryMixin {
     @Shadow
     @Final
-    public net.minecraft.world.entity.player.Player player;
+    public Player player;
 
     @Shadow
     public abstract ItemStack getItem(int slot);
@@ -51,13 +53,11 @@ public abstract class InventoryMixin {
         cir.setReturnValue(-1);
     }
 
-    /**
-     * In creative mode vanilla makes whatever does not fit vanish (with a full 36 places that was rare; with five it
-     * is every pick-up): here it stays on the ground instead, as in survival.
-     */
-    @org.spongepowered.asm.mixin.injection.Redirect(method = "add(ILnet/minecraft/world/item/ItemStack;)Z",
+    // in creative mode vanilla makes whatever does not fit vanish (with a full 36 places that was rare; with five it
+    // is every pick-up): here it stays on the ground instead, as in survival
+    @Redirect(method = "add(ILnet/minecraft/world/item/ItemStack;)Z",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;hasInfiniteMaterials()Z"))
-    private boolean iaf$keepWhatDoesNotFit(net.minecraft.world.entity.player.Player who) {
+    private boolean iaf$keepWhatDoesNotFit(Player who) {
         return false;
     }
 

@@ -13,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
  * the old iaf:rusty_* weapon items still exist (old saves, creative tab) but turn into these as soon as someone holds one.
  */
 public final class RustyGear {
-    /** what each old rusty weapon is made of: head, handle, binding, guard (or null), wrap chance */
+    // what each old rusty weapon is made of: head, handle, binding, guard (or null), wrap chance
     private record Kit(String head, String handle, String binding, String guard, float wrap, boolean rusty) {
         Kit(String head, String handle, String binding, String guard, float wrap) {
             this(head, handle, binding, guard, wrap, true);
@@ -39,22 +39,20 @@ public final class RustyGear {
         return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(id)));
     }
 
-    /** whether this is one of the old rusty weapon items */
+    // whether this is one of the old rusty weapon items
     public static boolean isOld(ItemStack stack) {
         return !stack.isEmpty() && KITS.containsKey(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
     }
 
-    /** what a bandit grabs, by weight: mostly short stuff, a long sword or a polearm now n then */
+    // what a bandit grabs, by weight: mostly short stuff, a long sword or a polearm now n then
     private static final String[][] BANDIT_KINDS = {
             {"hunting_sword", "3"}, {"short_sword", "3"}, {"dagger", "2"}, {"long_sword", "1"}, {"mace", "2"}, {"cudgel", "2"},
             {"axe", "3"}, {"hatchet", "2"}, {"spear", "2"}, {"broad_axe", "1"}};
 
-    /**
-     * a bandit's weapon: whatever he scraped together. any common (non-faction) head, mostly iron, bronze sometimes,
-     * steel rarely; a grip/handle/haft that suits it, a guard on blades, something holding it, maybe a wrap. low
-     * quality all over. ~80% of them have at least one rusty bit (the blade, or the guard) - some lucky guy has a
-     * decent one. factions' own makes are for faction npcs, not bandits.
-     */
+    // a bandit's weapon: whatever he scraped together. any common (non-faction) head, mostly iron, bronze sometimes,
+    // steel rarely; a grip/handle/haft that suits it, a guard on blades, something holding it, maybe a wrap. low
+    // quality all over. ~80% of them have at least one rusty bit (the blade, or the guard) - some lucky guy has a
+    // decent one. factions' own makes are for faction npcs, not bandits
     public static ItemStack bandit(RandomSource random) {
         int total = 0;
         for (String[] k : BANDIT_KINDS) {
@@ -81,7 +79,8 @@ public final class RustyGear {
             return make("iaf:rusty_short_sword", random);
         }
         metal = headModule.material();
-        boolean blade = ModularTools.BLADES.contains(kind);
+        boolean blade = ModularTools.isBlade(kind);
+        // FIXME спис і широка сокира захардкоджені. в kinds json додать pole і нахуй цей рядок
         boolean pole = kind.equals("spear") || kind.equals("broad_axe");
         // rust: bronze doesn't rust, so a bronze blade can only have a rusty iron guard
         boolean anyRust = random.nextFloat() < 0.8F;
@@ -107,7 +106,7 @@ public final class RustyGear {
             tool = ModularTools.install(tool, "guard", guard, part -> { });
         }
         // whatever holds it: a wedge in an eye, rivets through a tang/socket, or just twine
-        String bindingId = random.nextFloat() < 0.2F ? "iaf:fiber_twine" : ModularTools.EYED.contains(kind) ? "iaf:wedge" : "iaf:iron_nails";
+        String bindingId = random.nextFloat() < 0.2F ? "iaf:fiber_twine" : ModularTools.isEyed(kind) ? "iaf:wedge" : "iaf:iron_nails";
         ItemStack binding = item(bindingId);
         Quality.set(binding, 8 + random.nextInt(25));
         tool = ModularTools.install(tool, "binding", binding, part -> { });
@@ -120,7 +119,7 @@ public final class RustyGear {
         return tool;
     }
 
-    /** a rusty weapon of this kind (an old rusty item's id, or "iaf:bandit_weapon") as a modular tool; empty if no such kind */
+    // a rusty weapon of this kind (an old rusty item's id, or "iaf:bandit_weapon") as a modular tool; empty if no such kind
     public static ItemStack make(String id, RandomSource random) {
         if (id.equals("iaf:bandit_weapon")) {
             return bandit(random);
@@ -132,9 +131,9 @@ public final class RustyGear {
         ItemStack head = item(kit.head());
         if (kit.rusty()) {
             ModularTools.rustPart(head);
-            Quality.set(head, 3 + random.nextInt(16));         // rust ate it: terrible-ish, sometimes poor
+            Quality.set(head, 3 + random.nextInt(16));  // rust ate it: terrible-ish, sometimes poor
         } else {
-            Quality.set(head, 40 + random.nextInt(20));        // an old hammer made modular: a fair one
+            Quality.set(head, 40 + random.nextInt(20));  // an old hammer made modular: a fair one
         }
         ItemStack tool = ModularTools.asTool(head);
         ItemStack handle = item(kit.handle());
@@ -160,7 +159,7 @@ public final class RustyGear {
         return tool;
     }
 
-    /** an old rusty weapon item turned into its modular self (its wear kept, roughly); others as they are */
+    // an old rusty weapon item turned into its modular self (its wear kept, roughly); others as they are
     public static ItemStack convert(ItemStack stack, RandomSource random) {
         if (!isOld(stack)) {
             return stack;

@@ -9,7 +9,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -24,15 +23,15 @@ import net.picklejar.ignemadferrum.network.SwingS2C;
  */
 public final class MobSwing {
     private static final int DURATION_TICKS = 22;
-    /** A foe keeps this share of its breath back for guarding: below it, it stops attacking and recovers. */
+    // a foe keeps this share of its breath back for guarding: below it, it stops attacking and recovers
     static final double RESERVE = 0.2;
-    /** The blow lands at this share of the swing (the client times its warning by the same share). */
+    // the blow lands at this share of the swing (the client times its warning by the same share)
     public static final double HIT_AT = 0.6;
-    /** After a blow a foe waits this long, and up to as long again at random, before the next: no endless flurry. */
+    // after a blow a foe waits this long, and up to as long again at random, before the next: no endless flurry
     private static final int COOLDOWN_TICKS = 30;
-    /** Bare hands and claws still reach this far (a foe leans into its blow). */
+    // bare hands and claws still reach this far (a foe leans into its blow)
     private static final double MIN_REACH = 1.8;
-    /** Weapons longer than this let a foe strike from further than vanilla would. */
+    // weapons longer than this let a foe strike from further than vanilla would
     private static final double LONG_REACH = 2.4;
 
     private static final Map<Mob, Active> ACTIVE = new HashMap<>();
@@ -49,12 +48,12 @@ public final class MobSwing {
         NeoForge.EVENT_BUS.addListener(MobSwing::onTick);
     }
 
-    /** The vanilla hit of a humanoid foe on a player becomes the start of a swing. */
+    // the vanilla hit of a humanoid foe on a player becomes the start of a swing
     private static void onMobAttack(LivingIncomingDamageEvent event) {
         if (striking || !(event.getEntity() instanceof Player player)
                 || !(event.getSource().getEntity() instanceof Mob mob) || event.getSource().getDirectEntity() != mob
                 || !event.getSource().is(DamageTypes.MOB_ATTACK)
-                || !mob.getType().builtInRegistryHolder().is(CombatDamage.HUMANOID)) {
+                || !mob.typeHolder().is(CombatDamage.HUMANOID)) {
             return;
         }
         event.setCanceled(true);
@@ -63,30 +62,28 @@ public final class MobSwing {
             return;
         }
         if (attackingOther(player, mob) || BeastLunge.attackingOther(player, mob)) {
-            return;                                            // one at a time: another foe is already swinging at them
+            return;  // one at a time: another foe is already swinging at them
         }
         begin(mob, player);
     }
 
-    /**
-     * A foe winds up a blow, if it has the breath: a winded foe cannot swing at all, a tired one swings slower, and
-     * every blow costs it stamina as a player's does (more in heavy armour).
-     */
+    // a foe winds up a blow, if it has the breath: a winded foe cannot swing at all, a tired one swings slower, and
+    // every blow costs it stamina as a player's does (more in heavy armour)
     private static void begin(Mob mob, Player target) {
         if (Stamina.catchingBreath(mob)) {
-            return;                                            // catching its breath, or keeping some to guard with
+            return;  // catching its breath, or keeping some to guard with
         }
         WeaponStats stats = CombatData.weapon(mob.getMainHandItem());
         Stamina.spend(mob, (6.0 + stats.baseImpact() * 0.15) * (1 + Stamina.armourCostIncrease(mob)) * Stamina.clumsiness(mob));
         int duration = (int) Math.round(DURATION_TICKS * Stamina.swingSlowdown(Stamina.ratio(mob)));
         AttackDirection[] choices = {AttackDirection.LEFT, AttackDirection.RIGHT, AttackDirection.TOP};
         AttackDirection direction = choices[mob.getRandom().nextInt(choices.length)];
-        AttackDirection.choose(mob, direction);               // so a parry can be judged against it
+        AttackDirection.choose(mob, direction);  // so a parry can be judged against it
         ACTIVE.put(mob, new Active(target, direction, mob.level().getGameTime(), duration));
         Swing.broadcast(mob, SwingS2C.ATTACK, direction, duration, Swing.style(mob.getMainHandItem()));
     }
 
-    /** Whether a foe other than this one is swinging at the player right now. */
+    // whether a foe other than this one is swinging at the player right now
     static boolean attackingOther(Player target, Mob except) {
         for (Map.Entry<Mob, Active> entry : ACTIVE.entrySet()) {
             if (entry.getKey() != except && entry.getValue().target() == target) {
@@ -96,7 +93,7 @@ public final class MobSwing {
         return false;
     }
 
-    /** A foe with a long weapon strikes from its own reach, not waiting to stand as close as a vanilla foe does. */
+    // a foe with a long weapon strikes from its own reach, not waiting to stand as close as a vanilla foe does
     static void reachFor(Mob mob, Player target) {
         WeaponStats stats = CombatData.weapon(mob.getMainHandItem());
         long now = mob.level().getGameTime();
@@ -108,7 +105,7 @@ public final class MobSwing {
         answer(mob, target);
     }
 
-    /** A foe that just blocked answers with a blow at once (no waiting for its next vanilla attack). */
+    // a foe that just blocked answers with a blow at once (no waiting for its next vanilla attack)
     static void answer(Mob mob, Player target) {
         if (ACTIVE.containsKey(mob)) {
             return;

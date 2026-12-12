@@ -21,8 +21,8 @@ public final class HandsHotbar {
     private static final Identifier SELECTION = Identifier.withDefaultNamespace("hud/hotbar_selection");
     private static final Identifier OFFHAND_LEFT = Identifier.withDefaultNamespace("hud/hotbar_offhand_left");
     private static final Identifier OFFHAND_RIGHT = Identifier.withDefaultNamespace("hud/hotbar_offhand_right");
-    /** The width of the five-place bar (the vanilla bar cut after the fifth place). */
-    /** The hotbar's width for the places in hand (182, the vanilla bar, with nine). */
+    // the width of the five-place bar (the vanilla bar cut after the fifth place)
+    // the hotbar's width for the places in hand (182, the vanilla bar, with nine)
     public static int width() {
         return 1 + Carrying.hands() * 20 + 1;
     }
@@ -71,7 +71,7 @@ public final class HandsHotbar {
         graphics.itemDecorations(minecraft.font, stack, x, y);
     }
 
-    /** The wheel turns among the five places. */
+    // the wheel turns among the five places
     public static void onScroll(InputEvent.MouseScrollingEvent event) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
@@ -84,7 +84,7 @@ public final class HandsHotbar {
         player.getInventory().setSelectedSlot(Math.floorMod(selected + step, Carrying.hands()));
     }
 
-    /** The number keys past the fifth pick nothing. */
+    // the number keys past the fifth pick nothing
     public static void clampSelection() {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null && player.getInventory().getSelectedSlot() >= Carrying.hands()) {

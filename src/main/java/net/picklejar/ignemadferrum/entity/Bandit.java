@@ -2,6 +2,7 @@ package net.picklejar.ignemadferrum.entity;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -28,10 +29,13 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
+import net.picklejar.ignemadferrum.combat.Shields;
 import net.picklejar.ignemadferrum.equipment.EquipmentSlotKind;
 
 /**
@@ -42,21 +46,21 @@ import net.picklejar.ignemadferrum.equipment.EquipmentSlotKind;
  * carried falls with him, worn as it was. Other human-shaped folk can be made the same way, from other recipes.
  */
 public class Bandit extends Monster {
-    /** The skin he wears (a face from his recipe), told to clients. */
+    // the skin he wears (a face from his recipe), told to clients
     private static final EntityDataAccessor<String> FACE = SynchedEntityData.defineId(Bandit.class, EntityDataSerializers.STRING);
     private static final String DEFAULT_FACE = IgnemAdFerrum.MODID + ":textures/entity/npc/face_00.png";
 
-    /** What he wears in the places vanilla has no slot for (in the order of {@link EquipmentSlotKind#KEPT}). */
+    // what he wears in the places vanilla has no slot for (in the order of EquipmentSlotKind.KEPT)
     private final NonNullList<ItemStack> kept = NonNullList.withSize(EquipmentSlotKind.KEPT.length, ItemStack.EMPTY);
 
     public Bandit(EntityType<? extends Bandit> type, Level level) {
         super(type, level);
         for (EquipmentSlot slot : EquipmentSlot.values()) {
-            setDropChance(slot, 0.0F);                         // his drops are his own (see dropCustomDeathLoot)
+            setDropChance(slot, 0.0F);  // his drops are his own (see dropCustomDeathLoot)
         }
     }
 
-    /** The recipe he is made from. */
+    // the recipe he is made from
     protected Identifier recipe() {
         return Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "bandit");
     }
@@ -67,7 +71,7 @@ public class Bandit extends Monster {
         builder.define(FACE, DEFAULT_FACE);
     }
 
-    /** The skin he wears. */
+    // the skin he wears
     public Identifier face() {
         Identifier face = Identifier.tryParse(entityData.get(FACE));
         return face != null ? face : Identifier.parse(DEFAULT_FACE);
@@ -77,7 +81,7 @@ public class Bandit extends Monster {
         return Monster.createMonsterAttributes()
                 .add(Attributes.MAX_HEALTH, 20.0)
                 .add(Attributes.MOVEMENT_SPEED, 0.3)
-                .add(Attributes.ATTACK_DAMAGE, 1.0)   // a fist, as a player's: the weapon does the rest
+                .add(Attributes.ATTACK_DAMAGE, 1.0)  // a fist, as a player's: the weapon does the rest
                 .add(Attributes.FOLLOW_RANGE, 32.0);
     }
 
@@ -92,12 +96,10 @@ public class Bandit extends Monster {
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
 
-    /**
-     * Where bandits may appear: on open ground under the sky (not in caves), by day or night, never in peace, and
-     * never more than a few in one stretch of land - a band, not a swarm.
-     */
-    public static boolean checkSpawnRules(EntityType<? extends Monster> type, net.minecraft.world.level.LevelAccessor level,
-            EntitySpawnReason reason, net.minecraft.core.BlockPos pos, RandomSource random) {
+    // where bandits may appear: on open ground under the sky (not in caves), by day or night, never in peace, and
+    // never more than a few in one stretch of land - a band, not a swarm
+    public static boolean checkSpawnRules(EntityType<? extends Monster> type, LevelAccessor level,
+            EntitySpawnReason reason, BlockPos pos, RandomSource random) {
         if (!Monster.checkAnyLightMonsterSpawnRules(type, level, reason, pos, random)) {
             return false;
         }
@@ -105,10 +107,10 @@ public class Bandit extends Monster {
             return true;
         }
         return level.canSeeSky(pos)
-                && level.getEntitiesOfClass(Bandit.class, new net.minecraft.world.phys.AABB(pos).inflate(48)).size() < 4;
+                && level.getEntitiesOfClass(Bandit.class, new AABB(pos).inflate(48)).size() < 4;
     }
 
-    /** What he wears in a place. */
+    // what he wears in a place
     public ItemStack worn(EquipmentSlotKind kind) {
         return kind.vanilla != null ? getItemBySlot(kind.vanilla) : kept.get(kind.keptIndex());
     }
@@ -122,6 +124,7 @@ public class Bandit extends Monster {
     }
 
     @Override
+    @SuppressWarnings("deprecation") // нео каже override-only а супер звідси кликать можна
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason,
             SpawnGroupData data) {
         SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, data);
@@ -141,7 +144,7 @@ public class Bandit extends Monster {
         person.worn().forEach(this::wear);
         setItemSlot(EquipmentSlot.MAINHAND, person.weapon());
         // a shield goes with a one-handed weapon only
-        if (!person.offhand().isEmpty() && !net.picklejar.ignemadferrum.combat.Shields.twoHanded(person.weapon())) {
+        if (!person.offhand().isEmpty() && !Shields.twoHanded(person.weapon())) {
             setItemSlot(EquipmentSlot.OFFHAND, person.offhand());
         }
         return result;
@@ -152,7 +155,7 @@ public class Bandit extends Monster {
         // dressed from the recipe in finalizeSpawn instead
     }
 
-    /** When he falls, some of what he wore and carried falls with him, by the chances of his recipe. */
+    // when he falls, some of what he wore and carried falls with him, by the chances of his recipe
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean killedByPlayer) {
         super.dropCustomDeathLoot(level, source, killedByPlayer);
@@ -174,7 +177,7 @@ public class Bandit extends Monster {
         }
     }
 
-    /** What he wears, place by place, as sent to clients (like a player's). */
+    // what he wears, place by place, as sent to clients (like a player's)
     public List<ItemStack> wornList() {
         List<ItemStack> list = new ArrayList<>();
         for (EquipmentSlotKind kind : EquipmentSlotKind.values()) {

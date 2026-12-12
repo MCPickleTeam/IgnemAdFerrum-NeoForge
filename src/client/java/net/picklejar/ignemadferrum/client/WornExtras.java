@@ -18,6 +18,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.resources.Identifier;
+import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
 /**
  * The raised parts of what is worn, beyond the shell laid round the body: a helmet's rim, comb and nasal, a cuirass's
@@ -31,7 +32,7 @@ public final class WornExtras {
     private static final String[] PARTS = {"head", "body", "right_arm", "left_arm", "right_leg", "left_leg"};
     private static final Map<String, Optional<Models>> MODELS = new HashMap<>();
 
-    /** A thing's raised parts: all of them, and those left showing under a garment worn over it. */
+    // a thing's raised parts: all of them, and those left showing under a garment worn over it
     public record Models(HumanoidModel<HumanoidRenderState> all, HumanoidModel<HumanoidRenderState> uncovered) {
         public HumanoidModel<HumanoidRenderState> under(boolean covered) {
             return covered ? uncovered : all;
@@ -41,12 +42,12 @@ public final class WornExtras {
     private WornExtras() {
     }
 
-    /** Forgets what was read (the resources were reloaded). */
+    // forgets what was read (the resources were reloaded)
     public static void clear() {
         MODELS.clear();
     }
 
-    /** The raised parts of a worn thing, or none. */
+    // the raised parts of a worn thing, or none
     public static Optional<Models> model(String itemId) {
         return MODELS.computeIfAbsent(itemId, WornExtras::read);
     }
@@ -95,12 +96,12 @@ public final class WornExtras {
             HumanoidModel<HumanoidRenderState> all = build(cubes, texW, texH);
             return Optional.of(new Models(all, anyCovered ? build(open, texW, texH) : all));
         } catch (Exception exception) {
-            net.picklejar.ignemadferrum.IgnemAdFerrum.LOGGER.warn("Bad worn extras " + file + ": " + exception);
+            IgnemAdFerrum.LOGGER.warn("Bad worn extras " + file + ": " + exception);
             return Optional.empty();
         }
     }
 
-    /** A model with the boxes on the parts where the body's are, so they move with the pose the body is given. */
+    // a model with the boxes on the parts where the body's are, so they move with the pose the body is given
     private static HumanoidModel<HumanoidRenderState> build(Map<String, CubeListBuilder> cubes, int texW, int texH) {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();

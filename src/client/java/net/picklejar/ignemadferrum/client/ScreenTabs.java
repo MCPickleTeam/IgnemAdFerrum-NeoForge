@@ -1,5 +1,6 @@
 package net.picklejar.ignemadferrum.client;
 
+import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -24,7 +25,7 @@ public final class ScreenTabs {
         }
 
         Component title() {
-            return Component.translatable("screen.iaf.page." + name().toLowerCase(java.util.Locale.ROOT));
+            return Component.translatable("screen.iaf.page." + name().toLowerCase(Locale.ROOT));
         }
     }
 
@@ -39,7 +40,7 @@ public final class ScreenTabs {
     private ScreenTabs() {
     }
 
-    /** Opens a page in place of the one shown. */
+    // opens a page in place of the one shown
     public static void open(Page page) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null) {
@@ -47,7 +48,7 @@ public final class ScreenTabs {
         }
         if (minecraft.screen instanceof AbstractContainerScreen<?> container) {
             if (!container.getMenu().getCarried().isEmpty()) {
-                return;                                        // something in hand: put it down first
+                return;  // something in hand: put it down first
             }
             if (page != Page.INVENTORY) {
                 minecraft.player.closeContainer();
@@ -76,7 +77,7 @@ public final class ScreenTabs {
         return x >= ax && x < ax + ARROW_W && y >= ay && y < ay + ARROW_H;
     }
 
-    /** The two arrows beside a panel, and the next page's name over the one hovered. */
+    // the two arrows beside a panel, and the next page's name over the one hovered
     public static void render(GuiGraphicsExtractor graphics, Font font, Page current, int left, int top, int width,
             int height, int mouseX, int mouseY) {
         int y = arrowY(top, height);
@@ -96,7 +97,7 @@ public final class ScreenTabs {
                 hovered ? GOLD : BONE, false);
     }
 
-    /** Turns the page if an arrow was clicked. */
+    // turns the page if an arrow was clicked
     public static boolean click(Page current, double x, double y, int left, int top, int width, int height) {
         int ay = arrowY(top, height);
         if (inside(x, y, leftX(left), ay)) {
@@ -110,7 +111,7 @@ public final class ScreenTabs {
         return false;
     }
 
-    /** Turns the page with the left and right keys. */
+    // turns the page with the left and right keys
     public static boolean key(Page current, KeyEvent event) {
         if (event.key() == GLFW.GLFW_KEY_LEFT) {
             open(current.step(-1));

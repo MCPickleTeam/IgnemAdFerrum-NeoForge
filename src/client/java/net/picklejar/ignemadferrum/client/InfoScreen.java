@@ -59,7 +59,7 @@ public class InfoScreen extends Screen {
         return (top + BOOK_HEIGHT - MARGIN - textTop()) / (font.lineHeight + 1);
     }
 
-    /** The chosen chapter laid out in lines (a blank line between paragraphs). */
+    // the chosen chapter laid out in lines (a blank line between paragraphs)
     private List<FormattedCharSequence> lines() {
         List<FormattedCharSequence> lines = new ArrayList<>();
         String text = Component.translatable("info.iaf." + CHAPTERS[selected] + ".text").getString();

@@ -1,5 +1,6 @@
 package net.picklejar.ignemadferrum.entity;
 
+import net.minecraft.server.level.ServerLevel;
 import java.util.Collection;
 import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -30,7 +31,7 @@ import org.jspecify.annotations.Nullable;
 public class ThrownSpear extends AbstractArrow {
     private static final EntityDataAccessor<ItemStack> ITEM = SynchedEntityData.defineId(ThrownSpear.class, EntityDataSerializers.ITEM_STACK);
     private boolean dealtDamage;
-    /** Its blow on landing at a speed of one block a tick. */
+    // its blow on landing at a speed of one block a tick
     private double blow = 4.0;
 
     public ThrownSpear(EntityType<? extends ThrownSpear> type, Level level) {
@@ -52,7 +53,7 @@ public class ThrownSpear extends AbstractArrow {
         this.blow = blow;
     }
 
-    /** The spear as it looks. */
+    // the spear as it looks
     public ItemStack getItem() {
         ItemStack item = entityData.get(ITEM);
         return item.isEmpty() ? getDefaultPickupItem() : item;
@@ -84,7 +85,7 @@ public class ThrownSpear extends AbstractArrow {
         Entity owner = getOwner();
         DamageSource source = damageSources().trident(this, owner == null ? this : owner);
         dealtDamage = true;
-        if (entity.hurtOrSimulate(source, damage) && entity instanceof LivingEntity living) {
+        if (level() instanceof ServerLevel server && entity.hurtServer(server, source, damage) && entity instanceof LivingEntity living) {
             doKnockback(living, source);
             doPostHurtEffects(living);
         }

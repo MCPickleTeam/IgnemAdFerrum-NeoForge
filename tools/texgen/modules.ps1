@@ -185,11 +185,18 @@ foreach ($m in $metals.Keys) {
   if (-not (Test-Path (Join-Path $PSScriptRoot "overrides/item/${m}_war_hammer_head.png"))) { Save $b "${m}_war_hammer_head" }
 }
 # stone heads for the start: the vanilla stone tools' own heads (no tint, they're stone already)
-$stoneKinds = [ordered]@{ pick = "stone_pickaxe"; axe = "stone_axe"; shovel = "stone_shovel"; hoe = "stone_hoe" }
+$stoneKinds = [ordered]@{ pick = "stone_pickaxe"; axe = "stone_axe"; shovel = "stone_shovel"; hoe = "stone_hoe"; hammer = "stone_axe" }
 foreach ($k in $stoneKinds.Keys) {
   $src = Vanilla "item/$($stoneKinds[$k])"
   $b = New16
-  for ($y = 0; $y -lt 16; $y++) { for ($x = 0; $x -lt 16; $x++) { $c = $src.GetPixel($x, $y); if ($c.A -ge 128 -and -not (IsWood $c)) { $b.SetPixel($x, $y, $c) } } }
+  for ($y = 0; $y -lt 16; $y++) { for ($x = 0; $x -lt 16; $x++) { $c = $src.GetPixel($x, $y); if ($c.A -lt 128 -or (IsWood $c)) { continue }
+    if ($k -eq "hammer") {
+      # a hammerstone: the stone axe's solid root by the eye, both sides (as the iron hammer is made)
+      if (($x + $y) -gt 15 -or ($x + $y) -lt 12) { continue }
+      $b.SetPixel($x, $y, $c); if (($x + $y) -lt 15) { $b.SetPixel(15 - $y, 15 - $x, $c) }
+      continue
+    }
+    $b.SetPixel($x, $y, $c) } }
   Save $b "module/${k}_stone_head"; Save $b "stone_${k}_head"
   Set-Content -Path "$assets\models\item\module\${k}_stone_head.json" -Encoding ascii `
     -Value "{ `"parent`": `"minecraft:item/handheld`", `"textures`": { `"layer0`": `"iaf:item/module/${k}_stone_head`" } }"

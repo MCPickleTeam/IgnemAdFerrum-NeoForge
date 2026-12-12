@@ -37,7 +37,7 @@ public final class RemovedVanillaGear {
         return items;
     }
 
-    /** The recipes that make them: chainmail and the trident have none, netherite is smithed, leather is dyed too. */
+    // the recipes that make them: chainmail and the trident have none, netherite is smithed, leather is dyed too
     public static List<String> recipes() {
         List<String> recipes = new ArrayList<>();
         for (String item : items()) {
@@ -54,6 +54,14 @@ public final class RemovedVanillaGear {
 
     public static void contribute() {
         PackContributions.itemTag(TAG, items().stream().map(item -> "minecraft:" + item).toList());
-        PackContributions.disableRecipes(recipes());
+        // the recipes themselves are switched off in the optional iaf_vanilla_changes datapack (RunPackGenerator):
+        // on by default, off w/ gameplay.yml vanilla_changes: false
+    }
+
+    // every vanilla recipe the optional pack switches off: the gear's n the crafting table (the bench's left half is it now)
+    public static List<String> allRecipes() {
+        List<String> all = new ArrayList<>(recipes());
+        all.add("minecraft:crafting_table");
+        return all;
     }
 }

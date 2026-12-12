@@ -74,7 +74,7 @@ public class MouldBlock extends BaseEntityBlock {
                     server.playSound(null, pos, SoundEvents.LAVA_POP, SoundSource.BLOCKS, 1.0F, 0.8F);
                     server.sendParticles(ParticleTypes.LAVA, pos.getX() + 0.5, pos.getY() + 0.2, pos.getZ() + 0.5, 3, 0.1, 0.02, 0.1, 0);
                     if (held.getItem() instanceof Crucibles.CrucibleItem kind && kind.brittle && server.getRandom().nextFloat() < 0.1F) {
-                        held = ItemStack.EMPTY;                // the ceramic cracked
+                        held = ItemStack.EMPTY;  // the ceramic cracked
                         server.playSound(null, pos, SoundEvents.DECORATED_POT_SHATTER, SoundSource.BLOCKS, 0.8F, 1.2F);
                         Smithing.tell(player, "smithing.iaf.crucible_cracked");
                     }

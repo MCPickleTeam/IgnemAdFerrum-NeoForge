@@ -2,6 +2,7 @@ package net.picklejar.ignemadferrum.client;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -21,16 +22,16 @@ public final class StatusHud {
     static final Identifier DOLL = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "textures/gui/hud/condition.png");
     private static final long DOLL_AFTER_CHANGE_MS = 8000;
 
-    /** The icons of the status atlas, in its order (16 px each; calm row 0, alarming row 1). */
+    // the icons of the status atlas, in its order (16 px each; calm row 0, alarming row 1)
     public enum Icon {
         BLEEDING, FRACTURE, BRUISE, COLD, HEAT, WET, DIRTY, EXHAUSTED, NOISY, HIDDEN, SPOTTED, BURDEN, BLOODY;
 
         public String key() {
-            return "status.iaf." + name().toLowerCase(java.util.Locale.ROOT);
+            return "status.iaf." + name().toLowerCase(Locale.ROOT);
         }
     }
 
-    /** A status the player is in, calm or alarming. */
+    // a status the player is in, calm or alarming
     public record Shown(Icon icon, boolean alarm) {}
 
     private static StatusS2C status;
@@ -65,7 +66,7 @@ public final class StatusHud {
         return score;
     }
 
-    /** What the player is in now, in the order the icons are shown. */
+    // what the player is in now, in the order the icons are shown
     public static List<Shown> statuses() {
         List<Shown> shown = new ArrayList<>();
         StatusS2C s = status;
@@ -148,7 +149,7 @@ public final class StatusHud {
         }
     }
 
-    /** The wound state of a zone for the doll: 0 ok, 1 bruised, 2 cut (or bleeding), 3 broken. */
+    // the wound state of a zone for the doll: 0 ok, 1 bruised, 2 cut (or bleeding), 3 broken
     public static int zoneState(StatusS2C s, int zone) {
         if (s.fractures()[zone] > 0) {
             return 3;
@@ -159,7 +160,7 @@ public final class StatusHud {
         return s.bruises()[zone] > 0 ? 1 : 0;
     }
 
-    /** The paper doll with its layer pips, 20 x 45 px plus pips to the right. */
+    // the paper doll with its layer pips, 20 x 45 px plus pips to the right
     public static void doll(GuiGraphicsExtractor graphics, int x, int y, StatusS2C s) {
         graphics.fill(x - 3, y - 3, x + 47, y + 48, 0xA01A120C);
         graphics.blit(RenderPipelines.GUI_TEXTURED, DOLL, x, y, 40, 0, 20, 45, 256, 256);
@@ -170,7 +171,7 @@ public final class StatusHud {
         }
         // pips: three layers (clothing, under-armour, armour) at the height of each zone
         int[] pipY = {3, 13, 21, 30, 40};
-        int[] pipU = {0, 0, 7, 14, 21};                       // by condition: (none), whole, worn, damaged, broken
+        int[] pipU = {0, 0, 7, 14, 21};  // by condition: (none), whole, worn, damaged, broken
         for (int zone = 0; zone < 5; zone++) {
             for (int layer = 0; layer < 3; layer++) {
                 int condition = s.layers()[zone * 3 + layer];

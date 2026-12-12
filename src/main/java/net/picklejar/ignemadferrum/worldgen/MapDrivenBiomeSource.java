@@ -1,7 +1,11 @@
 package net.picklejar.ignemadferrum.worldgen;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.stream.Stream;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.RegistryCodecs;
@@ -11,12 +15,8 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.stream.Stream;
-
 public final class MapDrivenBiomeSource extends BiomeSource {
-    private static final com.mojang.serialization.Codec<HolderSet<Biome>> BIOME_SET_CODEC =
+    private static final Codec<HolderSet<Biome>> BIOME_SET_CODEC =
             RegistryCodecs.homogeneousList(Registries.BIOME);
     public static final MapCodec<MapDrivenBiomeSource> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             BIOME_SET_CODEC.fieldOf("biomes").forGetter(source -> source.biomes)

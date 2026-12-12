@@ -2,18 +2,17 @@ package net.picklejar.ignemadferrum.item;
 
 import java.util.Objects;
 import java.util.function.Supplier;
-
 import javax.annotation.Nonnull;
-
-import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
 /**
  * The mod's creative tabs, one for each kind of thing, in this order: stone, wood, nature, ores and metals,
@@ -53,8 +52,8 @@ public final class ModCreativeModeTabs {
         });
     }
 
-    /** Whether a tab key is this mod tab (for the mod's own items, which add themselves). */
-    public static boolean is(net.minecraft.resources.ResourceKey<CreativeModeTab> key, String id) {
+    // whether a tab key is this mod tab (for the mod's own items, which add themselves)
+    public static boolean is(ResourceKey<CreativeModeTab> key, String id) {
         return key.identifier().equals(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, id));
     }
 

@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
 import net.minecraft.client.Minecraft;
+import net.picklejar.ignemadferrum.settings.Features;
 
 /**
  * The player's own settings of the mod (this computer only): how the world map looks and what it shows. Kept in
@@ -20,11 +21,11 @@ public final class ClientSettings {
     public static boolean showWaypoints = true;
     public static boolean showHiddenWaypoints;
     public static boolean showPlayerMarker = true;
-    /** The strip of how each blow went through the layers (off: the condition screen tells it). */
+    // the strip of how each blow went through the layers (off: the condition screen tells it)
     public static boolean showHitStrip;
-    /** The paper doll at the bottom left while wounded. */
+    // the paper doll at the bottom left while wounded
     public static boolean showDoll = true;
-    /** The look: leaning in over a station, the grade seen on things (grime, gleam), dirt and blood on what is worn, smoke. */
+    // the look: leaning in over a station, the grade seen on things (grime, gleam), dirt and blood on what is worn, smoke
     public static boolean stationLean = true;
     public static boolean gradeLook = true;
     public static boolean wornSoiling = true;
@@ -63,7 +64,7 @@ public final class ClientSettings {
         gradeLook = flag(properties, "grade_look", gradeLook);
         wornSoiling = flag(properties, "worn_soiling", wornSoiling);
         smoke = flag(properties, "smoke", smoke);
-        net.picklejar.ignemadferrum.settings.Features.smoke = smoke;
+        Features.smoke = smoke;
     }
 
     public static void save() {
@@ -80,7 +81,7 @@ public final class ClientSettings {
         properties.setProperty("grade_look", Boolean.toString(gradeLook));
         properties.setProperty("worn_soiling", Boolean.toString(wornSoiling));
         properties.setProperty("smoke", Boolean.toString(smoke));
-        net.picklejar.ignemadferrum.settings.Features.smoke = smoke;
+        Features.smoke = smoke;
         try {
             Files.createDirectories(file().getParent());
             try (Writer writer = Files.newBufferedWriter(file(), StandardCharsets.UTF_8)) {

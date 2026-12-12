@@ -1,12 +1,12 @@
 package net.picklejar.ignemadferrum.timing;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
-
 import net.picklejar.ignemadferrum.timing.model.InteractionContext;
 import net.picklejar.ignemadferrum.timing.model.TimerClass;
 
@@ -33,9 +33,7 @@ public class InteractionState {
     private final InteractionHand hand;
     private final ItemStack itemInHand;
 
-    /**
-     * Create from InteractionContext.
-     */
+    // create from InteractionContext
     public InteractionState(long startTick, int durationTicks, InteractionContext context, TimerClass timerClass) {
         this.startTick = startTick;
         this.durationTicks = durationTicks;
@@ -44,7 +42,7 @@ public class InteractionState {
         this.targetPos = context.targetPos();
         this.hitVec = context.hitResult();
         this.targetEntityId = context.targetEntity() != null ?
-                net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(context.targetEntity().getType()) : null;
+                BuiltInRegistries.ENTITY_TYPE.getKey(context.targetEntity().getType()) : null;
         this.targetEntityIdNum = context.targetEntity() != null ? context.targetEntity().getId() : -1;
         this.hand = context.hand();
         this.itemInHand = context.stack().copy();

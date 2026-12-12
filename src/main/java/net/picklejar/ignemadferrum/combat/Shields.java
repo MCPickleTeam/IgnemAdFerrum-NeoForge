@@ -6,6 +6,7 @@ import java.util.Optional;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -13,6 +14,7 @@ import net.minecraft.world.item.component.BlocksAttacks;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
  * Shields: items (listed in the catalog, made by the {@code iaf:shield} factory) that guard at once when raised,
@@ -33,8 +35,8 @@ public final class Shields {
         NeoForge.EVENT_BUS.addListener(Shields::onTick);
     }
 
-    /** Both hands go to a two-handed weapon: a shield in the other hand is put away (or dropped, with no room). */
-    private static void onTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
+    // both hands go to a two-handed weapon: a shield in the other hand is put away (or dropped, with no room)
+    private static void onTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
         if (player.level().isClientSide() || player.tickCount % 5 != 0) {
             return;
@@ -43,14 +45,14 @@ public final class Shields {
         if (!CombatData.isShield(offhand) || !twoHanded(player.getMainHandItem())) {
             return;
         }
-        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+        player.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
         if (!player.getInventory().add(offhand)) {
             player.drop(offhand, false);
         }
         Guard.tell(player, "combat.iaf.shield_put_away");
     }
 
-    /** A weapon held in both hands. */
+    // a weapon held in both hands
     public static boolean twoHanded(ItemStack weapon) {
         int style = CombatData.weapon(weapon).style();
         return CombatData.isWeapon(weapon) && (style == WeaponStats.LONGSWORD || style == WeaponStats.POLEARM);
@@ -68,7 +70,7 @@ public final class Shields {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.PASS);
         } else if (event.getHand() == InteractionHand.OFF_HAND && twoHanded(main)) {
-            event.setCanceled(true);                           // both hands on the weapon: no hand for the shield
+            event.setCanceled(true);  // both hands on the weapon: no hand for the shield
             event.setCancellationResult(InteractionResult.PASS);
         }
     }

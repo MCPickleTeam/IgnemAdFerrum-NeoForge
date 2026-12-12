@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
  * own things first. The stacks are the live ones: taking shrinks them where they lie.
  */
 public final class Stock {
-    /** How far from the bench a crate may stand and still be reached. */
+    // how far from the bench a crate may stand and still be reached
     public static final int REACH = 3;
     private final List<ItemStack> stacks = new ArrayList<>();
     private final List<BlockEntity> holders = new ArrayList<>();
@@ -22,7 +22,7 @@ public final class Stock {
     private Stock() {
     }
 
-    /** The smith's things alone (no bench at hand). */
+    // the smith's things alone (no bench at hand)
     public static Stock of(Player player) {
         Stock stock = new Stock();
         var inventory = player.getInventory();
@@ -32,7 +32,7 @@ public final class Stock {
         return stock;
     }
 
-    /** The smith's things, the bench's shelf and the crates near it. */
+    // the smith's things, the bench's shelf and the crates near it
     public static Stock of(Player player, AssemblyBenchBlockEntity bench) {
         Stock stock = of(player);
         if (bench == null) {
@@ -63,7 +63,7 @@ public final class Stock {
         return count;
     }
 
-    /** The first stack of this (live), or null. */
+    // the first stack of this (live), or null
     public ItemStack find(Predicate<ItemStack> what) {
         for (ItemStack stack : stacks) {
             if (!stack.isEmpty() && what.test(stack)) {
@@ -73,7 +73,7 @@ public final class Stock {
         return null;
     }
 
-    /** All the different things here that pass (one stack of each kind, for a book to list). */
+    // all the different things here that pass (one stack of each kind, for a book to list)
     public List<ItemStack> kinds(Predicate<ItemStack> what) {
         List<ItemStack> kinds = new ArrayList<>();
         for (ItemStack stack : stacks) {
@@ -84,7 +84,7 @@ public final class Stock {
         return kinds;
     }
 
-    /** Takes so many of this, from wherever they lie; gives the first thing taken (null if none). */
+    // takes so many of this, from wherever they lie; gives the first thing taken (null if none)
     public ItemStack take(Predicate<ItemStack> what, int count) {
         int left = count;
         ItemStack first = null;
@@ -103,7 +103,7 @@ public final class Stock {
         return first;
     }
 
-    /** The bench and crates taken from are saved and shown again. */
+    // the bench and crates taken from are saved and shown again
     public void changed() {
         for (BlockEntity holder : holders) {
             holder.setChanged();

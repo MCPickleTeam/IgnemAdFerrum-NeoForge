@@ -5,10 +5,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
@@ -27,17 +24,15 @@ public record InteractionContext(
         BlockHitResult hitResult,
         Entity targetEntity
 ) {
-    /**
-     * Type of interaction being performed.
-     */
+    // type of interaction being performed
     public enum Kind {
-        /** Right-click on a block with empty hand or non-item-on-block item. */
+        // right-click on a block with empty hand or non-item-on-block item
         BLOCK_USE,
-        /** Right-click on a block with an item that acts on the block (hoe, shovel, frame, etc.). */
+        // right-click on a block with an item that acts on the block (hoe, shovel, frame, etc.)
         ITEM_ON_BLOCK,
-        /** Right-click on an entity with empty hand. */
+        // right-click on an entity with empty hand
         ENTITY_USE,
-        /** Right-click on an entity with an item (shears on sheep, bucket on cow, etc.). */
+        // right-click on an entity with an item (shears on sheep, bucket on cow, etc.)
         ENTITY_ITEM
     }
 
@@ -48,16 +43,12 @@ public record InteractionContext(
         }
     }
 
-    /**
-     * Whether this interaction has a block target.
-     */
+    // whether this interaction has a block target
     public boolean hasBlockTarget() {
         return targetPos != null;
     }
 
-    /**
-     * Whether this interaction has an entity target.
-     */
+    // whether this interaction has an entity target
     public boolean hasEntityTarget() {
         return targetEntity != null;
     }

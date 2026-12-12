@@ -6,7 +6,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -18,6 +17,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.stream.Stream;
 
 /**
@@ -82,7 +82,7 @@ public final class WorldgenDataGenerator {
         System.out.printf("Generated %d worldgen files into %s%n", files.size(), output);
     }
 
-    /** Returns generated files keyed by their path relative to the resource root. */
+    // returns generated files keyed by their path relative to the resource root
     public static Map<String, String> generate(Path source, Path mapFile) throws IOException {
         return new Run(source, mapFile).run();
     }
@@ -302,9 +302,9 @@ public final class WorldgenDataGenerator {
 
             // Minecraft rejects biomes whose features appear in a different relative order inside the same step
             // ("Feature order cycle"), so every step is emitted in one global order: sorted by id.
-            List<java.util.TreeSet<String>> steps = new ArrayList<>();
+            List<TreeSet<String>> steps = new ArrayList<>();
             for (int i = 0; i < STEPS.size(); i++) {
-                steps.add(new java.util.TreeSet<>());
+                steps.add(new TreeSet<>());
             }
             steps.get(STEPS.indexOf("vegetal_decoration")).addAll(trees);
             for (Map.Entry<String, JsonElement> feature : body.getAsJsonObject("features").entrySet()) {
@@ -341,7 +341,7 @@ public final class WorldgenDataGenerator {
                 }
             }
             JsonArray features = new JsonArray();
-            for (java.util.TreeSet<String> step : steps) {
+            for (TreeSet<String> step : steps) {
                 JsonArray ids = new JsonArray();
                 step.forEach(ids::add);
                 features.add(ids);
@@ -352,7 +352,7 @@ public final class WorldgenDataGenerator {
             return biome;
         }
 
-        /** Writes the weighted tree selector and its placement once per distinct flora; returns the placed id. */
+        // writes the weighted tree selector and its placement once per distinct flora; returns the placed id
         private String treeFeature(String label, JsonObject body, JsonObject templateBody, String templateName,
                                    String biomeName) {
             JsonObject flora = body.getAsJsonObject("flora");
@@ -385,10 +385,8 @@ public final class WorldgenDataGenerator {
             return id;
         }
 
-        /**
-         * Old trees of the biome's variants (dense forests with their own big trees): one feature per
-         * variant that has {@code old_trees}, growing only in that variant; the base trees give up the same share.
-         */
+        // old trees of the biome's variants (dense forests with their own big trees): one feature per
+        // variant that has old_trees, growing only in that variant; the base trees give up the same share
         private List<String> oldTreeFeatures(String label, JsonObject body, String baseTrees) {
             List<String> ids = new ArrayList<>();
             JsonObject biomeVariants = body.getAsJsonObject("variants");
@@ -448,12 +446,10 @@ public final class WorldgenDataGenerator {
             return selector;
         }
 
-        /** Trees per chunk times the variant's tree factor at the chunk centre; old trees only in {@code variant}. */
-        /**
-         * Altitude belts of trees ({@code flora.zones}): each zone has its own trees and density and grows only
-         * between {@code min_y} and {@code max_y} (ground height), e.g. mixed forest in the valleys, spruce higher up
-         * and bare meadows on the tops. Format: [{"min_y": 63, "max_y": 105, "density": 3, "trees": {...}}, ...].
-         */
+        // trees per chunk times the variant's tree factor at the chunk centre; old trees only in variant
+        // altitude belts of trees (flora.zones): each zone has its own trees and density and grows only
+        // between min_y and max_y (ground height), e.g. mixed forest in the valleys, spruce higher up
+        // and bare meadows on the tops. Format: [{"min_y": 63, "max_y": 105, "density": 3, "trees": {...}}, ...]
         private List<String> zoneTreeFeatures(String label, JsonObject body, String biomeName) {
             List<String> ids = new ArrayList<>();
             JsonObject flora = body.getAsJsonObject("flora");
@@ -559,7 +555,7 @@ public final class WorldgenDataGenerator {
             return result;
         }
 
-        /** Placed feature of a variant: the configured feature (vanilla or iaf), {@code count} per chunk, only in the variant. */
+        // placed feature of a variant: the configured feature (vanilla or iaf), count per chunk, only in the variant
         private String variantFeature(String variant, String key, JsonElement spec) {
             String configured = spec.isJsonObject() ? spec.getAsJsonObject().get("feature").getAsString() : spec.getAsString();
             int count = spec.isJsonObject() && spec.getAsJsonObject().has("count") ? spec.getAsJsonObject().get("count").getAsInt() : 1;
@@ -583,7 +579,7 @@ public final class WorldgenDataGenerator {
             return "iaf:" + name;
         }
 
-        /** What the game needs of each variant: relief change, tree factor (from {@code flora.density "xN"}). */
+        // what the game needs of each variant: relief change, tree factor (from flora.density "xN")
         private JsonObject variantDefinitions() {
             JsonObject definitions = new JsonObject();
             for (Map.Entry<String, JsonElement> entry : variants.entrySet()) {
@@ -637,7 +633,7 @@ public final class WorldgenDataGenerator {
         }
     }
 
-    /** A slope patch becomes the first surface patch: its block only beside a real drop (not on terrace steps). */
+    // a slope patch becomes the first surface patch: its block only beside a real drop (not on terrace steps)
     private static JsonArray withSlopePatch(JsonObject patch, JsonArray patches) {
         double slope = patch.getAsJsonObject("when").get("slope_min").getAsDouble();
         JsonObject steep = new JsonObject();
@@ -697,10 +693,8 @@ public final class WorldgenDataGenerator {
         return rule;
     }
 
-    /**
-     * Marsh: a top block lying exactly one below sea level becomes water where the marsh noise is above the
-     * threshold, so flat swamp ground breaks into single-block pools.
-     */
+    // marsh: a top block lying exactly one below sea level becomes water where the marsh noise is above the
+    // threshold, so flat swamp ground breaks into single-block pools
     private static JsonObject marshRule(JsonObject marsh, int seaLevel) {
         for (String key : marsh.keySet()) {
             require(MARSH_KEYS.contains(key), "ground.marsh: unknown key '" + key + "'");
@@ -748,10 +742,8 @@ public final class WorldgenDataGenerator {
         return condition(top, rule);
     }
 
-    /**
-     * The top block under water (pools, lake beds): the first entry whose noise range matches, the last as the rest.
-     * Entries: {@code block} and optionally {@code noise} with {@code min_threshold}.
-     */
+    // the top block under water (pools, lake beds): the first entry whose noise range matches, the last as the rest.
+    // Entries: block and optionally noise with min_threshold
     private static JsonObject underwaterRule(JsonArray entries) {
         JsonObject sequence = underwaterBlocks(entries);
         // vanilla "water" is true above the water line; under it the floor gets these blocks
@@ -769,7 +761,7 @@ public final class WorldgenDataGenerator {
         return condition(top, condition(underWater, sequence));
     }
 
-    /** The floor under the marsh pools: the block right under a top block that the marsh rule turns into water. */
+    // the floor under the marsh pools: the block right under a top block that the marsh rule turns into water
     private static JsonObject marshFloorRule(JsonObject marsh, JsonArray entries, int seaLevel) {
         JsonObject noise = type("minecraft:noise_threshold");
         noise.add("noise", marsh.get("noise"));

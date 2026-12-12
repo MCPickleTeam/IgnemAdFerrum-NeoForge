@@ -12,7 +12,7 @@ import net.minecraft.world.item.ToolMaterial;
  * axes.
  */
 final class Axes {
-    /** Rusted iron: wears sooner than good iron and cuts no harder than stone. */
+    // rusted iron: wears sooner than good iron and cuts no harder than stone
     static final ToolMaterial RUSTY_IRON = new ToolMaterial(BlockTags.INCORRECT_FOR_STONE_TOOL, 180, 4.5F, 1.0F, 5,
             ItemTags.IRON_TOOL_MATERIALS);
 

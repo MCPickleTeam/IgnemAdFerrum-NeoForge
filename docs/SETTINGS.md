@@ -41,4 +41,7 @@ shows "Custom".
 
 ## Not switchable (yet)
 
-the armour damage model itself (layers vs blow kinds), worldgen, vanilla gear removal (its recipes are off by data).
+worldgen (Terrumbra is just a world preset to pick; the normal one stays).
+
+switchable now: the whole KCD fight (`COMBAT` - off = vanilla damage less what the armour holds) n vanilla changes
+(`vanilla_changes: false` in gameplay.yml - vanilla gear, ore smelting n the crafting table come back; needs a world restart).

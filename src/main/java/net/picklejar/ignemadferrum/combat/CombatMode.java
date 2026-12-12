@@ -14,7 +14,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
  */
 public final class CombatMode {
     private static final Set<UUID> IN_FIGHT = ConcurrentHashMap.newKeySet();
-    /** The player of this client, as the client sees it. */
+    // the player of this client, as the client sees it
     public static volatile boolean local;
 
     private CombatMode() {
@@ -24,7 +24,7 @@ public final class CombatMode {
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> IN_FIGHT.remove(event.getEntity().getUUID()));
     }
 
-    /** Whether the player is in a fight (on a client, others are taken to be: their mode is not told to it). */
+    // whether the player is in a fight (on a client, others are taken to be: their mode is not told to it)
     public static boolean in(Player player) {
         if (player.level().isClientSide()) {
             return !player.isLocalPlayer() || local;

@@ -213,6 +213,7 @@ dependencies {
 
     // DataCraft — JAR libraries from libs/
     compileOnly files("libs/datacraft-${datacraft_version}.jar", "libs/datacraft-neoforge-${datacraft_version}.jar")
+    // FIXME датакрафт вшитий без релокейту. другий мод з ним же і привіт модулі неофордж впаде
     add('embeddedRuntime', files("libs/datacraft-${datacraft_version}.jar", "libs/datacraft-neoforge-${datacraft_version}.jar"))
 
     // Common module — compileOnly + shaded into JAR via embeddedRuntime
@@ -271,6 +272,9 @@ tasks.named('processResources') {
 tasks.named('jar', Jar) {
     dependsOn(':common:jar')
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    // the license n the third-party notices go in every copy (MIT of Kingdom Come Combat n MagicUtils asks for it)
+    from(rootProject.file('LICENSE.md')) { into('META-INF') }
+    from(rootProject.file('THIRD_PARTY_NOTICES.md')) { into('META-INF') }
     // Include client source set output in the final JAR
     from(sourceSets.client.output)
     from(provider {
@@ -289,7 +293,9 @@ tasks.named('jar', Jar) {
         // Minecraft ships gson on the system classloader. A second copy shaded into
         // the mod jar makes Gson types distinct, causing ClassCastException on
         // JsonObject/JsonElement when reading pack.mcmeta.
-        'com/google/gson/**'
+        'com/google/gson/**',
+        // errorprone annotations come along w/ gson in common: don't ship them either (another mod may have them)
+        'com/google/errorprone/**'
     )
 }
 
@@ -494,7 +500,7 @@ idea {
 // syncDataCraft: build DataCraft from source and copy JARs to libs/
 // Usage: gradlew.bat syncDataCraft (run manually, not a dependency of compileJava)
 var syncDataCraft = tasks.register('syncDataCraft') {
-    var dcDir = project.findProperty('datacraft_dir') ?: 'C:\\modding\\datacraft-new'
+    var dcDir = project.findProperty('datacraft_dir') ?: file('../../datacraft-new').absolutePath
     var dcVersion = project.property('datacraft_version')
     var libsDir = layout.projectDirectory.dir('libs')
 
@@ -550,3 +556,9 @@ var syncDataCraft = tasks.register('syncDataCraft') {
     }
 }
 
+
+// balance report (test/combat/BalanceReport) runs only w/ -Dbalance=true
+tasks.withType(Test).configureEach {
+    def balance = providers.systemProperty('balance').orNull
+    if (balance != null) systemProperty 'balance', balance
+}

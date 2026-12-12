@@ -2,6 +2,7 @@ package net.picklejar.ignemadferrum.smithing;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
@@ -21,7 +22,7 @@ import net.minecraft.world.item.ItemStack;
  * </pre>
  */
 public final class Salvage {
-    /** The heat the forge must hold, and for how long (ticks), for the leather and cloth to burn out. */
+    // the heat the forge must hold, and for how long (ticks), for the leather and cloth to burn out
     public static final float BURN_HEAT = 550;
     public static final float BURN_TICKS = 600;
 
@@ -36,12 +37,12 @@ public final class Salvage {
         return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(id)), count);
     }
 
-    /** Whether a thing is old and rusty (its metal iron, its quality what rust has left). */
+    // whether a thing is old and rusty (its metal iron, its quality what rust has left)
     public static boolean rusty(ItemStack stack) {
         return id(stack).startsWith("iaf:rusty_");
     }
 
-    /** The metal of a piece of armour (a rusty one's iron) and what it is ("helmet", "mail_hauberk"), or null. */
+    // the metal of a piece of armour (a rusty one's iron) and what it is ("helmet", "mail_hauberk"), or null
     private static String[] metalAndPiece(ItemStack stack) {
         if (rusty(stack)) {
             return new String[] {"iron", id(stack).substring("iaf:rusty_".length())};
@@ -50,7 +51,7 @@ public final class Salvage {
         return metal == null ? null : new String[] {metal.id, id(stack).substring(4 + metal.id.length() + 1)};
     }
 
-    /** Plate armour (a helmet, a cuirass, vambraces, greaves, gauntlets), new or rusty. */
+    // plate armour (a helmet, a cuirass, vambraces, greaves, gauntlets), new or rusty
     public static boolean isPlate(ItemStack stack) {
         String[] what = metalAndPiece(stack);
         return what != null && switch (what[1]) {
@@ -59,13 +60,13 @@ public final class Salvage {
         };
     }
 
-    /** Mail (a coif, a hauberk, chausses), new or rusty. */
+    // mail (a coif, a hauberk, chausses), new or rusty
     public static boolean isMail(ItemStack stack) {
         String[] what = metalAndPiece(stack);
         return what != null && what[1].startsWith("mail_") && !what[1].equals("mail_sheet");
     }
 
-    /** Whether the piece still has fittings to take off at the bench (a rusty one, until it has been stripped). */
+    // whether the piece still has fittings to take off at the bench (a rusty one, until it has been stripped)
     public static boolean hasFittings(ItemStack stack) {
         if (!isPlate(stack) || Boolean.TRUE.equals(stack.get(Smithing.STRIPPED.get()))) {
             return false;
@@ -73,8 +74,8 @@ public final class Salvage {
         return rusty(stack) || stack.has(Smithing.LINING.get()) || Boolean.TRUE.equals(stack.get(Smithing.CHAINED.get()));
     }
 
-    /** Takes the fittings off (a copy is returned): a sound lining and mail come back, a rusty one's lining has rotted. */
-    public static ItemStack strip(ItemStack piece, java.util.function.Consumer<ItemStack> back, RandomSource random) {
+    // takes the fittings off (a copy is returned): a sound lining and mail come back, a rusty one's lining has rotted
+    public static ItemStack strip(ItemStack piece, Consumer<ItemStack> back, RandomSource random) {
         ItemStack result = piece.copy();
         String metal = metalAndPiece(piece)[0];
         if (Boolean.TRUE.equals(piece.get(Smithing.CHAINED.get())) || rusty(piece) && random.nextFloat() < 0.5F) {
@@ -90,7 +91,7 @@ public final class Salvage {
         return result;
     }
 
-    /** How many sheets a mail garment was woven of. */
+    // how many sheets a mail garment was woven of
     private static int sheets(String piece) {
         return switch (piece) {
             case "mail_hauberk" -> 4;
@@ -99,12 +100,12 @@ public final class Salvage {
         };
     }
 
-    /** What is left of the piece: 0 worn through .. 1 whole. */
+    // what is left of the piece: 0 worn through .. 1 whole
     private static float left(ItemStack stack) {
         return stack.isDamageableItem() ? 1 - (float) stack.getDamageValue() / stack.getMaxDamage() : 1;
     }
 
-    /** The quality lost by how worn the piece was. */
+    // the quality lost by how worn the piece was
     private static int loss(float left, RandomSource random) {
         if (left < 0.1F) {
             return 10 + random.nextInt(6);
@@ -118,12 +119,12 @@ public final class Salvage {
         return 1 + random.nextInt(2);
     }
 
-    /** The quality the piece had (a rusty one: what rust has left of it). */
+    // the quality the piece had (a rusty one: what rust has left of it)
     private static int quality(ItemStack stack) {
         return stack.has(Smithing.QUALITY.get()) ? Quality.of(stack) : rusty(stack) ? 15 : Quality.of(stack);
     }
 
-    /** Mail unpicked at the bench: its sheets (one fewer if it is badly worn), each the worse for its wear. */
+    // mail unpicked at the bench: its sheets (one fewer if it is badly worn), each the worse for its wear
     public static List<ItemStack> unpick(ItemStack garment, RandomSource random) {
         String[] what = metalAndPiece(garment);
         float left = left(garment);
@@ -137,15 +138,13 @@ public final class Salvage {
         return out;
     }
 
-    /** Whether the forge can burn the leftovers out of this (plate armour, new or rusty). */
+    // whether the forge can burn the leftovers out of this (plate armour, new or rusty)
     public static boolean burnable(ItemStack stack) {
         return isPlate(stack);
     }
 
-    /**
-     * The piece held in the forge's fire for a while (ticks at this heat): once it has burnt long enough, what is left
-     * of it (the first goes back into its place in the fire); else null (it goes on burning).
-     */
+    // the piece held in the forge's fire for a while (ticks at this heat): once it has burnt long enough, what is left
+    // of it (the first goes back into its place in the fire); else null (it goes on burning)
     public static List<ItemStack> burn(ItemStack piece, float heat, int ticks, long now, RandomSource random) {
         if (!burnable(piece) || heat < BURN_HEAT) {
             return null;

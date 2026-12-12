@@ -7,9 +7,11 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.picklejar.ignemadferrum.combat.AttackDirection;
-import net.picklejar.ignemadferrum.combat.Guard;
+import net.picklejar.ignemadferrum.combat.CombatData;
 import net.picklejar.ignemadferrum.combat.MobSwing;
+import net.picklejar.ignemadferrum.combat.Shields;
 import net.picklejar.ignemadferrum.combat.Swing;
+import net.picklejar.ignemadferrum.skills.Skills;
 
 /**
  * The warning of an incoming blow, as in Kingdom Come: when a foe close by, facing the player, winds up a swing, a
@@ -41,7 +43,7 @@ public final class IncomingAttack {
         Vec3 look = foe.getViewVector(1.0F).multiply(1, 0, 1).normalize();
         Vec3 toPlayer = player.position().subtract(foe.position()).multiply(1, 0, 1).normalize();
         if (look.dot(toPlayer) < 0.5) {
-            return;                                            // not aimed at the player
+            return;  // not aimed at the player
         }
         double hitShare = foe instanceof Player ? Swing.HIT_AT : MobSwing.HIT_AT;
         attacker = entityId;
@@ -76,11 +78,11 @@ public final class IncomingAttack {
         // the wedge itself tells the moment: red while the blow winds up, green in the moment for a parry if the
         // guard (the rose pick) is on its side, blinking red in that moment if the guard is on the wrong side
         // with a shield in the other hand any side is right, and the moment is longer by the shield's measure
-        var player = net.minecraft.client.Minecraft.getInstance().player;
-        var shield = net.picklejar.ignemadferrum.combat.CombatData.shield(player.getOffhandItem());
-        boolean shielded = net.picklejar.ignemadferrum.combat.CombatData.isShield(player.getOffhandItem())
-                && !net.picklejar.ignemadferrum.combat.Shields.twoHanded(player.getMainHandItem());
-        long windowStart = hitAtMs - Math.round(net.picklejar.ignemadferrum.skills.Skills.perfectWindow(player)
+        var player = Minecraft.getInstance().player;
+        var shield = CombatData.shield(player.getOffhandItem());
+        boolean shielded = CombatData.isShield(player.getOffhandItem())
+                && !Shields.twoHanded(player.getMainHandItem());
+        long windowStart = hitAtMs - Math.round(Skills.perfectWindow(player)
                 * (shielded ? shield.perfectWindow() : 1.0)) * 50L;
         boolean window = now >= windowStart && now <= hitAtMs + 50;
         boolean rightSide = shielded || CombatRose.chosen() == direction.asSeenByDefender();

@@ -2,7 +2,6 @@ package net.picklejar.ignemadferrum.timing.model;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;
-import org.mockito.Mockito;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -191,7 +190,7 @@ public class TimerResolverTest {
                 .blockId("minecraft:chest")
                 .build();
         
-        // The binding targets "minecraft:chest" — it should NOT match "minecraft:oak_door"
+        // The binding targets "minecraft:chest" - it should NOT match "minecraft:oak_door"
         // We verify this by checking the target ID directly
         assertEquals(net.minecraft.resources.Identifier.fromNamespaceAndPath("minecraft", "chest"),
                 chestBinding.getTargetId(), "Chest binding should target minecraft:chest");

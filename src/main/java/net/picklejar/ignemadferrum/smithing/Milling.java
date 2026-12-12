@@ -35,14 +35,14 @@ public final class Milling {
     record Result(String item, int count, float chance) {
     }
 
-    /** One grinding: what goes in (an item or a #tag), how long it takes (ticks), what comes out. */
+    // one grinding: what goes in (an item or a #tag), how long it takes (ticks), what comes out
     public record Grind(String input, int time, List<Result> results) {
         boolean takes(ItemStack stack) {
             return input.startsWith("#") ? stack.is(ItemTags.create(Identifier.parse(input.substring(1))))
                     : BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals(input);
         }
 
-        /** What one ground piece gives (by chance for the chancy ones). */
+        // what one ground piece gives (by chance for the chancy ones)
         public List<ItemStack> roll(RandomSource random) {
             List<ItemStack> out = new ArrayList<>();
             for (Result result : results) {
@@ -54,7 +54,7 @@ public final class Milling {
         }
     }
 
-    /** How a stack is ground, or null. */
+    // how a stack is ground, or null
     public static Grind of(ItemStack stack) {
         if (stack.isEmpty()) {
             return null;
@@ -67,7 +67,7 @@ public final class Milling {
         return null;
     }
 
-    /** A milling recipe in Create's form; null if its items are not in the game (Create absent). */
+    // a milling recipe in Create's form; null if its items are not in the game (Create absent)
     static Grind parse(JsonObject json) {
         JsonObject ingredient = json.getAsJsonArray("ingredients").get(0).getAsJsonObject();
         String input = ingredient.has("tag") ? "#" + ingredient.get("tag").getAsString() : ingredient.get("item").getAsString();

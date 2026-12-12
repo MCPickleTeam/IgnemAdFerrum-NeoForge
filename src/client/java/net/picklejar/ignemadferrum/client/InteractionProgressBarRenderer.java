@@ -7,21 +7,22 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import net.picklejar.ignemadferrum.network.CancelInteractionC2S;
 import net.picklejar.ignemadferrum.timing.model.InteractionContext;
 import net.picklejar.ignemadferrum.timing.model.InteractionContextFactory;
 import net.picklejar.ignemadferrum.timing.model.TimerResolver;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Client-side interaction timing: RightClickBlock handler, ClientTick validation,
@@ -32,53 +33,47 @@ public class InteractionProgressBarRenderer {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(InteractionProgressBarRenderer.class);
 
-    // Client-side state
+    // client side stuff
     private static boolean clientActive = false;
     private static BlockPos clientTargetPos = null;
     private static long clientStartTick = 0;
     private static int clientDuration = 0;
     
-    // Mount timer state — separate from block/entity because client doesn't intercept the click
-    // for mounts (EntityMountEvent fires after click). Client reacts to ConfirmStartS2C.
+    // mounts go separate, client cant catch the click for those (EntityMountEvent comes after)
     private static boolean clientMountActive = false;
     
-    // Cancel flash effect — separate from normal ring, appears only on premature cancel
+    // red flash when u let go too early
     private static long cancelFlashStart = 0;
-    private static final int CANCEL_FLASH_DURATION = 15; // ticks to fade out
+    private static final int CANCEL_FLASH_DURATION = 15;  // ticks
 
-    /** Timeout for waiting ConfirmStartS2C — if not received within 20 ticks, reset state. */
+    // no ConfirmStartS2C in 20 ticks = forget it
     private static final int CONFIRM_TIMEOUT_TICKS = 20;
     private static long clientWaitStartTick = 0;
 
     @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
-        // Only client side
         if (event.getSide().isServer()) return;
 
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null) return;
 
-        // Skip if module disabled
         if (!InteractionProgressRenderer.isEnabled()) {
             return;
         }
 
-        // Skip creative/spectator
         if (InteractionProgressRenderer.isSkipInCreative() && (player.getAbilities().instabuild || player.isSpectator())) {
             return;
         }
 
-        // If a timer is already active, cancel ALL right-click block events to prevent repeated arm swings.
-        // Minecraft repeats right-click rapidly when held, and each repeat triggers arm swing animation
-        // BEFORE the event fires. By canceling early, we prevent both the interaction and the arm swing.
+        // timer running already: eat every right click. mc spams them when held n each one swings the arm before the event even fires
         if (clientActive) {
             event.setCanceled(true);
-            event.setCancellationResult(net.minecraft.world.InteractionResult.PASS);
+            event.setCancellationResult(InteractionResult.PASS);
             return;
         }
 
-        // Build context using the shared factory (same logic as server)
+        // same factory as server
         InteractionContext context = InteractionContextFactory.forBlockClick(
                 player, event.getHand(), event.getItemStack(),
                 event.getPos(), event.getHitVec());
@@ -87,80 +82,69 @@ public class InteractionProgressBarRenderer {
             return;
         }
 
-        // Use TimerResolver (same as server) to check if there's a binding
         TimerResolver resolver = TimerResolver.instance();
         TimerResolver.TimerResolution resolution = resolver.resolve(context);
 
         if (resolution == null) {
-            // No timer binding — vanilla behavior, client does nothing
+            // no binding, vanilla
             LOGGER.debug("[Client] RightClickBlock: {} — no timer binding, vanilla",
                     BuiltInRegistries.BLOCK.getKey(event.getLevel().getBlockState(event.getPos()).getBlock()));
             return;
         }
 
-        // resolution.ticks >= 0 means timer binding exists (0 = instant, >0 = timed)
-        // Only intercept if we have a valid binding
+        // ticks >= 0 means theres a binding (0 instant)
         BlockPos pos = event.getPos();
         Identifier blockId = BuiltInRegistries.BLOCK.getKey(
                 event.getLevel().getBlockState(pos).getBlock());
 
-        // Cancel the event and wait for server confirmation
+        // cancel n wait for server
         event.setCanceled(true);
-        event.setCancellationResult(net.minecraft.world.InteractionResult.PASS);
+        event.setCancellationResult(InteractionResult.PASS);
 
-        // Start client-side tracking (actual duration confirmed by ConfirmStartS2C)
+        // duration comes w/ ConfirmStartS2C
         clientActive = true;
         clientTargetPos = pos;
-        clientStartTick = 0; // will be set by ConfirmStartS2C
-        clientDuration = 0; // will be set by ConfirmStartS2C
+        clientStartTick = 0;
+        clientDuration = 0;
         clientWaitStartTick = mc.level.getGameTime();
 
-        LOGGER.info("[Client] RightClickBlock: {} — intercepted (binding ticks={}), waiting for ConfirmStartS2C",
+        LOGGER.debug("[Client] RightClickBlock: {} — intercepted (binding ticks={}), waiting for ConfirmStartS2C",
                 blockId, resolution.ticks());
     }
 
     @SubscribeEvent
     public static void onEntityInteractSpecific(PlayerInteractEvent.EntityInteractSpecific event) {
-        // Only client side
         if (event.getSide().isServer()) return;
 
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null) return;
 
-        // Skip if module disabled
         if (!InteractionProgressRenderer.isEnabled()) {
             return;
         }
 
-        // Skip creative/spectator
         if (InteractionProgressRenderer.isSkipInCreative() && (player.getAbilities().instabuild || player.isSpectator())) {
             return;
         }
 
-        // If a timer is already active, cancel ALL entity clicks to prevent repeated arm swings.
-        // Minecraft repeats right-click rapidly when held, and each repeat triggers arm swing animation
-        // BEFORE the event fires. By canceling early, we prevent both the interaction and the arm swing.
+        // same as blocks, eat repeated clicks
         if (clientActive || clientMountActive) {
             event.setCanceled(true);
-            event.setCancellationResult(net.minecraft.world.InteractionResult.PASS);
+            event.setCancellationResult(InteractionResult.PASS);
             return;
         }
 
-        // Build context using the shared factory (same logic as server)
         InteractionContext context = InteractionContextFactory.forEntityClick(
                 player, event.getHand(), event.getItemStack(),
                 event.getTarget());
 
-        // Use TimerResolver (same as server) to check if there's a binding
-        // Note: mounts are NOT in TimerResolver bindings — they're handled by MountMountHandler
-        // via EntityMountEvent. So resolution will be null for mounts, and vanilla behavior applies.
+        // mounts arent in the resolver, MountMountHandler does them
         TimerResolver resolver = TimerResolver.instance();
         TimerResolver.TimerResolution resolution = resolver.resolve(context);
 
         if (resolution == null) {
-            // No timer binding — vanilla behavior, client does nothing.
-            // For mounts, the server will send ConfirmStartS2C via MountMountHandler.
+            // no binding. for mounts server sends ConfirmStartS2C itself
             LOGGER.debug("[Client] EntityInteractSpecific: {} — no timer binding, vanilla",
                     BuiltInRegistries.ENTITY_TYPE.getKey(event.getTarget().getType()));
             return;
@@ -169,24 +153,22 @@ public class InteractionProgressBarRenderer {
         Entity target = event.getTarget();
         Identifier entityId = BuiltInRegistries.ENTITY_TYPE.getKey(target.getType());
 
-        // Cancel the event and wait for server confirmation
         event.setCanceled(true);
-        event.setCancellationResult(net.minecraft.world.InteractionResult.PASS);
+        event.setCancellationResult(InteractionResult.PASS);
 
-        // Start client-side tracking (actual duration confirmed by ConfirmStartS2C)
         clientActive = true;
-        clientTargetPos = null; // entity interaction, not block
-        clientStartTick = 0; // will be set by ConfirmStartS2C
-        clientDuration = 0; // will be set by ConfirmStartS2C
+        clientTargetPos = null;  // entity, not block
+        clientStartTick = 0;
+        clientDuration = 0;
         clientWaitStartTick = mc.level.getGameTime();
 
-        LOGGER.info("[Client] EntityInteractSpecific: {} — intercepted (binding ticks={}), waiting for ConfirmStartS2C",
+        LOGGER.debug("[Client] EntityInteractSpecific: {} — intercepted (binding ticks={}), waiting for ConfirmStartS2C",
                 entityId, resolution.ticks());
     }
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Pre event) {
-        // Mount timers are handled separately — they don't need target validation
+        // mounts dont check target
         if (clientMountActive) {
             handleMountTick();
             return;
@@ -200,7 +182,7 @@ public class InteractionProgressBarRenderer {
             return;
         }
 
-        // Timeout protection: if ConfirmStartS2C not received within CONFIRM_TIMEOUT_TICKS, reset state
+        // server never answered, reset
         if (clientStartTick == 0 && clientDuration == 0) {
             long currentTick = mc.level.getGameTime();
             if (currentTick - clientWaitStartTick >= CONFIRM_TIMEOUT_TICKS) {
@@ -211,8 +193,7 @@ public class InteractionProgressBarRenderer {
             }
         }
 
-        // Check if use key is still held (if holdToUse) — respects key remapping
-        // This check must happen BEFORE isActive() check so it works while waiting for ConfirmStartS2C
+        // key still held? (holdToUse, respects remap). before isActive() so it works while waiting
         if (InteractionProgressRenderer.isHoldToUse()) {
             boolean isHeld = mc.options.keyUse.isDown();
             if (!isHeld) {
@@ -221,9 +202,9 @@ public class InteractionProgressBarRenderer {
             }
         }
 
-        // If server confirmed completion, clean up without red flash
+        // server said done, no red flash
         if (!InteractionProgressRenderer.isActive()) {
-            LOGGER.info("[Client] Interaction completed (server confirmed), cleaning up without flash");
+            LOGGER.debug("[Client] Interaction completed (server confirmed), cleaning up without flash");
             clientActive = false;
             clientTargetPos = null;
             clientDuration = 0;
@@ -231,10 +212,9 @@ public class InteractionProgressBarRenderer {
             return;
         }
 
-        // Check if crosshair still targets the same target (block or entity)
+        // still looking at the same thing?
         HitResult hitResult = mc.hitResult;
         if (clientTargetPos != null) {
-            // Block interaction — check block target
             if (hitResult == null || hitResult.getType() != HitResult.Type.BLOCK) {
                 cancelClient("changed_target");
                 return;
@@ -246,21 +226,19 @@ public class InteractionProgressBarRenderer {
                 }
             }
         } else {
-            // Entity interaction — check entity target
             if (hitResult == null || hitResult.getType() != HitResult.Type.ENTITY) {
                 cancelClient("changed_target");
                 return;
             }
         }
 
-        // If ConfirmStartS2C was received but startTick not set yet, set it now
+        // confirm came but no start tick yet
         if (clientStartTick == 0 && InteractionProgressRenderer.isActive()) {
             clientStartTick = mc.level.getGameTime();
             InteractionProgressRenderer.setClientStartTick(clientStartTick);
-            LOGGER.info("[Client] ConfirmStartS2C delayed: startTick={}, duration={} ticks", clientStartTick, clientDuration);
+            LOGGER.debug("[Client] ConfirmStartS2C delayed: startTick={}, duration={} ticks", clientStartTick, clientDuration);
         }
 
-        // Calculate progress client-side (only after startTick is set)
         if (clientStartTick > 0) {
             long currentTick = mc.level.getGameTime();
             float partialTick = mc.getDeltaTracker().getGameTimeDeltaPartialTick(true);
@@ -270,11 +248,7 @@ public class InteractionProgressBarRenderer {
         }
     }
 
-    /**
-     * Handle client tick for mount timers.
-     * Mount timers don't need target validation (the entity may move),
-     * but they still respect holdToUse and timeout.
-     */
+    // mount timer tick. no target check (horse walks around) but holdToUse n timeout still apply
     private static void handleMountTick() {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
@@ -283,7 +257,6 @@ public class InteractionProgressBarRenderer {
             return;
         }
 
-        // Timeout protection
         if (clientStartTick == 0 && clientDuration == 0) {
             long currentTick = mc.level.getGameTime();
             if (currentTick - clientWaitStartTick >= CONFIRM_TIMEOUT_TICKS) {
@@ -294,7 +267,6 @@ public class InteractionProgressBarRenderer {
             }
         }
 
-        // Check if use key is still held
         if (InteractionProgressRenderer.isHoldToUse()) {
             boolean isHeld = mc.options.keyUse.isDown();
             if (!isHeld) {
@@ -303,22 +275,19 @@ public class InteractionProgressBarRenderer {
             }
         }
 
-        // If server confirmed completion, clean up
         if (!InteractionProgressRenderer.isActive()) {
-            LOGGER.info("[Client] Mount interaction completed (server confirmed)");
+            LOGGER.debug("[Client] Mount interaction completed (server confirmed)");
             clientMountActive = false;
             clientDuration = 0;
             clientStartTick = 0;
             return;
         }
 
-        // Set start tick if not yet set
         if (clientStartTick == 0 && InteractionProgressRenderer.isActive()) {
             clientStartTick = mc.level.getGameTime();
             InteractionProgressRenderer.setClientStartTick(clientStartTick);
         }
 
-        // Calculate progress
         if (clientStartTick > 0) {
             long currentTick = mc.level.getGameTime();
             float partialTick = mc.getDeltaTracker().getGameTimeDeltaPartialTick(true);
@@ -330,7 +299,7 @@ public class InteractionProgressBarRenderer {
 
     private static void cancelMount(String reason) {
         if (!clientMountActive) return;
-        LOGGER.info("[Client] Mount timer cancelled (reason: {})", reason);
+        LOGGER.debug("[Client] Mount timer cancelled (reason: {})", reason);
         clientMountActive = false;
         clientDuration = 0;
         clientStartTick = 0;
@@ -345,78 +314,63 @@ public class InteractionProgressBarRenderer {
         cancelMount("logout");
     }
 
-    /**
-     * Called when ConfirmStartS2C is received from server.
-     * Sets the actual start tick for client-side progress calculation.
-     *
-     * For mounts (EntityMountEvent), the client does not intercept the click —
-     * the server cancels the mount and sends ConfirmStartS2C directly.
-     * In that case, clientActive is false, so we activate clientMountActive instead.
-     */
+    // server confirmed start. for mounts client never caught the click,
+    // so clientActive is false here n we flip clientMountActive instead
     public static void onConfirmStart(int durationTicks) {
         Minecraft mc = Minecraft.getInstance();
         long tick = mc.level.getGameTime();
 
-        // If client didn't intercept the click (mounts via EntityMountEvent), use mount state
         if (!clientActive) {
             clientMountActive = true;
             clientDuration = durationTicks;
             clientStartTick = tick;
             clientWaitStartTick = tick;
             InteractionProgressRenderer.confirmStart(durationTicks, tick);
-            LOGGER.info("[Client] ConfirmStartS2C: mount timer, duration={} ticks", durationTicks);
+            LOGGER.debug("[Client] ConfirmStartS2C: mount timer, duration={} ticks", durationTicks);
             return;
         }
 
-        // Normal block/entity timer — client already intercepted
         clientDuration = durationTicks;
         clientStartTick = tick;
         InteractionProgressRenderer.confirmStart(durationTicks, tick);
-        LOGGER.info("[Client] ConfirmStartS2C: startTick={}, duration={} ticks", clientStartTick, durationTicks);
+        LOGGER.debug("[Client] ConfirmStartS2C: startTick={}, duration={} ticks", clientStartTick, durationTicks);
     }
 
-    /**
-     * Called when ConfirmCompleteS2C is received from server.
-     * Cleans up client state without triggering red flash.
-     */
+    // server says done, clean up quietly
     public static void onConfirmComplete() {
-        LOGGER.info("[Client] ConfirmCompleteS2C: interaction completed successfully");
+        LOGGER.debug("[Client] ConfirmCompleteS2C: interaction completed successfully");
         clientActive = false;
         clientMountActive = false;
         clientTargetPos = null;
         clientDuration = 0;
         clientStartTick = 0;
         InteractionProgressRenderer.confirmComplete();
-        // Play arm swing animation on successful completion (local player)
+        // swing on success
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) {
-            mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+            mc.player.swing(InteractionHand.MAIN_HAND);
         }
     }
 
-    /**
-     * Called when SwingArmS2C is received from server.
-     * Plays arm swing animation for another player visible to nearby spectators.
-     */
+    // someone else finished smth, swing their arm for us
     public static void onSwingArm(int entityId) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null && mc.level != null) {
             var entity = mc.level.getEntity(entityId);
-            if (entity instanceof net.minecraft.world.entity.LivingEntity living) {
-                living.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+            if (entity instanceof LivingEntity living) {
+                living.swing(InteractionHand.MAIN_HAND);
             }
         }
     }
 
     public static void cancelClient(String reason) {
         if (!clientActive) return;
-        LOGGER.info("[Client] Cancelled: {} (reason: {})", clientTargetPos, reason);
+        LOGGER.debug("[Client] Cancelled: {} (reason: {})", clientTargetPos, reason);
         clientActive = false;
         clientTargetPos = null;
         clientDuration = 0;
         clientStartTick = 0;
         InteractionProgressRenderer.confirmCancel();
-        // Trigger red flash effect
         cancelFlashStart = Minecraft.getInstance().level.getGameTime();
         Minecraft.getInstance().getConnection().send(new CancelInteractionC2S());
     }
@@ -428,11 +382,10 @@ public class InteractionProgressBarRenderer {
         int screenWidth = gui.guiWidth();
         int screenHeight = gui.guiHeight();
 
-        // Minecraft crosshair is slightly offset from center — align ring with it
+        // mc crosshair is a bit off center
         int centerX = screenWidth / 2;
         int centerY = screenHeight / 2;
 
-        // Check if cancel flash is active (independent of interaction active state)
         boolean isCancelFlash = cancelFlashStart > 0;
         float cancelFlashAlpha = 1.0f;
         if (isCancelFlash) {
@@ -444,33 +397,19 @@ public class InteractionProgressBarRenderer {
             }
         }
 
-        // If interaction is active, draw the normal progress ring
         if (InteractionProgressRenderer.isActive()) {
             float progress = InteractionProgressRenderer.getProgress();
-            drawRing(gui, centerX, centerY, 32, 14, 3, progress, 0xFFE8D5B0, 0x3A2A22, 255);   // bone over dark ink
+            drawRing(gui, centerX, centerY, 32, 14, 3, progress, 0xFFE8D5B0, 0x3A2A22, 255);  // bone on dark ink
         }
 
-        // If cancel flash is active, draw a separate wider red ring on top
+        // red ring on top, a bit wider
         if (isCancelFlash) {
-            // Wider ring: radius 14, thickness 5 (1 pixel wider on each side = 2 pixels wider total)
             int alpha = (int) (255 * cancelFlashAlpha);
-            drawRing(gui, centerX, centerY, 36, 14, 5, 1.0f, 0xA33A2C, 0x2B1D14, alpha);   // oxblood
+            drawRing(gui, centerX, centerY, 36, 14, 5, 1.0f, 0xA33A2C, 0x2B1D14, alpha);
         }
     }
 
-    /**
-     * Draw a circular ring pixel by pixel.
-     * @param gui graphics extractor
-     * @param centerX center X
-     * @param centerY center Y
-     * @param ringSize total size in pixels (square area)
-     * @param radius ring center radius
-     * @param thickness ring thickness in pixels
-     * @param progress fill progress 0.0-1.0 (1.0 = full ring)
-     * @param fillColor color for filled portion (RGB, alpha from edgeFade)
-     * @param dimColor color for unfilled portion (RGB, alpha from edgeFade)
-     * @param maxAlpha maximum alpha (0-255)
-     */
+    // ring drawn pixel by pixel. progress 0..1, colors w/o alpha (edges fade it), maxAlpha 0..255
     private static void drawRing(GuiGraphicsExtractor gui, int centerX, int centerY,
                                   int ringSize, int radius, int thickness,
                                   float progress, int fillColor, int dimColor, int maxAlpha) {
@@ -491,25 +430,22 @@ public class InteractionProgressBarRenderer {
                     if (angle < 0) angle += 2 * Math.PI;
                     float angleFrac = (float) (angle / (2 * Math.PI));
 
-                    // Smooth edge blending: fade at inner and outer edges for soft look
-                    // edgeFade goes from 0 (at edge) to 1 (at center of ring)
+                    // soft edges, edgeFade 0 at the edge 1 in the middle
                     float edgeFade;
                     if (dist < radius) {
                         edgeFade = (float) (dist - innerEdge) / (thickness / 2.0f);
                     } else {
                         edgeFade = (float) (outerEdge - dist) / (thickness / 2.0f);
                     }
-                    // Cubic curve for very gradual fade: almost transparent at edges
+                    // cubic so the edges r nearly gone
                     edgeFade = edgeFade * edgeFade * edgeFade;
                     edgeFade = Math.max(0.0f, Math.min(1.0f, edgeFade));
 
                     int color;
                     if (angleFrac < progress) {
-                        // Filled portion: bright with alpha fade at edges
                         int alpha = (int) (maxAlpha * edgeFade);
                         color = (alpha << 24) | fillColor;
                     } else {
-                        // Unfilled portion: dim with alpha fade at edges
                         int alpha = (int) (maxAlpha * 0.2f * edgeFade);
                         color = (alpha << 24) | dimColor;
                     }

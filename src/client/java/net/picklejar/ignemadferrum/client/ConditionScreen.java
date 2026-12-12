@@ -1,18 +1,24 @@
 package net.picklejar.ignemadferrum.client;
 
 import java.util.List;
+import java.util.Locale;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
+import net.picklejar.ignemadferrum.combat.CombatDamage;
+import net.picklejar.ignemadferrum.combat.DamageProfile;
 import net.picklejar.ignemadferrum.combat.Wounds;
 import net.picklejar.ignemadferrum.equipment.EquipmentSlotKind;
 import net.picklejar.ignemadferrum.network.StatusS2C;
+import net.picklejar.ignemadferrum.skills.Skills;
 
 /**
  * The condition screen ("Стан"), in the art made for it: the player in the niche; for each zone of the body (head,
@@ -85,9 +91,9 @@ public final class ConditionScreen extends Screen {
                 }
             }
             // the zone's defense against cuts, stabs and blows, as the combat rule counts it (worn layers less)
-            net.picklejar.ignemadferrum.combat.DamageProfile defense = net.picklejar.ignemadferrum.combat.CombatDamage
-                    .defenseOf(net.picklejar.ignemadferrum.combat.CombatDamage.worn(player),
-                            net.picklejar.ignemadferrum.combat.CombatDamage.partsOfZone(zone));
+            DamageProfile defense = CombatDamage
+                    .defenseOf(CombatDamage.worn(player),
+                            CombatDamage.partsOfZone(zone));
             int[] kindU = {0, 12, 24};
             double[] values = {defense.slash(), defense.thrust(), defense.strike()};
             // drawn at two thirds, so three-figure values fit the box
@@ -132,7 +138,7 @@ public final class ConditionScreen extends Screen {
 
         if (s != null) {
             // what is worn against what can be carried well
-            double carry = net.picklejar.ignemadferrum.skills.Skills.carryFactor(player);   // strength bears more
+            double carry = Skills.carryFactor(player);  // strength bears more
             double load = Math.min(1.0, s.weight() / (Wounds.HEAVY_BURDEN_AT * carry));
             int barColour = s.weight() > Wounds.HEAVY_BURDEN_AT * carry ? OXBLOOD
                     : s.weight() > Wounds.BURDEN_AT * carry ? 0xFFC9A66B : 0xFFB8A27A;
@@ -141,9 +147,9 @@ public final class ConditionScreen extends Screen {
                     left + 9, top + 165);
             if (mouseX >= left + 9 && mouseX < left + 82 && mouseY >= top + 163 && mouseY < top + 182) {
                 graphics.setTooltipForNextFrame(font, Component.translatable("condition.iaf.load",
-                        String.format(java.util.Locale.ROOT, "%.1f", s.weight()),
-                        String.format(java.util.Locale.ROOT, "%.0f", Wounds.BURDEN_AT * carry),
-                        String.format(java.util.Locale.ROOT, "%.0f", s.warmth())), mouseX, mouseY);
+                        String.format(Locale.ROOT, "%.1f", s.weight()),
+                        String.format(Locale.ROOT, "%.0f", Wounds.BURDEN_AT * carry),
+                        String.format(Locale.ROOT, "%.0f", s.warmth())), mouseX, mouseY);
             }
             Component bleeding = Component.translatable("condition.iaf.bleeding." + Math.min(3, s.bleeding()));
             graphics.text(font, bleeding, left + 13, top + 190, s.bleeding() > 0 ? OXBLOOD : FADED, false);
@@ -152,7 +158,7 @@ public final class ConditionScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (event.button() == 0 && ScreenTabs.click(ScreenTabs.Page.CONDITION, event.x(), event.y(), left, top, WIDTH, HEIGHT)) {
             return true;
         }
@@ -160,14 +166,14 @@ public final class ConditionScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+    public boolean keyPressed(KeyEvent event) {
         if (ScreenTabs.key(ScreenTabs.Page.CONDITION, event)) {
             return true;
         }
         return super.keyPressed(event);
     }
 
-    /** The worst of a zone's wounds, in words. */
+    // the worst of a zone's wounds, in words
     private static Component woundText(StatusS2C s, int zone) {
         if (s.fractures()[zone] > 0) {
             return Component.translatable("condition.iaf.wound.broken");

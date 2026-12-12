@@ -3,12 +3,16 @@ package net.picklejar.ignemadferrum.smithing;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -30,7 +34,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraft.util.RandomSource;
+import net.picklejar.ignemadferrum.skills.Skill;
+import net.picklejar.ignemadferrum.skills.Skills;
 
 /**
  * The assembly bench: a wide table two blocks long (placed like a bed: the second half goes to the right of the one
@@ -58,9 +63,9 @@ public class AssemblyBenchBlock extends BaseEntityBlock {
         builder.add(FACING, PART);
     }
 
-    /** Where the other half is from this one. */
+    // where the other half is from this one
     private static Direction toOther(BlockState state) {
-        Direction side = state.getValue(FACING).getCounterClockWise();   // the right hand of one facing the bench
+        Direction side = state.getValue(FACING).getCounterClockWise();  // the right hand of one facing the bench
         return state.getValue(PART) == BedPart.HEAD ? side : side.getOpposite();
     }
 
@@ -112,7 +117,7 @@ public class AssemblyBenchBlock extends BaseEntityBlock {
         return level.getBlockEntity(main) instanceof AssemblyBenchBlockEntity bench ? bench : null;
     }
 
-    /** The place on the bench (0..5) a point on its top falls on, or -1; main: the bench's main half. */
+    // the place on the bench (0..5) a point on its top falls on, or -1; main: the bench's main half
     public static int placeAt(BlockState mainState, BlockPos main, Vec3 point) {
         if (!(mainState.getBlock() instanceof AssemblyBenchBlock)) {
             return -1;
@@ -120,13 +125,11 @@ public class AssemblyBenchBlock extends BaseEntityBlock {
         Direction facing = mainState.getValue(FACING);
         Vec3 centre = Vec3.atBottomCenterOf(main);
         double across = (point.x - centre.x) * facing.getStepX() + (point.z - centre.z) * facing.getStepZ();
-        return Math.abs(across) > 0.5 || craftingHalf(mainState, main, point) ? -1 : 0;   // one place: the middle of the right half
+        return Math.abs(across) > 0.5 || craftingHalf(mainState, main, point) ? -1 : 0;  // one place: the middle of the right half
     }
 
-    /**
-     * Whether a point on the bench's top falls on its left half (the main one, as one faces the bench): a plain
-     * workbench, crafting as the vanilla crafting table does; the right half is the assembly bench.
-     */
+    // whether a point on the bench's top falls on its left half (the main one, as one faces the bench): a plain
+    // workbench, crafting as the vanilla crafting table does; the right half is the assembly bench
     public static boolean craftingHalf(BlockState mainState, BlockPos main, Vec3 point) {
         if (!(mainState.getBlock() instanceof AssemblyBenchBlock) || point.y - main.getY() <= 0.6) {
             return false;
@@ -137,30 +140,28 @@ public class AssemblyBenchBlock extends BaseEntityBlock {
         return a < 0.5;
     }
 
-    /** Opens the left half's crafting grid (3 by 3, the vanilla crafting table's recipes). */
+    // opens the left half's crafting grid (3 by 3, the vanilla crafting table's recipes)
     public static void openCrafting(Level level, BlockPos main, Player player) {
         craft(level, main, player);
     }
 
     private static InteractionResult craft(Level level, BlockPos main, Player player) {
         if (!level.isClientSide()) {
-            player.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventory, p) -> new BenchCraftingMenu(id, inventory,
-                    net.minecraft.world.inventory.ContainerLevelAccess.create(level, main)), net.minecraft.network.chat.Component.translatable("container.crafting")));
+            player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new BenchCraftingMenu(id, inventory,
+                    ContainerLevelAccess.create(level, main)), Component.translatable("container.crafting")));
         }
         return InteractionResult.SUCCESS;
     }
 
-    /**
-     * The shelf place a point below the top falls on (0..11 along both halves), or -1 if it is not on the shelf (the
-     * top, or above it).
-     */
+    // the shelf place a point below the top falls on (0..11 along both halves), or -1 if it is not on the shelf (the
+    // top, or above it)
     public static int shelfAt(BlockState mainState, BlockPos main, BlockHitResult hit) {
         if (!(mainState.getBlock() instanceof AssemblyBenchBlock)) {
             return -1;
         }
         Vec3 point = hit.getLocation();
         if (point.y - main.getY() > 0.6) {
-            return -1;                                         // the top, not the shelf under it
+            return -1;  // the top, not the shelf under it
         }
         Direction along = mainState.getValue(FACING).getCounterClockWise();
         Vec3 centre = Vec3.atBottomCenterOf(main);
@@ -169,11 +170,9 @@ public class AssemblyBenchBlock extends BaseEntityBlock {
         return Math.clamp(place, 0, AssemblyBenchBlockEntity.SHELF - 1);
     }
 
-    /**
-     * A right click on the shelf under the top puts what is in hand there (up to eight) or, empty-handed, takes what
-     * lies there; elsewhere it steps up to the bench (with anything in hand); at it, a tool or a part of one in hand is
-     * laid on the empty bench to be worked on.
-     */
+    // a right click on the shelf under the top puts what is in hand there (up to eight) or, empty-handed, takes what
+    // lies there; elsewhere it steps up to the bench (with anything in hand); at it, a tool or a part of one in hand is
+    // laid on the empty bench to be worked on
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
             InteractionHand hand, BlockHitResult hit) {
@@ -204,10 +203,10 @@ public class AssemblyBenchBlock extends BaseEntityBlock {
             return InteractionResult.PASS;
         }
         if (stack.isEmpty() || works(player, bench)) {
-            return InteractionResult.TRY_WITH_EMPTY_HAND;      // the work picked is done whatever is in hand
+            return InteractionResult.TRY_WITH_EMPTY_HAND;  // the work picked is done whatever is in hand
         }
         if (!bench.piece().isEmpty() || !AssemblyBenchBlockEntity.workable(stack)) {
-            return InteractionResult.PASS;                     // one piece at a time, and only what can be worked
+            return InteractionResult.PASS;  // one piece at a time, and only what can be worked
         }
         if (!level.isClientSide()) {
             if (Heat.burns(stack, level.getGameTime())) {
@@ -220,12 +219,12 @@ public class AssemblyBenchBlock extends BaseEntityBlock {
         return InteractionResult.SUCCESS;
     }
 
-    /** Whether a right click does the work picked in the book (rather than laying or taking the piece). */
+    // whether a right click does the work picked in the book (rather than laying or taking the piece)
     public static boolean works(Player player, AssemblyBenchBlockEntity bench) {
         return bench.canWork(player);
     }
 
-    /** At the bench the work picked in the book is done (its time held, see SmithingTimers), or empty hands take the piece. */
+    // at the bench the work picked in the book is done (its time held, see SmithingTimers), or empty hands take the piece
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         AssemblyBenchBlockEntity bench = bench(level, pos, state);
@@ -264,7 +263,7 @@ public class AssemblyBenchBlock extends BaseEntityBlock {
                     if (ModularTools.isTool(bench.piece()) && ModularTools.finished(bench.piece())) {
                         level.playSound(null, bench.getBlockPos(), SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 0.6F, 1.0F);
                     }
-                    net.picklejar.ignemadferrum.skills.Skills.gain(player, net.picklejar.ignemadferrum.skills.Skill.SMITHING, 3.0);
+                    Skills.gain(player, Skill.SMITHING, 3.0);
                 }
             }
             return InteractionResult.SUCCESS;

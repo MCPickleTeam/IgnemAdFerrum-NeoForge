@@ -1,20 +1,12 @@
 package net.picklejar.ignemadferrum.timing;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.picklejar.ignemadferrum.common.config.ModConfigs;
+import net.picklejar.ignemadferrum.timing.model.InteractionContext;
+import net.picklejar.ignemadferrum.timing.model.TimerResolver.TimerResolution;
+import net.picklejar.ignemadferrum.timing.model.TimerResolver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import net.picklejar.ignemadferrum.common.config.ModConfigs;
-import net.picklejar.ignemadferrum.network.ConfirmStartS2C;
-import net.picklejar.ignemadferrum.timing.model.InteractionContext;
-import net.picklejar.ignemadferrum.timing.model.TimerResolver;
-import net.picklejar.ignemadferrum.timing.model.TimerResolver.TimerResolution;
 
 /**
  * Single pipeline for all timed interactions.
@@ -27,23 +19,18 @@ public class InteractionPipeline {
 
     private static final InteractionPipeline INSTANCE = new InteractionPipeline();
 
-    /**
-     * Get the singleton pipeline instance.
-     */
+    // get the singleton pipeline instance
     public static InteractionPipeline instance() {
         return INSTANCE;
     }
 
-    /**
-     * Handle a timed interaction event.
-     * @param context the interaction context
-     * @return true if a timer was started (including instant, 0-tick timers), false if vanilla behavior should proceed
-     * 
-     * Duration semantics:
-     * - resolution == null: no binding found → vanilla behavior (not intercepted)
-     * - ticks == -1: explicit exemption → vanilla behavior (not intercepted)
-     * - ticks >= 0: timer starts (0 = instant completion through the pipeline, events fire, hooks execute)
-     */
+    // handle a timed interaction event.
+    // context - the interaction context
+    // returns true if a timer was started (including instant, 0-tick timers), false if vanilla behavior should proceed
+    // Duration semantics:
+    // - resolution == null: no binding found → vanilla behavior (not intercepted)
+    // - ticks == -1: explicit exemption → vanilla behavior (not intercepted)
+    // - ticks >= 0: timer starts (0 = instant completion through the pipeline, events fire, hooks execute)
     public boolean handle(InteractionContext context) {
         // Check if module is enabled
         if (!ModConfigs.getTiming().isEnabled()) {
@@ -61,16 +48,16 @@ public class InteractionPipeline {
         TimerResolution resolution = resolver.resolve(context);
 
         if (resolution == null) {
-            // No timer binding — vanilla behavior
-            LOGGER.info("[Pipeline] {} — no timer binding, vanilla behavior",
+            // No timer binding - vanilla behavior
+            LOGGER.debug("[Pipeline] {} — no timer binding, vanilla behavior",
                     describeContext(context));
             return false;
         }
 
         int duration = resolution.ticks();
         if (duration < 0) {
-            // -1 = explicit exemption — vanilla behavior
-            LOGGER.info("[Pipeline] {} — exempt (duration=-1), vanilla behavior",
+            // -1 = explicit exemption - vanilla behavior
+            LOGGER.debug("[Pipeline] {} — exempt (duration=-1), vanilla behavior",
                     describeContext(context));
             return false;
         }
@@ -78,19 +65,17 @@ public class InteractionPipeline {
         // duration >= 0: start the timer (0 = instant, but full pipeline logic executes)
         InteractionTimer.handleStart(context, duration, resolution.timerClass());
 
-        LOGGER.info("[Pipeline] {} — timer started for {} ticks (class={}, multiplier={})",
+        LOGGER.debug("[Pipeline] {} — timer started for {} ticks (class={}, multiplier={})",
                 describeContext(context), duration, resolution.timerClass().getId(), resolution.multiplier());
 
         return true;
     }
 
-    /**
-     * Describe the interaction context for logging.
-     */
+    // describe the interaction context for logging
     private static String describeContext(InteractionContext ctx) {
         return ctx.kind() +
                 (ctx.hasBlockTarget() ? " @ " + ctx.targetPos() : "") +
-                (ctx.hasEntityTarget() ? " entity=" + net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(ctx.targetEntity().getType()) : "") +
+                (ctx.hasEntityTarget() ? " entity=" + BuiltInRegistries.ENTITY_TYPE.getKey(ctx.targetEntity().getType()) : "") +
                 (ctx.stack().isEmpty() ? "" : " item=" + ctx.stack().getItem().getDescriptionId());
     }
 }

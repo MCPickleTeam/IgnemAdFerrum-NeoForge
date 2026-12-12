@@ -1,11 +1,12 @@
 package net.picklejar.ignemadferrum.client;
 
 import java.util.Map;
+import net.picklejar.ignemadferrum.timing.model.TimerResolver;
 
 /**
  * Client-side state for interaction progress.
  * Receives S2C packets and stores config flags + multipliers for TimerResolver.
- * No client API dependencies — safe to reference from main source set.
+ * No client API dependencies - safe to reference from main source set.
  * 
  * The client uses the same TimerResolver as the server for the "intercept or not" decision.
  * Duration comes from ConfirmStartS2C, not computed locally.
@@ -26,9 +27,7 @@ public class InteractionProgressRenderer {
     private static long startTick = 0;
     private static float currentProgress = 0.0f;
 
-    /**
-     * Sync config from server. Updates flags and multipliers for TimerResolver.
-     */
+    // sync config from server. Updates flags and multipliers for TimerResolver
     public static void syncConfig(boolean enabled, boolean holdToUse, boolean skipInCreative,
                                    double globalMultiplier,
                                    Map<String, Double> classMultipliers,
@@ -41,7 +40,7 @@ public class InteractionProgressRenderer {
         InteractionProgressRenderer.targetMultipliers = targetMultipliers;
 
         // Apply multipliers to the shared TimerResolver instance
-        var resolver = net.picklejar.ignemadferrum.timing.model.TimerResolver.instance();
+        var resolver = TimerResolver.instance();
         resolver.setGlobalMultiplier(globalMultiplier);
         for (Map.Entry<String, Double> entry : classMultipliers.entrySet()) {
             resolver.setClassMultiplier(entry.getKey(), entry.getValue());
@@ -58,10 +57,8 @@ public class InteractionProgressRenderer {
         currentProgress = 0.0f;
     }
 
-    /**
-     * Set the start tick for client-side progress calculation.
-     * Called from client code when ConfirmStartS2C is received.
-     */
+    // set the start tick for client-side progress calculation.
+    // Called from client code when ConfirmStartS2C is received
     public static void setClientStartTick(long tick) {
         startTick = tick;
     }

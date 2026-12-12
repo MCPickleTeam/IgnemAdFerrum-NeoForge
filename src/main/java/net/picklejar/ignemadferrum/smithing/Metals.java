@@ -30,7 +30,7 @@ public final class Metals {
     private Metals() {
     }
 
-    /** A metal: its items (ids, or #tags), the heat it is worked at, the heat that burns it, how hard it works. */
+    // a metal: its items (ids, or #tags), the heat it is worked at, the heat that burns it, how hard it works
     public record Metal(Identifier id, List<String> items, float workMin, float workMax, float burns, float hardness) {
         boolean matches(ItemStack stack) {
             for (String item : items) {
@@ -43,7 +43,7 @@ public final class Metals {
         }
     }
 
-    /** The metal a stack is of, or null. */
+    // the metal a stack is of, or null
     public static Metal of(ItemStack stack) {
         if (stack.isEmpty()) {
             return null;
@@ -56,7 +56,7 @@ public final class Metals {
         if (BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals("iaf:rusty_iron_ingot")) {
             for (Metal metal : METALS.values()) {
                 if (metal.id().getPath().equals("iron")) {
-                    return metal;                              // rusty iron heats as iron
+                    return metal;  // rusty iron heats as iron
                 }
             }
         }

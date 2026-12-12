@@ -118,7 +118,7 @@ public class PacketRegistration {
         builder.playToClient(InventoryPresetS2C.TYPE, InventoryPresetS2C.STREAM_CODEC, InventoryPresetS2C::handle);
         builder.playToServer(SettingC2S.TYPE, SettingC2S.STREAM_CODEC, SettingC2S::handle);
 
-        // ConfigSyncS2C — registered here because it doesn't need client-side methods
+        // ConfigSyncS2C - registered here because it doesn't need client-side methods
         builder.playToClient(
                 ConfigSyncS2C.TYPE,
                 ConfigSyncS2C.STREAM_CODEC,

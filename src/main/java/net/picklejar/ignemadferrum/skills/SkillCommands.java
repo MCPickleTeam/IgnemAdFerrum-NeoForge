@@ -5,6 +5,8 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import net.minecraft.commands.CommandSourceStack;
@@ -68,7 +70,7 @@ final class SkillCommands {
     }
 
     private static List<String> names() {
-        List<String> names = new java.util.ArrayList<>();
+        List<String> names = new ArrayList<>();
         names.add("all");
         for (Skill skill : Skill.values()) {
             if (skill.active) {
@@ -78,11 +80,11 @@ final class SkillCommands {
         return names;
     }
 
-    /** The skills a name stands for: one, or every one that can be learned. */
+    // the skills a name stands for: one, or every one that can be learned
     private static List<Skill> chosen(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         String name = StringArgumentType.getString(context, "skill");
         if (name.equals("all")) {
-            return java.util.Arrays.stream(Skill.values()).filter(skill -> skill.active).toList();
+            return Arrays.stream(Skill.values()).filter(skill -> skill.active).toList();
         }
         Skill skill = Skill.byId(name);
         if (skill == null || !skill.active) {
@@ -123,9 +125,9 @@ final class SkillCommands {
         return players.size();
     }
 
-    /** Perk ids for suggestions (quoted, for the dot), and "all". */
+    // perk ids for suggestions (quoted, for the dot), and "all"
     private static List<String> perkNames() {
-        List<String> names = new java.util.ArrayList<>();
+        List<String> names = new ArrayList<>();
         names.add("all");
         for (Perk perk : Perk.all()) {
             names.add("\"" + perk.id() + "\"");
@@ -133,7 +135,7 @@ final class SkillCommands {
         return names;
     }
 
-    /** Gives or takes a perk (or every one), without the rules of level and points. */
+    // gives or takes a perk (or every one), without the rules of level and points
     private static int perk(CommandContext<CommandSourceStack> context, boolean give) throws CommandSyntaxException {
         Collection<ServerPlayer> players = EntityArgument.getPlayers(context, "players");
         String id = StringArgumentType.getString(context, "perk");

@@ -8,6 +8,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
+import net.picklejar.ignemadferrum.skills.Skills;
 
 /** Server → Client: what the player has learned: experience by skill (in the order of the skills) and the perks chosen. */
 public record SkillsS2C(float[] xp, String[] perks) implements CustomPacketPayload {
@@ -48,7 +49,7 @@ public record SkillsS2C(float[] xp, String[] perks) implements CustomPacketPaylo
 
     public static void handle(SkillsS2C packet, IPayloadContext context) {
         context.enqueueWork(() -> {
-            net.picklejar.ignemadferrum.skills.Skills.receive(packet.xp(), packet.perks());
+            Skills.receive(packet.xp(), packet.perks());
             Consumer<SkillsS2C> handler = clientHandler;
             if (handler != null) {
                 handler.accept(packet);

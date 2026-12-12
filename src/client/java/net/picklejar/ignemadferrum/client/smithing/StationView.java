@@ -1,7 +1,9 @@
 package net.picklejar.ignemadferrum.client.smithing;
 
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.inventory.CraftingScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -12,6 +14,9 @@ import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.picklejar.ignemadferrum.IgnemAdFerrumClient;
+import net.picklejar.ignemadferrum.client.ClientSettings;
+import net.picklejar.ignemadferrum.network.StationActionC2S;
 import net.picklejar.ignemadferrum.network.StationC2S;
 import net.picklejar.ignemadferrum.smithing.AnvilBlock;
 import net.picklejar.ignemadferrum.smithing.AssemblyBenchBlock;
@@ -27,26 +32,26 @@ import org.lwjgl.glfw.GLFW;
  * wheel picks the form at once, the left click being the hammer's). A step, a jump or Escape steps away.
  */
 public final class StationView {
-    /** How long leaning in or out takes (ms). */
+    // how long leaning in or out takes (ms)
     private static final float LEAN_MS = 280;
-    /** How far the look may stray from the station (degrees, sideways and up or down). */
+    // how far the look may stray from the station (degrees, sideways and up or down)
     private static final float HOLD_YAW = 55;
     private static final float HOLD_PITCH = 40;
-    /** Switches the bench between its workbench (the crafting grid) and the assembly bench. */
-    public static final net.minecraft.client.KeyMapping MODE_KEY = new net.minecraft.client.KeyMapping("key.iaf.station_mode",
-            org.lwjgl.glfw.GLFW.GLFW_KEY_TAB, net.minecraft.client.KeyMapping.Category.GAMEPLAY);
+    // switches the bench between its workbench (the crafting grid) and the assembly bench
+    public static final KeyMapping MODE_KEY = new KeyMapping("key.iaf.station_mode",
+            GLFW.GLFW_KEY_TAB, IgnemAdFerrumClient.KEYS);
     private static BlockPos station;
     private static Direction facing = Direction.NORTH;
     private static boolean anvil;
     private static long since;
     private static boolean leaving;
-    /** The place of the bench looked at (-1 none), for the bench renderer to light. */
+    // the place of the bench looked at (-1 none), for the bench renderer to light
     public static int hoveredPlace = -1;
 
     private StationView() {
     }
 
-    /** Steps up to a station (a right click on it with a hammer or empty hands). */
+    // steps up to a station (a right click on it with a hammer or empty hands)
     public static void enter(BlockPos pos) {
         var level = Minecraft.getInstance().level;
         if (level == null || (station != null && !leaving)) {
@@ -84,7 +89,7 @@ public final class StationView {
         return station;
     }
 
-    /** Whether the player works at a station now (not leaning out). */
+    // whether the player works at a station now (not leaning out)
     public static boolean working() {
         return station != null && !leaving;
     }
@@ -93,7 +98,7 @@ public final class StationView {
         return anvil;
     }
 
-    /** How far the smith leans in, 0 upright .. 1 over the work (eased). */
+    // how far the smith leans in, 0 upright .. 1 over the work (eased)
     public static double blend() {
         if (station == null) {
             return 0;
@@ -109,7 +114,7 @@ public final class StationView {
         return t * t * (3 - 2 * t);
     }
 
-    /** The middle of the station's top. */
+    // the middle of the station's top
     public static Vec3 target() {
         if (anvil) {
             return Vec3.atBottomCenterOf(station).add(0, 1.0, 0);
@@ -118,15 +123,15 @@ public final class StationView {
         return Vec3.atBottomCenterOf(station).add(along.getStepX() * 0.5, 1.0, along.getStepZ() * 0.5);
     }
 
-    /** How the view moves when leaning in, from where it would be: towards the work and down a little. */
+    // how the view moves when leaning in, from where it would be: towards the work and down a little
     public static Vec3 lean(Vec3 from) {
-        double b = net.picklejar.ignemadferrum.client.ClientSettings.stationLean ? blend() : 0;
+        double b = ClientSettings.stationLean ? blend() : 0;
         if (b <= 0) {
             return Vec3.ZERO;
         }
         Vec3 to = target().subtract(from);
         Vec3 flat = new Vec3(to.x, 0, to.z);
-        double reach = Math.min(0.35, Math.max(0, flat.length() - 0.55));     // never over the work itself
+        double reach = Math.min(0.35, Math.max(0, flat.length() - 0.55));  // never over the work itself
         Vec3 forward = flat.lengthSqr() < 1e-6 ? Vec3.ZERO : flat.normalize().scale(reach);
         return forward.add(0, -0.18, 0).scale(b);
     }
@@ -141,14 +146,14 @@ public final class StationView {
         var block = player.level().getBlockState(station).getBlock();
         if (keys.forward() || keys.backward() || keys.left() || keys.right() || keys.jump()
                 || player.distanceToSqr(station.getCenter()) > 20 || !(block instanceof AnvilBlock || block instanceof AssemblyBenchBlock)) {
-            leave();                                           // stepped away
+            leave();  // stepped away
             return;
         }
         // the bench's workbench, by its key
         while (MODE_KEY.consumeClick()) {
             if (!anvil) {
-                net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(
-                        new net.picklejar.ignemadferrum.network.StationActionC2S(station, "craft", ""));
+                ClientPacketDistributor.sendToServer(
+                        new StationActionC2S(station, "craft", ""));
             }
         }
         // the look held round the station
@@ -167,29 +172,29 @@ public final class StationView {
         }
     }
 
-    /** Leaning in narrows the view a little, as looking closely at the work. */
+    // leaning in narrows the view a little, as looking closely at the work
     public static void onFov(ComputeFovModifierEvent event) {
-        double b = net.picklejar.ignemadferrum.client.ClientSettings.stationLean ? blend() : 0;
+        double b = ClientSettings.stationLean ? blend() : 0;
         if (b > 0) {
             event.setNewFovModifier((float) (event.getNewFovModifier() * (1 - 0.12 * b)));
         }
     }
 
-    /** Escape steps away from the station instead of opening the pause menu. */
+    // escape steps away from the station instead of opening the pause menu
     public static void onScreenOpening(ScreenEvent.Opening event) {
         if (working() && event.getNewScreen() instanceof PauseScreen) {
             event.setCanceled(true);
             leave();
-        } else if (working() && !anvil && event.getNewScreen() instanceof net.minecraft.client.gui.screens.inventory.CraftingScreen crafting
+        } else if (working() && !anvil && event.getNewScreen() instanceof CraftingScreen crafting
                 && !(crafting instanceof BenchCraftingScreen)) {
             // the bench's workbench: the crafting grid over the bench, the view kept on it
             event.setNewScreen(new BenchCraftingScreen(crafting.getMenu(), Minecraft.getInstance().player.getInventory(), crafting.getTitle()));
         } else if (working() && event.getNewScreen() != null && !(event.getNewScreen() instanceof BenchCraftingScreen)) {
-            leave();                                           // another screen (the inventory): away from the work
+            leave();  // another screen (the inventory): away from the work
         }
     }
 
-    /** At a station the mouse wheel goes through the book's rows (not the hotbar). */
+    // at a station the mouse wheel goes through the book's rows (not the hotbar)
     public static void onScroll(InputEvent.MouseScrollingEvent event) {
         if (!working() || Minecraft.getInstance().screen != null || event.getScrollDeltaY() == 0) {
             return;
@@ -198,10 +203,8 @@ public final class StationView {
         event.setCanceled(true);
     }
 
-    /**
-     * The row marked in the book is picked by a click of the wheel (at any station), or a left click at the bench (at an
-     * anvil the left click is the hammer's): the wheel only moves the mark, so a long list is gone through safely.
-     */
+    // the row marked in the book is picked by a click of the wheel (at any station), or a left click at the bench (at an
+    // anvil the left click is the hammer's): the wheel only moves the mark, so a long list is gone through safely
     public static void onMouseButton(InputEvent.MouseButton.Pre event) {
         if (!working() || Minecraft.getInstance().screen != null || event.getAction() != GLFW.GLFW_PRESS) {
             return;

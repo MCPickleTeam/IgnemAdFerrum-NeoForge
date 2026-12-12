@@ -5,10 +5,13 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.picklejar.ignemadferrum.client.PaperUi;
@@ -42,13 +45,11 @@ public final class StationBook {
     private static final int GOOD = 0x3A6B2A;
     private static final int BAD = 0x8A2A20;
     private static final int WARM = 0x9A6A20;
-    /** The slot opened in the bench's book (client only), or null. */
+    // the slot opened in the bench's book (client only), or null
     private static String openSlot;
 
-    /**
-     * A line of the book: pictures (items, and words between them: "+", "→") then text; if it can be clicked, what it
-     * asks (action, value); its colour (0: the usual).
-     */
+    // a line of the book: pictures (items, and words between them: "+", "→") then text; if it can be clicked, what it
+    // asks (action, value); its colour (0: the usual)
     private record Entry(List<Object> pictures, Component text, String action, String value, int indent, int colour) {
         static Entry line(Component text) {
             return new Entry(List.of(), text, null, null, 0, 0);
@@ -67,15 +68,15 @@ public final class StationBook {
         }
     }
 
-    /** A row to click this frame: where it stands and what it asks. */
+    // a row to click this frame: where it stands and what it asks
     private record Row(int y, String action, String value) {
     }
 
     private static final List<Row> ROWS = new ArrayList<>();
-    /** The row marked (by the mouse wheel). */
+    // the row marked (by the mouse wheel)
     private static int selected;
-    /** The anvil the mark was last put on the picked form at (it is put there once, on coming to it). */
-    private static net.minecraft.core.BlockPos snapped;
+    // the anvil the mark was last put on the picked form at (it is put there once, on coming to it)
+    private static BlockPos snapped;
 
     private StationBook() {
     }
@@ -123,7 +124,7 @@ public final class StationBook {
         if (fixed + used > room && !actionHeights.isEmpty()) {
             from = selected;
             to = selected;
-            used = actionHeights.get(selected) + 20;           // the two "⋮"
+            used = actionHeights.get(selected) + 20;  // the two "⋮"
             while (true) {
                 boolean grew = false;
                 if (to + 1 < actionHeights.size() && fixed + used + actionHeights.get(to + 1) <= room) {
@@ -202,8 +203,8 @@ public final class StationBook {
         graphics.text(font, Component.translatable("smithing.iaf.station_keys"), LEFT + 8, TOP + height - 14, PaperUi.faded(0x90), false);
     }
 
-    /** A line cut to the width it has, with "…" if it is longer (its colours kept while it fits). */
-    private static Component fit(net.minecraft.client.gui.Font font, Component text, int width) {
+    // a line cut to the width it has, with "…" if it is longer (its colours kept while it fits)
+    private static Component fit(Font font, Component text, int width) {
         if (font.width(text) <= width) {
             return text;
         }
@@ -214,7 +215,7 @@ public final class StationBook {
         return Component.literal(s + "…");
     }
 
-    private static int height(net.minecraft.client.gui.Font font, Entry entry) {
+    private static int height(Font font, Entry entry) {
         if (entry.pictured()) {
             return 19;
         }
@@ -311,12 +312,12 @@ public final class StationBook {
         }
         if (works.size() <= 4) {
             entries.add(Entry.line(Component.empty()));
-            entries.add(Entry.line(Component.translatable("smithing.iaf.anvil_hint")));   // a long list of forms leaves no room for it
+            entries.add(Entry.line(Component.translatable("smithing.iaf.anvil_hint")));  // a long list of forms leaves no room for it
         }
         return "smithing.iaf.anvil_book";
     }
 
-    /** What a work is called in the book: its result, or for re-forging the piece re-forged (it stays itself, made better). */
+    // what a work is called in the book: its result, or for re-forging the piece re-forged (it stays itself, made better)
     private static Component label(AnvilWork.Work work) {
         return work.form().equals("reforge") ? Component.translatable("smithing.iaf.reforge_form", work.make().getHoverName())
                 : work.make().getHoverName().copy();
@@ -425,8 +426,8 @@ public final class StationBook {
         return "smithing.iaf.bench_book";
     }
 
-    /** Mail, carving and the like on the bench: what it is, then each work it offers with its picture and needs. */
-    private static void mail(List<Entry> entries, AssemblyBenchBlockEntity bench, net.minecraft.world.entity.player.Player player) {
+    // mail, carving and the like on the bench: what it is, then each work it offers with its picture and needs
+    private static void mail(List<Entry> entries, AssemblyBenchBlockEntity bench, Player player) {
         ItemStack piece = bench.piece();
         entries.add(Entry.picture(List.of(piece.copyWithCount(1)), piece.getHoverName(), PaperUi.ink()));
         MailWork.describe(piece, text -> entries.add(Entry.line(text)));
@@ -451,10 +452,8 @@ public final class StationBook {
                 : can ? "smithing.iaf.bench_work" : "smithing.iaf.bench_no_part"), bench.planned() == null ? 0 : can ? GOOD : BAD));
     }
 
-    /**
-     * The wheel turned: the mark goes to the next row or the one before. On an anvil the form marked is taken at once
-     * (the left click there is the hammer's); on the bench a left click takes it ({@link #activate()}).
-     */
+    // the wheel turned: the mark goes to the next row or the one before. On an anvil the form marked is taken at once
+    // (the left click there is the hammer's); on the bench a left click takes it (activate())
     public static void scroll(int by) {
         if (ROWS.isEmpty()) {
             return;
@@ -462,12 +461,12 @@ public final class StationBook {
         selected = Math.floorMod(selected + by, ROWS.size());
     }
 
-    /** Away from the station: the mark is put on the picked form again on coming back. */
+    // away from the station: the mark is put on the picked form again on coming back
     public static void forget() {
         snapped = null;
     }
 
-    /** The row marked is done: a slot opened or closed here, anything else asked of the station. */
+    // the row marked is done: a slot opened or closed here, anything else asked of the station
     public static void activate() {
         if (selected < 0 || selected >= ROWS.size()) {
             return;

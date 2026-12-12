@@ -83,7 +83,7 @@ public class QuenchTubBlock extends Block {
                         0.2, 0.1, 0.2, 0.03);
                 server.sendParticles(ParticleTypes.SPLASH, pos.getX() + 0.5, pos.getY() + 0.7, pos.getZ() + 0.5, 8, 0.2, 0.05, 0.2, 0.1);
                 if (server.getRandom().nextFloat() < Math.min(0.4F, t / 3000)) {
-                    level.setBlock(pos, state.setValue(LEVEL, water - 1), 3);   // boiled away
+                    level.setBlock(pos, state.setValue(LEVEL, water - 1), 3);  // boiled away
                 }
             } else {
                 server.playSound(null, pos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.5F, 1.2F);

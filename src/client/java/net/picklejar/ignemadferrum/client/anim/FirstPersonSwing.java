@@ -14,7 +14,7 @@ import net.picklejar.ignemadferrum.network.SwingS2C;
  * player is staggered. The whole arm turns about the eye, so a swing sweeps across the view.
  */
 public final class FirstPersonSwing {
-    /** A pose about the eye: turn left (+), raise (+), tilt anticlockwise (+), in degrees; push away (-z). */
+    // a pose about the eye: turn left (+), raise (+), tilt anticlockwise (+), in degrees; push away (-z)
     private record Pose(float yaw, float pitch, float roll, float z) {
         static final Pose REST = new Pose(0, 0, 0, 0);
 
@@ -91,7 +91,7 @@ public final class FirstPersonSwing {
         return stance;
     }
 
-    /** Before the main hand is drawn: turn it about the eye to its pose (the caller pops the pose after). */
+    // before the main hand is drawn: turn it about the eye to its pose (the caller pops the pose after)
     public static void apply(PoseStack poseStack, InteractionHand hand) {
         Player player = Minecraft.getInstance().player;
         if (player == null || hand != InteractionHand.MAIN_HAND) {

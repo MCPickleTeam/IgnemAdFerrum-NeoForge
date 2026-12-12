@@ -1,0 +1,1 @@
+{ "type": "minecraft:smelting", "category": "misc", "ingredient": "iaf:unfired_crucible", "result": { "id": "iaf:ceramic_crucible" }, "experience": 0.2, "cookingtime": 300 }

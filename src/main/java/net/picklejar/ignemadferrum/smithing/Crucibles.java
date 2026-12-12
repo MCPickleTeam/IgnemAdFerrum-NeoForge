@@ -5,6 +5,7 @@ import com.google.gson.JsonParser;
 import java.io.Reader;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -39,10 +40,10 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
  * {@code smithing/cementation/<id>.json} ({@code {"input": "iaf:iron_bloom", "result": "iaf:steel_bloom", "ticks": 3600}}).
  */
 public final class Crucibles {
-    /** Measures to an ingot, and how many a crucible holds. */
+    // measures to an ingot, and how many a crucible holds
     public static final int PER_INGOT = 3;
     public static final int CAPACITY = 9;
-    /** How much iron a cementation crucible takes, and the heat it needs. */
+    // how much iron a cementation crucible takes, and the heat it needs
     public static final int CEMENT_PIECES = 4;
     private static final float CEMENT_HEAT = 900.0F;
     private static final String DUST = "iaf:charcoal_dust";
@@ -55,7 +56,7 @@ public final class Crucibles {
     record Cement(String input, String result, int ticks) {
     }
 
-    /** An alloy: what it pours, where it melts, and each metal in it (by the ingot that metal pours) with its share range. */
+    // an alloy: what it pours, where it melts, and each metal in it (by the ingot that metal pours) with its share range
     record Alloy(String id, String result, float melts, Map<String, float[]> parts) {
     }
 
@@ -64,7 +65,7 @@ public final class Crucibles {
     private Crucibles() {
     }
 
-    /** A crucible item: what kind it is decides what it takes. */
+    // a crucible item: what kind it is decides what it takes
     public static class CrucibleItem extends Item {
         public final boolean cementation;
         public final boolean brittle;
@@ -126,9 +127,9 @@ public final class Crucibles {
         return units;
     }
 
-    /** Each metal in the charge (by the ingot it pours) and how many measures of it. */
+    // each metal in the charge (by the ingot it pours) and how many measures of it
     private static Map<String, Integer> metals(List<ItemStack> charge) {
-        Map<String, Integer> metals = new java.util.LinkedHashMap<>();
+        Map<String, Integer> metals = new LinkedHashMap<>();
         for (ItemStack piece : charge) {
             Melt melt = MELTS.get(id(piece));
             if (melt != null) {
@@ -138,7 +139,7 @@ public final class Crucibles {
         return metals;
     }
 
-    /** The highest melting point among the metals in the charge. */
+    // the highest melting point among the metals in the charge
     private static float melts(List<ItemStack> charge) {
         float melts = 0;
         for (ItemStack piece : charge) {
@@ -148,7 +149,7 @@ public final class Crucibles {
         return melts;
     }
 
-    /** The alloy these metals make in these shares, or null. */
+    // the alloy these metals make in these shares, or null
     private static Alloy alloy(Map<String, Integer> metals) {
         int total = metals.values().stream().mapToInt(Integer::intValue).sum();
         for (Alloy alloy : ALLOYS.values()) {
@@ -167,7 +168,7 @@ public final class Crucibles {
         return null;
     }
 
-    /** What it would pour: one metal, or the alloy several make; null if they make none (or nothing is in it). */
+    // what it would pour: one metal, or the alloy several make; null if they make none (or nothing is in it)
     private static Melt metal(List<ItemStack> charge) {
         Map<String, Integer> metals = metals(charge);
         if (metals.isEmpty()) {
@@ -181,7 +182,7 @@ public final class Crucibles {
         return alloy == null ? null : new Melt(alloy.result(), 3, alloy.melts(), alloy.result());
     }
 
-    /** The lines telling what a melting crucible holds as metal: the share of each, and the alloy they make. */
+    // the lines telling what a melting crucible holds as metal: the share of each, and the alloy they make
     public static void describe(ItemStack crucible, Consumer<Component> tooltip) {
         Map<String, Integer> metals = metals(charge(crucible));
         if (metals.size() < 2) {
@@ -199,7 +200,7 @@ public final class Crucibles {
                 : Component.translatable("smithing.iaf.alloy_none").withColor(0xD07A6A));
     }
 
-    /** Puts one of this into the crucible, if it takes it; true if it did. */
+    // puts one of this into the crucible, if it takes it; true if it did
     public static boolean add(ItemStack crucible, ItemStack item) {
         if (!(crucible.getItem() instanceof CrucibleItem kind) || Boolean.TRUE.equals(crucible.get(Smithing.MOLTEN.get()))) {
             return false;
@@ -242,7 +243,7 @@ public final class Crucibles {
         charge.add(one);
     }
 
-    /** The crucible in the forge at this heat for these ticks: its metal melts, or its iron cements. */
+    // the crucible in the forge at this heat for these ticks: its metal melts, or its iron cements
     public static void heat(ItemStack crucible, float temperature, int ticks) {
         if (!(crucible.getItem() instanceof CrucibleItem kind)) {
             return;
@@ -268,7 +269,7 @@ public final class Crucibles {
                     }
                 }
             } else if (molten && temperature < point - 80) {
-                crucible.remove(Smithing.MOLTEN.get());        // set solid again: heat it once more to pour
+                crucible.remove(Smithing.MOLTEN.get());  // set solid again: heat it once more to pour
             }
             return;
         }
@@ -291,7 +292,7 @@ public final class Crucibles {
             }
         }
         if (iron == 0 || dust < iron) {
-            return;                                            // the carbon is wanting: nothing happens
+            return;  // the carbon is wanting: nothing happens
         }
         if (done < needed) {
             crucible.set(Smithing.CEMENTED.get(), done);
@@ -308,7 +309,7 @@ public final class Crucibles {
         setCharge(crucible, steel);
     }
 
-    /** Pours an ingot from a molten crucible (hot), or nothing. */
+    // pours an ingot from a molten crucible (hot), or nothing
     public static ItemStack pour(ItemStack crucible, long now) {
         if (!Boolean.TRUE.equals(crucible.get(Smithing.MOLTEN.get()))) {
             return ItemStack.EMPTY;
@@ -335,7 +336,7 @@ public final class Crucibles {
         return ingot;
     }
 
-    /** Takes out what a crucible holds, unmolten (an empty hand on a cold crucible in the forge). */
+    // takes out what a crucible holds, unmolten (an empty hand on a cold crucible in the forge)
     public static List<ItemStack> empty(ItemStack crucible) {
         List<ItemStack> charge = charge(crucible);
         setCharge(crucible, List.of());
@@ -395,7 +396,7 @@ public final class Crucibles {
         }
     }
 
-    /** Alloys: {@code smithing/alloys/<id>.json} ({"result": "iaf:bronze_ingot", "melts": 950, "parts": {"minecraft:copper_ingot": [0.85, 0.92], "iaf:tin_ingot": [0.08, 0.15]}}). */
+    // alloys: smithing/alloys/<id>.json ({"result": "iaf:bronze_ingot", "melts": 950, "parts": {"minecraft:copper_ingot": [0.85, 0.92], "iaf:tin_ingot": [0.08, 0.15]}})
     public static final class AlloyLoader extends Loader<Alloy> {
         public static final Identifier ID = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "smithing_alloys");
 

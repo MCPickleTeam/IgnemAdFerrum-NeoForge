@@ -34,12 +34,12 @@ import net.picklejar.ignemadferrum.combat.WeaponStats;
 public final class SwingTrail {
     private static final RenderType RIBBON = RenderTypes.entityTranslucentEmissive(
             Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "textures/misc/white.png"));
-    /** How much of the swing, before and after the moment it lands, the blade is drawn sweeping. */
+    // how much of the swing, before and after the moment it lands, the blade is drawn sweeping
     private static final double BEFORE = 0.22;
     private static final double AFTER = 0.12;
-    /** How much of the sweep the smear trails behind the blade. */
+    // how much of the sweep the smear trails behind the blade
     private static final double TAIL = 0.45;
-    /** The ticks the smear takes to fade once the sweep is over. */
+    // the ticks the smear takes to fade once the sweep is over
     private static final float FADE_TICKS = 3.0F;
     private static final int SEGMENTS = 12;
 
@@ -60,7 +60,7 @@ public final class SwingTrail {
         TRAILS.put(entityId, new Trail(direction, level.getGameTime(), durationTicks, hitAt));
     }
 
-    /** Forgets trails long over. */
+    // forgets trails long over
     public static void tick() {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) {
@@ -97,13 +97,13 @@ public final class SwingTrail {
         buffers.endBatch(RIBBON);
     }
 
-    /** The smear of one blow at this moment; false if nothing is drawn now. */
+    // the smear of one blow at this moment; false if nothing is drawn now
     private static boolean draw(VertexConsumer consumer, PoseStack.Pose pose, LivingEntity entity, Trail trail,
             double now, float partial) {
         double from = trail.hitAt() - BEFORE;
         double to = trail.hitAt() + AFTER;
         double share = (now - trail.startTick()) / trail.durationTicks();
-        double t = (share - from) / (to - from);                         // where the blade is in its sweep
+        double t = (share - from) / (to - from);  // where the blade is in its sweep
         float fade = 1.0F;
         if (t > 1) {
             fade = 1.0F - (float) ((share - to) * trail.durationTicks() / FADE_TICKS);
@@ -118,7 +118,7 @@ public final class SwingTrail {
         boolean self = entity == Minecraft.getInstance().player
                 && Minecraft.getInstance().options.getCameraType().isFirstPerson();
         if (self) {
-            eye = eye.add(0, -0.3, 0);                                   // below the aim, where the arms are
+            eye = eye.add(0, -0.3, 0);  // below the aim, where the arms are
         }
         float yaw = Mth.rotLerp(partial, entity.yHeadRotO, entity.yHeadRot);
         float pitch = Mth.lerp(partial, entity.xRotO, entity.getXRot());
@@ -132,7 +132,7 @@ public final class SwingTrail {
             Vec3 along = BladeSweep.bladeAt(yaw, pitch, trail.direction(), stats.style(), (float) at);
             Vec3 in = eye.add(along.scale(inner));
             Vec3 out = eye.add(along.scale(outer));
-            float alpha = (float) i / SEGMENTS * 0.75F * fade;       // the oldest part faint, the blade's edge bright
+            float alpha = (float) i / SEGMENTS * 0.75F * fade;  // the oldest part faint, the blade's edge bright
             if (lastIn != null) {
                 quad(consumer, pose, lastIn, lastOut, out, in, lastAlpha, alpha);
             }
@@ -143,7 +143,7 @@ public final class SwingTrail {
         return true;
     }
 
-    /** A piece of the smear, both faces; the inner edge fainter than the tip's. */
+    // a piece of the smear, both faces; the inner edge fainter than the tip's
     private static void quad(VertexConsumer consumer, PoseStack.Pose pose, Vec3 a, Vec3 b, Vec3 c, Vec3 d,
             float alphaAB, float alphaCD) {
         vertex(consumer, pose, a, alphaAB * 0.4F);

@@ -1,8 +1,10 @@
 package net.picklejar.ignemadferrum.smithing;
 
 import java.util.Map;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 import net.picklejar.ignemadferrum.skills.Skill;
 import net.picklejar.ignemadferrum.skills.Skills;
@@ -17,7 +19,7 @@ import net.picklejar.ignemadferrum.timing.model.TimerClass;
  * less for a skilled smith. The same rules hold on the client (to show the ring) and on the server.
  */
 public final class SmithingTimers {
-    /** How long each work at the bench takes, in tens of ticks: a head half fitted, a handle wedged in, a wrap wound, a module taken off. */
+    // how long each work at the bench takes, in tens of ticks: a head half fitted, a handle wedged in, a wrap wound, a module taken off
     private static final Map<String, Double> WORKS = Map.ofEntries(Map.entry("head", 4.0), Map.entry("handle", 3.0), Map.entry("wrap", 5.0),
             Map.entry("remove", 2.0), Map.entry("guard", 3.0), Map.entry("binding", 4.0), Map.entry("carve", 5.0),
             Map.entry("weave", 6.0), Map.entry("garment", 10.0), Map.entry("sew", 6.0), Map.entry("mend", 4.0), Map.entry("cut", 3.0),
@@ -26,7 +28,7 @@ public final class SmithingTimers {
     private SmithingTimers() {
     }
 
-    /** A skilled smith works faster: 1.0 for a novice, down to 0.55 for a master. */
+    // a skilled smith works faster: 1.0 for a novice, down to 0.55 for a master
     private static double pace(InteractionContext ctx) {
         int level = Skills.level(ctx.player(), Skill.SMITHING);
         return level < 5 ? 1.0 : level < 15 ? 0.75 : 0.55;
@@ -42,7 +44,7 @@ public final class SmithingTimers {
 
     private static int place(AssemblyBenchBlockEntity bench, InteractionContext ctx) {
         if (AssemblyBenchBlock.shelfAt(bench.getBlockState(), bench.getBlockPos(), ctx.hitResult()) >= 0) {
-            return -1;                                         // the shelf under the top, not the top
+            return -1;  // the shelf under the top, not the top
         }
         return AssemblyBenchBlock.placeAt(bench.getBlockState(), bench.getBlockPos(), ctx.hitResult().getLocation());
     }
@@ -88,11 +90,11 @@ public final class SmithingTimers {
                 return false;
             }
             ItemStack stack = ctx.stack();
-            if (stack.is(net.minecraft.tags.ItemTags.SHOVELS)) {
-                return !forge.burning() && forge.fuel() + forge.ash() > 0;   // a layer dug out
+            if (stack.is(ItemTags.SHOVELS)) {
+                return !forge.burning() && forge.fuel() + forge.ash() > 0;  // a layer dug out
             }
-            if (stack.is(net.minecraft.tags.ItemTags.COALS) || stack.is(net.minecraft.world.item.Items.FLINT_AND_STEEL)
-                    || stack.is(net.minecraft.world.item.Items.FIRE_CHARGE)) {
+            if (stack.is(ItemTags.COALS) || stack.is(Items.FLINT_AND_STEEL)
+                    || stack.is(Items.FIRE_CHARGE)) {
                 return true;
             }
             ItemStack tongs = TongsItem.in(ctx.player(), stack);

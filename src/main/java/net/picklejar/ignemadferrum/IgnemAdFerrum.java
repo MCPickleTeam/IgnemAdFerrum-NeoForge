@@ -5,79 +5,97 @@ import dev.ua.theroer.magicutils.bootstrap.NeoForgeBootstrap;
 import dev.ua.theroer.magicutils.commands.CommandRegistry;
 import dev.ua.theroer.magicutils.diagnostics.DiagnosticsCommandSupport;
 import dev.ua.theroer.magicutils.logger.LoggerCore;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import javax.annotation.Nonnull;
+import javax.imageio.ImageIO;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.storage.LevelData;
-import net.picklejar.ignemadferrum.commands.InteractionCommands;
-import net.picklejar.ignemadferrum.commands.MapCommands;
-import net.picklejar.ignemadferrum.common.config.ModConfigs;
-import net.picklejar.ignemadferrum.map.MapDescriptorLoader;
-import net.picklejar.ignemadferrum.map.MapExploration;
-import net.picklejar.ignemadferrum.map.MapScrollItem;
-import net.picklejar.ignemadferrum.common.map.MapDescriptor;
-import net.picklejar.ignemadferrum.common.map.MapProjection;
-import net.picklejar.ignemadferrum.item.ModCreativeModeTabs;
-import net.picklejar.ignemadferrum.network.ConfigSyncS2C;
-import net.picklejar.ignemadferrum.network.PacketRegistration;
-import net.picklejar.ignemadferrum.registry.ModCatalogContent;
-import net.picklejar.ignemadferrum.timing.InteractionTimer;
-import net.picklejar.ignemadferrum.timing.MountMountHandler;
-import net.picklejar.ignemadferrum.timing.adapter.BlockAdapter;
-import net.picklejar.ignemadferrum.timing.adapter.EntityAdapter;
-import net.picklejar.ignemadferrum.worldgen.TerrumbraWorldgenRegistration;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import net.picklejar.ignemadferrum.combat.BandageItem;
+import net.picklejar.ignemadferrum.combat.Combat;
+import net.picklejar.ignemadferrum.combat.FencingManualItem;
+import net.picklejar.ignemadferrum.combat.VanillaGearRemoval;
+import net.picklejar.ignemadferrum.commands.InteractionCommands;
+import net.picklejar.ignemadferrum.commands.MapCommands;
+import net.picklejar.ignemadferrum.common.config.ModConfigs;
+import net.picklejar.ignemadferrum.common.map.MapDescriptor;
+import net.picklejar.ignemadferrum.common.map.MapProjection;
+import net.picklejar.ignemadferrum.entity.ModEntities;
+import net.picklejar.ignemadferrum.equipment.Carrying;
+import net.picklejar.ignemadferrum.equipment.EquipmentItems;
+import net.picklejar.ignemadferrum.equipment.IafInventoryMenu;
+import net.picklejar.ignemadferrum.equipment.Layering;
+import net.picklejar.ignemadferrum.equipment.PlayerEquipment;
+import net.picklejar.ignemadferrum.equipment.Soiling;
+import net.picklejar.ignemadferrum.equipment.WornSync;
+import net.picklejar.ignemadferrum.item.ModCreativeModeTabs;
+import net.picklejar.ignemadferrum.map.LoreBookItem;
+import net.picklejar.ignemadferrum.map.MapDescriptorLoader;
+import net.picklejar.ignemadferrum.map.MapExploration;
+import net.picklejar.ignemadferrum.map.MapScrollItem;
+import net.picklejar.ignemadferrum.network.ConfigSyncS2C;
+import net.picklejar.ignemadferrum.network.InventoryPresetS2C;
+import net.picklejar.ignemadferrum.network.PacketRegistration;
+import net.picklejar.ignemadferrum.registry.ModCatalogContent;
+import net.picklejar.ignemadferrum.settings.Features;
+import net.picklejar.ignemadferrum.smithing.Smithing;
+import net.picklejar.ignemadferrum.timing.InteractionTimer;
+import net.picklejar.ignemadferrum.timing.MountMountHandler;
+import net.picklejar.ignemadferrum.timing.adapter.BlockAdapter;
+import net.picklejar.ignemadferrum.timing.adapter.EntityAdapter;
+import net.picklejar.ignemadferrum.timing.model.TimerResolver;
+import net.picklejar.ignemadferrum.worldgen.TerrumbraWorldgenRegistration;
+import org.slf4j.LoggerFactory;
 
-import javax.annotation.Nonnull;
-import java.awt.image.BufferedImage;
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.HashMap;
-import java.util.Map;
-
-// The value here should match an entry in the META-INF/neoforge.mods.toml file
+// must match neoforge.mods.toml
 @Mod(IgnemAdFerrum.MODID)
 public class IgnemAdFerrum {
     public static final String MODID = "iaf";
     private static final String MAGICUTILS_COMMAND_REGISTRY = "MagicUtils";
     public static final ResourceKey<Level> TERRUMBRA_LEVEL = ResourceKey.create(
             Registries.DIMENSION, Identifier.fromNamespaceAndPath(MODID, "terrumbra"));
-    /** The id Terrumbra had before (a typo): worlds made then keep it, and are still recognised. */
+    // old typo id, old worlds still work
     public static final ResourceKey<Level> LEGACY_TERRUMBRA_LEVEL = ResourceKey.create(
             Registries.DIMENSION, Identifier.fromNamespaceAndPath(MODID, "terrubra"));
     private static final ResourceKey<LevelStem> TERRUMBRA_STEM = ResourceKey.create(
             Registries.LEVEL_STEM, Identifier.fromNamespaceAndPath(MODID, "terrumbra"));
 
-    /** Whether a dimension is Terrumbra (under its id, or the old one of worlds made before). */
+    // either id
     public static boolean isTerrumbra(ResourceKey<Level> dimension) {
         return TERRUMBRA_LEVEL.equals(dimension) || LEGACY_TERRUMBRA_LEVEL.equals(dimension);
     }
 
-    /** The world's Terrumbra level (under either id), or null if it has none. */
-    public static net.minecraft.server.level.ServerLevel terrumbra(net.minecraft.server.MinecraftServer server) {
-        net.minecraft.server.level.ServerLevel level = server.getLevel(TERRUMBRA_LEVEL);
+    // either id, null if none
+    public static ServerLevel terrumbra(MinecraftServer server) {
+        ServerLevel level = server.getLevel(TERRUMBRA_LEVEL);
         return level != null ? level : server.getLevel(LEGACY_TERRUMBRA_LEVEL);
     }
     public static Logger LOGGER;
 
     public IgnemAdFerrum(@Nonnull IEventBus modEventBus, @Nonnull ModContainer modContainer) {
-        // Bootstrap the whole MagicUtils runtime (platform, config, logger,
-        // language, messages, client-locale sync) in one managed container
-        // instead of wiring the managers by hand.
+        // whole magicutils runtime in one container (platform config logger lang messages locale sync)
         NeoForgeBootstrap.RuntimeResult bootstrap = NeoForgeBootstrap
                 .forMod(MODID, ServerLifecycleHooks::getCurrentServer)
                 .language("en")
@@ -96,53 +114,51 @@ public class IgnemAdFerrum {
         ModCreativeModeTabs.register(modEventBus);
         modEventBus.addListener(ModCatalogContent::populateCreativeTabs);
 
-        // Register network packets
         modEventBus.register(new PacketRegistration());
 
-        // Fog of war of the world map (per-player explored cells)
+        // map fog (explored cells per player)
         MapExploration.register(modEventBus);
         MapScrollItem.register(modEventBus);
-        net.picklejar.ignemadferrum.map.LoreBookItem.register(modEventBus);
+        LoreBookItem.register(modEventBus);
 
-        // Layered equipment and the inventory that shows it
-        net.picklejar.ignemadferrum.equipment.PlayerEquipment.register(modEventBus);
-        net.picklejar.ignemadferrum.equipment.EquipmentItems.register(modEventBus);
-        net.picklejar.ignemadferrum.equipment.IafInventoryMenu.register(modEventBus);
+        // layered gear n inventory
+        PlayerEquipment.register(modEventBus);
+        EquipmentItems.register(modEventBus);
+        IafInventoryMenu.register(modEventBus);
 
-        // Combat in the manner of Kingdom Come: damage kinds, body parts, layered armour
-        net.picklejar.ignemadferrum.combat.BandageItem.register(modEventBus);
-        net.picklejar.ignemadferrum.combat.FencingManualItem.register(modEventBus);
-        net.picklejar.ignemadferrum.equipment.WornSync.register();
-        net.picklejar.ignemadferrum.equipment.Soiling.register();
-        net.picklejar.ignemadferrum.equipment.Carrying.register();
-        net.picklejar.ignemadferrum.equipment.Layering.register();
-        net.picklejar.ignemadferrum.entity.ModEntities.register(modEventBus);
-        net.picklejar.ignemadferrum.combat.Combat.register(modEventBus);
-        // Smithing in the world, as in Kingdom Come
-        net.picklejar.ignemadferrum.smithing.Smithing.register(modEventBus);
-        net.picklejar.ignemadferrum.combat.VanillaGearRemoval.register(modEventBus);
+        // kcd style combat
+        BandageItem.register(modEventBus);
+        FencingManualItem.register(modEventBus);
+        WornSync.register();
+        Soiling.register();
+        Carrying.register();
+        Layering.register();
+        ModEntities.register(modEventBus);
+        Combat.register(modEventBus);
+        // smithing
+        Smithing.register(modEventBus);
+        VanillaGearRemoval.register(modEventBus);
 
-        // Register runtime recipe and loot table generation (game event bus)
+        // runtime recipes n loot
         ModCatalogContent.registerRuntimeData(NeoForge.EVENT_BUS);
 
-        // Register interaction timing system (game event bus, server-side)
+        // timing, server side
         NeoForge.EVENT_BUS.register(new InteractionTimer());
 
-        // Register interaction timing adapters (single pipeline for all interactions)
+        // timing adapters, one pipeline for everything
         NeoForge.EVENT_BUS.register(new BlockAdapter());
         NeoForge.EVENT_BUS.register(new EntityAdapter());
         NeoForge.EVENT_BUS.register(new MountMountHandler());
 
-        // Register /iaf interaction status command
         NeoForge.EVENT_BUS.register(new InteractionCommands());
         NeoForge.EVENT_BUS.register(new MapCommands());
 
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST,
                 (RegisterCommandsEvent event) -> ensureMagicUtilsCommandRegistry(event));
 
-        // Sync config to each player on login
+        // config to each player on login
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {
-            var player = (net.minecraft.server.level.ServerPlayer) event.getEntity();
+            var player = (ServerPlayer) event.getEntity();
             sendConfigSyncToPlayer(player);
         });
 
@@ -192,7 +208,7 @@ public class IgnemAdFerrum {
                     .orElseThrow(() -> new IOException("Map resource not found: " + mapId));
             BufferedImage image;
             try (InputStream input = resource.open()) {
-                image = javax.imageio.ImageIO.read(input);
+                image = ImageIO.read(input);
             }
             if (image == null) {
                 throw new IOException("Unable to decode map image: " + mapId);
@@ -211,16 +227,11 @@ public class IgnemAdFerrum {
         }
     }
 
-    /**
-     * Build the timing config packet from current config.
-     * Sends multipliers instead of precomputed durations — the client uses the same
-     * TimerResolver as the server, so it only needs the multiplier overrides.
-     */
+    // timing packet: multipliers only, client runs the same resolver
     private static ConfigSyncS2C buildConfigPacket() {
         var timing = ModConfigs.getTiming();
-        var resolver = net.picklejar.ignemadferrum.timing.model.TimerResolver.instance();
+        var resolver = TimerResolver.instance();
 
-        // Collect non-default class multipliers
         Map<String, Double> classMults = new HashMap<>();
         for (Map.Entry<String, Double> entry : resolver.getClassMultipliers().entrySet()) {
             if (entry.getValue() != 1.0) {
@@ -228,7 +239,6 @@ public class IgnemAdFerrum {
             }
         }
 
-        // Collect non-default target multipliers
         Map<String, Double> targetMults = new HashMap<>();
         for (Map.Entry<String, Double> entry : resolver.getTargetMultipliers().entrySet()) {
             if (entry.getValue() != 1.0) {
@@ -245,70 +255,63 @@ public class IgnemAdFerrum {
                 targetMults);
     }
 
-    /**
-     * Send timing config to a single player (on login).
-     */
-    /**
-     * After the timing settings were changed in game (the mod's settings screen, own world only): saves them and
-     * sends them again to everyone on the server.
-     */
-    /** The gameplay settings as the config file has them, put in force (on the server; in one's own world for both sides). */
+    // on login
+    // settings changed in game (own world): save n resend to all
+    // gameplay settings from file put in force (server, or both sides in own world)
     public static void loadGameplay() {
         var gameplay = ModConfigs.getGameplay();
         if (gameplay == null) {
             return;
         }
-        net.picklejar.ignemadferrum.equipment.Carrying.preset = net.picklejar.ignemadferrum.equipment.Carrying.Preset.of(gameplay.getInventory());
+        Carrying.preset = Carrying.Preset.of(gameplay.getInventory());
         if (gameplay.getFeatures() != null) {
-            net.picklejar.ignemadferrum.settings.Features.apply(gameplay.getFeatures());
+            Features.apply(gameplay.getFeatures());
         }
     }
 
-    /** Writes the switches in force into the gameplay settings (before they are saved). */
+    // switches back into the settings before saving
     public static void storeGameplay() {
         var gameplay = ModConfigs.getGameplay();
         if (gameplay != null) {
-            gameplay.setInventory(net.picklejar.ignemadferrum.equipment.Carrying.preset.name().toLowerCase());
-            gameplay.setFeatures(new java.util.LinkedHashMap<>(net.picklejar.ignemadferrum.settings.Features.snapshot()));
+            gameplay.setInventory(Carrying.preset.name().toLowerCase());
+            gameplay.setFeatures(new LinkedHashMap<>(Features.snapshot()));
         }
     }
 
-    /** After the inventory preset was changed in game (own world): saves it, applies it, sends it to everyone. */
-    public static void applyGameplayChange(net.minecraft.server.MinecraftServer server) {
+    // inventory preset changed in game: save apply resend
+    public static void applyGameplayChange(MinecraftServer server) {
         storeGameplay();
         ModConfigs.saveGameplay();
         server.execute(() -> server.getPlayerList().getPlayers().forEach(IgnemAdFerrum::sendConfigSyncToPlayer));
     }
 
-    public static void applyTimingChange(net.minecraft.server.MinecraftServer server) {
+    public static void applyTimingChange(MinecraftServer server) {
         ModConfigs.saveTiming();
-        net.picklejar.ignemadferrum.timing.model.TimerResolver.instance()
+        TimerResolver.instance()
                 .setGlobalMultiplier(ModConfigs.getTiming().getGlobalMultiplier());
         server.execute(() -> server.getPlayerList().getPlayers().forEach(IgnemAdFerrum::sendConfigSyncToPlayer));
     }
 
-    private static void sendConfigSyncToPlayer(net.minecraft.server.level.ServerPlayer player) {
-        // the server's gameplay settings: how much a body carries, which systems are on
+    private static void sendConfigSyncToPlayer(ServerPlayer player) {
+        // server gameplay: carry preset, systems on
         loadGameplay();
-        PacketDistributor.sendToPlayer(player, new net.picklejar.ignemadferrum.network.InventoryPresetS2C(
-                net.picklejar.ignemadferrum.equipment.Carrying.preset.name(), net.picklejar.ignemadferrum.settings.Features.snapshot()));
+        PacketDistributor.sendToPlayer(player, new InventoryPresetS2C(
+                Carrying.preset.name(), Features.snapshot()));
         ConfigSyncS2C packet = buildConfigPacket();
         PacketDistributor.sendToPlayer(player, packet);
-        org.slf4j.LoggerFactory.getLogger(IgnemAdFerrum.class).info(
+        LoggerFactory.getLogger(IgnemAdFerrum.class).info(
                 "[Interaction] Sent ConfigSyncS2C to {} (enabled={}, globalMultiplier={})",
                 player.getScoreboardName(), packet.enabled(), packet.globalMultiplier());
     }
 
-    /**
-     * Send timing config to all connected players (e.g. after config reload).
-     */
+    // to everyone (after reload etc)
     public static void sendConfigSyncToAll() {
         ConfigSyncS2C packet = buildConfigPacket();
         var server = ServerLifecycleHooks.getCurrentServer();
         if (server != null) {
             server.getPlayerList().getPlayers().forEach(player -> {
                 PacketDistributor.sendToPlayer(player, packet);
-                org.slf4j.LoggerFactory.getLogger(IgnemAdFerrum.class).info(
+                LoggerFactory.getLogger(IgnemAdFerrum.class).info(
                         "[Interaction] Sent ConfigSyncS2C to {} (enabled={}, globalMultiplier={})",
                         player.getScoreboardName(), packet.enabled(), packet.globalMultiplier());
             });

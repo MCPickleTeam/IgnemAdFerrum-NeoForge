@@ -14,6 +14,8 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.picklejar.ignemadferrum.network.SwingS2C;
+import net.picklejar.ignemadferrum.skills.Perk;
+import net.picklejar.ignemadferrum.skills.Skills;
 
 /**
  * Guarding with bare fists (held right click with an empty hand, in a fight): the forearms take a blow from the
@@ -54,13 +56,13 @@ public final class FistGuard {
         Vec3 look = defender.getViewVector(1.0F).multiply(1, 0, 1).normalize();
         Vec3 to = attacker.position().subtract(defender.position()).multiply(1, 0, 1);
         if (to.lengthSqr() > 0.01 && to.normalize().dot(look) < 0.3) {
-            return;                                            // from the side or behind: the fists do not cover it
+            return;  // from the side or behind: the fists do not cover it
         }
         long held = defender.level().getGameTime() - RAISED_SINCE.get(defender.getUUID());
         double impact = CombatData.weapon(attacker.getMainHandItem()).baseImpact();
         ServerLevel level = defender.level();
-        if (held <= net.picklejar.ignemadferrum.skills.Skills.perfectWindow(defender) && Guard.guardsSide(defender, attacker)) {
-            net.picklejar.ignemadferrum.skills.Skills.guarded(defender, WeaponStats.FISTS, true);
+        if (held <= Skills.perfectWindow(defender) && Guard.guardsSide(defender, attacker)) {
+            Skills.guarded(defender, WeaponStats.FISTS, true);
             event.setCanceled(true);
             Stamina.spend(defender, 4.0);
             Swing.openMasterStrike(defender);
@@ -74,15 +76,15 @@ public final class FistGuard {
             return;
         }
         if (!Stamina.spend(defender, impact * 0.8 * (1 + Stamina.armourCostIncrease(defender))
-                * net.picklejar.ignemadferrum.skills.Skills.blockCost(defender, WeaponStats.FISTS)
-                * (net.picklejar.ignemadferrum.skills.Skills.has(attacker, net.picklejar.ignemadferrum.skills.Perk.Kind.BRUTE) ? 1.25 : 1.0))) {
+                * Skills.blockCost(defender, WeaponStats.FISTS)
+                * (Skills.has(attacker, Perk.Kind.BRUTE) ? 1.25 : 1.0))) {
             RAISED_SINCE.remove(defender.getUUID());
             Guard.stagger(defender, 25);
             Guard.tell(defender, "combat.iaf.guard_broken");
             return;
         }
         event.setAmount((float) (event.getAmount() * (1 - MITIGATION)));
-        net.picklejar.ignemadferrum.skills.Skills.guarded(defender, WeaponStats.FISTS, false);
+        Skills.guarded(defender, WeaponStats.FISTS, false);
         Stamina.spend(attacker, 6.0 + impact * 0.15);
         level.playSound(null, defender.getX(), defender.getY(), defender.getZ(), SoundEvents.PLAYER_ATTACK_WEAK,
                 SoundSource.PLAYERS, 0.9F, 0.9F);

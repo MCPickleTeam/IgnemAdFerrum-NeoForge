@@ -36,7 +36,7 @@ import net.picklejar.ignemadferrum.skills.Skills;
  */
 public final class Crushing {
     private static final Map<String, Crush> CRUSHES = new HashMap<>();
-    /** How far each block being broken has got (by place). */
+    // how far each block being broken has got (by place)
     private static final Map<BlockPos, Float> PROGRESS = new HashMap<>();
 
     private Crushing() {
@@ -48,7 +48,7 @@ public final class Crushing {
     record Crush(String block, float strikes, List<Drop> drops) {
     }
 
-    /** A hammer blow at a block: true if it is a block that breaks so (it took the blow). */
+    // a hammer blow at a block: true if it is a block that breaks so (it took the blow)
     static boolean blow(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState state) {
         Crush crush = CRUSHES.get(BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString());
         if (crush == null) {
@@ -56,7 +56,7 @@ public final class Crushing {
         }
         float skill = (Skills.level(player, Skill.SMITHING) - 1) / 19.0F;
         float progress = PROGRESS.getOrDefault(pos, 0.0F) + (0.85F + level.getRandom().nextFloat() * 0.3F) * (0.8F + 0.4F * skill);
-        level.playSound(null, pos, state.getSoundType().getHitSound(), SoundSource.BLOCKS, 1.0F, 0.6F);
+        level.playSound(null, pos, state.getSoundType(level, pos, null).getHitSound(), SoundSource.BLOCKS, 1.0F, 0.6F);
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5,
                 10, 0.3, 0.1, 0.3, 0.1);
         Skills.gain(player, Skill.SMITHING, 1.0);

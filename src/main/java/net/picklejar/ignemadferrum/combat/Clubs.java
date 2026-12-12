@@ -27,7 +27,7 @@ final class Clubs {
     static void register(IEventBus modEventBus) {
         modEventBus.addListener((ModifyDefaultComponentsEvent event) -> {
             for (Item club : CLUBS) {
-                event.modify(club, builder -> builder.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.builder()
+                event.modify(club, (builder, context, item) -> builder.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.builder()
                         .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(DAMAGE, 1.0, AttributeModifier.Operation.ADD_VALUE),
                                 EquipmentSlotGroup.MAINHAND)
                         .build()));

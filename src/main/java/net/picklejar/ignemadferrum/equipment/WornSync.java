@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -14,7 +15,9 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.picklejar.ignemadferrum.combat.Wounds;
+import net.picklejar.ignemadferrum.entity.Bandit;
 import net.picklejar.ignemadferrum.network.WornS2C;
+import net.picklejar.ignemadferrum.smithing.Smithing;
 
 /** Tells everyone around what each player wears (when it changes, and to whoever starts seeing them). */
 public final class WornSync {
@@ -36,7 +39,7 @@ public final class WornSync {
         NeoForge.EVENT_BUS.addListener((PlayerEvent.StartTracking event) -> {
             if (event.getTarget() instanceof Player seen && event.getEntity() instanceof ServerPlayer watcher) {
                 PacketDistributor.sendToPlayer(watcher, new WornS2C(seen.getId(), worn(seen)));
-            } else if (event.getTarget() instanceof net.picklejar.ignemadferrum.entity.Bandit bandit
+            } else if (event.getTarget() instanceof Bandit bandit
                     && event.getEntity() instanceof ServerPlayer watcher) {
                 PacketDistributor.sendToPlayer(watcher, new WornS2C(bandit.getId(), entries(bandit.wornList())));
             }
@@ -53,7 +56,7 @@ public final class WornSync {
         return entries(stacks);
     }
 
-    /** What is worn, place by place (in the order of the slot kinds), as the entries sent to clients. */
+    // what is worn, place by place (in the order of the slot kinds), as the entries sent to clients
     public static List<String> entries(List<ItemStack> worn) {
         List<String> ids = new ArrayList<>();
         for (ItemStack stack : worn) {
@@ -63,7 +66,7 @@ public final class WornSync {
             }
             // the id, and after # how dirty, bloody and wet it is (a digit each, 0..9), so others see it on them
             // and after a second # its dye, if dyed
-            var dyed = stack.get(net.minecraft.core.component.DataComponents.DYED_COLOR);
+            var dyed = stack.get(DataComponents.DYED_COLOR);
             ids.add(BuiltInRegistries.ITEM.getKey(stack.getItem()) + variant(stack) + "#" + digit(stack, Soiling.DIRT)
                     + digit(stack, Soiling.BLOOD) + digit(stack, Soiling.WET)
                     + (dyed == null ? "" : String.format("#%06x", dyed.rgb() & 0xFFFFFF)));
@@ -71,18 +74,16 @@ public final class WornSync {
         return ids;
     }
 
-    /**
-     * How a piece was made and what was fitted to it, seen on it: "@" then its construction (riveted, moremian; none
-     * for a shaped piece) and "c" for mail at its joints, "l" for a lining, by commas; nothing if none of it.
-     */
+    // how a piece was made and what was fitted to it, seen on it: "@" then its construction (riveted, moremian; none
+    // for a shaped piece) and "c" for mail at its joints, "l" for a lining, by commas; nothing if none of it
     private static String variant(ItemStack stack) {
         List<String> parts = new ArrayList<>();
-        String construction = stack.get(net.picklejar.ignemadferrum.smithing.Smithing.CONSTRUCTION.get());
+        String construction = stack.get(Smithing.CONSTRUCTION.get());
         parts.add(construction == null || construction.equals("shaped") ? "" : construction);
-        if (Boolean.TRUE.equals(stack.get(net.picklejar.ignemadferrum.smithing.Smithing.CHAINED.get()))) {
+        if (Boolean.TRUE.equals(stack.get(Smithing.CHAINED.get()))) {
             parts.add("c");
         }
-        if (stack.has(net.picklejar.ignemadferrum.smithing.Smithing.LINING.get())) {
+        if (stack.has(Smithing.LINING.get())) {
             parts.add("l");
         }
         return parts.size() == 1 && parts.get(0).isEmpty() ? "" : "@" + String.join(",", parts);

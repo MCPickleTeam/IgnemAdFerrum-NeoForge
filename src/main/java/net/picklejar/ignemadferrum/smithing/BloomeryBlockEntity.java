@@ -51,7 +51,7 @@ import net.picklejar.ignemadferrum.skills.Skills;
 public class BloomeryBlockEntity extends BlockEntity {
     public static final int MAX_ORE = 8;
     public static final int MAX_CHARCOAL = 16;
-    /** How long it works: a base, and more for each ore (ticks). */
+    // how long it works: a base, and more for each ore (ticks)
     private static final int BASE_TICKS = 600;
     private static final int PER_ORE_TICKS = 200;
     private static final int OPEN_BLOWS = 3;
@@ -86,7 +86,7 @@ public class BloomeryBlockEntity extends BlockEntity {
         return getBlockState().getValue(BloomeryBlock.STAGE);
     }
 
-    /** What is loaded, for the client to show it piled on the top. */
+    // what is loaded, for the client to show it piled on the top
     public NonNullList<ItemStack> ore() {
         return ore;
     }
@@ -129,7 +129,7 @@ public class BloomeryBlockEntity extends BlockEntity {
         return true;
     }
 
-    /** Flint and steel: it catches (or not), if there is ore and charcoal enough for it. */
+    // flint and steel: it catches (or not), if there is ore and charcoal enough for it
     void light(Player player) {
         int ores = ores();
         if (stage() != 0 || ores == 0 || charcoal < ores) {
@@ -149,7 +149,7 @@ public class BloomeryBlockEntity extends BlockEntity {
         setChanged();
     }
 
-    /** The bellows at it: it works faster. */
+    // the bellows at it: it works faster
     public void blow() {
         if (stage() == 1) {
             left = Math.max(0, left - 40);
@@ -157,7 +157,7 @@ public class BloomeryBlockEntity extends BlockEntity {
         }
     }
 
-    /** A hammer blow at it: once done, it is broken open after a few. */
+    // a hammer blow at it: once done, it is broken open after a few
     void strike(ServerPlayer player) {
         ServerLevel server = (ServerLevel) level;
         server.playSound(null, worldPosition, SoundEvents.DECORATED_POT_HIT, SoundSource.BLOCKS, 1.0F, 0.7F);
@@ -198,7 +198,7 @@ public class BloomeryBlockEntity extends BlockEntity {
         changed();
     }
 
-    /** What it holds and how far along it is. */
+    // what it holds and how far along it is
     Component describe() {
         return switch (stage()) {
             case 1 -> Component.translatable("smithing.iaf.bloomery_working", Math.round(100 - 100.0F * left / Math.max(1, total)));

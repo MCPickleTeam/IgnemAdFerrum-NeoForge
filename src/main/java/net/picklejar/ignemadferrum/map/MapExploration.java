@@ -18,6 +18,7 @@ import java.util.function.Supplier;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.NeoForge;
@@ -54,7 +55,7 @@ public final class MapExploration {
     private MapExploration() {
     }
 
-    /** The cells a player has uncovered ({@link MapCells#key} values) and the packs charted from map scrolls. */
+    // the cells a player has uncovered (MapCells.key values) and the packs charted from map scrolls
     public static final class Explored {
         static final MapCodec<Explored> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Codec.INT_STREAM.fieldOf("cells").forGetter(explored -> Arrays.stream(explored.cells.toIntArray())),
@@ -72,11 +73,11 @@ public final class MapExploration {
 
         final IntOpenHashSet cells = new IntOpenHashSet();
         final Set<String> charted = new LinkedHashSet<>();
-        /** Territories (packs) the player has set foot in, in the order found. */
+        // territories (packs) the player has set foot in, in the order found
         final Set<String> discovered = new LinkedHashSet<>();
     }
 
-    /** Charts a pack from a map scroll; false if the player had it charted already. */
+    // charts a pack from a map scroll; false if the player had it charted already
     public static boolean chart(ServerPlayer player, String pack) {
         Explored explored = player.getData(EXPLORED.get());
         if (!explored.charted.add(pack)) {
@@ -141,7 +142,7 @@ public final class MapExploration {
         }
     }
 
-    /** The territory (pack) under the player, if they are there for the first time; null otherwise. */
+    // the territory (pack) under the player, if they are there for the first time; null otherwise
     private static String discover(ServerPlayer player, Explored explored) {
         try {
             TerrumbraMapRuntime.RuntimeData runtime = TerrumbraMapRuntime.current();
@@ -156,7 +157,7 @@ public final class MapExploration {
         return null;
     }
 
-    private static void sendAll(net.minecraft.world.entity.player.Player entity) {
+    private static void sendAll(Player entity) {
         if (entity instanceof ServerPlayer player) {
             lastCell.remove(player.getUUID());
             PacketDistributor.sendToPlayer(player,

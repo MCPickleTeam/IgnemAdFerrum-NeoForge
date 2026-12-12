@@ -1,9 +1,18 @@
 package net.picklejar.ignemadferrum.combat;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
@@ -12,14 +21,21 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
+import net.picklejar.ignemadferrum.api.IafEvents;
+import net.picklejar.ignemadferrum.entity.Bandit;
 import net.picklejar.ignemadferrum.equipment.EquipmentSlotKind;
 import net.picklejar.ignemadferrum.equipment.PlayerEquipment;
+import net.picklejar.ignemadferrum.network.SwingS2C;
+import net.picklejar.ignemadferrum.settings.Features;
+import net.picklejar.ignemadferrum.skills.Skills;
 
 /**
  * Melee damage in the manner of Kingdom Come: a blow is split into thrust, strike and slash by the weapon's damage
@@ -33,14 +49,14 @@ import net.picklejar.ignemadferrum.equipment.PlayerEquipment;
  * body takes about the vanilla damage times the part's factor.
  */
 public final class CombatDamage {
-    /** Entities with a humanoid body (parts, worn armour); data-pack tag {@code iaf:humanoid}. */
+    // humanoid body (parts, worn armour). tag iaf:humanoid
     public static final TagKey<EntityType<?>> HUMANOID =
             TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "humanoid"));
     private static final double REACH = 6.0;
     private static final double PENETRATION_PER_DAMAGE = 6.0;
-    /** How much of a layer's impact mitigation it takes off the blunt share of a blow that gets through it. */
+    // how much of a layers impact soak comes off the blunt share that gets thru
     private static final double BLUNT_SOAK = 0.7;
-    /** The least share of a blow on armour that tells on a winded body, however many layers it meets. */
+    // min share a winded body feels from a blow on armour
     private static final double WINDED_FLOOR = 0.25;
     private static final EquipmentSlot[] ARMOR_SLOTS =
             {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
@@ -50,7 +66,7 @@ public final class CombatDamage {
 
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
         DamageSource source = event.getSource();
-        if (source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile projectile) {
+        if (source.getDirectEntity() instanceof Projectile projectile) {
             Archery.onProjectileHit(event, projectile);
             return;
         }
@@ -59,35 +75,47 @@ public final class CombatDamage {
                         || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO))) {
             return;
         }
+        if (!Features.on(Features.Feature.COMBAT)) {
+            // kcd fight off: vanilla dmg minus what armour holds
+            event.setAmount((float) (event.getAmount() * (1 - plainProtection(event.getEntity()))));
+            return;
+        }
         if (event.getEntity() instanceof Player dodger && Dodge.evading(dodger)) {
-            event.setCanceled(true);                           // thrown aside: the blow misses
-            net.picklejar.ignemadferrum.skills.Skills.dodged(dodger);
+            event.setCanceled(true);  // dodged
+            Skills.dodged(dodger);
             Guard.tell(dodger, "combat.iaf.dodged");
             return;
         }
         LivingEntity target = event.getEntity();
-        if (!target.getType().builtInRegistryHolder().is(HUMANOID)) {
+        if (!target.typeHolder().is(HUMANOID)) {
             return;
         }
         WeaponStats weapon = CombatData.weapon(attacker.getMainHandItem());
         if (weapon.panel().total() <= 0) {
             return;
         }
-        // the direction picked on the combat rose: what kind of damage, how hard, and where
+        // rose direction: kind, power, where
         AttackDirection direction = AttackDirection.of(attacker);
         DamageProfile panel = direction.panel(weapon.panel());
-        // a tired attacker hits weaker; a tired defender's armour holds worse
+        // tired attacker hits weaker, tired defenders armour worse
         double base = event.getAmount() * Stamina.attackMultiplier(attacker) * Wounds.attackMultiplier(attacker)
                 * Swing.masterDamage()
                 * direction.effectiveness(weapon.panel())
-                * net.picklejar.ignemadferrum.skills.Skills.meleeDamage(attacker, weapon.style());   // the hand that throws it
-        BodyPart part = attacker instanceof Player && net.picklejar.ignemadferrum.settings.Features.on(net.picklejar.ignemadferrum.settings.Features.Feature.BODY_AIM)
+                * Skills.meleeDamage(attacker, weapon.style());
+        BodyPart part = attacker instanceof Player && Features.on(Features.Feature.BODY_AIM)
                 ? direction.part(aimedPart(attacker, target)) : randomPart(attacker.getRandom());
-        // perks that pick a kind of foe: is the struck part under mail or plate?
+        // perks vs mail/plate
         boolean armoured = worn(target).stream().anyMatch(layer -> layer.column() == 2 && layer.stats().coverOf(part) != null);
-        base *= net.picklejar.ignemadferrum.skills.Skills.againstArmour(attacker, weapon.style(), armoured);
+        base *= Skills.againstArmour(attacker, weapon.style(), armoured);
+        // other mods first (cancel = vanilla)
+        var hitEvent = NeoForge.EVENT_BUS.post(new IafEvents.CombatHit(attacker, target, attacker.getMainHandItem(),
+                part.name().toLowerCase(Locale.ROOT), base));
+        if (hitEvent.isCanceled()) {
+            return;
+        }
+        base = hitEvent.damage();
         Hit hit = resolveLayers(base, panel, part, worn(target), 1 - Stamina.armourReduction(target), Stamina.winded(target));
-        // what the armour held still shakes the body: the defender loses breath for the blow it soaked
+        // armour held it but u still lose breath
         double soaked = base * part.damageMultiplier - hit.damage();
         if (soaked > 0.1) {
             Stamina.spend(target, soaked * 0.8);
@@ -95,19 +123,19 @@ public final class CombatDamage {
         HitFlow.send(attacker, target, hit);
         Wounds.afterHit(target, hit);
         hitSound(target, hit);
-        // the struck body flinches from the blow, as everyone sees
-        Swing.broadcast(target, net.picklejar.ignemadferrum.network.SwingS2C.HIT, direction, 7,
-                (hit.damage() > 0 ? 1 : 0) | (hit.damage() > 0.5 && hit.kind() != STRIKE ? 2 : 0));   // 1 hurt, 2 bled
+        // flinch, everyone sees
+        Swing.broadcast(target, SwingS2C.HIT, direction, 7,
+                (hit.damage() > 0 ? 1 : 0) | (hit.damage() > 0.5 && hit.kind() != STRIKE ? 2 : 0));  // 1 hurt 2 bled
         event.setAmount((float) hit.damage());
         if (hit.damage() > 0) {
             Guard.afterHit(attacker, target, hit);
         }
-        net.picklejar.ignemadferrum.skills.Skills.landed(attacker, weapon.style(), hit.damage());
-        // the layers above took the place of vanilla armour points against this blow
+        Skills.landed(attacker, weapon.style(), hit.damage());
+        // layers replace vanilla armour points here
         event.addReductionModifier(DamageContainer.Reduction.ARMOR, (container, reduction) -> 0.0F);
     }
 
-    /** What a blow does once it is through: damage after the layers and the part, and the impact the layers soaked. */
+    // after the layers: dmg n soaked impact
     public record Hit(double damage, BodyPart part, double impactMitigation, int[] layers, int kind,
                       List<LayerHit> worn) {
         public Hit(double damage, BodyPart part, double impactMitigation) {
@@ -115,39 +143,38 @@ public final class CombatDamage {
         }
     }
 
-    /** What a blow did to one worn thing (for its wear). */
+    // for wear
     public record LayerHit(ItemStack stack, int result) {
     }
 
-    /** What a layer did to a blow (by place: 0 clothing, 1 under-armour, 2 armour). */
+    // 0 clothing 1 under 2 armour
     public static final int NONE = -1;
     public static final int BLOCKED = 0;
     public static final int WORN = 1;
     public static final int PIERCED = 2;
-    /** The kind of damage that leads a blow. */
     public static final int SLASH = 0;
     public static final int THRUST = 1;
     public static final int STRIKE = 2;
 
-    /** A worn thing and its place in the layers (0 clothing, 1 under-armour, 2 armour). */
+    // place 0 clothing 1 under 2 armour
     public record WornLayer(ArmorStats stats, int column, ItemStack stack) {
         public WornLayer(ArmorStats stats, int column) {
             this(stats, column, ItemStack.EMPTY);
         }
 
-        /** How whole the thing is (1 new .. 0 worn through); worn armour holds worse. */
+        // 1 new .. 0 gone, worn armour holds worse
         public double condition() {
             return stack.isEmpty() || !stack.isDamageableItem() ? 1.0
                     : 1.0 - stack.getDamageValue() / (double) Math.max(1, stack.getMaxDamage());
         }
     }
 
-    /** Damage of a blow of {@code base} damage with this panel on this part, through these layers. */
+    // dmg thru these layers on this part
     public static Hit resolve(double base, DamageProfile panel, BodyPart part, List<ArmorStats> layers) {
         return resolve(base, panel, part, layers, 1.0);
     }
 
-    /** As above, with every layer's defense scaled by {@code defenseScale} (a tired defender). */
+    // same w/ defenseScale (tired defender)
     public static Hit resolve(double base, DamageProfile panel, BodyPart part, List<ArmorStats> layers, double defenseScale) {
         List<WornLayer> placed = new ArrayList<>();
         for (int i = 0; i < layers.size(); i++) {
@@ -156,16 +183,14 @@ public final class CombatDamage {
         return resolveLayers(base, panel, part, placed, defenseScale);
     }
 
-    /** As above, knowing where each layer is worn, so the hit can tell what each place did (a defender with breath). */
+    // same, knowing each layer place so the hit can say what each did
     public static Hit resolveLayers(double base, DamageProfile panel, BodyPart part, List<WornLayer> layers,
             double defenseScale) {
         return resolveLayers(base, panel, part, layers, defenseScale, false);
     }
 
-    /**
-     * As above, for a defender who may be winded: as in Kingdom Come, mail and plate hold a blow they are not pierced
-     * by while the wearer has breath left, and let some of it through once the wearer is spent.
-     */
+    // same for a maybe winded defender. like kcd: mail n plate hold what doesnt pierce while u have breath,
+    // let some thru once ur spent
     public static Hit resolveLayers(double base, DamageProfile panel, BodyPart part, List<WornLayer> layers,
             double defenseScale, boolean winded) {
         int[] results = {NONE, NONE, NONE};
@@ -187,14 +212,12 @@ public final class CombatDamage {
             }
             double before = thrust + strike + slash;
             double protection = cover.protection() * defenseScale * (0.35 + 0.65 * worn.condition());
-            // what a layer lets through even unpierced: cloth and padding the shock of any blow; mail and plate the shock
-            // of a blunt one, and of cuts and thrusts only once the wearer is winded
+            // let thru even unpierced: cloth/padding any shock, mail/plate blunt shock, cuts/thrusts only when winded
             double most = 1 - passThrough(worn, winded);
             double mostBlunt = 1 - bluntPassThrough(worn, winded);
             thrust *= 1 - Math.min(most, reduction(penThrust, layer.defense().thrust() * protection));
             strike *= 1 - Math.min(mostBlunt, reduction(penStrike, layer.defense().strike() * protection));
-            // a blow that gets through is still softened by what spreads its force (padding, the curve of a plate):
-            // even a mace that beats the armour loses part of its shock to it, by how well the layer soaks impacts
+            // even what gets thru is softened by padding n plate curve, a mace too, by the layers impact soak
             strike *= 1 - cover.impactMitigation() * BLUNT_SOAK * (0.35 + 0.65 * worn.condition()) * defenseScale;
             slash *= 1 - Math.min(most, reduction(penSlash, layer.defense().slash() * protection));
             impact = Math.max(impact, cover.impactMitigation());
@@ -206,18 +229,14 @@ public final class CombatDamage {
         }
         double damage = (thrust + strike + slash) * part.damageMultiplier;
         if (winded && !hits.isEmpty()) {
-            // spent, a body can no longer take a blow on its armour: however many layers, a quarter of it tells
+            // spent = a quarter always gets thru no matter how many layers
             damage = Math.max(damage, base * part.damageMultiplier * WINDED_FLOOR);
         }
         return new Hit(damage, part, impact, results, kind, hits);
     }
 
-    /**
-     * The defense these layers give against each kind of damage, averaged over some parts of the body (every part
-     * counts the same), as the combat rule sees it: each layer's defense by how well it covers the part and how worn
-     * it is. What the inventory and the condition screen show.
-     */
-    public static DamageProfile defenseOf(List<WornLayer> layers, java.util.Collection<BodyPart> parts) {
+    // defense per kind averaged over some body parts (all equal), by coverage n wear. inventory n condition screen use it
+    public static DamageProfile defenseOf(List<WornLayer> layers, Collection<BodyPart> parts) {
         double thrust = 0;
         double strike = 0;
         double slash = 0;
@@ -236,58 +255,54 @@ public final class CombatDamage {
         return new DamageProfile(thrust / count, strike / count, slash / count);
     }
 
-    /** The parts of the body in a zone of the condition screen (head, torso, arms, legs, feet). */
+    // parts per condition screen zone
     public static List<BodyPart> partsOfZone(int zone) {
-        return java.util.Arrays.stream(BodyPart.values()).filter(part -> Wounds.zoneOf(part) == zone).toList();
+        return Arrays.stream(BodyPart.values()).filter(part -> Wounds.zoneOf(part) == zone).toList();
     }
 
-    /** The sound of the outermost thing the blow met: plate rings, mail rattles, cloth thuds. */
+    // sound of the outer thing hit: plate rings, mail rattles, cloth thuds
     static void hitSound(LivingEntity target, Hit hit) {
-        if (!(target.level() instanceof net.minecraft.server.level.ServerLevel level)) {
+        if (!(target.level() instanceof ServerLevel level)) {
             return;
         }
         for (LayerHit layer : hit.worn()) {
             if (layer.stack().isEmpty()) {
                 continue;
             }
-            String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(layer.stack().getItem()).getPath();
-            net.minecraft.sounds.SoundEvent sound;
+            String id = BuiltInRegistries.ITEM.getKey(layer.stack().getItem()).getPath();
+            SoundEvent sound;
             float pitch;
             if (id.contains("mail") || id.contains("chain") || id.contains("coif")) {
-                sound = net.minecraft.sounds.SoundEvents.CHAIN_HIT;
+                sound = SoundEvents.CHAIN_HIT;
                 pitch = 1.1F;
             } else if (id.contains("iron") || id.contains("steel") || id.contains("gold") || id.contains("copper")
                     || id.startsWith("rusty_")) {
-                sound = net.minecraft.sounds.SoundEvents.ANVIL_PLACE;
+                sound = SoundEvents.ANVIL_PLACE;
                 pitch = 1.7F + target.getRandom().nextFloat() * 0.2F;
             } else {
-                sound = net.minecraft.sounds.SoundEvents.WOOL_HIT;
+                sound = SoundEvents.WOOL_HIT;
                 pitch = 0.8F;
             }
             level.playSound(null, target.getX(), target.getEyeY() - 0.4, target.getZ(), sound,
-                    net.minecraft.sounds.SoundSource.PLAYERS, layer.result() == BLOCKED ? 0.55F : 0.4F, pitch);
-            if (sound != net.minecraft.sounds.SoundEvents.WOOL_HIT) {
-                // steel on mail or plate throws sparks
-                level.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, target.getX(),
+                    SoundSource.PLAYERS, layer.result() == BLOCKED ? 0.55F : 0.4F, pitch);
+            if (sound != SoundEvents.WOOL_HIT) {
+                // steel on metal = sparks
+                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, target.getX(),
                         target.getEyeY() - 0.45, target.getZ(), layer.result() == BLOCKED ? 10 : 5, 0.2, 0.2, 0.2, 0.25);
-                level.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, target.getX(),
+                level.sendParticles(ParticleTypes.CRIT, target.getX(),
                         target.getEyeY() - 0.45, target.getZ(), 4, 0.15, 0.15, 0.15, 0.3);
             }
             return;
         }
     }
 
-    /**
-     * The least share of a blow a layer lets through, as in Kingdom Come: cloth, leather and padding always pass its
-     * shock (0.35); mail and plate hold what does not pierce them while the wearer has breath, and once the wearer is
-     * winded let some through (mail 0.3, plate 0.2). Told by the thing itself (a felt hat sits in the helmet's place but
-     * is cloth), or by its place when there is no thing (0 clothing, 1 mail, 2 plate).
-     */
+    // min share a layer lets thru (kcd): cloth leather padding always 0.35. mail n plate hold unpierced while u have breath,
+    // winded: mail 0.3 plate 0.2. by the thing (felt hat in helmet slot is still cloth) or by place if no thing
     public static double passThrough(WornLayer worn, boolean winded) {
         if (worn.stack().isEmpty()) {
             return worn.column() <= 0 || worn.column() >= 3 ? 0.35 : winded ? (worn.column() == 1 ? 0.3 : 0.2) : 0;
         }
-        String path = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(worn.stack().getItem()).getPath();
+        String path = BuiltInRegistries.ITEM.getKey(worn.stack().getItem()).getPath();
         if (path.contains("mail")) {
             return winded ? 0.3 : 0;
         }
@@ -296,14 +311,11 @@ public final class CombatDamage {
         return metal ? (winded ? 0.2 : 0) : 0.35;
     }
 
-    /**
-     * The least share of a blunt blow a layer lets through: plate and mail do not stop the shock of a mace (a quarter
-     * of it, two fifths once the wearer is winded); cloth and padding as for any blow.
-     */
+    // blunt: plate n mail dont stop a mace (1/4, 2/5 when winded). cloth as usual
     public static double bluntPassThrough(WornLayer worn, boolean winded) {
         double any = passThrough(worn, false);
         if (any > 0) {
-            return any;                                         // soft: the shock of any blow
+            return any;  // soft, any shock
         }
         return winded ? 0.4 : 0.25;
     }
@@ -322,12 +334,30 @@ public final class CombatDamage {
         return Math.max(0, 0.5 * (1 - (over - 10) / Math.max(10, defense)));
     }
 
-    /** What the target wears: armour (vanilla slots) first, then the mod's layers from the outside in. */
+    // armour vs plain dmg 0..0.8 when the fight is off: defense (3 kinds avg) x how much body it covers
+    // TODO грубо як сокирою. броня середнім по тілу потім підкрутити шоб не було імбою
+    static double plainProtection(LivingEntity target) {
+        double held = 0;
+        int parts = BodyPart.values().length;
+        for (WornLayer layer : worn(target)) {
+            var d = layer.stats().defense();
+            double defense = (d.thrust() + d.strike() + d.slash()) / 3 / 100;
+            double cover = 0;
+            for (BodyPart part : BodyPart.values()) {
+                var c = layer.stats().coverOf(part);
+                cover += c == null ? 0 : c.protection();
+            }
+            held += defense * cover / parts;
+        }
+        return Math.min(0.8, held);
+    }
+
+    // armour slots first then our layers outside in
     public static List<WornLayer> worn(LivingEntity target) {
         List<WornLayer> layers = new ArrayList<>();
         if (target instanceof Player player) {
-            add(layers, PlayerEquipment.of(player).get(EquipmentSlotKind.TABARD), 3);   // the surcoat over it all
-        } else if (target instanceof net.picklejar.ignemadferrum.entity.Bandit bandit) {
+            add(layers, PlayerEquipment.of(player).get(EquipmentSlotKind.TABARD), 3);  // surcoat over all
+        } else if (target instanceof Bandit bandit) {
             add(layers, bandit.worn(EquipmentSlotKind.TABARD), 3);
         }
         for (EquipmentSlot slot : ARMOR_SLOTS) {
@@ -342,8 +372,8 @@ public final class CombatDamage {
                     }
                 }
             }
-        } else if (target instanceof net.picklejar.ignemadferrum.entity.Bandit bandit) {
-            // a bandit wears the same layers a player does
+        } else if (target instanceof Bandit bandit) {
+            // bandits wear the same layers
             for (int column = 2; column >= 0; column--) {
                 for (EquipmentSlotKind kind : EquipmentSlotKind.KEPT) {
                     if (kind.layer == column) {
@@ -355,7 +385,7 @@ public final class CombatDamage {
         return layers;
     }
 
-    /** The worn things alone, outermost first. */
+    // outer first
     public static List<ArmorStats> wornLayers(LivingEntity target) {
         return worn(target).stream().map(WornLayer::stats).toList();
     }
@@ -367,8 +397,7 @@ public final class CombatDamage {
         }
     }
 
-    /** The part the attacker's aim meets on the target's body. */
-    /** The part of the target's body at a point (where an arrow struck), seen from where the blow came. */
+    // part at a point (where an arrow hit), seen from where it came
     static BodyPart partAt(LivingEntity target, Vec3 point, Vec3 from) {
         AABB box = target.getBoundingBox().inflate(0.05);
         double height = Math.clamp((point.y - box.minY) / Math.max(0.01, box.getYsize()), 0, 1);
@@ -399,7 +428,7 @@ public final class CombatDamage {
         return BodyPart.at(height, side, front);
     }
 
-    /** Mobs do not aim: where their blows land, by chance (mostly the body). */
+    // mobs dont aim, random (mostly body)
     static BodyPart randomPart(RandomSource random) {
         int roll = random.nextInt(100);
         if (roll < 6) {

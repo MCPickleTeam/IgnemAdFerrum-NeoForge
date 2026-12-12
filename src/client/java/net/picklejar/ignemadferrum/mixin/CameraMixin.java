@@ -1,5 +1,6 @@
 package net.picklejar.ignemadferrum.mixin;
 
+import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
@@ -8,6 +9,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.picklejar.ignemadferrum.client.LockOn;
+import net.picklejar.ignemadferrum.client.smithing.StationView;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -20,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * locked on a foe, the view moves over the right shoulder and closer, so the foe is seen past the fighter, not hidden
  * by them. It eases in and out, and stays out of walls.
  */
-@Mixin(net.minecraft.client.Camera.class)
+@Mixin(Camera.class)
 public abstract class CameraMixin {
     @Unique
     private static final double IAF_SHOULDER = 0.85;
@@ -48,9 +50,9 @@ public abstract class CameraMixin {
         Minecraft minecraft = Minecraft.getInstance();
         // working at a station (first person): the smith leans in over the work, the view a little forward and down
         if (!isDetached() && entity() == minecraft.player
-                && net.picklejar.ignemadferrum.client.smithing.StationView.blend() > 0) {
+                && StationView.blend() > 0) {
             Vec3 from = position();
-            Vec3 at = from.add(net.picklejar.ignemadferrum.client.smithing.StationView.lean(from));
+            Vec3 at = from.add(StationView.lean(from));
             setPosition(at.x, at.y, at.z);
             return;
         }

@@ -156,7 +156,7 @@ public class LoreBookScreen extends Screen {
         minecraft.setScreen(parent);
     }
 
-    /** What is told of a territory, in the game's language (English if there is no page in it). */
+    // what is told of a territory, in the game's language (English if there is no page in it)
     private static String loreText(String territory) {
         String language = Minecraft.getInstance().getLanguageManager().getSelected();
         if (loreTexts == null || !language.equals(loreLanguage)) {

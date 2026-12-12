@@ -11,7 +11,7 @@ import com.google.gson.JsonObject;
 public record ShieldStats(boolean large, double blockImpactMitigation, double attackStaminaCost, double dodgeStaminaCost,
                           double lockedMovementSpeed, double attackSpeed, double blockingAngle, double perfectWindow,
                           int exhaustedDisableTicks) {
-    /** No shield: nothing changes. */
+    // no shield: nothing changes
     public static final ShieldStats NONE = new ShieldStats(false, 0, 1, 1, 1, 1, 1, 1, 0);
 
     static ShieldStats read(JsonObject json) {

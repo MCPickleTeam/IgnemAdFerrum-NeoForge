@@ -31,7 +31,7 @@ public record SwingArmS2C(int entityId) implements CustomPacketPayload {
     public static void handle(SwingArmS2C packet, IPayloadContext context) {
         // Client-side handling is done via NetworkEvent in InteractionProgressBarRenderer
         context.enqueueWork(() -> {
-            // No-op — handled by client source set
+            // No-op - handled by client source set
         });
     }
 }

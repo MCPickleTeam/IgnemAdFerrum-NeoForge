@@ -19,7 +19,7 @@ public final class SpearDraw {
     private SpearDraw() {
     }
 
-    /** True while the holder draws this spear back to throw it. */
+    // true while the holder draws this spear back to throw it
     public record Drawing() implements ConditionalItemModelProperty {
         public static final MapCodec<Drawing> MAP_CODEC = MapCodec.unit(new Drawing());
 

@@ -1,52 +1,92 @@
 package net.picklejar.ignemadferrum;
 
-import net.minecraft.resources.Identifier;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
-
-import net.picklejar.ignemadferrum.client.InteractionProgressBarRenderer;
+import net.picklejar.ignemadferrum.client.BanditRenderer;
+import net.picklejar.ignemadferrum.client.BodyBlood;
+import net.picklejar.ignemadferrum.client.BowAim;
+import net.picklejar.ignemadferrum.client.CameraShake;
+import net.picklejar.ignemadferrum.client.CombatFeedback;
+import net.picklejar.ignemadferrum.client.CombatModeSync;
+import net.picklejar.ignemadferrum.client.CombatRose;
+import net.picklejar.ignemadferrum.client.CombatTooltips;
+import net.picklejar.ignemadferrum.client.ConditionScreen;
+import net.picklejar.ignemadferrum.client.DodgeInput;
+import net.picklejar.ignemadferrum.client.FistGuardInput;
 import net.picklejar.ignemadferrum.client.FullMapScreen;
+import net.picklejar.ignemadferrum.client.HandsHotbar;
+import net.picklejar.ignemadferrum.client.HitFlowHud;
+import net.picklejar.ignemadferrum.client.IafInventoryScreens;
 import net.picklejar.ignemadferrum.client.IafMenuScreen;
 import net.picklejar.ignemadferrum.client.IafMenuScreens;
+import net.picklejar.ignemadferrum.client.IafSettingsScreen;
 import net.picklejar.ignemadferrum.client.IafTitleScreen;
+import net.picklejar.ignemadferrum.client.IncomingAttack;
+import net.picklejar.ignemadferrum.client.InteractionProgressBarRenderer;
 import net.picklejar.ignemadferrum.client.InteractionTimingClientHandler;
+import net.picklejar.ignemadferrum.client.LockOn;
+import net.picklejar.ignemadferrum.client.LoreBookScreen;
 import net.picklejar.ignemadferrum.client.MapFog;
-import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.picklejar.ignemadferrum.client.SkillsScreen;
+import net.picklejar.ignemadferrum.client.SpearDraw;
+import net.picklejar.ignemadferrum.client.StaminaHud;
+import net.picklejar.ignemadferrum.client.StatusHud;
+import net.picklejar.ignemadferrum.client.SwingTrail;
+import net.picklejar.ignemadferrum.client.TerritoryToast;
+import net.picklejar.ignemadferrum.client.ThreatHud;
+import net.picklejar.ignemadferrum.client.ThrownSpearRenderer;
+import net.picklejar.ignemadferrum.client.WornLayer;
+import net.picklejar.ignemadferrum.client.anim.BoneAnimations;
+import net.picklejar.ignemadferrum.client.anim.CombatAnimator;
+import net.picklejar.ignemadferrum.client.anim.FirstPersonBody;
+import net.picklejar.ignemadferrum.client.smithing.SmithingClient;
+import net.picklejar.ignemadferrum.client.smithing.StationBook;
+import net.picklejar.ignemadferrum.client.smithing.StationView;
+import net.picklejar.ignemadferrum.map.LoreBookItem;
+import net.picklejar.ignemadferrum.smithing.Smithing;
 import org.lwjgl.glfw.GLFW;
 
 // This class will not load on dedicated servers. Accessing client side code from here is safe.
 @Mod(value = IgnemAdFerrum.MODID, dist = Dist.CLIENT)
 public class IgnemAdFerrumClient {
+    // IAF's own group in Options → Controls (registered in registerKeyMappings)
+    public static final KeyMapping.Category KEYS =
+            new KeyMapping.Category(Identifier.fromNamespaceAndPath("iaf", "iaf"));
     public static final KeyMapping OPEN_MENU_KEY = new KeyMapping(
-            "key.iaf.open_menu", GLFW.GLFW_KEY_N, KeyMapping.Category.MISC);
+            "key.iaf.open_menu", GLFW.GLFW_KEY_N, IgnemAdFerrumClient.KEYS);
     public static final KeyMapping OPEN_MAP_KEY = new KeyMapping(
-            "key.iaf.open_map", GLFW.GLFW_KEY_M, KeyMapping.Category.MISC);
+            "key.iaf.open_map", GLFW.GLFW_KEY_M, IgnemAdFerrumClient.KEYS);
     public static final KeyMapping MAP_TELEPORT_KEY = new KeyMapping(
-            "key.iaf.map_teleport", GLFW.GLFW_KEY_T, KeyMapping.Category.MISC);
+            "key.iaf.map_teleport", GLFW.GLFW_KEY_T, IgnemAdFerrumClient.KEYS);
     public static final KeyMapping CONDITION_KEY = new KeyMapping(
-            "key.iaf.condition", GLFW.GLFW_KEY_K, KeyMapping.Category.MISC);
+            "key.iaf.condition", GLFW.GLFW_KEY_K, IgnemAdFerrumClient.KEYS);
     public static final KeyMapping SKILLS_KEY = new KeyMapping(
-            "key.iaf.skills", GLFW.GLFW_KEY_J, KeyMapping.Category.MISC);
+            "key.iaf.skills", GLFW.GLFW_KEY_J, IgnemAdFerrumClient.KEYS);
 
     public IgnemAdFerrumClient(IEventBus modEventBus, ModContainer container) {
         // Register client-side interaction timing handler on the game event bus
-        // (RightClickBlock, ClientTick, PlayerLoggedOut — all game bus events)
+        // (RightClickBlock, ClientTick, PlayerLoggedOut - all game bus events)
         NeoForge.EVENT_BUS.register(InteractionProgressBarRenderer.class);
 
         // Register S2C packet handlers on the mod event bus (client-side)
         InteractionTimingClientHandler.install();
-        net.picklejar.ignemadferrum.client.LockOn.installFoeStamina();
-        net.picklejar.ignemadferrum.client.ThreatHud.install();
+        LockOn.installFoeStamina();
+        ThreatHud.install();
 
         modEventBus.addListener(this::onRegisterKeyMappings);
         modEventBus.addListener(this::onRegisterGuiLayers);
@@ -57,90 +97,91 @@ public class IgnemAdFerrumClient {
         // fog of war of the world map: explored cells come from the server, forgotten on leaving it
         MapFog.install();
         // the inventory with the layered equipment replaces the vanilla one
-        modEventBus.addListener(net.picklejar.ignemadferrum.client.IafInventoryScreens::registerScreens);
-        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.IafInventoryScreens::onScreenOpening);
-        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.IafInventoryScreens::onForeground);
-        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.IafInventoryScreens::onBackground);
-        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.HandsHotbar::onRenderLayer);
-        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.HandsHotbar::onScroll);
-        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.FistGuardInput::onClientTick);
-        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.CombatModeSync::onClientTick);
-        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.smithing.SmithingClient::onClientTick);
-        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.smithing.SmithingClient::onTooltip);
-        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.smithing.StationView::onTick);
-        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.smithing.StationView::onFov);
-        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.smithing.StationView::onScreenOpening);
-        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.smithing.StationView::onMouseButton);
-        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, net.picklejar.ignemadferrum.client.smithing.StationView::onScroll);
-        net.picklejar.ignemadferrum.smithing.Smithing.openStation = net.picklejar.ignemadferrum.client.smithing.StationView::enter;
+        modEventBus.addListener(IafInventoryScreens::registerScreens);
+        NeoForge.EVENT_BUS.addListener(IafInventoryScreens::onScreenOpening);
+        NeoForge.EVENT_BUS.addListener(IafInventoryScreens::onForeground);
+        NeoForge.EVENT_BUS.addListener(IafInventoryScreens::onBackground);
+        NeoForge.EVENT_BUS.addListener(HandsHotbar::onRenderLayer);
+        NeoForge.EVENT_BUS.addListener(HandsHotbar::onScroll);
+        NeoForge.EVENT_BUS.addListener(FistGuardInput::onClientTick);
+        NeoForge.EVENT_BUS.addListener(CombatModeSync::onClientTick);
+        NeoForge.EVENT_BUS.addListener(SmithingClient::onClientTick);
+        NeoForge.EVENT_BUS.addListener(SmithingClient::onTooltip);
+        NeoForge.EVENT_BUS.addListener(StationView::onTick);
+        NeoForge.EVENT_BUS.addListener(StationView::onFov);
+        NeoForge.EVENT_BUS.addListener(StationView::onScreenOpening);
+        NeoForge.EVENT_BUS.addListener(StationView::onMouseButton);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, StationView::onScroll);
+        Smithing.openStation = StationView::enter;
         // a hammer blow at a block: told even though the click is stopped (a hammer does not mine)
-        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, true,
-                net.picklejar.ignemadferrum.client.smithing.SmithingClient::onLeftClick);
-        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.CombatFeedback::onCameraAngles);
-        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.SwingTrail::onRenderLevel);
-        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.LockOn::onRenderLevel);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, true,
+                SmithingClient::onLeftClick);
+        NeoForge.EVENT_BUS.addListener(CombatFeedback::onCameraAngles);
+        NeoForge.EVENT_BUS.addListener(SwingTrail::onRenderLevel);
+        NeoForge.EVENT_BUS.addListener(LockOn::onRenderLevel);
         // combat values (damage kinds, defense, cover) in item tooltips
-        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.CombatTooltips::onTooltip);
+        NeoForge.EVENT_BUS.addListener(CombatTooltips::onTooltip);
         // health, stamina and hunger hud in place of hearts and the hunger bar
-        net.picklejar.ignemadferrum.client.StaminaHud.install();
-        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.StaminaHud::onClientTick);
-        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.StaminaHud::onRenderLayer);
+        StaminaHud.install();
+        NeoForge.EVENT_BUS.addListener(StaminaHud::onClientTick);
+        NeoForge.EVENT_BUS.addListener(StaminaHud::onRenderLayer);
         // combat rose: the mouse picks the direction of the next blow
-        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.CombatRose::onClientTick);
-        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.CombatRose::onInteraction);
+        NeoForge.EVENT_BUS.addListener(CombatRose::onClientTick);
+        NeoForge.EVENT_BUS.addListener(CombatRose::onInteraction);
         // arms holding the weapon in first person; locking onto a foe
-        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.anim.FirstPersonBody::onRenderHand);
-        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.LockOn::onClientTick);
-        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.DodgeInput::onClientTick);
-        net.picklejar.ignemadferrum.client.HitFlowHud.install();
+        NeoForge.EVENT_BUS.addListener(FirstPersonBody::onRenderHand);
+        NeoForge.EVENT_BUS.addListener(LockOn::onClientTick);
+        NeoForge.EVENT_BUS.addListener(DodgeInput::onClientTick);
+        HitFlowHud.install();
         // status icons, the paper doll and the condition screen
-        net.picklejar.ignemadferrum.client.StatusHud.install();
+        StatusHud.install();
         // clothing and armour drawn on players
-        net.picklejar.ignemadferrum.client.WornLayer.install();
-        modEventBus.addListener(net.picklejar.ignemadferrum.client.BodyBlood::addLayers);
-        modEventBus.addListener(net.picklejar.ignemadferrum.client.BanditRenderer::registerLayers);
-        modEventBus.addListener(net.picklejar.ignemadferrum.client.BanditRenderer::registerRenderers);
-        modEventBus.addListener(net.picklejar.ignemadferrum.client.ThrownSpearRenderer::registerRenderers);
-        modEventBus.addListener(net.picklejar.ignemadferrum.client.SpearDraw::registerProperties);
-        modEventBus.addListener(net.picklejar.ignemadferrum.client.smithing.SmithingClient::registerProperties);
-        modEventBus.addListener(net.picklejar.ignemadferrum.client.smithing.SmithingClient::registerRenderers);
-        modEventBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.AddLayers event) -> net.picklejar.ignemadferrum.client.WornLayer.addLayers(event));
-        net.picklejar.ignemadferrum.client.LockOn.install();
-        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.LockOn::onCameraAngles);
+        WornLayer.install();
+        modEventBus.addListener(BodyBlood::addLayers);
+        modEventBus.addListener(BanditRenderer::registerLayers);
+        modEventBus.addListener(BanditRenderer::registerRenderers);
+        modEventBus.addListener(ThrownSpearRenderer::registerRenderers);
+        modEventBus.addListener(SpearDraw::registerProperties);
+        modEventBus.addListener(SmithingClient::registerProperties);
+        modEventBus.addListener(SmithingClient::registerRenderers);
+        modEventBus.addListener((EntityRenderersEvent.AddLayers event) -> WornLayer.addLayers(event));
+        LockOn.install();
+        NeoForge.EVENT_BUS.addListener(LockOn::onCameraAngles);
         // bows: no crosshair while drawing, a swaying aim
-        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.BowAim::onRenderLayer);
-        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.BowAim::onCameraAngles);
+        NeoForge.EVENT_BUS.addListener(BowAim::onRenderLayer);
+        NeoForge.EVENT_BUS.addListener(BowAim::onCameraAngles);
         // the view jolts with blows; incoming blows are marked by the crosshair
-        NeoForge.EVENT_BUS.addListener(net.picklejar.ignemadferrum.client.CameraShake::onCameraAngles);
+        NeoForge.EVENT_BUS.addListener(CameraShake::onCameraAngles);
         // combat animations on players' bodies and of the weapon in first person
-        net.picklejar.ignemadferrum.client.anim.CombatAnimator.install();
-        net.picklejar.ignemadferrum.map.LoreBookItem.openOnClient = () -> Minecraft.getInstance()
-                .setScreen(new net.picklejar.ignemadferrum.client.LoreBookScreen(null));
+        CombatAnimator.install();
+        LoreBookItem.openOnClient = () -> Minecraft.getInstance()
+                .setScreen(new LoreBookScreen(null));
         // the mod's own settings, also from the mods list
-        container.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class,
-                (mod, parent) -> new net.picklejar.ignemadferrum.client.IafSettingsScreen(parent));
+        container.registerExtensionPoint(IConfigScreenFactory.class,
+                (mod, parent) -> new IafSettingsScreen(parent));
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
             MapFog.clear();
-            net.picklejar.ignemadferrum.client.StatusHud.clear();
-            net.picklejar.ignemadferrum.client.WornLayer.clear();
-            net.picklejar.ignemadferrum.client.anim.CombatAnimator.clear();
-            net.picklejar.ignemadferrum.client.SwingTrail.clear();
-            net.picklejar.ignemadferrum.client.BodyBlood.clear();
-            net.picklejar.ignemadferrum.client.ThreatHud.clear();
-            net.picklejar.ignemadferrum.client.anim.BoneAnimations.clear();
+            StatusHud.clear();
+            WornLayer.clear();
+            CombatAnimator.clear();
+            SwingTrail.clear();
+            BodyBlood.clear();
+            ThreatHud.clear();
+            BoneAnimations.clear();
         });
     }
 
     public void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
+        event.registerCategory(KEYS);
         event.register(OPEN_MENU_KEY);
         event.register(OPEN_MAP_KEY);
         event.register(MAP_TELEPORT_KEY);
         event.register(CONDITION_KEY);
         event.register(SKILLS_KEY);
-        event.register(net.picklejar.ignemadferrum.client.CombatRose.READY_KEY);
-        event.register(net.picklejar.ignemadferrum.client.LockOn.LOCK_KEY);
-        event.register(net.picklejar.ignemadferrum.client.DodgeInput.DODGE_KEY);
-        event.register(net.picklejar.ignemadferrum.client.smithing.StationView.MODE_KEY);
+        event.register(CombatRose.READY_KEY);
+        event.register(LockOn.LOCK_KEY);
+        event.register(DodgeInput.DODGE_KEY);
+        event.register(StationView.MODE_KEY);
     }
 
     public void onClientTick(ClientTickEvent.Post event) {
@@ -149,10 +190,10 @@ public class IgnemAdFerrumClient {
         boolean openMap = OPEN_MAP_KEY.consumeClick();
         boolean openCondition = CONDITION_KEY.consumeClick();
         boolean openSkills = SKILLS_KEY.consumeClick();
-        net.picklejar.ignemadferrum.client.SwingTrail.tick();
-        net.picklejar.ignemadferrum.client.CombatFeedback.tick();
-        net.picklejar.ignemadferrum.client.BodyBlood.tick();
-        net.picklejar.ignemadferrum.client.HandsHotbar.clampSelection();
+        SwingTrail.tick();
+        CombatFeedback.tick();
+        BodyBlood.tick();
+        HandsHotbar.clampSelection();
 
         if (minecraft.player == null || minecraft.screen != null) {
             return;
@@ -161,9 +202,9 @@ public class IgnemAdFerrumClient {
         if (openMap) {
             minecraft.setScreen(new FullMapScreen(null));
         } else if (openCondition) {
-            minecraft.setScreen(new net.picklejar.ignemadferrum.client.ConditionScreen());
+            minecraft.setScreen(new ConditionScreen());
         } else if (openSkills) {
-            minecraft.setScreen(new net.picklejar.ignemadferrum.client.SkillsScreen());
+            minecraft.setScreen(new SkillsScreen());
         } else if (openMenu) {
             minecraft.setScreen(new IafMenuScreen(null));
         }
@@ -180,24 +221,24 @@ public class IgnemAdFerrumClient {
         event.registerAboveAll(layerId, (gui, deltaTracker) -> InteractionProgressBarRenderer.renderProgressBar(gui, deltaTracker));
         // "new territory on the map" note at the side of the screen
         event.registerAboveAll(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "territory_toast"),
-                (gui, deltaTracker) -> net.picklejar.ignemadferrum.client.TerritoryToast.render(gui));
+                (gui, deltaTracker) -> TerritoryToast.render(gui));
         event.registerAboveAll(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "stamina"),
-                (gui, deltaTracker) -> net.picklejar.ignemadferrum.client.StaminaHud.render(gui));
+                (gui, deltaTracker) -> StaminaHud.render(gui));
         event.registerAboveAll(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "combat_rose"),
-                (gui, deltaTracker) -> net.picklejar.ignemadferrum.client.CombatRose.render(gui));
+                (gui, deltaTracker) -> CombatRose.render(gui));
         event.registerAboveAll(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "lock_on"),
-                (gui, deltaTracker) -> net.picklejar.ignemadferrum.client.LockOn.render(gui));
+                (gui, deltaTracker) -> LockOn.render(gui));
         event.registerAboveAll(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "hit_flow"),
-                (gui, deltaTracker) -> net.picklejar.ignemadferrum.client.HitFlowHud.render(gui));
+                (gui, deltaTracker) -> HitFlowHud.render(gui));
         event.registerAboveAll(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "threat"),
-                (gui, deltaTracker) -> net.picklejar.ignemadferrum.client.ThreatHud.render(gui));
+                (gui, deltaTracker) -> ThreatHud.render(gui));
         event.registerAboveAll(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "wound_flash"),
-                (gui, deltaTracker) -> net.picklejar.ignemadferrum.client.CombatFeedback.render(gui));
+                (gui, deltaTracker) -> CombatFeedback.render(gui));
         event.registerAboveAll(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "incoming_attack"),
-                (gui, deltaTracker) -> net.picklejar.ignemadferrum.client.IncomingAttack.render(gui));
+                (gui, deltaTracker) -> IncomingAttack.render(gui));
         event.registerAboveAll(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "status"),
-                (gui, deltaTracker) -> net.picklejar.ignemadferrum.client.StatusHud.render(gui));
+                (gui, deltaTracker) -> StatusHud.render(gui));
         event.registerAboveAll(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "station_book"),
-                (gui, deltaTracker) -> net.picklejar.ignemadferrum.client.smithing.StationBook.render(gui));
+                (gui, deltaTracker) -> StationBook.render(gui));
     }
 }

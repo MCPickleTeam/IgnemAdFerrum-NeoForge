@@ -6,9 +6,11 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.combat.AttackDirection;
+import net.picklejar.ignemadferrum.combat.Swing;
 
 /** Client → Server: the direction the player picked on the combat rose. */
 public record AttackDirectionC2S(int direction) implements CustomPacketPayload {
@@ -28,9 +30,9 @@ public record AttackDirectionC2S(int direction) implements CustomPacketPayload {
             AttackDirection direction = AttackDirection.byIndex(packet.direction());
             AttackDirection.choose(player, direction);
             // others see the fighter's guard move
-            net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntity(player, new SwingS2C(
+            PacketDistributor.sendToPlayersTrackingEntity(player, new SwingS2C(
                     player.getId(), SwingS2C.STANCE, direction.ordinal(), 0,
-                    net.picklejar.ignemadferrum.combat.Swing.style(player.getMainHandItem())));
+                    Swing.style(player.getMainHandItem())));
         });
     }
 }

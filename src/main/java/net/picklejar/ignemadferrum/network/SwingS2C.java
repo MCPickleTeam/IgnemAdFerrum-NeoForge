@@ -19,12 +19,12 @@ public record SwingS2C(int entityId, int kind, int direction, int durationTicks,
     public static final int STANCE = 1;
     public static final int BLOCK = 2;
     public static final int STAGGER = 3;
-    /** A combo move: its finishing direction, and the combo (by its index) in the style field. */
+    // a combo move: its finishing direction, and the combo (by its index) in the style field
     public static final int COMBO = 4;
-    /** A finishing blow (the striker), and being finished (the foe). */
+    // a finishing blow (the striker), and being finished (the foe)
     public static final int EXECUTION = 5;
     public static final int EXECUTED = 6;
-    /** A blow landed on this body (from the attacker's direction): it flinches. */
+    // a blow landed on this body (from the attacker's direction): it flinches
     public static final int HIT = 7;
 
     public static final Type<SwingS2C> TYPE = new Type<>(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "swing"));

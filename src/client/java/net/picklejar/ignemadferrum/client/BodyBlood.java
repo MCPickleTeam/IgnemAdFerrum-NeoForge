@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -36,11 +37,11 @@ public final class BodyBlood {
     private BodyBlood() {
     }
 
-    /** A wounding blow landed on this body. */
+    // a wounding blow landed on this body
     public static void wounded(int entityId) {
         ClientLevel level = Minecraft.getInstance().level;
         Entity entity = level == null ? null : level.getEntity(entityId);
-        if (entity == null || entity.getType().builtInRegistryHolder().is(WeaponBlood.BLOODLESS)) {
+        if (entity == null || entity.typeHolder().is(WeaponBlood.BLOODLESS)) {
             return;
         }
         BLOOD.merge(entityId, PER_WOUND, (a, b) -> Math.min(1.0F, a + b));
@@ -70,7 +71,7 @@ public final class BodyBlood {
         BLOOD.clear();
     }
 
-    /** The layer drawing the blood over a humanoid body. */
+    // the layer drawing the blood over a humanoid body
     public static final class Layer<S extends HumanoidRenderState, M extends HumanoidModel<S>> extends RenderLayer<S, M> {
         public Layer(RenderLayerParent<S, M> parent) {
             super(parent);
@@ -100,7 +101,7 @@ public final class BodyBlood {
             }
         }
         for (String id : new String[]{"zombie", "husk", "drowned", "piglin", "piglin_brute", "zombified_piglin"}) {
-            EntityType<?> type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace(id));
+            EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace(id));
             if (event.getRenderer(type) instanceof LivingEntityRenderer renderer
                     && renderer.getModel() instanceof HumanoidModel) {
                 renderer.addLayer(new Layer((RenderLayerParent) renderer));

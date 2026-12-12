@@ -70,15 +70,15 @@ public final class HitFlowHud {
         int cx = x + 4;
         int cy = y + 4;
         int kindU = switch (hit.kind()) {
-            case 1 -> 12;                                      // thrust
-            case 2 -> 24;                                      // strike
-            default -> 0;                                      // slash
+            case 1 -> 12;  // thrust
+            case 2 -> 24;  // strike
+            default -> 0;  // slash
         };
         blit(graphics, cx + 1, cy + 1, kindU, 62, 11, 11, alpha);
         cx += CELL;
         boolean through = true;
         int[] results = {hit.armour(), hit.underArmour(), hit.clothing()};
-        int[] rows = {30, 15, 0};                              // layer3 armour, layer2 under-armour, layer1 clothing
+        int[] rows = {30, 15, 0};  // layer3 armour, layer2 under-armour, layer1 clothing
         for (int i = 0; i < 3; i++) {
             cx = chevron(graphics, cx, cy, through, alpha);
             int column = switch (results[i]) {

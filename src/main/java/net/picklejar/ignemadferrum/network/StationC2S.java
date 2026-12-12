@@ -25,7 +25,8 @@ public record StationC2S(BlockPos station, boolean at) implements CustomPacketPa
     public static void handle(StationC2S packet, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
-                Smithing.setStation(player, packet.at() && player.distanceToSqr(packet.station().getCenter()) < 49 ? packet.station() : null);
+                Smithing.setStation(player, packet.at() && player.distanceToSqr(packet.station().getCenter()) < 49
+                        && net.picklejar.ignemadferrum.smithing.Strikes.mayWork(player, packet.station()) ? packet.station() : null);
             }
         });
     }

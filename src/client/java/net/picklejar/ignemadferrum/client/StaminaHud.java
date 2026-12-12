@@ -2,6 +2,7 @@ package net.picklejar.ignemadferrum.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
@@ -9,6 +10,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.picklejar.ignemadferrum.combat.Stamina;
 import net.picklejar.ignemadferrum.combat.Vitals;
 import net.picklejar.ignemadferrum.network.StaminaS2C;
+import net.picklejar.ignemadferrum.skills.Skills;
 
 /**
  * The Kingdom Come-like hud in place of the hearts, the hunger bar and the armour points: a health bar (oxblood, with
@@ -47,15 +49,15 @@ public final class StaminaHud {
         };
     }
 
-    /** Out of breath (stamina ran dry, not yet back to a third): no sprint, no swing. */
+    // out of breath (stamina ran dry, not yet back to a third): no sprint, no swing
     public static boolean winded() {
         return winded;
     }
 
-    /** The breath a rested body holds (it grows with vitality): the whole bar. */
+    // the breath a rested body holds (it grows with vitality): the whole bar
     private static float pool() {
-        net.minecraft.client.player.LocalPlayer player = net.minecraft.client.Minecraft.getInstance().player;
-        return player == null ? (float) Stamina.MAX : (float) net.picklejar.ignemadferrum.skills.Skills.staminaPool(player);
+        LocalPlayer player = Minecraft.getInstance().player;
+        return player == null ? (float) Stamina.MAX : (float) Skills.staminaPool(player);
     }
 
     public static float stamina() {
@@ -66,7 +68,7 @@ public final class StaminaHud {
         return Math.min(1.0, stamina / pool());
     }
 
-    /** The vanilla hearts, hunger and armour points give way to this hud (outside creative, where none is shown). */
+    // the vanilla hearts, hunger and armour points give way to this hud (outside creative, where none is shown)
     public static void onRenderLayer(RenderGuiLayerEvent.Pre event) {
         if (event.getName().equals(VanillaGuiLayers.PLAYER_HEALTH) || event.getName().equals(VanillaGuiLayers.FOOD_LEVEL)
                 || event.getName().equals(VanillaGuiLayers.ARMOR_LEVEL)) {
@@ -139,11 +141,9 @@ public final class StaminaHud {
         hungerDial(graphics, healthX - 15, y + 2);
     }
 
-    /**
-     * Nourishment as a round dial, as in Kingdom Come: a disc that fills clockwise from the top as the player eats,
-     * with a bowl on it; overeating lays a golden ring around it, and the disc goes oxblood (blinking when starving)
-     * as hunger grows.
-     */
+    // nourishment as a round dial, as in Kingdom Come: a disc that fills clockwise from the top as the player eats,
+    // with a bowl on it; overeating lays a golden ring around it, and the disc goes oxblood (blinking when starving)
+    // as hunger grows
     private static void hungerDial(GuiGraphicsExtractor graphics, int cx, int cy) {
         Vitals.Hunger hunger = Vitals.Hunger.of(nourishment);
         int fill = switch (hunger) {

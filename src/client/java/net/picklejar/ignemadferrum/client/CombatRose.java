@@ -3,12 +3,24 @@ package net.picklejar.ignemadferrum.client;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.picklejar.ignemadferrum.IgnemAdFerrumClient;
+import net.picklejar.ignemadferrum.client.anim.CombatAnimator;
 import net.picklejar.ignemadferrum.combat.AttackDirection;
-import net.picklejar.ignemadferrum.combat.CombatData;
+import net.picklejar.ignemadferrum.combat.Swing;
 import net.picklejar.ignemadferrum.network.AttackDirectionC2S;
+import net.picklejar.ignemadferrum.network.AttackStartC2S;
+import net.picklejar.ignemadferrum.network.SwingS2C;
+import net.picklejar.ignemadferrum.settings.Features;
 import org.lwjgl.glfw.GLFW;
 
 /**
@@ -18,11 +30,11 @@ import org.lwjgl.glfw.GLFW;
  * lit on the rose and sent to the server, which uses it for the blow.
  */
 public final class CombatRose {
-    /** Combat readiness (R by default): the weapon or fists come up in a stance, with the rose, even with no foe picked. */
-    public static final KeyMapping READY_KEY = new KeyMapping("key.iaf.ready", GLFW.GLFW_KEY_R, KeyMapping.Category.GAMEPLAY);
+    // combat readiness (R by default): the weapon or fists come up in a stance, with the rose, even with no foe picked
+    public static final KeyMapping READY_KEY = new KeyMapping("key.iaf.ready", GLFW.GLFW_KEY_R, IgnemAdFerrumClient.KEYS);
     private static boolean ready;
 
-    /** In a fight: a foe picked (locked on), or ready for one. */
+    // in a fight: a foe picked (locked on), or ready for one
     public static boolean inFight() {
         return LockOn.active() || ready;
     }
@@ -31,7 +43,7 @@ public final class CombatRose {
         return ready;
     }
 
-    /** How far (in degrees, smoothed) the view must swing to pick a new direction. */
+    // how far (in degrees, smoothed) the view must swing to pick a new direction
     private static final float PICK_THRESHOLD = 2.5F;
     private static final int RADIUS = 13;
     private static final int LIT = 0xFFE8D5B0;
@@ -49,13 +61,13 @@ public final class CombatRose {
     private CombatRose() {
     }
 
-    /** Mouse movement handed over while locked on a foe (the view does not turn then). */
+    // mouse movement handed over while locked on a foe (the view does not turn then)
     public static void feed(float yaw, float pitchUp) {
         swingX += yaw;
         swingY += pitchUp;
     }
 
-    /** Back to the plain blow from the right (when the fight is over). */
+    // back to the plain blow from the right (when the fight is over)
     public static void reset() {
         chosen = AttackDirection.RIGHT;
         swingX = 0;
@@ -66,45 +78,45 @@ public final class CombatRose {
         return chosen;
     }
 
-    /** A click to attack with a weapon in hand (not at a block) swings it instead of the vanilla jab. */
-    public static void onInteraction(net.neoforged.neoforge.client.event.InputEvent.InteractionKeyMappingTriggered event) {
+    // a click to attack with a weapon in hand (not at a block) swings it instead of the vanilla jab
+    public static void onInteraction(InputEvent.InteractionKeyMappingTriggered event) {
         Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
         if (!event.isAttack() || player == null || !armed(player) || player.isSpectator()
-                || minecraft.hitResult != null && minecraft.hitResult.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
+                || minecraft.hitResult != null && minecraft.hitResult.getType() == HitResult.Type.BLOCK) {
             return;
         }
         // a thing that is not alive (a frame, a boat, a cart, an armour stand) is struck the vanilla way, to break it
-        if (minecraft.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit
-                && (!(hit.getEntity() instanceof net.minecraft.world.entity.LivingEntity)
-                        || hit.getEntity() instanceof net.minecraft.world.entity.decoration.ArmorStand)) {
+        if (minecraft.hitResult instanceof EntityHitResult hit
+                && (!(hit.getEntity() instanceof LivingEntity)
+                        || hit.getEntity() instanceof ArmorStand)) {
             return;
         }
         if (minecraft.getConnection() == null || !minecraft.getConnection().hasChannel(
-                net.picklejar.ignemadferrum.network.AttackStartC2S.TYPE)) {
-            return;                                            // a server without the mod: vanilla attacks
+                AttackStartC2S.TYPE)) {
+            return;  // a server without the mod: vanilla attacks
         }
         event.setCanceled(true);
         event.setSwingHand(false);
         // striking first at someone starts the fight with them
-        if (!LockOn.active() && minecraft.crosshairPickEntity instanceof net.minecraft.world.entity.LivingEntity foe) {
+        if (!LockOn.active() && minecraft.crosshairPickEntity instanceof LivingEntity foe) {
             LockOn.lockOnto(foe);
         }
         if (player.isUsingItem() || StaminaHud.winded()
-                || net.picklejar.ignemadferrum.client.anim.CombatAnimator.swinging(player.getId())) {
+                || CombatAnimator.swinging(player.getId())) {
             if (StaminaHud.winded()) {
-                ClientPacketDistributor.sendToServer(new net.picklejar.ignemadferrum.network.AttackStartC2S(chosen.ordinal()));
+                ClientPacketDistributor.sendToServer(new AttackStartC2S(chosen.ordinal()));
             }
             return;
         }
-        ClientPacketDistributor.sendToServer(new net.picklejar.ignemadferrum.network.AttackStartC2S(chosen.ordinal()));
-        net.picklejar.ignemadferrum.client.anim.CombatAnimator.start(player.getId(),
-                net.picklejar.ignemadferrum.network.SwingS2C.ATTACK, chosen,
-                net.picklejar.ignemadferrum.combat.Swing.durationTicks(player.getMainHandItem(), StaminaHud.ratio(), player.getOffhandItem()) / 20F,
-                net.picklejar.ignemadferrum.combat.Swing.style(player.getMainHandItem()));
+        ClientPacketDistributor.sendToServer(new AttackStartC2S(chosen.ordinal()));
+        CombatAnimator.start(player.getId(),
+                SwingS2C.ATTACK, chosen,
+                Swing.durationTicks(player.getMainHandItem(), StaminaHud.ratio(), player.getOffhandItem()) / 20F,
+                Swing.style(player.getMainHandItem()));
     }
 
-    /** Whatever is in hand fights: a weapon as itself, anything else (or nothing) as fists. */
+    // whatever is in hand fights: a weapon as itself, anything else (or nothing) as fists
     private static boolean armed(Player player) {
         return true;
     }
@@ -120,11 +132,11 @@ public final class CombatRose {
             if (LockOn.active()) {
                 // locked on: R moves to the next foe; with none left, it lets go
                 if (!LockOn.switchTarget()) {
-                    minecraft.gui.setOverlayMessage(net.minecraft.network.chat.Component.translatable("combat.iaf.lock_released"), false);
+                    minecraft.gui.setOverlayMessage(Component.translatable("combat.iaf.lock_released"), false);
                 }
             } else {
                 ready = !ready;
-                minecraft.gui.setOverlayMessage(net.minecraft.network.chat.Component.translatable(
+                minecraft.gui.setOverlayMessage(Component.translatable(
                         ready ? "combat.iaf.ready_on" : "combat.iaf.ready_off"), false);
             }
         }
@@ -141,7 +153,7 @@ public final class CombatRose {
             swingX *= 0.6F;
             swingY *= 0.6F;
         } else if (ready && minecraft.screen == null && !Float.isNaN(lastYaw)) {
-            swingX = swingX * 0.6F + net.minecraft.util.Mth.wrapDegrees(yaw - lastYaw);
+            swingX = swingX * 0.6F + Mth.wrapDegrees(yaw - lastYaw);
             swingY = swingY * 0.6F - (pitch - lastPitch);
         } else {
             swingX = 0;
@@ -152,7 +164,7 @@ public final class CombatRose {
 
         AttackDirection picked = chosen;
         if (swingX * swingX + swingY * swingY > PICK_THRESHOLD * PICK_THRESHOLD) {
-            double angle = Math.toDegrees(Math.atan2(swingY, swingX));    // 0 right, 90 up
+            double angle = Math.toDegrees(Math.atan2(swingY, swingX));  // 0 right, 90 up
             if (angle < 0) {
                 angle += 360;
             }
@@ -177,8 +189,8 @@ public final class CombatRose {
     }
 
     public static void render(GuiGraphicsExtractor graphics) {
-        if (!net.picklejar.ignemadferrum.settings.Features.on(net.picklejar.ignemadferrum.settings.Features.Feature.DIRECTIONAL_COMBAT)) {
-            return;                                            // no rose when directional combat is off
+        if (!Features.on(Features.Feature.DIRECTIONAL_COMBAT)) {
+            return;  // no rose when directional combat is off
         }
         Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
@@ -189,8 +201,8 @@ public final class CombatRose {
         int x = graphics.guiWidth() / 2;
         int y = graphics.guiHeight() / 2;
         // the side the locked foe guards: a blow from there will be blocked
-        net.picklejar.ignemadferrum.combat.AttackDirection guarded = LockOn.target() == null ? null
-                : net.picklejar.ignemadferrum.client.anim.CombatAnimator.guardOf(LockOn.target().getId());
+        AttackDirection guarded = LockOn.target() == null ? null
+                : CombatAnimator.guardOf(LockOn.target().getId());
         if (guarded != null) {
             double degrees = switch (guarded) {
                 case TOP -> 90;
@@ -211,7 +223,7 @@ public final class CombatRose {
         mark(graphics, x, y, 270, AttackDirection.THRUST);
     }
 
-    /** A mark of the rose: a small bar across its ray, lit and larger when picked (it swells for a moment). */
+    // a mark of the rose: a small bar across its ray, lit and larger when picked (it swells for a moment)
     private static void mark(GuiGraphicsExtractor graphics, int cx, int cy, double degrees, AttackDirection direction) {
         boolean lit = direction == chosen;
         double angle = Math.toRadians(degrees);
@@ -225,7 +237,7 @@ public final class CombatRose {
         // outlines first, so the lit pixels are not covered by their neighbours' outlines
         for (int pass = lit ? 0 : 1; pass < 2; pass++) {
             for (int i = -half; i <= half + (lit ? 1 : 0); i++) {
-                boolean tip = i > half;                       // a point toward the centre: the blow comes from here
+                boolean tip = i > half;  // a point toward the centre: the blow comes from here
                 double along = tip ? radius - 2 : radius;
                 double across = tip ? 0 : i;
                 int mx = (int) Math.round(cx + ox * along + px * across);

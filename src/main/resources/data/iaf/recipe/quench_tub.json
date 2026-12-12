@@ -1,0 +1,1 @@
+{ "type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["P P", "PTP", "PPP"], "key": { "P": "#minecraft:planks", "T": "iaf:fiber_twine" }, "result": { "id": "iaf:quench_tub", "count": 1 } }

@@ -1,15 +1,18 @@
 package net.picklejar.ignemadferrum.equipment;
 
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.core.NonNullList;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.NeoForge;
@@ -31,8 +34,8 @@ public final class PlayerEquipment implements Container {
                     // the wearer's client knows what is worn and how worn it is (the condition screen, the inventory)
                     .sync((holder, to) -> holder == to, PlayerEquipment.STREAM_CODEC).build());
 
-    static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, PlayerEquipment>
-            STREAM_CODEC = ItemStack.OPTIONAL_STREAM_CODEC.apply(net.minecraft.network.codec.ByteBufCodecs.list()).map(
+    static final StreamCodec<RegistryFriendlyByteBuf, PlayerEquipment>
+            STREAM_CODEC = ItemStack.OPTIONAL_STREAM_CODEC.apply(ByteBufCodecs.list()).map(
                     list -> {
                         PlayerEquipment equipment = new PlayerEquipment();
                         for (int i = 0; i < Math.min(list.size(), equipment.items.size()); i++) {
@@ -53,7 +56,7 @@ public final class PlayerEquipment implements Container {
             equipment -> List.copyOf(equipment.items));
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(EquipmentSlotKind.KEPT.length, ItemStack.EMPTY);
-    /** The player wearing it, once known (to update their armour when something changes). */
+    // the player wearing it, once known (to update their armour when something changes)
     private Player owner;
 
     public static void register(IEventBus modEventBus) {
@@ -69,11 +72,11 @@ public final class PlayerEquipment implements Container {
 
     private static void onDeath(LivingDeathEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)
-                || player.level().getGameRules().get(net.minecraft.world.level.gamerules.GameRules.KEEP_INVENTORY)) {
+                || player.level().getGameRules().get(GameRules.KEEP_INVENTORY)) {
             return;
         }
         PlayerEquipment equipment = of(player);
-        equipment.bagLeaving(BAG);                              // the bag falls with what is in it
+        equipment.bagLeaving(BAG);  // the bag falls with what is in it
         for (int i = 0; i < equipment.items.size(); i++) {
             ItemStack stack = equipment.items.get(i);
             if (!stack.isEmpty()) {
@@ -83,7 +86,7 @@ public final class PlayerEquipment implements Container {
         }
     }
 
-    /** The item worn in a place the mod keeps. */
+    // the item worn in a place the mod keeps
     public ItemStack get(EquipmentSlotKind kind) {
         int index = kind.keptIndex();
         return index < 0 ? ItemStack.EMPTY : items.get(index);
@@ -106,7 +109,7 @@ public final class PlayerEquipment implements Container {
 
     private static final int BAG = EquipmentSlotKind.BAG.keptIndex();
 
-    /** The bag leaves its place: what lies in its places goes into it first. */
+    // the bag leaves its place: what lies in its places goes into it first
     private void bagLeaving(int slot) {
         if (slot == BAG && owner instanceof ServerPlayer && !items.get(slot).isEmpty()) {
             Carrying.pack(owner, items.get(slot));
@@ -135,7 +138,7 @@ public final class PlayerEquipment implements Container {
             bagLeaving(slot);
             items.set(slot, stack);
             if (slot == BAG && owner instanceof ServerPlayer) {
-                Carrying.unpack(owner, stack);              // the bag put on lays out what it holds
+                Carrying.unpack(owner, stack);  // the bag put on lays out what it holds
             }
         }
         setChanged();

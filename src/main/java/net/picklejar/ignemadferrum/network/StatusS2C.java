@@ -64,7 +64,7 @@ public record StatusS2C(int[] bruises, int[] cuts, int[] fractures, int bleeding
         return values;
     }
 
-    /** A digest, to send only changes. */
+    // a digest, to send only changes
     public int hash() {
         return Arrays.hashCode(new int[]{Arrays.hashCode(bruises), Arrays.hashCode(cuts), Arrays.hashCode(fractures),
                 bleeding, Arrays.hashCode(layers), flags, Math.round(weight * 10), Math.round(warmth * 10)});

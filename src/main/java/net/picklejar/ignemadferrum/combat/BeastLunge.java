@@ -1,11 +1,13 @@
 package net.picklejar.ignemadferrum.combat;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
@@ -28,11 +30,11 @@ import net.picklejar.ignemadferrum.network.SwingS2C;
  * aside, or met with a blow. A beast that misses lands past or short and needs a moment before it springs again.
  */
 public final class BeastLunge {
-    /** Beasts that spring at their prey; data-pack tag {@code iaf:beast}. */
+    // beasts that spring at their prey; data-pack tag iaf:beast
     public static final TagKey<EntityType<?>> BEAST =
             TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "beast"));
     private static final int DURATION_TICKS = 20;
-    /** When it springs, and the stretch (ticks) in which it bites if it reaches its prey. */
+    // when it springs, and the stretch (ticks) in which it bites if it reaches its prey
     private static final int LEAP_AT = 7;
     private static final int BITE_FROM = (int) Math.round(DURATION_TICKS * MobSwing.HIT_AT) - 1;
     private static final int BITE_UNTIL = BITE_FROM + 4;
@@ -62,11 +64,11 @@ public final class BeastLunge {
         NeoForge.EVENT_BUS.addListener(BeastLunge::onTick);
     }
 
-    /** The vanilla bite of a beast on a player becomes the start of a spring. */
+    // the vanilla bite of a beast on a player becomes the start of a spring
     private static void onBeastAttack(LivingIncomingDamageEvent event) {
         if (biting || !(event.getEntity() instanceof Player player)
                 || !(event.getSource().getEntity() instanceof Mob beast) || event.getSource().getDirectEntity() != beast
-                || !event.getSource().is(DamageTypes.MOB_ATTACK) || !beast.getType().builtInRegistryHolder().is(BEAST)) {
+                || !event.getSource().is(DamageTypes.MOB_ATTACK) || !beast.typeHolder().is(BEAST)) {
             return;
         }
         event.setCanceled(true);
@@ -80,7 +82,7 @@ public final class BeastLunge {
             return;
         }
         if (Stamina.winded(beast)) {
-            return;                                            // panting: no spring in it
+            return;  // panting: no spring in it
         }
         Stamina.spend(beast, 16.0);
         AttackDirection.choose(beast, AttackDirection.THRUST);
@@ -93,7 +95,7 @@ public final class BeastLunge {
         Swing.broadcast(beast, SwingS2C.ATTACK, AttackDirection.THRUST, DURATION_TICKS, WeaponStats.ONE_HANDED);
     }
 
-    /** Whether a beast other than this one is springing at the player right now. */
+    // whether a beast other than this one is springing at the player right now
     static boolean attackingOther(Player target, Mob except) {
         for (Map.Entry<Mob, Lunge> entry : ACTIVE.entrySet()) {
             if (entry.getKey() != except && entry.getValue().target == target) {
@@ -103,8 +105,8 @@ public final class BeastLunge {
         return false;
     }
 
-    private static net.minecraft.sounds.SoundEvent growl(Mob beast) {
-        String path = beast.getType().builtInRegistryHolder().key().identifier().getPath();
+    private static SoundEvent growl(Mob beast) {
+        String path = BuiltInRegistries.ENTITY_TYPE.getKey(beast.getType()).getPath();
         return switch (path) {
             case "wolf" -> SoundEvents.FOX_AGGRO;
             case "polar_bear" -> SoundEvents.POLAR_BEAR_WARNING;
@@ -128,7 +130,7 @@ public final class BeastLunge {
             }
             beast.getLookControl().setLookAt(lunge.target);
             if (elapsed < LEAP_AT) {
-                beast.getNavigation().stop();                   // crouched, gathering itself
+                beast.getNavigation().stop();  // crouched, gathering itself
             } else if (elapsed == LEAP_AT && beast.onGround()) {
                 Vec3 to = lunge.target.position().subtract(beast.position()).multiply(1, 0, 1);
                 double distance = to.length();
@@ -143,7 +145,7 @@ public final class BeastLunge {
                 bite(beast, lunge.target);
             } else if (!lunge.bitten && elapsed == BITE_UNTIL + 1 && beast.level() instanceof ServerLevel level) {
                 level.playSound(null, beast.getX(), beast.getY(), beast.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE,
-                        SoundSource.HOSTILE, 0.6F, 0.7F);       // sprang short, or past
+                        SoundSource.HOSTILE, 0.6F, 0.7F);  // sprang short, or past
             }
         }
         LAST_END.keySet().removeIf(Mob::isRemoved);

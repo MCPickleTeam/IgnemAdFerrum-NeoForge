@@ -33,16 +33,23 @@ public final class SmithingItems {
         SLAG("slag", "Slag", "Шлак"),
         STEEL_BLOOM("steel_bloom", "Steel Bloom", "Сталева криця"),
         CHARCOAL_DUST("charcoal_dust", "Charcoal Dust", "Деревно-вугільний пил"),
+        // plant fiber: falls from grass now n then (green), dries on a rack on the wall, twisted into twine
+        PLANT_FIBER("plant_fiber", "Plant Fiber", "Рослинне волокно"),
+        DRIED_FIBER("dried_fiber", "Dried Fiber", "Сухе волокно"),
         // stone heads for the start, before a forge: made in the crafting grid, put on a carved handle, lashed w/ twine
         STONE_PICK_HEAD("stone_pick_head", "Stone Pick Head", "Кам'яна головка кайла"),
         STONE_AXE_HEAD("stone_axe_head", "Flint Axe Head", "Кременева головка сокири"),
         STONE_SHOVEL_HEAD("stone_shovel_head", "Stone Shovel Blade", "Кам'яне полотно лопати"),
         STONE_HOE_HEAD("stone_hoe_head", "Stone Hoe Head", "Кам'яна головка мотики"),
+        // a hammerstone on a handle: the first hammer, the one u forge the first iron with
+        STONE_HAMMER_HEAD("stone_hammer_head", "Stone Hammer Head", "Кам'яна головка молота"),
         // old iron gone rusty: bakes back into a plain ingot in the forge, a bit worse for it
         RUSTY_IRON_INGOT("rusty_iron_ingot", "Rusty Iron Ingot", "Іржавий залізний злиток"),
         // what burnt coal leaves in the forge, dug out of its bed layer by layer
         ASH("ash", "Ash", "Попіл"),
         // crucibles (smithing/Crucibles): their model and texture are still to be drawn
+        // a crucible shaped of clay, still to be fired in a furnace
+        UNFIRED_CRUCIBLE("unfired_crucible", "Unfired Crucible", "Необпалений тигель"),
         CERAMIC_CRUCIBLE("ceramic_crucible", "Ceramic Crucible", "Керамічний тигель"),
         CAST_IRON_CRUCIBLE("cast_iron_crucible", "Cast Iron Crucible", "Чавунний тигель"),
         CEMENTATION_CRUCIBLE("cementation_crucible", "Cementation Crucible", "Цементаційний тигель"),

@@ -20,7 +20,7 @@ public final class BuildingBlocks {
     private static final List<CreativeTabEntry> WOOD_TABS = List.of(CatalogTabs.WOOD_IAF, CatalogTabs.BLOCKS_BUILDING);
     private static final List<CreativeTabEntry> NATURE_TABS = List.of(CatalogTabs.NATURE_IAF, CatalogTabs.NATURAL_VANILLA);
 
-    /** Each block in the tab of its kind: stone, wood (and what is made of it), or nature. */
+    // each block in the tab of its kind: stone, wood (and what is made of it), or nature
     static List<CreativeTabEntry> tabsFor(BlockType type) {
         return switch (type.name()) {
             case "LOG", "PLANKS" -> WOOD_TABS;
@@ -30,7 +30,7 @@ public final class BuildingBlocks {
     }
 
     private record SaplingDrop(String itemId) {}
-    /** BUDDING: the crystal block it grows; CRYSTAL: the shard item a full cluster drops. */
+    // BUDDING: the crystal block it grows; CRYSTAL: the shard item a full cluster drops
     private record Linked(String id) {}
 
     public enum Entry implements BlockCatalogEntry.Data {
@@ -140,7 +140,7 @@ public final class BuildingBlocks {
         private final boolean isOreHost;
         private final String sideTexture;
         private final String endTexture;
-        /** Leaves: sapling item; budding: crystal block; crystal: shard item. */
+        // leaves: sapling item; budding: crystal block; crystal: shard item
         private final String linkedId;
 
         Entry(String id, BlockType type) {

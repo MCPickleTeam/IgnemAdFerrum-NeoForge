@@ -23,7 +23,7 @@ public class BlockAdapter {
 
         ServerPlayer player = (ServerPlayer) event.getEntity();
 
-        // Ignore off-hand — NeoForge fires RightClickBlock for both hands.
+        // Ignore off-hand - NeoForge fires RightClickBlock for both hands.
         // If main hand has an item, we only want to process that hand.
         // If main hand is empty but off-hand has an item, process off-hand.
         // This prevents duplicate contexts (one with item, one empty) for the same click.

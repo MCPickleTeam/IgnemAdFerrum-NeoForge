@@ -32,7 +32,7 @@ public final class IafInventoryMenu extends AbstractContainerMenu {
     public static final int BUTTON_PREVIOUS_PAGE = 0;
     public static final int BUTTON_NEXT_PAGE = 1;
 
-    /** Where things are drawn (item top-left corners, on the 252x234 screen). */
+    // where things are drawn (item top-left corners, on the 252x234 screen)
     public static final int EQUIPMENT_X = 191;
     public static final int EQUIPMENT_Y = 34;
     public static final int EQUIPMENT_STEP_X = 18;
@@ -87,7 +87,7 @@ public final class IafInventoryMenu extends AbstractContainerMenu {
         return Math.min(page, pages() - 1);
     }
 
-    /** How many pages the worn bag fills (one, empty, with no bag). */
+    // how many pages the worn bag fills (one, empty, with no bag)
     public int pages() {
         return Math.max(1, Math.min(PAGES, (Carrying.mainPlaces(player) + 8) / 9));
     }
@@ -105,7 +105,7 @@ public final class IafInventoryMenu extends AbstractContainerMenu {
         return false;
     }
 
-    /** The slot of an equipment place in this menu. */
+    // the slot of an equipment place in this menu
     public Slot slotOf(EquipmentSlotKind kind) {
         return slots.get(EQUIPMENT_START + kind.ordinal());
     }
@@ -161,7 +161,7 @@ public final class IafInventoryMenu extends AbstractContainerMenu {
         return clicker.isAlive();
     }
 
-    /** A vanilla armour slot shown as the armour layer of its zone. */
+    // a vanilla armour slot shown as the armour layer of its zone
     public static final class ArmorSlot extends Slot {
         private final EquipmentSlotKind kind;
         private final Player owner;
@@ -188,7 +188,7 @@ public final class IafInventoryMenu extends AbstractContainerMenu {
         @Override
         public boolean mayPlace(ItemStack stack) {
             if (Layering.missingBase(owner, kind, stack) != null) {
-                return false;                                  // not on bare skin: its base layer first
+                return false;  // not on bare skin: its base layer first
             }
             return stack.getItem() instanceof EquipmentItem item && item.kind() == kind
                     || owner.isEquippableInSlot(stack, kind.vanilla) || stack.is(kind.tag);
@@ -211,7 +211,7 @@ public final class IafInventoryMenu extends AbstractContainerMenu {
         }
     }
 
-    /** A place the mod keeps (clothing, under-armour, hand armour, accessories). */
+    // a place the mod keeps (clothing, under-armour, hand armour, accessories)
     public static final class KeptSlot extends Slot {
         private final EquipmentSlotKind kind;
 

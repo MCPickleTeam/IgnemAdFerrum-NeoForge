@@ -8,6 +8,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
+import net.picklejar.ignemadferrum.equipment.Soiling;
+import net.picklejar.ignemadferrum.skills.Skills;
 
 /**
  * Dodging, as in Kingdom Come: in a fight (locked on a foe) the dodge key throws the body aside or back (the client
@@ -23,7 +25,7 @@ public final class Dodge {
     private Dodge() {
     }
 
-    /** A player dodges (told by their client, which has already moved them). */
+    // a player dodges (told by their client, which has already moved them)
     public static void dodge(ServerPlayer player) {
         long now = player.level().getGameTime();
         if (player.isSpectator() || Stamina.winded(player) || Wounds.legBroken(player)
@@ -32,20 +34,20 @@ public final class Dodge {
         }
         LAST.put(player.getUUID(), now);
         Stamina.spend(player, COST * (1 + Stamina.armourCostIncrease(player))
-                * net.picklejar.ignemadferrum.skills.Skills.dodgeCost(player)
-                * CombatData.shield(player.getOffhandItem()).dodgeStaminaCost());     // a heavy shield is a burden to throw aside
+                * Skills.dodgeCost(player)
+                * CombatData.shield(player.getOffhandItem()).dodgeStaminaCost());  // a heavy shield is a burden to throw aside
         EVADING_UNTIL.put(player.getUUID(), now + EVADE_TICKS);
-        net.picklejar.ignemadferrum.equipment.Soiling.add(net.picklejar.ignemadferrum.equipment.Soiling.outer(player, Wounds.FEET),
-                net.picklejar.ignemadferrum.equipment.Soiling.DIRT, 0.015);
-        net.picklejar.ignemadferrum.equipment.Soiling.add(net.picklejar.ignemadferrum.equipment.Soiling.outer(player, Wounds.LEGS),
-                net.picklejar.ignemadferrum.equipment.Soiling.DIRT, 0.008);
+        Soiling.add(Soiling.outer(player, Wounds.FEET),
+                Soiling.DIRT, 0.015);
+        Soiling.add(Soiling.outer(player, Wounds.LEGS),
+                Soiling.DIRT, 0.008);
         if (player.level() instanceof ServerLevel level) {
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP,
                     SoundSource.PLAYERS, 0.35F, 1.6F);
         }
     }
 
-    /** Whether a blow in close combat misses this body now (it is in the middle of a dodge). */
+    // whether a blow in close combat misses this body now (it is in the middle of a dodge)
     public static boolean evading(Player player) {
         return player.level().getGameTime() <= EVADING_UNTIL.getOrDefault(player.getUUID(), Long.MIN_VALUE);
     }

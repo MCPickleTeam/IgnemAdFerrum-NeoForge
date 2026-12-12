@@ -49,13 +49,13 @@ public class FullMapScreen extends Screen {
     private static int mapWidth;
     private static int mapHeight;
     private static String loadError;
-    /** Biome pack of every map pixel (index into packNames, -1 for an unnamed colour) and each pack's centre. */
+    // biome pack of every map pixel (index into packNames, -1 for an unnamed colour) and each pack's centre
     private static short[] pixelPack;
     private static String[] packNames = new String[0];
     private static int[] packCentreX = new int[0];
     private static int[] packCentreZ = new int[0];
     private static final double PACK_LABEL_MIN_ZOOM = 1.0;
-    /** The clean map (ARGB), the texture the fogged map is drawn into, and which fog state it shows. */
+    // the clean map (ARGB), the texture the fogged map is drawn into, and which fog state it shows
     private static int[] mapPixels;
     private static DynamicTexture mapTexture;
     private static int paintedFogVersion = Integer.MIN_VALUE;
@@ -63,7 +63,7 @@ public class FullMapScreen extends Screen {
     private static final int NO_FOG = Integer.MIN_VALUE + 1;
     private static final long FOG_REPAINT_INTERVAL_MS = 2000;
 
-    /** Zoom is counted from the base view: three times the whole-map view, and never less. */
+    // zoom is counted from the base view: three times the whole-map view, and never less
     private static final double BASE_SCALE_OF_WHOLE_MAP = 3.0;
     private static final double MIN_ZOOM = 1.0;
     private static final double MAX_ZOOM = 5.0;
@@ -75,7 +75,7 @@ public class FullMapScreen extends Screen {
     private static final int MARKER_PLAYER = 0;
     private static final int MARKER_FLAG = 1;
     private static final int MARKER_TARGET = 2;
-    /** Sheet margins round the map: icon columns at the sides, the title above, the footer below. */
+    // sheet margins round the map: icon columns at the sides, the title above, the footer below
     private static final int MARGIN_SIDE = 26;
     private static final int MARGIN_TOP = 22;
     private static final int MARGIN_BOTTOM = 28;
@@ -118,7 +118,7 @@ public class FullMapScreen extends Screen {
         CENTER_PLAYER, CLOSE, CYCLE_FOG_THEME
     }
 
-    /** A control glyph in the left ({@code column} -1) or right (1) margin, {@code row} from the top. */
+    // a control glyph in the left (column -1) or right (1) margin, row from the top
     private record MapControl(MapAction action, int column, int row, int icon, String tooltipKey) {}
 
     private record MapWaypoint(int pixelX, int pixelZ, String name, boolean hidden) {
@@ -219,10 +219,8 @@ public class FullMapScreen extends Screen {
         }
     }
 
-    /**
-     * Reads the biome pack names ({@code color_names} of the map descriptor) and notes, for every map pixel, which
-     * pack it shows, plus the centre of each pack (for its label). A pack colour missing from the names stays blank.
-     */
+    // reads the biome pack names (color_names of the map descriptor) and notes, for every map pixel, which
+    // pack it shows, plus the centre of each pack (for its label). A pack colour missing from the names stays blank
     private static void readPackNames(Minecraft minecraft, NativeImage image, int width, int height) {
         try {
             var resource = minecraft.getResourceManager().getResource(
@@ -288,7 +286,7 @@ public class FullMapScreen extends Screen {
         return pack < 0 || !MapFog.packSeen(pack) ? null : packNames[pack];
     }
 
-    /** Redraws the map texture when the explored area or the fog style changed (at most every two seconds). */
+    // redraws the map texture when the explored area or the fog style changed (at most every two seconds)
     private static void refreshFog() {
         if (mapTexture == null || mapPixels == null) {
             return;
@@ -582,7 +580,7 @@ public class FullMapScreen extends Screen {
         drawControls(graphics, mouseX, mouseY, style);
     }
 
-    /** The dark wooden table the sheet lies on. */
+    // the dark wooden table the sheet lies on
     private void drawTable(GuiGraphicsExtractor graphics) {
         for (int y = 0; y < height; y += TABLE_TILE) {
             for (int x = 0; x < width; x += TABLE_TILE) {
@@ -592,12 +590,12 @@ public class FullMapScreen extends Screen {
         }
     }
 
-    /** The torn paper sheet (rebuilt when the screen size, the layout or the paper style changes). */
+    // the torn paper sheet (rebuilt when the screen size, the layout or the paper style changes)
     private void drawSheet(GuiGraphicsExtractor graphics, MapFog.Theme style) {
         PaperUi.sheet(graphics, "map", sheetLeft, sheetTop, sheetRight, sheetBottom);
     }
 
-    /** A double ink rule round the map with a small diamond at each corner. */
+    // a double ink rule round the map with a small diamond at each corner
     private void drawMapRule(GuiGraphicsExtractor graphics, MapFog.Theme style) {
         int ink = 0xFF000000 | style.ink;
         int left = viewportX - 2;
@@ -615,7 +613,7 @@ public class FullMapScreen extends Screen {
         }
     }
 
-    /** The title in the sheet's top margin, between two ink rules. */
+    // the title in the sheet's top margin, between two ink rules
     private void drawTitle(GuiGraphicsExtractor graphics, MapFog.Theme style) {
         String text = title.getString();
         int textWidth = font.width(text);
@@ -627,7 +625,7 @@ public class FullMapScreen extends Screen {
         graphics.fill(width / 2 + textWidth / 2 + 8, ruleY, viewportX + viewportWidth - 12, ruleY + 1, ink);
     }
 
-    /** A small note of lighter paper with an ink border. */
+    // a small note of lighter paper with an ink border
     private static void drawNote(GuiGraphicsExtractor graphics, int left, int top, int right, int bottom,
                                  MapFog.Theme style) {
         graphics.fill(left + 2, top + 2, right + 2, bottom + 2, 0x50000000);
@@ -635,7 +633,7 @@ public class FullMapScreen extends Screen {
         graphics.outline(left, top, right - left, bottom - top, 0xFF000000 | style.ink);
     }
 
-    /** Text in ink with a thin halo of paper, so it reads over the map. */
+    // text in ink with a thin halo of paper, so it reads over the map
     private void inkText(GuiGraphicsExtractor graphics, String text, int x, int y, int colour, MapFog.Theme style) {
         int halo = 0xFF000000 | lighten(style.paper, 0.2);
         graphics.text(font, text, x - 1, y, halo, false);
@@ -745,7 +743,7 @@ public class FullMapScreen extends Screen {
         return true;
     }
 
-    /** Toggles that are off are drawn faded. */
+    // toggles that are off are drawn faded
     private boolean controlOff(MapControl control) {
         return switch (control.action()) {
             case TOGGLE_PLAYER -> !ClientSettings.showPlayerMarker;
@@ -893,7 +891,7 @@ public class FullMapScreen extends Screen {
         return super.keyPressed(event);
     }
 
-    /** Only players who may use /tp; the server checks again. */
+    // only players who may use /tp; the server checks again
     private static boolean canTeleport() {
         var player = Minecraft.getInstance().player;
         return projection != null && player != null

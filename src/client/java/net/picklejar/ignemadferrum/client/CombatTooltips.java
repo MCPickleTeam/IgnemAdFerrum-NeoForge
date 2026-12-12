@@ -1,6 +1,7 @@
 package net.picklejar.ignemadferrum.client;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 import net.minecraft.ChatFormatting;
@@ -10,8 +11,10 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.picklejar.ignemadferrum.combat.ArmorStats;
 import net.picklejar.ignemadferrum.combat.CombatData;
 import net.picklejar.ignemadferrum.combat.DamageProfile;
+import net.picklejar.ignemadferrum.combat.FencingManualItem;
 import net.picklejar.ignemadferrum.combat.WeaponStats;
 import net.picklejar.ignemadferrum.equipment.EquipmentItem;
+import net.picklejar.ignemadferrum.equipment.Soiling;
 
 /**
  * Combat values in item tooltips, for any item that has them (vanilla ones too): for a weapon, how its blows split
@@ -31,17 +34,17 @@ public final class CombatTooltips {
             lines.add(Component.translatable("combat.iaf.tooltip.impact", EquipmentItem.format(weapon.baseImpact()))
                     .withStyle(ChatFormatting.DARK_GRAY));
             lines.add(Component.translatable("combat.iaf.tooltip.reach",
-                    String.format(java.util.Locale.ROOT, "%.1f", weapon.reach())).withStyle(ChatFormatting.DARK_GRAY));
+                    String.format(Locale.ROOT, "%.1f", weapon.reach())).withStyle(ChatFormatting.DARK_GRAY));
         }
-        if (stack.getItem() instanceof net.picklejar.ignemadferrum.combat.FencingManualItem manual && manual.combo() != null) {
-            lines.add(net.picklejar.ignemadferrum.combat.FencingManualItem.blows(manual.combo()).copy()
+        if (stack.getItem() instanceof FencingManualItem manual && manual.combo() != null) {
+            lines.add(FencingManualItem.blows(manual.combo()).copy()
                     .withStyle(ChatFormatting.GRAY));
             lines.add(Component.translatable("combat.iaf.manual.tooltip").withStyle(ChatFormatting.DARK_GRAY));
         }
-        if (stack.getItem() instanceof net.picklejar.ignemadferrum.equipment.EquipmentItem) {
-            soil(lines, stack, net.picklejar.ignemadferrum.equipment.Soiling.DIRT, "dirt", ChatFormatting.GOLD);
-            soil(lines, stack, net.picklejar.ignemadferrum.equipment.Soiling.BLOOD, "blood", ChatFormatting.DARK_RED);
-            soil(lines, stack, net.picklejar.ignemadferrum.equipment.Soiling.WET, "wet", ChatFormatting.AQUA);
+        if (stack.getItem() instanceof EquipmentItem) {
+            soil(lines, stack, Soiling.DIRT, "dirt", ChatFormatting.GOLD);
+            soil(lines, stack, Soiling.BLOOD, "blood", ChatFormatting.DARK_RED);
+            soil(lines, stack, Soiling.WET, "wet", ChatFormatting.AQUA);
         }
         ArmorStats armor = CombatData.armor(stack);
         if (!armor.parts().isEmpty()) {
@@ -61,7 +64,7 @@ public final class CombatTooltips {
         }
     }
 
-    /** "Thrust x · Strike y · Slash z", leaving out the kinds at zero. */
+    // "Thrust x · Strike y · Slash z", leaving out the kinds at zero
     private static Component profile(DamageProfile profile, ChatFormatting colour) {
         StringBuilder text = new StringBuilder();
         append(text, "thrust", profile.thrust());
@@ -82,9 +85,9 @@ public final class CombatTooltips {
     }
 
 
-    /** A line for dirt, blood or wet on a worn thing, if there is a noticeable amount. */
+    // a line for dirt, blood or wet on a worn thing, if there is a noticeable amount
     private static void soil(List<Component> lines, ItemStack stack, String key, String name, ChatFormatting colour) {
-        double value = net.picklejar.ignemadferrum.equipment.Soiling.get(stack, key);
+        double value = Soiling.get(stack, key);
         if (value >= 0.05) {
             lines.add(Component.translatable("condition.iaf.soil." + name, Math.round(value * 100)).withStyle(colour));
         }

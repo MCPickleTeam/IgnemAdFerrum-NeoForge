@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
@@ -22,8 +23,12 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.picklejar.ignemadferrum.settings.Features;
+import net.picklejar.ignemadferrum.skills.Skill;
+import net.picklejar.ignemadferrum.skills.Skills;
 
 /**
  * The forge, worked by hand in the world: charcoal goes in with a right click, fire with flint and steel, pieces of
@@ -33,10 +38,10 @@ import net.minecraft.world.phys.BlockHitResult;
 public class ForgeBlock extends BaseEntityBlock {
     public static final MapCodec<ForgeBlock> CODEC = simpleCodec(ForgeBlock::new);
     public static final IntegerProperty GLOW = IntegerProperty.create("glow", 0, 3);
-    /** How high the bed in the hearth is: 0 an empty hearth .. 8 full to the rim (a layer of two pieces each). */
+    // how high the bed in the hearth is: 0 an empty hearth .. 8 full to the rim (a layer of two pieces each)
     public static final IntegerProperty FILL = IntegerProperty.create("fill", 0, 8);
-    /** Whether its top layer is ash (the coal all burnt) rather than coal. */
-    public static final net.minecraft.world.level.block.state.properties.BooleanProperty ASH = net.minecraft.world.level.block.state.properties.BooleanProperty.create("ash");
+    // whether its top layer is ash (the coal all burnt) rather than coal
+    public static final BooleanProperty ASH = BooleanProperty.create("ash");
 
     public ForgeBlock(Properties properties) {
         super(properties.lightLevel(state -> state.getValue(GLOW) * 4));
@@ -96,7 +101,7 @@ public class ForgeBlock extends BaseEntityBlock {
                 forge.showBed();
                 level.playSound(null, pos, dug.is(Items.CHARCOAL) ? SoundEvents.GRAVEL_BREAK : SoundEvents.SAND_BREAK,
                         SoundSource.BLOCKS, 0.7F, 1.1F);
-                ((net.minecraft.server.level.ServerLevel) level).sendParticles(ParticleTypes.ASH, pos.getX() + 0.5,
+                ((ServerLevel) level).sendParticles(ParticleTypes.ASH, pos.getX() + 0.5,
                         pos.getY() + 0.9, pos.getZ() + 0.5, 12, 0.25, 0.05, 0.25, 0.01);
             }
             return InteractionResult.SUCCESS_SERVER;
@@ -115,7 +120,7 @@ public class ForgeBlock extends BaseEntityBlock {
                 return InteractionResult.SUCCESS_SERVER;
             }
             // striking a light is not sure: a novice gets it two times in five, a master nearly always (a fire charge always)
-            float skill = (net.picklejar.ignemadferrum.skills.Skills.level(player, net.picklejar.ignemadferrum.skills.Skill.SMITHING) - 1) / 19.0F;
+            float skill = (Skills.level(player, Skill.SMITHING) - 1) / 19.0F;
             boolean caught = stack.is(Items.FIRE_CHARGE) || level.getRandom().nextFloat() < 0.4F + 0.45F * skill;
             level.playSound(null, pos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F, 0.9F + level.getRandom().nextFloat() * 0.2F);
             if (stack.is(Items.FIRE_CHARGE)) {
@@ -127,7 +132,7 @@ public class ForgeBlock extends BaseEntityBlock {
                 forge.light();
                 forge.showBed();
             } else {
-                ((net.minecraft.server.level.ServerLevel) level).sendParticles(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 0.9,
+                ((ServerLevel) level).sendParticles(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 0.9,
                         pos.getZ() + 0.5, 4, 0.2, 0.05, 0.2, 0.01);
                 Smithing.tell(player, "smithing.iaf.light_failed");
             }
@@ -171,7 +176,7 @@ public class ForgeBlock extends BaseEntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (TongsItem.in(player, ItemStack.EMPTY) != null) {
-            return useItemOn(ItemStack.EMPTY, state, level, pos, player, InteractionHand.MAIN_HAND, hit);   // tongs in the other hand
+            return useItemOn(ItemStack.EMPTY, state, level, pos, player, InteractionHand.MAIN_HAND, hit);  // tongs in the other hand
         }
         if (level.isClientSide() || !(level.getBlockEntity(pos) instanceof ForgeBlockEntity forge)) {
             return InteractionResult.SUCCESS;
@@ -205,7 +210,7 @@ public class ForgeBlock extends BaseEntityBlock {
         if (glow > 0 && random.nextInt(3) == 0) {
             level.addParticle(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 0, 0.04, 0);
         }
-        if (glow > 0 && net.picklejar.ignemadferrum.settings.Features.smoke && random.nextInt(5 - glow) == 0) {
+        if (glow > 0 && Features.smoke && random.nextInt(5 - glow) == 0) {
             // the smoke of the fire rising high over the forge, as over a campfire
             level.addAlwaysVisibleParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, true, pos.getX() + 0.35 + random.nextDouble() * 0.3,
                     pos.getY() + 1.0, pos.getZ() + 0.35 + random.nextDouble() * 0.3, 0, 0.06, 0);

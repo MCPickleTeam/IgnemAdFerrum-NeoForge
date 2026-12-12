@@ -1,17 +1,14 @@
 package net.picklejar.ignemadferrum.timing.api;
 
+import java.util.function.BiPredicate;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-
-import java.util.function.BiPredicate;
-import java.util.function.Predicate;
-
-import net.minecraft.world.entity.player.Player;
 import net.picklejar.ignemadferrum.timing.model.InteractionContext;
 import net.picklejar.ignemadferrum.timing.model.TimerBinding;
 import net.picklejar.ignemadferrum.timing.model.TimerClass;
@@ -44,11 +41,11 @@ import net.picklejar.ignemadferrum.timing.model.TimerResolver;
  * <h2>Tags for Addon Makers</h2>
  * Each {@link TimerClass} has programmatic tag keys:
  * <ul>
- *   <li>{@code iaf:timer/container} (blocks) — add your block to this tag via data pack</li>
- *   <li>{@code iaf:timer/container} (items) — add your item to this tag via data pack</li>
- *   <li>{@code iaf:timer/container} (entity types) — add your entity to this tag via data pack</li>
+ *   <li>{@code iaf:timer/container} (blocks) - add your block to this tag via data pack</li>
+ *   <li>{@code iaf:timer/container} (items) - add your item to this tag via data pack</li>
+ *   <li>{@code iaf:timer/container} (entity types) - add your entity to this tag via data pack</li>
  * </ul>
- * No JSON files are shipped with IAF — addon makers create their own data packs.
+ * No JSON files are shipped with IAF - addon makers create their own data packs.
  *
  * <h2>Config for Items Without Universal Interface</h2>
  * If an item has no detectable interface (like armor_stand or bone_meal),
@@ -65,7 +62,7 @@ public final class TimerBindings {
 
     private TimerBindings() {}
 
-    // ==================== Block bindings ====================
+    // block bindings
 
     /**
      * Registers all blocks in the given tag to use the specified timer class.
@@ -109,7 +106,7 @@ public final class TimerBindings {
                 }).build());
     }
 
-    // ==================== Item bindings ====================
+    // item bindings
 
     /**
      * Registers all items in the given tag to use the specified timer class.
@@ -139,7 +136,7 @@ public final class TimerBindings {
                 }).build());
     }
 
-    // ==================== Entity bindings ====================
+    // entity bindings
 
     /**
      * Registers all entity types in the given tag to use the specified timer class.
@@ -159,7 +156,7 @@ public final class TimerBindings {
      * @param multiplier duration multiplier
      * @param predicate returns true if the entity should be timed
      */
-    public static void forEntity(TimerClass timerClass, double multiplier, BiPredicate<net.minecraft.world.entity.Entity, InteractionContext> predicate) {
+    public static void forEntity(TimerClass timerClass, double multiplier, BiPredicate<Entity, InteractionContext> predicate) {
         TimerResolver.instance().addBinding(TimerBinding.builder()
                 .target(timerClass)
                 .multiplier(multiplier)
@@ -169,7 +166,7 @@ public final class TimerBindings {
                 }).build());
     }
 
-    // ==================== Exemptions ====================
+    // exemptions
 
     /**
      * Exempts a block from timing (vanilla behavior, no timer).
@@ -198,7 +195,7 @@ public final class TimerBindings {
         TimerResolver.instance().exemptEntity(entityTypeTag);
     }
 
-    // ==================== Multipliers ====================
+    // multipliers
 
     /**
      * Sets a duration multiplier for a timer class.

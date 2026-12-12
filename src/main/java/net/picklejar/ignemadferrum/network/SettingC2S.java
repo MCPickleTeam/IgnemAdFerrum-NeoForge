@@ -30,12 +30,13 @@ public record SettingC2S(String key, String value) implements CustomPacketPayloa
         return TYPE;
     }
 
-    /** Whether this player may change the server's settings: the world's owner, or an operator. */
+    // whether this player may change the server's settings: the world's owner, or an operator
     public static boolean allowed(ServerPlayer player) {
         var server = player.level().getServer();
         return server.isSingleplayerOwner(player.nameAndId()) || player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
     }
 
+    // FIXME тільки оп або власник. треба ноди пермішенів шоб лакперми могли роздавати по ролях
     public static void handle(SettingC2S packet, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player) || !allowed(player)) {

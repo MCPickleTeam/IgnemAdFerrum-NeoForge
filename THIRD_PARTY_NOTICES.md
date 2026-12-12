@@ -1,5 +1,10 @@
 # Third-party notices
 
+Everything below belongs to its own authors and is used under its own license. Authorship and all rights stay with
+them; the Pickle License (LICENSE.md, Part C) grants no rights in any of it. This list is mandatory: keep it with any
+copy, fork or addon that includes these parts. An author who wants their part (and its mention) removed: contact the
+Pickle.jar team, it goes in the next release.
+
 ## Kingdom Come Combat
 
 The combat damage rule (`src/main/java/net/picklejar/ignemadferrum/combat/`) follows the armour-penetration model of
@@ -48,3 +53,29 @@ SOFTWARE.
 - License: MIT, Copyright (c) 2026 Pocky
 - Use: no code or assets copied. The smithy's in-world feel follows its ideas: marks drawn on a piece to show where to
   work it, things dropping onto a station and settling with a bounce, a struck piece squashing and springing back.
+
+## MagicUtils (bundled)
+
+- Author: THEROER
+- License: MIT (its full text and NOTICE ship inside its JAR, `META-INF/LICENSE`, `META-INF/NOTICE`; it bundles
+  FastDoubleParser under its own license, `META-INF/FastDoubleParser-LICENSE`)
+- Use: configuration, commands, runtime helpers. Bundled in the IAF JAR via jar-in-jar, unchanged.
+
+## DataCraft (bundled)
+
+- Author: THEROER (Pickle.jar)
+- License: Pickle License 1.0, same as IAF (LICENSE.md): addons may use it freely (Part A2)
+- Use: block and item catalogs, pack generation. Bundled (shaded) in the IAF JAR, unchanged.
+
+## Minecraft (Mojang Studios)
+
+- Some textures are recoloured or edited from vanilla Minecraft textures (the texture scripts in `tools/texgen/`
+  start from them). Those remain Mojang's and are used under the Minecraft EULA and Mojang's usage guidelines; they
+  can't be used commercially apart from Minecraft.
+
+## Alegreya SC (font, bundled)
+
+- Copyright 2011 The Alegreya Project Authors (https://github.com/huertatipografica/Alegreya)
+- License: SIL Open Font License 1.1, full text in the JAR at `META-INF/licenses/OFL-Alegreya.txt`
+- Use: the menu font (`assets/iaf/font/alegreya_sc.ttf`), unchanged. The OFL lets it ship with the mod, but the font
+  can't be sold by itself.

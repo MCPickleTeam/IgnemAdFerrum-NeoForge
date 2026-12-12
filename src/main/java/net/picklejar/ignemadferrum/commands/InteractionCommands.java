@@ -4,15 +4,16 @@ import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.permissions.Permissions;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
-
+import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.common.config.ModConfigs;
 import net.picklejar.ignemadferrum.timing.model.TimerClass;
 import net.picklejar.ignemadferrum.timing.model.TimerResolver;
 
 /**
- * Registers /iaf interaction status command.
+ * /iaf interaction status, /iaf interaction reload n /iaf config reload (ops) - reads timing.yml n gameplay.yml again.
  * Shows timer classes and their base ticks if the module is on.
  */
 public class InteractionCommands {
@@ -24,7 +25,22 @@ public class InteractionCommands {
                 Commands.literal("iaf")
                         .then(Commands.literal("interaction")
                                 .then(Commands.literal("status")
-                                        .executes(context -> showStatus(context.getSource())))));
+                                        .executes(context -> showStatus(context.getSource())))
+                                .then(Commands.literal("reload")
+                                        .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                                        .executes(context -> reload(context.getSource()))))
+                        .then(Commands.literal("config")
+                                .then(Commands.literal("reload")
+                                        .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                                        .executes(context -> reload(context.getSource())))));
+    }
+
+    // reads the settings files again (timing, gameplay) n sends them to everyone. ops only
+    private int reload(CommandSourceStack source) {
+        ModConfigs.reload();
+        IgnemAdFerrum.applyTimingChange(source.getServer());
+        source.sendSuccess(() -> Component.literal("[IAF] settings reloaded (timing, gameplay). vanilla_changes needs a world restart"), true);
+        return 1;
     }
 
     private int showStatus(CommandSourceStack source) {

@@ -1,5 +1,6 @@
 package net.picklejar.ignemadferrum.combat;
 
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.InputStreamReader;
@@ -18,7 +19,7 @@ import org.junit.jupiter.api.Test;
  * skills. Writes build/balance.txt.
  */
 class BalanceReport {
-    /** Where blows land (an attacker aiming mostly at the body). */
+    // where blows land (an attacker aiming mostly at the body)
     private static final Map<BodyPart, Double> AIM = new LinkedHashMap<>();
     static {
         AIM.put(BodyPart.CHEST, 0.25); AIM.put(BodyPart.ABDOMEN, 0.15); AIM.put(BodyPart.SHOULDER, 0.10);
@@ -33,7 +34,7 @@ class BalanceReport {
         }
     }
 
-    /** A kit: the things worn, each with its place (0 soft, 1 mail, 2 plate: what the rule lets through). */
+    // a kit: the things worn, each with its place (0 soft, 1 mail, 2 plate: what the rule lets through)
     private record Kit(String name, String[][] pieces) {
     }
 
@@ -50,7 +51,7 @@ class BalanceReport {
         return list;
     }
 
-    /** The damage of one blow, averaged over the directions and where it lands. */
+    // the damage of one blow, averaged over the directions and where it lands
     private static double blow(double base, DamageProfile weapon, List<CombatDamage.WornLayer> worn, boolean winded) {
         double total = 0;
         for (AttackDirection direction : AttackDirection.values()) {
@@ -64,10 +65,11 @@ class BalanceReport {
     }
 
     @Test
+    @EnabledIfSystemProperty(named = "balance", matches = "true")  // gradlew test -Dbalance=true, not every build
     void report() throws Exception {
         JsonObject weapons = read("/data/iaf/combat/weapons/iaf.json");
         JsonObject armor = read("/data/iaf/combat/armor/iaf.json");
-        Map<String, Double> damage = new LinkedHashMap<>();   // the item's attack damage + a fist's 1
+        Map<String, Double> damage = new LinkedHashMap<>();  // the item's attack damage + a fist's 1
         damage.put("rusty_hunting_sword", 4.5); damage.put("rusty_short_sword", 5.0); damage.put("rusty_mace", 6.0);
         damage.put("rusty_longsword", 6.5); damage.put("rusty_halberd", 7.0);
         List<Kit> kits = List.of(

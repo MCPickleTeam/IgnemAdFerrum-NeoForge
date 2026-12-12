@@ -24,7 +24,7 @@ public final class MapPackInfo {
     private MapPackInfo() {
     }
 
-    /** All packs, sorted by name. */
+    // all packs, sorted by name
     public static synchronized Map<String, Pack> all() {
         if (packs == null) {
             Map<String, Pack> loaded = new TreeMap<>();

@@ -8,8 +8,10 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -22,6 +24,7 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.map.MapCells;
 import net.picklejar.ignemadferrum.map.MapPackInfo;
 import net.picklejar.ignemadferrum.network.MapExploredS2C;
+import net.picklejar.ignemadferrum.settings.Features;
 
 /**
  * Fog of war over the world map, in the manner of a hand-drawn campaign map: the places the player has walked are
@@ -40,7 +43,7 @@ public final class MapFog {
         final String id;
         final int paper;
         final int ink;
-        /** Headings, the selected and the hovered: oxblood ink (bone on the blood paper). */
+        // headings, selected n hovered: oxblood (bone on blood paper)
         final int accent;
         final Identifier clouds;
 
@@ -57,21 +60,21 @@ public final class MapFog {
         }
     }
 
-    /** A cloud sprite; {@code kind} 0 large, 1 medium, 2 small. */
+    // cloud sprite 0 big 1 mid 2 small
     private record Sprite(int u, int v, int width, int height, int kind) {}
 
     private record Cloud(int pixelX, int pixelZ, Sprite sprite, double scale, double phase) {}
 
     private static final int CLOUD_TEXTURE_WIDTH = 256;
     private static final int CLOUD_TEXTURE_HEIGHT = 137;
-    /** Grid of the cloud placement, in map pixels. */
+    // cloud grid, map px
     private static final int GRID = 16;
-    /** The share of a region that, once walked, uncovers all of it. */
+    // walk this share n the whole region opens
     private static final double COMPLETE_SHARE = 0.75;
 
     private static final IntOpenHashSet explored = new IntOpenHashSet();
     private static final Set<String> charted = new HashSet<>();
-    /** Territories set foot in, in the order found (for the chronicle). */
+    // in order found (for the chronicle)
     private static final List<String> discovered = new ArrayList<>();
     private static boolean received;
     private static int version;
@@ -117,19 +120,18 @@ public final class MapFog {
         version++;
     }
 
-    /** Territories the player has set foot in, in the order found. */
     public static List<String> discovered() {
         return List.copyOf(discovered);
     }
 
-    /** Whether the player has set foot in this region (always true without fog). */
+    // always true w/o fog
     public static boolean packSeen(int pack) {
         return !received || (pack >= 0 && pack < seenPacks.length && seenPacks[pack]);
     }
 
-    /** Fog is drawn only once the server has told us what was explored (a server without the mod shows all). */
+    // only after the server told us whats explored (server w/o the mod = whole map)
     public static boolean active() {
-        return received && net.picklejar.ignemadferrum.settings.Features.on(net.picklejar.ignemadferrum.settings.Features.Feature.MAP_FOG);   // fog off on the server: the whole map
+        return received && Features.on(Features.Feature.MAP_FOG);  // fog off on server
     }
 
     public static int version() {
@@ -159,11 +161,8 @@ public final class MapFog {
         ClientSettings.save();
     }
 
-    /**
-     * Draws the fogged map into {@code target} from the clean map {@code source}: explored pixels as they are with a
-     * torn inked rim, the rest of a visited region as a faint outline on paper, everything else as paper. Also
-     * scatters the clouds over the unknown.
-     */
+    // fogged map from the clean one: explored px as is w/ a torn ink rim, rest of a visited region faint outline,
+    // everything else paper. clouds over the unknown
     public static void paint(int[] source, int[] target, short[] pixelPack, String[] packNames, int width, int height) {
         Theme style = theme();
         int cellsWide = (width + MapCells.CELL_PIXELS - 1) / MapCells.CELL_PIXELS;
@@ -177,7 +176,7 @@ public final class MapFog {
             }
         }
 
-        // which pixels are known: the cell under each pixel, nudged by a smooth noise so the edge looks torn
+        // known px: cell under it nudged by noise so the edge looks torn
         int packCount = packNames == null ? 0 : packNames.length;
         boolean[] known = new boolean[width * height];
         int[] packPixels = new int[Math.max(1, packCount)];
@@ -186,7 +185,7 @@ public final class MapFog {
             for (int x = 0; x < width; x++) {
                 int cell = cellAt(cellKnown, cellsWide, width, height, x, z);
                 boolean k;
-                // the torn edge: only where cells of both kinds are within two pixels is the noise worth sampling
+                // noise only near the edge (both kinds within 2px), saves time
                 if (cell == cellAt(cellKnown, cellsWide, width, height, x - 2, z - 2)
                         && cell == cellAt(cellKnown, cellsWide, width, height, x + 2, z - 2)
                         && cell == cellAt(cellKnown, cellsWide, width, height, x - 2, z + 2)
@@ -210,8 +209,7 @@ public final class MapFog {
             }
         }
 
-        // a region three quarters walked is drawn whole; a land region set foot in, or one charted from a map
-        // scroll, shows its outline (water shows only the way actually sailed or swum)
+        // 3/4 walked = whole region. land region visited or charted from a scroll shows outline (water only where u went)
         boolean[] complete = new boolean[Math.max(1, packCount)];
         boolean[] packSeen = new boolean[Math.max(1, packCount)];
         boolean[] packCharted = new boolean[Math.max(1, packCount)];
@@ -263,14 +261,14 @@ public final class MapFog {
         clouds = scatterClouds(known, width, height, pixelPack, packCharted);
     }
 
-    /** 1 if the cell under the pixel (clamped to the map) is explored, 0 if not. */
+    // 1 explored 0 not (clamped)
     private static int cellAt(boolean[] cellKnown, int cellsWide, int width, int height, int x, int z) {
         int cx = Math.clamp(x, 0, width - 1) / MapCells.CELL_PIXELS;
         int cz = Math.clamp(z, 0, height - 1) / MapCells.CELL_PIXELS;
         return cellKnown[cz * cellsWide + cx] ? 1 : 0;
     }
 
-    /** 1 if a 4-neighbour is unknown, 2 if one two pixels away is, 0 otherwise. */
+    // 1 if a 4-neighbour unknown, 2 if 2px away, else 0
     private static int distanceToUnknown(boolean[] known, int width, int height, int x, int z) {
         for (int d = 1; d <= 2; d++) {
             if (!knownAt(known, width, height, x - d, z) || !knownAt(known, width, height, x + d, z)
@@ -294,11 +292,8 @@ public final class MapFog {
         return (x > 0 && pixelPack[z * width + x - 1] != pack) || (z > 0 && pixelPack[(z - 1) * width + x] != pack);
     }
 
-    /**
-     * Covers the unknown with a bank of overlapping clouds, in three passes over a coarse grid: large clouds
-     * everywhere, medium ones towards the explored land, small ones at its edge. A cloud's core never touches
-     * explored or charted land; its rim may lap over the torn edge.
-     */
+    // clouds over the unknown, 3 passes on a coarse grid: big everywhere, mid toward explored, small at the edge.
+    // core never on explored/charted land, rim can lap over
     private static List<Cloud> scatterClouds(boolean[] known, int width, int height, short[] pixelPack,
                                              boolean[] packCharted) {
         List<Sprite> all = sprites();
@@ -309,8 +304,8 @@ public final class MapFog {
         int gh = (height + GRID - 1) / GRID;
         boolean[] blocked = new boolean[gw * gh];
         int[] distance = new int[gw * gh];
-        java.util.Arrays.fill(distance, Integer.MAX_VALUE);
-        java.util.ArrayDeque<Integer> queue = new java.util.ArrayDeque<>();
+        Arrays.fill(distance, Integer.MAX_VALUE);
+        ArrayDeque<Integer> queue = new ArrayDeque<>();
         for (int z = 0; z < height; z++) {
             for (int x = 0; x < width; x++) {
                 if (known[z * width + x]) {
@@ -323,7 +318,7 @@ public final class MapFog {
                 }
             }
         }
-        // distance (in grid cells) from the explored land, to keep the small clouds near its edge
+        // grid distance from explored, keeps small ones near the edge
         while (!queue.isEmpty()) {
             int c = queue.poll();
             int cx = c % gw;
@@ -345,16 +340,15 @@ public final class MapFog {
                 int pz = Math.min(height - 1, (c / gw) * GRID + GRID / 2);
                 int pack = pixelPack[pz * width + px];
                 if (pack >= 0 && pack < packCharted.length && packCharted[pack]) {
-                    blocked[c] = true;                         // a map scroll cleared the sky here
+                    blocked[c] = true;  // scroll cleared it
                 }
             }
         }
-        // a cloud bank: rows of overlapping clouds, staggered, so no paper shows between them; the large ones blanket
-        // the far unknown, medium and small ones fill in towards the explored land and make its fluffy edge
+        // rows of overlapping clouds, staggered so no paper peeks thru
         int[] cover = new int[gw * gh];
         List<Cloud> result = new ArrayList<>();
         int[][] passes = {
-                // kind, spacing across, spacing down (map px), largest distance from explored land (cells; 0 = any)
+                // kind, spacing x, spacing y (px), max dist from explored (cells, 0 any)
                 {0, 230, 120, 0},
                 {1, 120, 66, 30},
                 {2, 52, 32, 7}};
@@ -380,12 +374,12 @@ public final class MapFog {
                         continue;
                     }
                     if (kind > 0 && cover[centre] >= 2) {
-                        continue;                              // already well covered by bigger clouds
+                        continue;  // big ones cover it already
                     }
                     Sprite sprite = kindSprites.get((int) ((h >>> 30) % kindSprites.size()));
                     int halfW = (int) (sprite.width() * mapScale[kind] / 2);
                     int halfH = (int) (sprite.height() * mapScale[kind] / 2);
-                    // the core of the cloud must stay off explored and charted land; its fluffy rim may lap over
+                    // core off explored, rim may lap
                     if (!clear(blocked, gw, gh, x, z, (int) (halfW * 0.62), (int) (halfH * 0.62))) {
                         continue;
                     }
@@ -394,8 +388,8 @@ public final class MapFog {
                 }
             }
         }
-        // drawn from the top down, so the lower clouds lie over the upper ones
-        result.sort(java.util.Comparator.comparingInt(Cloud::pixelZ));
+        // top down so lower ones lie over
+        result.sort(Comparator.comparingInt(Cloud::pixelZ));
         return result;
     }
 
@@ -418,13 +412,12 @@ public final class MapFog {
         }
     }
 
-    /** Draws the clouds over the map, drifting a little; {@code scale} is screen pixels per map pixel. */
+    // drifting a bit. scale = screen px per map px
     public static void drawClouds(GuiGraphicsExtractor graphics, int mapX, int mapY, double scale,
                                   int clipLeft, int clipTop, int clipRight, int clipBottom) {
         double time = (System.currentTimeMillis() % 3_600_000L) / 1000.0;
         Identifier texture = theme().clouds;
-        // drawn in the screen's own pixels, each sprite pixel a whole number (1 to 14) of them: finer than the GUI
-        // grid and never uneven
+        // in real screen px, each sprite px a whole number (1..14) of them, finer than gui n never uneven
         float gui = (float) Minecraft.getInstance().getWindow().getGuiScale();
         graphics.pose().pushMatrix();
         graphics.pose().scale(1.0F / gui, 1.0F / gui);
@@ -462,7 +455,7 @@ public final class MapFog {
                     }
                 }
             } catch (IOException | RuntimeException ignored) {
-                // no clouds then
+                // no clouds
             }
         }
         return sprites;
@@ -476,7 +469,7 @@ public final class MapFog {
         return h & Long.MAX_VALUE;
     }
 
-    /** Smooth value noise in [0, 1) on a grid of {@code cell} pixels. */
+    // value noise 0..1 on a cell grid
     private static double valueNoise(int x, int z, int cell, int salt) {
         int x0 = Math.floorDiv(x, cell);
         int z0 = Math.floorDiv(z, cell);

@@ -8,9 +8,10 @@ import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.picklejar.ignemadferrum.IgnemAdFerrumClient;
 import net.picklejar.ignemadferrum.combat.Dodge;
-import net.picklejar.ignemadferrum.combat.Stamina;
 import net.picklejar.ignemadferrum.network.DodgeC2S;
+import net.picklejar.ignemadferrum.skills.Skills;
 import org.lwjgl.glfw.GLFW;
 
 /**
@@ -19,7 +20,7 @@ import org.lwjgl.glfw.GLFW;
  * for a moment.
  */
 public final class DodgeInput {
-    public static final KeyMapping DODGE_KEY = new KeyMapping("key.iaf.dodge", GLFW.GLFW_KEY_C, KeyMapping.Category.GAMEPLAY);
+    public static final KeyMapping DODGE_KEY = new KeyMapping("key.iaf.dodge", GLFW.GLFW_KEY_C, IgnemAdFerrumClient.KEYS);
     private static final double PUSH = 0.85;
     private static final long COOLDOWN_MS = 700;
 
@@ -35,7 +36,7 @@ public final class DodgeInput {
         }
         LocalPlayer player = Minecraft.getInstance().player;
         if (!pressed || player == null || !CombatRose.inFight() || !player.onGround() || player.isPassenger()
-                || StaminaHud.winded() || StaminaHud.stamina() < Dodge.COST * net.picklejar.ignemadferrum.skills.Skills.dodgeCost(player)
+                || StaminaHud.winded() || StaminaHud.stamina() < Dodge.COST * Skills.dodgeCost(player)
                 || System.currentTimeMillis() - lastMs < COOLDOWN_MS) {
             return;
         }

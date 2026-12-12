@@ -1,12 +1,14 @@
 package net.picklejar.ignemadferrum.map;
 
 import com.mojang.serialization.Codec;
+import dev.theroer.datacraft.neoforge.registry.ItemFactories;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -23,6 +25,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
+import net.picklejar.ignemadferrum.item.ModCreativeModeTabs;
 
 /**
  * A map scroll of one biome pack (named in its {@link #PACK} component). Reading it charts the region on the
@@ -36,9 +39,9 @@ public final class MapScrollItem extends Item {
             COMPONENTS.registerComponentType("map_pack",
                     builder -> builder.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
 
-    /** Registered by DataCraft from the catalog (common: SpecialItems), made by the factory below. */
+    // registered by DataCraft from the catalog (common: SpecialItems), made by the factory below
     public static final DeferredItem<MapScrollItem> MAP_SCROLL =
-            DeferredItem.createItem(net.minecraft.resources.Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "map_scroll"));
+            DeferredItem.createItem(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "map_scroll"));
 
     public MapScrollItem(Properties properties) {
         super(properties);
@@ -46,11 +49,11 @@ public final class MapScrollItem extends Item {
 
     public static void register(IEventBus modEventBus) {
         COMPONENTS.register(modEventBus);
-        dev.theroer.datacraft.neoforge.registry.ItemFactories.register("iaf:map_scroll", (entry, properties) -> new MapScrollItem(properties));
+        ItemFactories.register("iaf:map_scroll", (entry, properties) -> new MapScrollItem(properties));
         modEventBus.addListener(MapScrollItem::fillCreativeTab);
     }
 
-    /** A scroll of the given pack. */
+    // a scroll of the given pack
     public static ItemStack of(String pack) {
         ItemStack stack = new ItemStack(MAP_SCROLL.get());
         stack.set(PACK.get(), pack);
@@ -59,7 +62,7 @@ public final class MapScrollItem extends Item {
 
     private static void fillCreativeTab(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES
-                    || net.picklejar.ignemadferrum.item.ModCreativeModeTabs.is(event.getTabKey(), "iaf_travel_tab")) {
+                    || ModCreativeModeTabs.is(event.getTabKey(), "iaf_travel_tab")) {
             for (String pack : MapPackInfo.all().keySet()) {
                 event.accept(of(pack));
             }

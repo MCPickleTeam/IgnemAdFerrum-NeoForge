@@ -1,13 +1,13 @@
 package net.picklejar.ignemadferrum.common.catalog.items;
 
-import java.util.List;
-
 import dev.theroer.datacraft.common.catalog.items.ItemDefinition;
 import dev.theroer.datacraft.common.catalog.items.RecipePresets;
+import dev.theroer.datacraft.common.spec.CraftingRecipeSpec;
 import dev.theroer.datacraft.common.spec.CreativeTabEntry;
 import dev.theroer.datacraft.common.spec.ItemEntry;
 import dev.theroer.datacraft.common.spec.ToolTier;
 import dev.theroer.datacraft.common.spec.WeaponForm;
+import java.util.List;
 import net.picklejar.ignemadferrum.common.catalog.CatalogTabs;
 
 /**
@@ -23,7 +23,7 @@ public final class CoreItems {
 
     private static final List<CreativeTabEntry> MATERIAL_TABS = List.of(TAB_INGREDIENTS, TAB_INGREDIENTS_VANILLA);
     private static final List<CreativeTabEntry> COMBAT_TABS = List.of(TAB_COMBAT, TAB_COMBAT_VANILLA);
-    /** Metals (ingots, nuggets, plates, chains, wire, springs, rivets) go with the ores. */
+    // metals (ingots, nuggets, plates, chains, wire, springs, rivets) go with the ores
     private static final List<CreativeTabEntry> METAL_TABS = List.of(CatalogTabs.METALS_IAF, TAB_INGREDIENTS_VANILLA);
 
     private static boolean isMetal(String id) {
@@ -106,7 +106,7 @@ public final class CoreItems {
             this(id, category, id, tier, attackDamage, attackSpeed, 0.0f, 0.0f, false);
         }
 
-        /** A weapon of a form (short, longsword, polearm): DataCraft generates its models from it. */
+        // a weapon of a form (short, longsword, polearm): DataCraft generates its models from it
         Entry(String id, WeaponForm form, ToolTier tier, float attackDamage, float attackSpeed) {
             this(id, Category.WEAPON, id, tier, attackDamage, attackSpeed, 0.0f, 0.0f, false, form);
         }
@@ -152,8 +152,8 @@ public final class CoreItems {
                     .withRecipes(recipes(id));
         }
 
-        /** What a weapon is made of: iron plate and a stick (the mace an iron ingot for its head). */
-        private static List<dev.theroer.datacraft.common.spec.CraftingRecipeSpec> recipes(String id) {
+        // what a weapon is made of: iron plate and a stick (the mace an iron ingot for its head)
+        private static List<CraftingRecipeSpec> recipes(String id) {
             String plate = "iron_plate";
             String stick = "minecraft:stick";
             return switch (id) {

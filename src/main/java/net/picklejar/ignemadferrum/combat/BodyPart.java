@@ -22,7 +22,7 @@ public enum BodyPart {
 
     public static BodyPart byId(String id) {
         if ("feet".equals(id)) {
-            return FOOT;                                       // Kingdom Come Combat files also say "feet"
+            return FOOT;  // Kingdom Come Combat files also say "feet"
         }
         for (BodyPart part : values()) {
             if (part.id.equals(id)) {
@@ -32,7 +32,7 @@ public enum BodyPart {
         return null;
     }
 
-    /** The part itself and the parts a piece covering them also shields it with, nearest first. */
+    // the part itself and the parts a piece covering them also shields it with, nearest first
     public List<BodyPart> withNeighbours() {
         return switch (this) {
             case NECK -> List.of(NECK, FACE, SIDE_HEAD, SHOULDER, CHEST);
@@ -44,10 +44,8 @@ public enum BodyPart {
         };
     }
 
-    /**
-     * The part at a height (0 feet .. 1 top of the head) and side offset (0 middle .. 1 edge of the body), seen from
-     * the front or not.
-     */
+    // the part at a height (0 feet .. 1 top of the head) and side offset (0 middle .. 1 edge of the body), seen from
+    // the front or not
     public static BodyPart at(double height, double side, boolean front) {
         if (height > 0.93) {
             return CROWN;

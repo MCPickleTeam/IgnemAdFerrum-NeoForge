@@ -2,9 +2,14 @@ package net.picklejar.ignemadferrum.equipment;
 
 import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.picklejar.ignemadferrum.combat.Wounds;
+import net.picklejar.ignemadferrum.settings.Features;
 
 /**
  * What must be worn under what, as in Kingdom Come (the layer table): mail and plate never go on bare skin.
@@ -22,18 +27,18 @@ public final class Layering {
     }
 
     public static void register() {
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(Layering::onTick);
+        NeoForge.EVENT_BUS.addListener(Layering::onTick);
     }
 
-    /** Metal (mail or plate): for now, the rusty pieces. */
+    // metal (mail or plate): for now, the rusty pieces
     static boolean metal(ItemStack stack) {
         return !stack.isEmpty() && BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().startsWith("rusty_");
     }
 
-    /** The places one of which must be worn under this thing in this place (empty if it stands alone). */
+    // the places one of which must be worn under this thing in this place (empty if it stands alone)
     public static List<EquipmentSlotKind> basesFor(EquipmentSlotKind kind, ItemStack stack) {
-        if (!net.picklejar.ignemadferrum.settings.Features.on(net.picklejar.ignemadferrum.settings.Features.Feature.LAYER_RULES)) {
-            return List.of();                                  // layer rules off: anything goes on over anything
+        if (!Features.on(Features.Feature.LAYER_RULES)) {
+            return List.of();  // layer rules off: anything goes on over anything
         }
         return switch (kind) {
             case CHAINMAIL, CUIRASS, VAMBRACE -> List.of(EquipmentSlotKind.SHIRT);
@@ -44,7 +49,7 @@ public final class Layering {
         };
     }
 
-    /** The place that must be filled before this thing can be worn here, or null if nothing is missing. */
+    // the place that must be filled before this thing can be worn here, or null if nothing is missing
     public static EquipmentSlotKind missingBase(Player player, EquipmentSlotKind kind, ItemStack stack) {
         List<EquipmentSlotKind> bases = basesFor(kind, stack);
         if (bases.isEmpty() || player == null) {
@@ -58,7 +63,7 @@ public final class Layering {
         return bases.get(0);
     }
 
-    /** A place worn over this one that it holds up (which keeps it from being taken off), or null. */
+    // a place worn over this one that it holds up (which keeps it from being taken off), or null
     public static EquipmentSlotKind wornOver(Player player, EquipmentSlotKind kind) {
         if (player == null) {
             return null;
@@ -77,15 +82,13 @@ public final class Layering {
         return null;
     }
 
-    /**
-     * Armour put on the quick way (right click with it in hand) skips the inventory's rule: whatever stands in a
-     * vanilla armour place without its base is taken off again, into the inventory or onto the ground.
-     */
-    private static void onTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
-        if (!net.picklejar.ignemadferrum.settings.Features.on(net.picklejar.ignemadferrum.settings.Features.Feature.LAYER_RULES)) {
+    // armour put on the quick way (right click with it in hand) skips the inventory's rule: whatever stands in a
+    // vanilla armour place without its base is taken off again, into the inventory or onto the ground
+    private static void onTick(PlayerTickEvent.Post event) {
+        if (!Features.on(Features.Feature.LAYER_RULES)) {
             return;
         }
-        if (!(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) || player.tickCount % 10 != 0
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 10 != 0
                 || player.isCreative() || player.isSpectator()) {
             return;
         }
@@ -98,7 +101,7 @@ public final class Layering {
                 continue;
             }
             player.setItemSlot(kind.vanilla, ItemStack.EMPTY);
-            player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("equipment.iaf.took_off",
+            player.sendOverlayMessage(Component.translatable("equipment.iaf.took_off",
                     stack.getHoverName()));
             if (!player.getInventory().add(stack)) {
                 player.drop(stack, false);

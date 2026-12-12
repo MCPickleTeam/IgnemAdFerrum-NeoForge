@@ -1,17 +1,16 @@
 package net.picklejar.ignemadferrum.network;
 
+import java.util.HashMap;
+import java.util.Map;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
-
-import java.util.HashMap;
-import java.util.Map;
-
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.client.InteractionProgressRenderer;
+import org.slf4j.LoggerFactory;
 
 /**
  * Server → Client: sync timing config multipliers.
@@ -59,7 +58,7 @@ public record ConfigSyncS2C(
         context.enqueueWork(() -> {
             InteractionProgressRenderer.syncConfig(packet.enabled(), packet.holdToUse(), packet.skipInCreative(),
                     packet.globalMultiplier(), packet.classMultipliers(), packet.targetMultipliers());
-            org.slf4j.LoggerFactory.getLogger(ConfigSyncS2C.class).info(
+            LoggerFactory.getLogger(ConfigSyncS2C.class).info(
                     "[Client] Received ConfigSyncS2C: enabled={}, globalMultiplier={}, {} class multipliers, {} target multipliers",
                     packet.enabled(), packet.globalMultiplier(),
                     packet.classMultipliers().size(), packet.targetMultipliers().size());

@@ -1,15 +1,26 @@
 package net.picklejar.ignemadferrum.skills;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.function.Supplier;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.NeoForge;
@@ -22,8 +33,13 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
+import net.picklejar.ignemadferrum.api.IafEvents;
+import net.picklejar.ignemadferrum.combat.CombatData;
+import net.picklejar.ignemadferrum.combat.Stamina;
 import net.picklejar.ignemadferrum.combat.Wounds;
+import net.picklejar.ignemadferrum.entity.ThrownSpear;
 import net.picklejar.ignemadferrum.network.SkillsS2C;
+import net.picklejar.ignemadferrum.settings.Features;
 
 /**
  * Skills, as in Kingdom Come, made simpler. Each goes from 1 to 20 and grows with use: blows landed train the weapon's
@@ -36,7 +52,7 @@ import net.picklejar.ignemadferrum.network.SkillsS2C;
  */
 public final class Skills {
     public static final int MAX_LEVEL = 20;
-    /** Up to this level death takes next to nothing, and it never takes an attribute below it. */
+    // till this lvl death takes almost nothing, n never drops an attribute below it
     public static final int SAFE_LEVEL = 6;
     private static final Skill[] ALL = Skill.values();
 
@@ -44,20 +60,19 @@ public final class Skills {
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, IgnemAdFerrum.MODID);
     private static final Supplier<AttachmentType<State>> STATE = ATTACHMENT_TYPES.register("skills",
             () -> AttachmentType.builder(State::new)
-                    .serialize(com.mojang.serialization.codecs.RecordCodecBuilder.mapCodec(instance -> instance.group(
+                    .serialize(RecordCodecBuilder.mapCodec(instance -> instance.group(
                             Codec.unboundedMap(Codec.STRING, Codec.DOUBLE).fieldOf("xp").forGetter(State::save),
                             Codec.STRING.listOf().optionalFieldOf("perks", List.of()).forGetter(state -> List.copyOf(state.perks)))
                             .apply(instance, State::of)))
                     .copyOnDeath().build());
 
-    /** On the client: the player's own experience and perks, as the server last told them. */
+    // client copy of own xp n perks
     private static double[] clientXp = new double[ALL.length];
-    private static java.util.Set<String> clientPerks = java.util.Set.of();
+    private static Set<String> clientPerks = Set.of();
 
-    /** What one player has learned. */
     static final class State {
         final double[] xp = new double[ALL.length];
-        final java.util.Set<String> perks = new java.util.TreeSet<>();
+        final Set<String> perks = new TreeSet<>();
         boolean dirty = true;
 
         static State of(Map<String, Double> saved, List<String> perks) {
@@ -82,7 +97,7 @@ public final class Skills {
         }
 
         Map<String, Double> save() {
-            Map<String, Double> map = new java.util.TreeMap<>();
+            Map<String, Double> map = new TreeMap<>();
             for (Skill skill : ALL) {
                 if (xp[skill.ordinal()] > 0) {
                     map.put(skill.id(), xp[skill.ordinal()]);
@@ -113,12 +128,9 @@ public final class Skills {
         NeoForge.EVENT_BUS.addListener(SkillCommands::register);
     }
 
-    // --- levels and experience ---
+    // levels n xp
 
-    /**
-     * The experience it takes to reach a level from nothing: level 2 200 (about fifteen blows landed), level 6 5000,
-     * level 10 16200, level 20 72200 - a master is made by years of fighting, not one afternoon.
-     */
+    // xp to reach a level from 0: lvl2 200 (~15 hits), lvl6 5000, lvl10 16200, lvl20 72200. master = years not an afternoon
     public static double xpFor(int level) {
         return level <= 1 ? 0 : 200.0 * (level - 1) * (level - 1);
     }
@@ -142,24 +154,29 @@ public final class Skills {
         return levelOf(xp(player, skill));
     }
 
-    /** A fighter's level in a skill: players by what they learned; others fight as a middling hand would. */
+    // players by what they learned, everyone else fights mid
     public static int level(LivingEntity entity, Skill skill) {
         return entity instanceof Player player ? level(player, skill) : 8;
     }
 
-    /** How far a level is from 1 to 20 (0 .. 1). */
+    // 1..20 as 0..1
     private static double progress(LivingEntity entity, Skill skill) {
         return (level(entity, skill) - 1) / (double) (MAX_LEVEL - 1);
     }
 
-    /** Learns by doing (server side; in creative mode too, nothing in spectator mode). */
+    // learn by doing, server only. creative too, spectator no
     public static void gain(Player player, Skill skill, double amount) {
-        if (!net.picklejar.ignemadferrum.settings.Features.on(net.picklejar.ignemadferrum.settings.Features.Feature.SKILLS)) {
+        if (!Features.on(Features.Feature.SKILLS)) {
             return;
         }
         if (!(player instanceof ServerPlayer server) || amount <= 0 || !skill.active || server.isSpectator()) {
             return;
         }
+        var xpEvent = NeoForge.EVENT_BUS.post(new IafEvents.SkillXp(player, skill.name().toLowerCase(Locale.ROOT), amount));
+        if (xpEvent.isCanceled() || xpEvent.amount() <= 0) {
+            return;
+        }
+        amount = xpEvent.amount();
         State state = server.getData(STATE.get());
         int before = levelOf(state.xp[skill.ordinal()]);
         state.xp[skill.ordinal()] = Math.min(xpFor(MAX_LEVEL) * 1.5, state.xp[skill.ordinal()] + amount);
@@ -167,20 +184,20 @@ public final class Skills {
         int after = levelOf(state.xp[skill.ordinal()]);
         if (after > before) {
             server.sendSystemMessage(Component.translatable("skills.iaf.level_up", name(skill), after)
-                    .withStyle(net.minecraft.ChatFormatting.GOLD));
+                    .withStyle(ChatFormatting.GOLD));
             server.level().playSound(null, server.getX(), server.getY(), server.getZ(),
-                    net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, net.minecraft.sounds.SoundSource.PLAYERS, 0.4F, 1.4F);
+                    SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.4F, 1.4F);
         }
     }
 
-    /** Adds experience as if learned (for the operator's command: in any game mode). */
+    // for the op command, any gamemode
     public static void addRaw(ServerPlayer player, Skill skill, double amount) {
         State state = player.getData(STATE.get());
         state.xp[skill.ordinal()] = Math.min(xpFor(MAX_LEVEL) * 1.5, state.xp[skill.ordinal()] + amount);
         state.dirty = true;
     }
 
-    /** Sets a skill to the start of a level (for the operator's command). */
+    // op command
     public static void set(ServerPlayer player, Skill skill, int level) {
         State state = player.getData(STATE.get());
         state.xp[skill.ordinal()] = xpFor(Math.clamp(level, 1, MAX_LEVEL));
@@ -197,9 +214,8 @@ public final class Skills {
         }
     }
 
-    /** The client is told what it has learned (from the packet). */
     public static void receive(float[] xp, String[] perks) {
-        clientPerks = java.util.Set.of(perks);
+        clientPerks = Set.of(perks);
         double[] next = new double[ALL.length];
         for (int i = 0; i < Math.min(xp.length, next.length); i++) {
             next[i] = xp[i];
@@ -213,7 +229,7 @@ public final class Skills {
         }
         State state = player.getData(STATE.get());
         if (player.tickCount % 20 == 0) {
-            // walking laden trains strength
+            // walking heavy trains strength
             double weight = Wounds.wornStats(player).weight();
             if (weight > Wounds.BURDEN_AT * 0.5 && player.getDeltaMovement().horizontalDistanceSqr() > 1.0E-4 || weight > 0 && player.isSprinting()) {
                 gain(player, Skill.STRENGTH, weight / 40.0);
@@ -229,9 +245,9 @@ public final class Skills {
         }
     }
 
-    // --- what is learned by fighting ---
+    // from fighting
 
-    /** A blow landed on a foe with the weapon in hand. */
+    // hit landed
     public static void landed(LivingEntity attacker, int style, double damage) {
         if (attacker instanceof Player player) {
             gain(player, Skill.forStyle(style), 6 + 2 * damage);
@@ -241,7 +257,7 @@ public final class Skills {
         }
     }
 
-    /** A blow caught on the guard (perfect: parried in time). */
+    // caught on guard (perfect = parried in time)
     public static void guarded(LivingEntity defender, int style, boolean perfect) {
         if (defender instanceof Player player) {
             gain(player, Skill.WARFARE, perfect ? 10 : 4);
@@ -250,13 +266,13 @@ public final class Skills {
         }
     }
 
-    /** A blow thrown aside. */
+    // thrown aside
     public static void dodged(Player player) {
         gain(player, Skill.AGILITY, 8);
         gain(player, Skill.WARFARE, 2);
     }
 
-    /** An arrow found its mark, from so far. */
+    // arrow hit, from that far
     public static void shot(LivingEntity shooter, double distance) {
         if (shooter instanceof Player player) {
             gain(player, Skill.BOW, 8 + distance * 0.3);
@@ -264,7 +280,7 @@ public final class Skills {
         }
     }
 
-    /** A thrown spear found its mark, from so far. */
+    // thrown spear hit
     public static void thrown(LivingEntity thrower, double distance) {
         if (thrower instanceof Player player) {
             gain(player, Skill.POLEARM, 6 + distance * 0.3);
@@ -272,45 +288,42 @@ public final class Skills {
         }
     }
 
-    /** Breath spent trains vitality. */
+    // spent breath trains vitality
     public static void spent(Player player, double stamina) {
         gain(player, Skill.VITALITY, stamina * 0.15);
     }
 
-    // --- what the skills and perks do (players by what they learned; others at 1.0) ---
+    // what skills n perks do (others at 1.0)
 
-    /** How hard a blow lands for the hand that throws it: the weapon's skill most, strength some, and perks. */
+    // blow strength: weapon skill most, strength some, perks
     public static double meleeDamage(LivingEntity attacker, int style) {
         if (!(attacker instanceof Player)) {
             return 1.0;
         }
         Skill skill = Skill.forStyle(style);
-        double weapon = 0.8 + 0.375 * progress(attacker, skill);                       // 0.80 .. 1.175
-        double strength = 0.95 + 0.2 * progress(attacker, Skill.STRENGTH);              // 0.95 .. 1.15
+        double weapon = 0.8 + 0.375 * progress(attacker, skill);
+        double strength = 0.95 + 0.2 * progress(attacker, Skill.STRENGTH);
         return weapon * strength * (1 + 0.05 * perks(attacker, Perk.Kind.HEAVY_HAND))
                 * (1 + 0.05 * perks(attacker, Perk.Kind.DRILL, skill)) * (1 + 0.08 * perks(attacker, Perk.Kind.POWER, skill));
     }
 
-    /**
-     * How much harder a blow lands for the perks that pick a kind of foe: against one whose struck part is under armour
-     * (mail or plate), or against one whose part is not.
-     */
+    // perks vs a kind of foe: struck part under mail/plate or not
     public static double againstArmour(LivingEntity attacker, int style, boolean armoured) {
         Skill skill = Skill.forStyle(style);
         return armoured ? 1 + 0.15 * perks(attacker, Perk.Kind.ARMOUR_BREAKER, skill)
                 : 1 + 0.15 * perks(attacker, Perk.Kind.FLESH_HUNTER, skill);
     }
 
-    /** How much breath a swing takes for the hand that throws it (unskilled: much more). */
+    // breath per swing, noobs pay way more
     public static double swingCost(LivingEntity attacker, int style) {
         if (!(attacker instanceof Player)) {
             return 1.0;
         }
         Skill skill = Skill.forStyle(style);
-        return (1.3 - 0.38 * progress(attacker, skill)) * (1 - 0.15 * perks(attacker, Perk.Kind.ECONOMY, skill));  // 1.30 .. 0.92
+        return (1.3 - 0.38 * progress(attacker, skill)) * (1 - 0.15 * perks(attacker, Perk.Kind.ECONOMY, skill));
     }
 
-    /** How long after raising the guard a blow is still parried (ticks): warfare and agility. */
+    // parry window ticks (warfare, agility)
     public static int perfectWindow(LivingEntity defender) {
         if (!(defender instanceof Player)) {
             return 6;
@@ -319,12 +332,12 @@ public final class Skills {
                 + perks(defender, Perk.Kind.QUICK_REFLEXES);
     }
 
-    /** How much breath a blow caught on the guard takes (warfare and strength). */
+    // breath per blocked hit (warfare, strength)
     public static double blockCost(LivingEntity defender) {
         return blockCost(defender, -1);
     }
 
-    /** As above, guarding with a weapon of this style (its ward perk). */
+    // same w/ a weapon style (its ward perk)
     public static double blockCost(LivingEntity defender, int style) {
         if (!(defender instanceof Player)) {
             return 1.0;
@@ -337,30 +350,30 @@ public final class Skills {
         return cost;
     }
 
-    /** How much breath a dodge takes (agility). */
+    // dodge cost (agility)
     public static double dodgeCost(LivingEntity entity) {
         return entity instanceof Player
                 ? (1.2 - 0.35 * progress(entity, Skill.AGILITY)) * (1 - 0.15 * perks(entity, Perk.Kind.LIGHT_FEET)) * (1 - 0.2 * perks(entity, Perk.Kind.EVASION)) : 1.0;
     }
 
-    /** The breath a rested body holds (vitality): 85 at first, 100 by level 7, 132 at 20. */
+    // max breath (vitality): 85 start, 100 at 7, 132 at 20
     public static double staminaPool(LivingEntity entity) {
         return entity instanceof Player ? 85 + 2.5 * (level(entity, Skill.VITALITY) - 1) : 100;
     }
 
-    /** How much of a wound a body takes (vitality): a little more than it should at first, much less at 20. */
+    // wound share (vitality): bit more at first, much less at 20
     public static double woundTaken(LivingEntity entity) {
         return entity instanceof Player
                 ? (1.08 - 0.23 * progress(entity, Skill.VITALITY)) * (1 - 0.05 * perks(entity, Perk.Kind.THICK_SKIN)) : 1.0;
     }
 
-    /** How much more than usual can be carried before it weighs (strength). */
+    // extra carry before weight kicks in (strength)
     public static double carryFactor(LivingEntity entity) {
         return entity instanceof Player
                 ? (0.9 + 0.4 * progress(entity, Skill.STRENGTH)) * (1 + 0.15 * perks(entity, Perk.Kind.MULE)) : 1.0;
     }
 
-    /** How hard an arrow flies from this bow hand: the bow skill and the strength drawing it. */
+    // arrow power: bow skill + strength
     public static double bowDamage(LivingEntity shooter) {
         if (!(shooter instanceof Player)) {
             return 1.0;
@@ -369,7 +382,7 @@ public final class Skills {
                 * (1 + 0.08 * perks(shooter, Perk.Kind.DRAW)) * (1 + 0.1 * perks(shooter, Perk.Kind.MIGHTY_DRAW));
     }
 
-    /** How much a drawn bow sways (bow and agility): twice as much at first, a third at 20. */
+    // bow sway: x2 at first, a third at 20
     public static double bowSway(LivingEntity shooter) {
         return shooter instanceof Player
                 ? (2.0 - 1.2 * progress(shooter, Skill.BOW) - 0.45 * progress(shooter, Skill.AGILITY))
@@ -377,19 +390,18 @@ public final class Skills {
                 : 1.0;
     }
 
-    // --- perks ---
 
-    /** The perks a player has learned (on the client, as the server told it). */
-    public static java.util.Set<String> learned(Player player) {
+    // client copy
+    public static Set<String> learned(Player player) {
         return player.level().isClientSide() ? clientPerks : player.getData(STATE.get()).perks;
     }
 
-    /** Whether a perk works for this fighter: learned, with its skill at its level. */
+    // learned n skill high enough
     public static boolean active(LivingEntity entity, Perk perk) {
         return entity instanceof Player player && learned(player).contains(perk.id()) && level(player, perk.skill()) >= perk.minLevel();
     }
 
-    /** How many working perks of a kind a fighter has (its ranks, across skills). */
+    // working perks of a kind (ranks across skills)
     public static int perks(LivingEntity entity, Perk.Kind kind) {
         if (!(entity instanceof Player)) {
             return 0;
@@ -403,7 +415,7 @@ public final class Skills {
         return count;
     }
 
-    /** As above, of one skill's perks (the weapon perks). */
+    // same, one skills perks only (weapon perks)
     public static int perks(LivingEntity entity, Perk.Kind kind, Skill skill) {
         if (!(entity instanceof Player)) {
             return 0;
@@ -421,12 +433,11 @@ public final class Skills {
         return perks(entity, kind) > 0;
     }
 
-    /** The perk points a skill has given: one for every second level. */
+    // 1 point every 2nd level
     public static int points(Player player, Skill skill) {
         return level(player, skill) / 2;
     }
 
-    /** The points of a skill not yet spent. */
     public static int freePoints(Player player, Skill skill) {
         int spent = 0;
         for (Perk perk : Perk.of(skill)) {
@@ -437,14 +448,14 @@ public final class Skills {
         return Math.max(0, points(player, skill) - spent);
     }
 
-    /** Why a perk cannot be learned now (a translation key), or null if it can. */
+    // lang key why not, or null
     public static String cannotLearn(Player player, Perk perk) {
         if (learned(player).contains(perk.id())) {
             return "skills.iaf.perk.learned";
         }
         Perk other = perk.alternative();
         if (other != null && learned(player).contains(other.id())) {
-            return "skills.iaf.perk.chosen_other";                  // only one of the two offered at this level
+            return "skills.iaf.perk.chosen_other";  // only one of the two at this lvl
         }
         if (level(player, perk.skill()) < perk.minLevel()) {
             return "skills.iaf.perk.needs_level";
@@ -458,7 +469,6 @@ public final class Skills {
         return null;
     }
 
-    /** The player picks a perk (told by their client): learned if allowed. */
     public static void learn(ServerPlayer player, String id) {
         Perk perk = Perk.byId(id);
         if (perk == null || cannotLearn(player, perk) != null) {
@@ -468,10 +478,10 @@ public final class Skills {
         state.perks.add(perk.id());
         state.dirty = true;
         player.sendSystemMessage(Component.translatable("skills.iaf.perk.got", perkName(perk))
-                .withStyle(net.minecraft.ChatFormatting.GOLD));
+                .withStyle(ChatFormatting.GOLD));
     }
 
-    /** Gives or takes perks without the rules (the operator's command). */
+    // op command, no rules
     public static void setPerk(ServerPlayer player, Perk perk, boolean learned) {
         State state = player.getData(STATE.get());
         if (learned) {
@@ -483,11 +493,11 @@ public final class Skills {
     }
 
     public static Component perkName(Perk perk) {
-        net.minecraft.network.chat.MutableComponent name = Component.translatable("perk.iaf." + perk.kind().key());
+        MutableComponent name = Component.translatable("perk.iaf." + perk.kind().key());
         return perk.ranked() ? name.append(" " + "I".repeat(Math.min(3, perk.rank())).replace("III", "III")) : name;
     }
 
-    /** What death takes of an attribute at this level (share of all its experience); 1 % of the level's own below 6. */
+    // what death takes (share of all xp), 1% of the lvl below 6
     public static double deathLoss(int level) {
         if (level <= SAFE_LEVEL) {
             return 0.01;
@@ -496,15 +506,15 @@ public final class Skills {
     }
 
     private static void onDeath(LivingDeathEvent event) {
-        // a foe slain teaches the hand that slew it
+        // kill teaches the killer
         if (event.getSource().getEntity() instanceof ServerPlayer killer && killer != event.getEntity()
-                && net.picklejar.ignemadferrum.combat.Stamina.tires(event.getEntity())) {
+                && Stamina.tires(event.getEntity())) {
             if (event.getSource().getDirectEntity() == killer) {
-                gain(killer, Skill.forStyle(net.picklejar.ignemadferrum.combat.CombatData.weapon(killer.getMainHandItem()).style()), 15);
+                gain(killer, Skill.forStyle(CombatData.weapon(killer.getMainHandItem()).style()), 15);
                 gain(killer, Skill.WARFARE, 10);
-            } else if (event.getSource().getDirectEntity() instanceof net.picklejar.ignemadferrum.entity.ThrownSpear) {
+            } else if (event.getSource().getDirectEntity() instanceof ThrownSpear) {
                 gain(killer, Skill.POLEARM, 12);
-            } else if (event.getSource().getDirectEntity() instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow) {
+            } else if (event.getSource().getDirectEntity() instanceof AbstractArrow) {
                 gain(killer, Skill.BOW, 12);
             }
         }
@@ -521,7 +531,7 @@ public final class Skills {
             int level = levelOf(xp);
             double next;
             if (level <= SAFE_LEVEL) {
-                // next to nothing: a sliver of this level's progress, never the level itself
+                // just a sliver of progress, never the level
                 next = xp - (xp - xpFor(level)) * deathLoss(level);
             } else {
                 next = Math.max(xpFor(SAFE_LEVEL), xp * (1 - deathLoss(level)));
@@ -530,37 +540,36 @@ public final class Skills {
                 state.xp[skill.ordinal()] = next;
                 int after = levelOf(next);
                 lost.add(Component.translatable("skills.iaf.death_lost_one", name(skill),
-                        String.format(java.util.Locale.ROOT, "%.0f", xp - next), after));
+                        String.format(Locale.ROOT, "%.0f", xp - next), after));
             }
         }
         state.dirty = true;
         if (!lost.isEmpty()) {
-            net.minecraft.network.chat.MutableComponent text = Component.translatable("skills.iaf.death_lost");
+            MutableComponent text = Component.translatable("skills.iaf.death_lost");
             for (Component line : lost) {
                 text.append("\n").append(line);
             }
-            player.sendSystemMessage(text.withStyle(net.minecraft.ChatFormatting.GRAY));
+            player.sendSystemMessage(text.withStyle(ChatFormatting.GRAY));
         }
     }
 
-    /** A hardy body takes wounds better. */
     private static void onHurt(LivingDamageEvent.Pre event) {
         if (event.getEntity() instanceof Player player && !player.level().isClientSide()) {
             event.setNewDamage((float) (event.getNewDamage() * woundTaken(player)));
         }
     }
 
-    /** Wounds taken harden the body. */
+    // wounds harden u
     private static void onHurtPost(LivingDamageEvent.Post event) {
         if (event.getEntity() instanceof Player player && event.getHealthDamage() > 0) {
-            // a wound teaches at most so much (a fall into the void or a /kill teaches nothing)
-            if (!event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            // capped (void or /kill teaches nothing)
+            if (!event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
                 gain(player, Skill.VITALITY, 3 * Math.min(8.0F, event.getHealthDamage()));
             }
         }
     }
 
-    /** All the levels, for the command that reports them. */
+    // for the command
     public static Map<Skill, Integer> levels(ServerPlayer player) {
         Map<Skill, Integer> map = new EnumMap<>(Skill.class);
         for (Skill skill : ALL) {

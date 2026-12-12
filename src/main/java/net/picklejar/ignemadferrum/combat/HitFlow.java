@@ -15,7 +15,7 @@ public final class HitFlow {
     public static final int BRUISE = 1;
     public static final int CUT = 2;
     public static final int BROKEN = 3;
-    /** Damage (of a 20-health body) above which a blunt blow breaks a bone. */
+    // damage (of a 20-health body) above which a blunt blow breaks a bone
     private static final double BREAKS_AT = 7.0;
 
     private HitFlow() {

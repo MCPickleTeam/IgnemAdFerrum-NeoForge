@@ -21,6 +21,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.picklejar.ignemadferrum.combat.Stamina;
+import net.picklejar.ignemadferrum.skills.Skill;
+import net.picklejar.ignemadferrum.skills.Skills;
 
 /**
  * Bellows, set beside a forge with their nose to it: a right click pumps them (the lid goes down and comes back up),
@@ -30,7 +32,7 @@ public class BellowsBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<BellowsBlock> CODEC = simpleCodec(BellowsBlock::new);
     public static final BooleanProperty PRESSED = BooleanProperty.create("pressed");
     private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 9, 15);
-    /** Breath a pump costs a novice (a master pays half). */
+    // breath a pump costs a novice (a master pays half)
     private static final double PUMP_COST = 4.0;
 
     public BellowsBlock(Properties properties) {
@@ -67,7 +69,7 @@ public class BellowsBlock extends HorizontalDirectionalBlock {
         if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
-        if (!Stamina.spend(player, PUMP_COST * (1 - 0.5 * (net.picklejar.ignemadferrum.skills.Skills.level(player, net.picklejar.ignemadferrum.skills.Skill.SMITHING) - 1) / 19.0))) {
+        if (!Stamina.spend(player, PUMP_COST * (1 - 0.5 * (Skills.level(player, Skill.SMITHING) - 1) / 19.0))) {
             Smithing.tell(player, "smithing.iaf.out_of_breath");
             return InteractionResult.CONSUME;
         }
@@ -77,7 +79,7 @@ public class BellowsBlock extends HorizontalDirectionalBlock {
         if (level.getBlockEntity(pos.relative(state.getValue(FACING))) instanceof ForgeBlockEntity forge) {
             forge.blow();
         } else if (level.getBlockEntity(pos.relative(state.getValue(FACING))) instanceof BloomeryBlockEntity bloomery) {
-            bloomery.blow();                                   // air into the bloomery: it works faster
+            bloomery.blow();  // air into the bloomery: it works faster
         }
         return InteractionResult.SUCCESS_SERVER;
     }

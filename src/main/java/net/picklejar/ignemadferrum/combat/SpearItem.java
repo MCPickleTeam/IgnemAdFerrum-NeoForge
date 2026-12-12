@@ -29,9 +29,9 @@ import net.picklejar.ignemadferrum.entity.ThrownSpear;
  * times 0.7, and stays where it fell, to be picked up.
  */
 public class SpearItem extends Item {
-    /** Ticks to draw the throw full. */
+    // ticks to draw the throw full
     public static final int DRAW_TICKS = 20;
-    /** How fast a full throw flies (blocks a tick). */
+    // how fast a full throw flies (blocks a tick)
     static final float POWER = 2.2F;
 
     public SpearItem(Item.Properties properties) {
@@ -44,7 +44,7 @@ public class SpearItem extends Item {
 
     @Override
     public ItemUseAnimation getUseAnimation(ItemStack stack) {
-        return CombatMode.local ? ItemUseAnimation.BLOCK : ItemUseAnimation.TRIDENT;   // raised to throw, as in KCC
+        return CombatMode.local ? ItemUseAnimation.BLOCK : ItemUseAnimation.TRIDENT;  // raised to throw, as in KCC
     }
 
     @Override
@@ -55,16 +55,16 @@ public class SpearItem extends Item {
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (CombatMode.in(player)) {
-            return super.use(level, player, hand);             // on guard
+            return super.use(level, player, hand);  // on guard
         }
         if (player.getItemInHand(hand).nextDamageWillBreak()) {
             return InteractionResult.FAIL;
         }
-        player.startUsingItem(hand);                           // drawn back to throw
+        player.startUsingItem(hand);  // drawn back to throw
         return InteractionResult.CONSUME;
     }
 
-    /** Whether the player is drawing a spear back to throw it (not guarding with it). */
+    // whether the player is drawing a spear back to throw it (not guarding with it)
     public static boolean drawing(LivingEntity entity) {
         return entity instanceof Player player && player.isUsingItem() && player.getUseItem().getItem() instanceof SpearItem
                 && !CombatMode.in(player);

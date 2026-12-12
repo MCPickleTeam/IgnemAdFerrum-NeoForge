@@ -23,6 +23,7 @@ import net.minecraft.world.item.component.DyedItemColor;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.equipment.EquipmentSlotKind;
 import net.picklejar.ignemadferrum.equipment.Layering;
+import net.picklejar.ignemadferrum.smithing.RustyGear;
 
 /**
  * Recipes for human-shaped folk: every such creature (a bandit now; leaders, soldiers, villagers to come, and an
@@ -56,20 +57,20 @@ public final class NpcRecipes {
         return RECIPES.get(id);
     }
 
-    /** One choice for a place: a thing, how likely against the others, its colours, how worn. */
+    // one choice for a place: a thing, how likely against the others, its colours, how worn
     record Option(String item, int weight, String palette, float wornMin, float wornMax) {
     }
 
-    /** A place: how likely it is filled at all, and the choices. */
+    // a place: how likely it is filled at all, and the choices
     record Slot(EquipmentSlotKind kind, float chance, List<Option> options) {
     }
 
-    /** A recipe: faces, height, colours, the outfit place by place, weapons, drops. */
+    // a recipe: faces, height, colours, the outfit place by place, weapons, drops
     public record Recipe(List<Identifier> faces, float heightMin, float heightMax, Map<String, List<Integer>> palettes,
             List<Slot> outfit, List<Option> weapons, float offhandChance, List<Option> offhand, float[] layerDrops,
             float weaponDrop) {
 
-        /** Who comes out of it this time. */
+        // who comes out of it this time
         public Person roll(RandomSource random) {
             Identifier face = faces.isEmpty() ? null : faces.get(random.nextInt(faces.size()));
             float height = heightMin + random.nextFloat() * (heightMax - heightMin);
@@ -103,7 +104,7 @@ public final class NpcRecipes {
 
         private ItemStack make(Option option, RandomSource random) {
             // a rusty weapon: a modular one w/ rusty parts, not the old flat item
-            ItemStack rusty = net.picklejar.ignemadferrum.smithing.RustyGear.make(option.item(), random);
+            ItemStack rusty = RustyGear.make(option.item(), random);
             if (!rusty.isEmpty()) {
                 return rusty;
             }
@@ -135,7 +136,7 @@ public final class NpcRecipes {
         }
     }
 
-    /** One person as rolled: face, height (1 = a player's), what is worn where, the weapon. */
+    // one person as rolled: face, height (1 = a player's), what is worn where, the weapon
     public record Person(Identifier face, float height, Map<EquipmentSlotKind, ItemStack> worn, ItemStack weapon,
             ItemStack offhand) {
     }
@@ -215,7 +216,7 @@ public final class NpcRecipes {
         return options;
     }
 
-    /** Reads every recipe from the data packs ({@code data/<namespace>/npc/<id>.json}). */
+    // reads every recipe from the data packs (data/<namespace>/npc/<id>.json)
     public static final class Loader extends SimplePreparableReloadListener<Map<Identifier, Recipe>> {
         public static final Identifier ID = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "npc_recipes");
 

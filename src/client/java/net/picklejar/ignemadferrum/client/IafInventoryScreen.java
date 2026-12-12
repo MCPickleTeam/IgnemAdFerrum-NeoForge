@@ -1,24 +1,32 @@
 package net.picklejar.ignemadferrum.client;
 
-import net.minecraft.client.Minecraft;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.combat.ArmorStats;
 import net.picklejar.ignemadferrum.combat.BodyPart;
+import net.picklejar.ignemadferrum.combat.CombatDamage;
 import net.picklejar.ignemadferrum.combat.CombatData;
+import net.picklejar.ignemadferrum.combat.DamageProfile;
+import net.picklejar.ignemadferrum.equipment.Carrying;
 import net.picklejar.ignemadferrum.equipment.EquipmentItem;
 import net.picklejar.ignemadferrum.equipment.EquipmentSlotKind;
 import net.picklejar.ignemadferrum.equipment.IafInventoryMenu;
+import net.picklejar.ignemadferrum.equipment.Layering;
 
 /**
  * The inventory with the layered equipment: the player in the middle niche; to the right what they wear, clothing,
@@ -35,21 +43,21 @@ public class IafInventoryScreen extends AbstractContainerScreen<IafInventoryMenu
     private static final int TEXTURE = 256;
     private static final int TEXT = 0xFFE8D5B0;
     private static final int TEXT_DIM = 0xFF9A8670;
-    /** Stat rows: atlas u of the icon, translation key. */
+    // stat rows: atlas u of the icon, translation key
     private static final int[] STAT_ICON_U = {96, 0, 16, 32, 48, 64};
     private static final String[] STAT_KEYS = {"defense", "slash", "pierce", "blunt", "weight", "warmth"};
-    /** The big boxes at the ends of the two rows: page back, page on, (off hand), crafting. */
+    // the big boxes at the ends of the two rows: page back, page on, (off hand), crafting
     private static final int BOX_LEFT_X = 8;
     private static final int BOX_RIGHT_X = 212;
     private static final int BOX_WIDTH = 31;
     private static final int BOX_HEIGHT = 17;
     private static final int BOX_MAIN_Y = 187;
     private static final int BOX_HOTBAR_Y = 209;
-    /** Weight at which the bar is full (only shown for now). */
+    // weight at which the bar is full (only shown for now)
     private static final double FULL_LOAD_KG = 40.0;
-    /** The places in the order the combat rule applies them: armour, then under-armour, then clothing. */
-    private static final EquipmentSlotKind[] LAYER_ORDER = java.util.Arrays.stream(EquipmentSlotKind.values())
-            .sorted(java.util.Comparator.comparingInt((EquipmentSlotKind kind) -> -kind.layer)).toArray(EquipmentSlotKind[]::new);
+    // the places in the order the combat rule applies them: armour, then under-armour, then clothing
+    private static final EquipmentSlotKind[] LAYER_ORDER = Arrays.stream(EquipmentSlotKind.values())
+            .sorted(Comparator.comparingInt((EquipmentSlotKind kind) -> -kind.layer)).toArray(EquipmentSlotKind[]::new);
 
     public IafInventoryScreen(IafInventoryMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, WIDTH, HEIGHT);
@@ -83,20 +91,18 @@ public class IafInventoryScreen extends AbstractContainerScreen<IafInventoryMenu
         extractBoxes(graphics, mouseX, mouseY);
     }
 
-    /** The panel colour between the recesses. */
+    // the panel colour between the recesses
     private static final int PANEL = 0xFF221615;
     private static final int STRIP_X = 45;
     private static final int STRIP_END = 207;
 
-    /**
-     * The two rows below: as many places as can be carried, the bag's on top (none without a bag) and the five at
-     * hand below; where there are none the row is plain panel.
-     */
+    // the two rows below: as many places as can be carried, the bag's on top (none without a bag) and the five at
+    // hand below; where there are none the row is plain panel
     private void extractRows(GuiGraphicsExtractor graphics) {
-        int places = net.picklejar.ignemadferrum.equipment.Carrying.mainPlaces(minecraft.player);
+        int places = Carrying.mainPlaces(minecraft.player);
         int onPage = Math.max(0, Math.min(9, places - menu.page() * 9));
         recess(graphics, BOX_MAIN_Y, onPage);
-        recess(graphics, BOX_HOTBAR_Y, net.picklejar.ignemadferrum.equipment.Carrying.hands());
+        recess(graphics, BOX_HOTBAR_Y, Carrying.hands());
         if (places == 0) {
             Component none = Component.translatable("equipment.iaf.no_bag_short");
             graphics.text(font, none, leftPos + (STRIP_X + STRIP_END - font.width(none)) / 2, topPos + BOX_MAIN_Y + 5,
@@ -104,7 +110,7 @@ public class IafInventoryScreen extends AbstractContainerScreen<IafInventoryMenu
         }
     }
 
-    /** A row's recess cut to so many places, the rest of the row panel. */
+    // a row's recess cut to so many places, the rest of the row panel
     private void recess(GuiGraphicsExtractor graphics, int y, int count) {
         int width = count > 0 ? count * 18 + 1 : 0;
         if (width > 0) {
@@ -119,11 +125,11 @@ public class IafInventoryScreen extends AbstractContainerScreen<IafInventoryMenu
         graphics.text(font, title, titleLabelX, titleLabelY, TEXT, false);
     }
 
-    /** Protection, warmth and load, from what is worn. */
+    // protection, warmth and load, from what is worn
     private void extractStats(GuiGraphicsExtractor graphics) {
         // the layers worn, outermost first, as the combat rule sees them
         EquipmentItem.Stats worn = EquipmentItem.Stats.NONE;
-        java.util.List<net.picklejar.ignemadferrum.combat.CombatDamage.WornLayer> layers = new java.util.ArrayList<>();
+        List<CombatDamage.WornLayer> layers = new ArrayList<>();
         double armourWeight = 0;
         for (EquipmentSlotKind kind : LAYER_ORDER) {
             ItemStack stack = menu.slotOf(kind).getItem();
@@ -132,15 +138,15 @@ public class IafInventoryScreen extends AbstractContainerScreen<IafInventoryMenu
             }
             ArmorStats stats = CombatData.armor(stack);
             if (!stats.parts().isEmpty()) {
-                layers.add(new net.picklejar.ignemadferrum.combat.CombatDamage.WornLayer(stats, kind.layer, stack));
+                layers.add(new CombatDamage.WornLayer(stats, kind.layer, stack));
                 if (!(stack.getItem() instanceof EquipmentItem)) {
-                    armourWeight += stats.defense().total() / 30.0;   // vanilla pieces have no weight of their own
+                    armourWeight += stats.defense().total() / 30.0;  // vanilla pieces have no weight of their own
                 }
             }
         }
         // defense against each kind, averaged over the body, worn things counting less as they wear
-        net.picklejar.ignemadferrum.combat.DamageProfile defense = net.picklejar.ignemadferrum.combat.CombatDamage
-                .defenseOf(layers, java.util.List.of(BodyPart.values()));
+        DamageProfile defense = CombatDamage
+                .defenseOf(layers, List.of(BodyPart.values()));
         double thrust = defense.thrust();
         double strike = defense.strike();
         double slash = defense.slash();
@@ -167,10 +173,10 @@ public class IafInventoryScreen extends AbstractContainerScreen<IafInventoryMenu
         }
     }
 
-    /** Page arrows and page number, the crafting button. */
+    // page arrows and page number, the crafting button
     private void extractBoxes(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         int page = menu.page() + 1;
-        int places = net.picklejar.ignemadferrum.equipment.Carrying.mainPlaces(minecraft.player);
+        int places = Carrying.mainPlaces(minecraft.player);
         if (menu.pages() > 1) {
             centred(graphics, "‹", BOX_LEFT_X, BOX_MAIN_Y, over(mouseX, mouseY, BOX_LEFT_X, BOX_MAIN_Y));
             centred(graphics, "›", BOX_RIGHT_X, BOX_MAIN_Y, over(mouseX, mouseY, BOX_RIGHT_X, BOX_MAIN_Y));
@@ -183,7 +189,7 @@ public class IafInventoryScreen extends AbstractContainerScreen<IafInventoryMenu
             graphics.item(bag, leftPos + BOX_LEFT_X + (BOX_WIDTH - 16) / 2, topPos + BOX_MAIN_Y + 1);
             int used = 0;
             for (int i = 0; i < places; i++) {
-                if (!minecraft.player.getInventory().getItem(net.picklejar.ignemadferrum.equipment.Carrying.BAG_START + i).isEmpty()) {
+                if (!minecraft.player.getInventory().getItem(Carrying.BAG_START + i).isEmpty()) {
                     used++;
                 }
             }
@@ -216,7 +222,7 @@ public class IafInventoryScreen extends AbstractContainerScreen<IafInventoryMenu
         ScreenTabs.render(graphics, font, ScreenTabs.Page.INVENTORY, leftPos, topPos, imageWidth, imageHeight, mouseX, mouseY);
         if (mouseY >= topPos + IafInventoryMenu.MAIN_Y && mouseY < topPos + IafInventoryMenu.MAIN_Y + 16
                 && mouseX >= leftPos + IafInventoryMenu.ROW_X && mouseX < leftPos + IafInventoryMenu.ROW_X + 162
-                && net.picklejar.ignemadferrum.equipment.Carrying.mainPlaces(minecraft.player) == 0 && menu.getCarried().isEmpty()) {
+                && Carrying.mainPlaces(minecraft.player) == 0 && menu.getCarried().isEmpty()) {
             graphics.setTooltipForNextFrame(font, Component.translatable("equipment.iaf.no_bag"), mouseX, mouseY);
         }
         if (over(mouseX, mouseY, BOX_RIGHT_X, BOX_HOTBAR_Y) && menu.getCarried().isEmpty()) {
@@ -225,10 +231,8 @@ public class IafInventoryScreen extends AbstractContainerScreen<IafInventoryMenu
         }
     }
 
-    /**
-     * Why a worn thing cannot go on or come off here (the layering rule): hovering a place with something in hand that
-     * needs its base first, or a base with something worn over it.
-     */
+    // why a worn thing cannot go on or come off here (the layering rule): hovering a place with something in hand that
+    // needs its base first, or a base with something worn over it
     private void layeringHint(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         EquipmentSlotKind kind = null;
         for (EquipmentSlotKind each : EquipmentSlotKind.values()) {
@@ -243,13 +247,13 @@ public class IafInventoryScreen extends AbstractContainerScreen<IafInventoryMenu
         }
         Component hint = null;
         if (!menu.getCarried().isEmpty()) {
-            EquipmentSlotKind base = net.picklejar.ignemadferrum.equipment.Layering.missingBase(minecraft.player, kind, menu.getCarried());
+            EquipmentSlotKind base = Layering.missingBase(minecraft.player, kind, menu.getCarried());
             if (base != null && kind.accepts(menu.getCarried())) {
                 hint = Component.translatable("equipment.iaf.needs_base",
                         Component.translatable("equipment.iaf.place." + base.ghost()));
             }
         } else if (menu.slotOf(kind).hasItem()) {
-            EquipmentSlotKind over = net.picklejar.ignemadferrum.equipment.Layering.wornOver(minecraft.player, kind);
+            EquipmentSlotKind over = Layering.wornOver(minecraft.player, kind);
             if (over != null) {
                 hint = Component.translatable("equipment.iaf.worn_over",
                         Component.translatable("equipment.iaf.place." + over.ghost()));
@@ -284,7 +288,7 @@ public class IafInventoryScreen extends AbstractContainerScreen<IafInventoryMenu
     }
 
     @Override
-    public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+    public boolean keyPressed(KeyEvent event) {
         if (menu.getCarried().isEmpty() && ScreenTabs.key(ScreenTabs.Page.INVENTORY, event)) {
             return true;
         }
@@ -305,7 +309,7 @@ public class IafInventoryScreen extends AbstractContainerScreen<IafInventoryMenu
         minecraft.gameMode.handleInventoryButtonClick(menu.containerId, button);
     }
 
-    /** Where an empty-slot picture lies in ghosts.png. */
+    // where an empty-slot picture lies in ghosts.png
     private static int[] ghost(String name) {
         return switch (name) {
             case "hat" -> new int[] {0, 0};

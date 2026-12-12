@@ -32,10 +32,8 @@ public class MountMountHandler {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MountMountHandler.class);
 
-    /**
-     * Players currently bypassing EntityMountEvent (after timer completion).
-     * Cleared after the event fires once.
-     */
+    // players currently bypassing EntityMountEvent (after timer completion).
+    // Cleared after the event fires once
     private static final Set<UUID> bypassPlayers = ConcurrentHashMap.newKeySet();
 
     @SubscribeEvent
@@ -54,7 +52,7 @@ public class MountMountHandler {
             return;
         }
 
-        // Any entity that accepts a passenger is a mount — universal, no instanceof list.
+        // Any entity that accepts a passenger is a mount - universal, no instanceof list.
         // Build context and start timer with MOUNT class directly.
         InteractionContext context = InteractionContextFactory.forEntityClick(
                 player,
@@ -67,7 +65,7 @@ public class MountMountHandler {
 
         // Cancel the mount and start a timer
         event.setCanceled(true);
-        LOGGER.info("[{}] Mount cancelled: {} mounting on {} — timer {} ticks",
+        LOGGER.debug("[{}] Mount cancelled: {} mounting on {} — timer {} ticks",
                 player.getScoreboardName(),
                 mounting.getType().getDescription().getString(),
                 beingMounted.getType().getDescription().getString(),
@@ -76,14 +74,12 @@ public class MountMountHandler {
         InteractionTimer.handleStart(context, duration, TimerClass.MOUNT);
     }
 
-    /**
-     * Called when a mount timer completes. Performs the actual mount by calling
-     * startRiding(true) to bypass the EntityMountEvent check.
-     */
+    // called when a mount timer completes. Performs the actual mount by calling
+    // startRiding(true) to bypass the EntityMountEvent check
     public static void completeMount(ServerPlayer player, int targetEntityId) {
         Entity target = player.level().getEntity(targetEntityId);
         if (target == null || target.isRemoved()) {
-            LOGGER.info("[{}] Mount completion failed: entity {} not found",
+            LOGGER.debug("[{}] Mount completion failed: entity {} not found",
                     player.getScoreboardName(), targetEntityId);
             return;
         }
@@ -92,7 +88,7 @@ public class MountMountHandler {
         bypassPlayers.add(player.getUUID());
 
         boolean success = player.startRiding(target, true, false);
-        LOGGER.info("[{}] Mount completed: {} -> {} (success={})",
+        LOGGER.debug("[{}] Mount completed: {} -> {} (success={})",
                 player.getScoreboardName(),
                 player.getScoreboardName(),
                 target.getType().getDescription().getString(),

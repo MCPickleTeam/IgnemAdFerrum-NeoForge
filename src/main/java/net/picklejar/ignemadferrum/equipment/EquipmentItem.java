@@ -1,5 +1,6 @@
 package net.picklejar.ignemadferrum.equipment;
 
+import java.util.Locale;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -13,7 +14,7 @@ import net.minecraft.world.item.component.TooltipDisplay;
  * protects is in the combat data (like any armour); here is how warm it is and what it weighs.
  */
 public final class EquipmentItem extends Item {
-    /** How warm it keeps its wearer and what it weighs (kg); its protection is in the combat data. */
+    // how warm it keeps its wearer and what it weighs (kg); its protection is in the combat data
     public record Stats(double warmth, double weight) {
         public static final Stats NONE = new Stats(0, 0);
 
@@ -58,6 +59,6 @@ public final class EquipmentItem extends Item {
     }
 
     public static String format(double value) {
-        return value == Math.rint(value) ? Integer.toString((int) value) : String.format(java.util.Locale.ROOT, "%.1f", value);
+        return value == Math.rint(value) ? Integer.toString((int) value) : String.format(Locale.ROOT, "%.1f", value);
     }
 }

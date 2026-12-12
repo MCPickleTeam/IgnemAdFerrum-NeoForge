@@ -1,0 +1,1 @@
+{ "type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["SSS", " T ", "TTT"], "key": { "S": "minecraft:smooth_stone", "T": "#minecraft:stone_tool_materials" }, "result": { "id": "iaf:smithing_anvil", "count": 1 } }

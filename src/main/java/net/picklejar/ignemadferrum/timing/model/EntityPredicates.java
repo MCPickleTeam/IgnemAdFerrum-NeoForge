@@ -1,7 +1,5 @@
 package net.picklejar.ignemadferrum.timing.model;
 
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.Shearable;
 
 /**
  * Heuristic predicates for detecting entity roles without tags or capabilities.

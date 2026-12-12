@@ -25,7 +25,7 @@ public enum Skill {
     HORSEMANSHIP(Category.OTHER, false),
     SURVIVAL(Category.OTHER, false),
     CRAFTSMANSHIP(Category.OTHER, false),
-    /** Working metal at the forge and the anvil. */
+    // working metal at the forge and the anvil
     SMITHING(Category.OTHER, true),
     STEALTH(Category.OTHER, false),
     ALCHEMY(Category.OTHER, false);
@@ -35,7 +35,7 @@ public enum Skill {
     }
 
     public final Category category;
-    /** Whether it can be learned yet (the rest are places kept for later). */
+    // whether it can be learned yet (the rest are places kept for later)
     public final boolean active;
 
     Skill(Category category, boolean active) {
@@ -43,7 +43,7 @@ public enum Skill {
         this.active = active;
     }
 
-    /** Its name in commands and saves. */
+    // its name in commands and saves
     public String id() {
         return name().toLowerCase(Locale.ROOT);
     }
@@ -57,14 +57,14 @@ public enum Skill {
         return null;
     }
 
-    /** The weapon skill a way of holding a weapon trains and leans on. */
+    // the weapon skill a way of holding a weapon trains and leans on
     public static Skill forStyle(int style) {
         return switch (style) {
             case WeaponStats.LONGSWORD -> LONG_BLADE;
             case WeaponStats.POLEARM -> POLEARM;
             case WeaponStats.HEAVY -> BLUNT;
             case WeaponStats.FISTS -> UNARMED;
-            case WeaponStats.SHIELD -> WARFARE;                 // guarding with a shield is the art of the fight itself
+            case WeaponStats.SHIELD -> WARFARE;  // guarding with a shield is the art of the fight itself
             default -> SHORT_BLADE;
         };
     }

@@ -1,0 +1,1 @@
+{ "type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["BBB", "B B", "SSS"], "key": { "B": "minecraft:brick", "S": "#minecraft:stone_tool_materials" }, "result": { "id": "iaf:forge", "count": 1 } }

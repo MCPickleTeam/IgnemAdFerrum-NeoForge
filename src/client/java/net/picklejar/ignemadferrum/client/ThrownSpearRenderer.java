@@ -17,7 +17,7 @@ import net.picklejar.ignemadferrum.entity.ThrownSpear;
 
 /** A thrown spear: its own long model laid along its flight, point first. */
 public class ThrownSpearRenderer extends EntityRenderer<ThrownSpear, ThrownSpearRenderer.State> {
-    /** How long it looks (its model is drawn corner to corner). */
+    // how long it looks (its model is drawn corner to corner)
     private static final float SCALE = 1.6F;
     private final ItemModelResolver itemModelResolver;
 

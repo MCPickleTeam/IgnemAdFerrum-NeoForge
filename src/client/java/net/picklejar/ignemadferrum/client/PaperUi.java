@@ -10,7 +10,6 @@ import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
@@ -27,10 +26,8 @@ public final class PaperUi {
     private PaperUi() {
     }
 
-    /**
-     * Draws a torn sheet whose edge lines are {@code left}, {@code top}, {@code right}, {@code bottom} (screen
-     * coordinates); {@code name} names its cached texture (one per screen).
-     */
+    // draws a torn sheet whose edge lines are left, top, right, bottom (screen
+    // coordinates); name names its cached texture (one per screen)
     public static void sheet(GuiGraphicsExtractor graphics, String name, int left, int top, int right, int bottom) {
         MapFog.Theme style = MapFog.theme();
         int pad = 12;
@@ -63,7 +60,7 @@ public final class PaperUi {
         draw(graphics, sheets.get(name), left - pad, top - pad, w, h);
     }
 
-    /** Draws a whole texture into a GUI rectangle, pixel for pixel (the texture-view blit takes the corners). */
+    // draws a whole texture into a GUI rectangle, pixel for pixel (the texture-view blit takes the corners)
     public static void draw(GuiGraphicsExtractor graphics, AbstractTexture texture, int x, int y, int w, int h) {
         if (texture == null) {
             return;
@@ -74,7 +71,7 @@ public final class PaperUi {
     }
 
 
-    /** The torn edge band of a paper style (ARGB, 128x48), or null if it can not be read. */
+    // the torn edge band of a paper style (ARGB, 128x48), or null if it can not be read
     public static int[] band(MapFog.Theme style) {
         try {
             var resource = Minecraft.getInstance().getResourceManager().getResource(Identifier.fromNamespaceAndPath(
@@ -104,7 +101,7 @@ public final class PaperUi {
         return (alpha << 24) | MapFog.theme().ink;
     }
 
-    /** A heading in oxblood, centred on {@code centreX}, with ink rules from {@code left} and to {@code right}. */
+    // a heading in oxblood, centred on centreX, with ink rules from left and to right
     public static void heading(GuiGraphicsExtractor graphics, Font font, String text, int centreX, int y,
                                int left, int right) {
         int width = font.width(text);
@@ -113,7 +110,7 @@ public final class PaperUi {
         graphics.fill(centreX + width / 2 + 8, y + 4, right, y + 5, ink());
     }
 
-    /** A small note of lighter paper with an ink border and a shadow. */
+    // a small note of lighter paper with an ink border and a shadow
     public static void note(GuiGraphicsExtractor graphics, int left, int top, int right, int bottom) {
         MapFog.Theme style = MapFog.theme();
         graphics.fill(left + 2, top + 2, right + 2, bottom + 2, 0x50000000);
@@ -121,7 +118,7 @@ public final class PaperUi {
         graphics.outline(left, top, right - left, bottom - top, ink());
     }
 
-    /** A small ink diamond centred on (x, y). */
+    // a small ink diamond centred on (x, y)
     public static void diamond(GuiGraphicsExtractor graphics, int x, int y, int colour) {
         graphics.fill(x, y - 2, x + 1, y + 3, colour);
         graphics.fill(x - 1, y - 1, x + 2, y + 2, colour);

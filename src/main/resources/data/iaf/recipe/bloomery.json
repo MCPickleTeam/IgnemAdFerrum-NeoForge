@@ -1,0 +1,1 @@
+{ "type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["CCC", "C C", "SSS"], "key": { "C": "minecraft:clay_ball", "S": "#minecraft:stone_tool_materials" }, "result": { "id": "iaf:bloomery", "count": 1 } }

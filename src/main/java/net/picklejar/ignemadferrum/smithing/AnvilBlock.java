@@ -1,8 +1,10 @@
 package net.picklejar.ignemadferrum.smithing;
 
 import com.mojang.serialization.MapCodec;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -32,8 +34,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class AnvilBlock extends BaseEntityBlock {
     public static final MapCodec<AnvilBlock> CODEC = simpleCodec(AnvilBlock::new);
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
-    /** The vanilla anvil's shape, by the axis it faces along. */
-    private static final java.util.Map<Direction.Axis, VoxelShape> SHAPES = Shapes.rotateHorizontalAxis(Shapes.or(
+    // the vanilla anvil's shape, by the axis it faces along
+    private static final Map<Direction.Axis, VoxelShape> SHAPES = Shapes.rotateHorizontalAxis(Shapes.or(
             Block.column(12.0, 0.0, 4.0), Block.column(8.0, 10.0, 4.0, 5.0), Block.column(4.0, 8.0, 5.0, 10.0),
             Block.column(10.0, 16.0, 10.0, 16.0)));
 
@@ -87,7 +89,7 @@ public class AnvilBlock extends BaseEntityBlock {
                 return InteractionResult.SUCCESS;
             }
         } else if (hammer && TongsItem.in(player, ItemStack.EMPTY) == null) {
-            return InteractionResult.PASS;                     // at the anvil the hammer strikes (a left click)
+            return InteractionResult.PASS;  // at the anvil the hammer strikes (a left click)
         }
         if (!(level.getBlockEntity(pos) instanceof AnvilBlockEntity anvil)) {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
@@ -128,7 +130,7 @@ public class AnvilBlock extends BaseEntityBlock {
             // what the picked work welds in (a plate onto an ingot or rod, nuggets onto a blade): laid on the piece
             AnvilWork.Work work = AnvilWork.of(anvil.piece());
             if (work != null && work.with() != null
-                    && net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals(work.with())) {
+                    && BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals(work.with())) {
                 if (!level.isClientSide() && anvil.addExtra(stack)) {
                     level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.8F, 1.2F);
                 }
@@ -150,19 +152,19 @@ public class AnvilBlock extends BaseEntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!Smithing.at(player, pos) && TongsItem.in(player, ItemStack.EMPTY) == null) {
             if (level.isClientSide()) {
-                Smithing.openStation.accept(pos);                // empty hands: steps up to the anvil
+                Smithing.openStation.accept(pos);  // empty hands: steps up to the anvil
             }
             return InteractionResult.SUCCESS;
         }
         if (TongsItem.in(player, ItemStack.EMPTY) != null) {
-            return useItemOn(ItemStack.EMPTY, state, level, pos, player, InteractionHand.MAIN_HAND, hit);   // tongs in the other hand
+            return useItemOn(ItemStack.EMPTY, state, level, pos, player, InteractionHand.MAIN_HAND, hit);  // tongs in the other hand
         }
         if (!(level.getBlockEntity(pos) instanceof AnvilBlockEntity anvil) || anvil.piece().isEmpty()) {
             return InteractionResult.PASS;
         }
         if (!level.isClientSide()) {
             if (Heat.burns(anvil.piece(), level.getGameTime())) {
-                Smithing.burn(player);                         // bare hand on hot iron
+                Smithing.burn(player);  // bare hand on hot iron
             } else {
                 player.getInventory().placeItemBackInInventory(anvil.piece());
                 anvil.setPiece(ItemStack.EMPTY);

@@ -16,6 +16,8 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
+import net.picklejar.ignemadferrum.equipment.Soiling;
+import net.picklejar.ignemadferrum.settings.Features;
 
 /**
  * Blood on the blade, as in Kingdom Come: a weapon that wounds something with blood in it shows it (its bloodied
@@ -23,7 +25,7 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
  * away. Foes' weapons get bloody on the player too.
  */
 public final class WeaponBlood {
-    /** Things that do not bleed (bones, iron, snow, slime, spirits); data-pack tag {@code iaf:bloodless}. */
+    // things that do not bleed (bones, iron, snow, slime, spirits); data-pack tag iaf:bloodless
     public static final TagKey<EntityType<?>> BLOODLESS =
             TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "bloodless"));
     private static final String KEY = "iaf_blood";
@@ -41,7 +43,7 @@ public final class WeaponBlood {
     private static void onDamage(LivingDamageEvent.Post event) {
         LivingEntity target = event.getEntity();
         if (event.getHealthDamage() < 1.0F || target.level().isClientSide()
-                || target.getType().builtInRegistryHolder().is(BLOODLESS)
+                || target.typeHolder().is(BLOODLESS)
                 || !(event.getSource().getEntity() instanceof LivingEntity attacker)
                 || event.getSource().getDirectEntity() != attacker) {
             return;
@@ -53,13 +55,13 @@ public final class WeaponBlood {
         // cutting a foe close splashes the cutter's clothes
         if (attacker instanceof Player player && CombatData.isWeapon(weapon) && attacker.distanceTo(target) < 2.6
                 && CombatData.weapon(weapon).panel().strike() < 1.0) {
-            net.picklejar.ignemadferrum.equipment.Soiling.splash(player, Math.min(0.08, event.getHealthDamage() * 0.01));
+            Soiling.splash(player, Math.min(0.08, event.getHealthDamage() * 0.01));
         }
     }
 
-    /** Marks a weapon bloody (from now). */
+    // marks a weapon bloody (from now)
     public static void bloody(ItemStack weapon, long now) {
-        if (!net.picklejar.ignemadferrum.settings.Features.on(net.picklejar.ignemadferrum.settings.Features.Feature.WEAPON_BLOOD)) {
+        if (!Features.on(Features.Feature.WEAPON_BLOOD)) {
             return;
         }
         CustomData.update(DataComponents.CUSTOM_DATA, weapon, tag -> tag.putLong(KEY, now));
@@ -71,7 +73,7 @@ public final class WeaponBlood {
         return data != null && data.copyTag().contains(KEY);
     }
 
-    /** Washes the blood off. */
+    // washes the blood off
     public static void clean(ItemStack weapon) {
         if (!isBloody(weapon)) {
             return;

@@ -2,13 +2,13 @@ package net.picklejar.ignemadferrum.map;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.picklejar.ignemadferrum.common.map.MapDescriptor;
-
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Optional;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.picklejar.ignemadferrum.common.map.MapDescriptor;
 
 public final class MapDescriptorLoader {
     private MapDescriptorLoader() {
@@ -18,7 +18,7 @@ public final class MapDescriptorLoader {
         var resource = manager.getResource(descriptorId);
         if (resource.isEmpty()) {
             Identifier jsonId = Identifier.tryParse(descriptorId.getNamespace() + ":" + descriptorId.getPath() + ".json");
-            resource = jsonId == null ? java.util.Optional.empty() : manager.getResource(jsonId);
+            resource = jsonId == null ? Optional.empty() : manager.getResource(jsonId);
         }
         if (resource.isEmpty()) {
             throw new IOException("Map descriptor not found: " + descriptorId);

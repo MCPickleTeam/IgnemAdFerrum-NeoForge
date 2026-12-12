@@ -1,0 +1,1 @@
+{ "type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["B B", "BBB"], "key": { "B": "minecraft:brick" }, "result": { "id": "iaf:ingot_mould", "count": 1 } }

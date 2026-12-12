@@ -7,6 +7,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
@@ -15,6 +16,9 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.picklejar.ignemadferrum.entity.ThrownSpear;
+import net.picklejar.ignemadferrum.skills.Perk;
+import net.picklejar.ignemadferrum.skills.Skills;
 
 /**
  * Shooting, as in Kingdom Come. Holding a bow drawn is hard work: it costs stamina, more once the draw is full, and a
@@ -23,7 +27,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * entirely glances off. (The client side, no crosshair and the sway of a tiring arm, is in {@code BowAim}.)
  */
 public final class Archery {
-    /** Stamina a tick while drawing a bow, and once fully drawn (20 ticks). */
+    // stamina a tick while drawing a bow, and once fully drawn (20 ticks)
     private static final double DRAW_COST = 0.15;
     private static final double HOLD_COST = 0.45;
     private static final int FULL_DRAW_TICKS = 20;
@@ -51,14 +55,14 @@ public final class Archery {
             return;
         }
         boolean full = player.getTicksUsingItem() >= FULL_DRAW_TICKS && using.getItem() instanceof BowItem;
-        Stamina.spend(player, (full ? HOLD_COST : DRAW_COST) * (net.picklejar.ignemadferrum.skills.Skills.has(player, net.picklejar.ignemadferrum.skills.Perk.Kind.BOW_ENDURANCE) ? 0.7 : 1.0));
+        Stamina.spend(player, (full ? HOLD_COST : DRAW_COST) * (Skills.has(player, Perk.Kind.BOW_ENDURANCE) ? 0.7 : 1.0));
         if (Stamina.winded(player)) {
-            player.stopUsingItem();                            // the arm gives out: the string is let down
+            player.stopUsingItem();  // the arm gives out: the string is let down
             Guard.tell(player, "combat.iaf.bow_let_down");
         }
     }
 
-    /** What kinds of damage a projectile does: arrows and bolts stab, thrown things bruise. */
+    // what kinds of damage a projectile does: arrows and bolts stab, thrown things bruise
     static DamageProfile panel(Projectile projectile) {
         String id = BuiltInRegistries.ENTITY_TYPE.getKey(projectile.getType()).getPath();
         return switch (id) {
@@ -71,7 +75,7 @@ public final class Archery {
 
     static void onProjectileHit(LivingIncomingDamageEvent event, Projectile projectile) {
         LivingEntity target = event.getEntity();
-        if (!target.getType().builtInRegistryHolder().is(CombatDamage.HUMANOID)) {
+        if (!target.typeHolder().is(CombatDamage.HUMANOID)) {
             return;
         }
         Vec3 from = projectile.getOwner() != null ? projectile.getOwner().position()
@@ -79,10 +83,10 @@ public final class Archery {
         BodyPart part = CombatDamage.partAt(target, projectile.position(), from);
         LivingEntity owner = projectile.getOwner() instanceof LivingEntity living ? living : null;
         // the bow hand that loosed it: a newcomer's arrow flies weak
-        boolean spear = projectile instanceof net.picklejar.ignemadferrum.entity.ThrownSpear;
-        double base = event.getAmount() * (owner != null && !spear && projectile instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow
-                ? net.picklejar.ignemadferrum.skills.Skills.bowDamage(owner)
-                        * (net.picklejar.ignemadferrum.skills.Skills.has(owner, net.picklejar.ignemadferrum.skills.Perk.Kind.LONG_SHOT) && owner.distanceTo(target) > 20 ? 1.15 : 1.0) : 1.0);
+        boolean spear = projectile instanceof ThrownSpear;
+        double base = event.getAmount() * (owner != null && !spear && projectile instanceof AbstractArrow
+                ? Skills.bowDamage(owner)
+                        * (Skills.has(owner, Perk.Kind.LONG_SHOT) && owner.distanceTo(target) > 20 ? 1.15 : 1.0) : 1.0);
         CombatDamage.Hit hit = CombatDamage.resolveLayers(base, panel(projectile), part, CombatDamage.worn(target),
                 1 - Stamina.armourReduction(target), Stamina.winded(target));
         LivingEntity shooter = projectile.getOwner() instanceof LivingEntity living ? living : null;
@@ -106,9 +110,9 @@ public final class Archery {
         if (!event.isCanceled()) {
             Wounds.afterHit(target, hit);
             if (shooter != null && spear) {
-                net.picklejar.ignemadferrum.skills.Skills.thrown(shooter, shooter.distanceTo(target));
-            } else if (shooter != null && projectile instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow) {
-                net.picklejar.ignemadferrum.skills.Skills.shot(shooter, shooter.distanceTo(target));
+                Skills.thrown(shooter, shooter.distanceTo(target));
+            } else if (shooter != null && projectile instanceof AbstractArrow) {
+                Skills.shot(shooter, shooter.distanceTo(target));
             }
         }
     }

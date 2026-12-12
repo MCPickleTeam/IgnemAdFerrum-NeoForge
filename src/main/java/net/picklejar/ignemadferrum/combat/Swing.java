@@ -1,6 +1,5 @@
 package net.picklejar.ignemadferrum.combat;
 
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -10,15 +9,21 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.picklejar.ignemadferrum.network.LockTargetS2C;
 import net.picklejar.ignemadferrum.network.SwingS2C;
+import net.picklejar.ignemadferrum.skills.Perk;
+import net.picklejar.ignemadferrum.skills.Skills;
 
 /**
  * Blows that take time, as in Kingdom Come: a click with a weapon starts a swing in the direction picked on the rose;
@@ -26,12 +31,12 @@ import net.picklejar.ignemadferrum.network.SwingS2C;
  * can only start once this one is over. Everyone around sees the swing played on the fighter's body.
  */
 public final class Swing {
-    /** A swing of a weapon of normal speed, in ticks (the animations last 0.75 s). */
+    // a swing of a weapon of normal speed, in ticks (the animations last 0.75 s)
     private static final int BASE_TICKS = 15;
     public static final double HIT_AT = 0.42;
 
     private static final Map<UUID, Active> ACTIVE = new HashMap<>();
-    /** Until when (game time) a player who just parried perfectly can answer with a master strike. */
+    // until when (game time) a player who just parried perfectly can answer with a master strike
     private static final Map<UUID, Long> MASTER_UNTIL = new HashMap<>();
     private static final int MASTER_WINDOW_TICKS = 24;
     private static final double MASTER_DAMAGE = 1.5;
@@ -64,16 +69,16 @@ public final class Swing {
     static void register() {
         NeoForge.EVENT_BUS.addListener(Swing::onTick);
         // no vanilla jab ever hurts a living thing: only a swing does (a frame, a boat, an armour stand still break)
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.AttackEntityEvent event) -> {
-            if (!striking && event.getTarget() instanceof net.minecraft.world.entity.LivingEntity
-                    && !(event.getTarget() instanceof net.minecraft.world.entity.decoration.ArmorStand)) {
+        NeoForge.EVENT_BUS.addListener((AttackEntityEvent event) -> {
+            if (!striking && event.getTarget() instanceof LivingEntity
+                    && !(event.getTarget() instanceof ArmorStand)) {
                 event.setCanceled(true);
             }
         });
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) ->
                 ACTIVE.remove(event.getEntity().getUUID()));
         // a foe who strikes a player in close combat becomes their target
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post event) -> {
+        NeoForge.EVENT_BUS.addListener((LivingDamageEvent.Post event) -> {
             if (event.getEntity() instanceof ServerPlayer player
                     && event.getSource().getEntity() instanceof LivingEntity attacker
                     && event.getSource().getDirectEntity() == attacker && attacker != player
@@ -83,30 +88,30 @@ public final class Swing {
         });
     }
 
-    /** True while a swing's blow is being dealt (the vanilla attack it uses must not cost stamina again). */
+    // true while a swing's blow is being dealt (the vanilla attack it uses must not cost stamina again)
     public static boolean isStriking() {
         return striking;
     }
 
-    /** True while a master strike (the answer to a perfect parry) is being dealt: harder, and round the guard. */
+    // true while a master strike (the answer to a perfect parry) is being dealt: harder, and round the guard
     public static boolean isMasterStrike() {
         return masterStrike;
     }
 
-    /** A perfect parry opens a moment to answer with a master strike. */
+    // a perfect parry opens a moment to answer with a master strike
     public static void openMasterStrike(LivingEntity defender) {
         if (defender instanceof Player player) {
-            int window = net.picklejar.ignemadferrum.skills.Skills.has(player, net.picklejar.ignemadferrum.skills.Perk.Kind.RIPOSTE) ? MASTER_WINDOW_TICKS * 3 / 2 : MASTER_WINDOW_TICKS;
+            int window = Skills.has(player, Perk.Kind.RIPOSTE) ? MASTER_WINDOW_TICKS * 3 / 2 : MASTER_WINDOW_TICKS;
             MASTER_UNTIL.put(player.getUUID(), player.level().getGameTime() + window);
         }
     }
 
-    /** How much harder the blow being dealt hits (a master strike, a combo's finish). */
+    // how much harder the blow being dealt hits (a master strike, a combo's finish)
     public static double masterDamage() {
         return strikeBonus;
     }
 
-    /** How the weapon is swung (picks its animations): see {@link WeaponStats#style()}. */
+    // how the weapon is swung (picks its animations): see WeaponStats.style()
     public static int style(ItemStack weapon) {
         return CombatData.weapon(weapon).style();
     }
@@ -115,19 +120,19 @@ public final class Swing {
         return durationTicks(weapon, 1.0);
     }
 
-    /** How long a swing takes with this weapon at this share of stamina (tired arms swing slower). */
+    // how long a swing takes with this weapon at this share of stamina (tired arms swing slower)
     public static int durationTicks(ItemStack weapon, double staminaRatio) {
         double speed = Math.max(0.3, CombatData.weapon(weapon).attackSpeedMultiplier());
         return Math.clamp(Math.round(BASE_TICKS / speed * Stamina.swingSlowdown(staminaRatio)), 8, 48);
     }
 
-    /** As above, with what is in the other hand: a heavy shield slows the swing. */
+    // as above, with what is in the other hand: a heavy shield slows the swing
     public static int durationTicks(ItemStack weapon, double staminaRatio, ItemStack offhand) {
         double shield = Math.max(0.3, CombatData.shield(offhand).attackSpeed());
         return Math.clamp(Math.round(durationTicks(weapon, staminaRatio) / shield), 8, 60);
     }
 
-    /** A player asks to swing (a click with a weapon). */
+    // a player asks to swing (a click with a weapon)
     public static void start(ServerPlayer player, AttackDirection direction) {
         ItemStack weapon = player.getMainHandItem();
         // whatever is in hand swings: a weapon as itself, anything else as fists (its stats are a fist's)
@@ -141,10 +146,10 @@ public final class Swing {
         }
         if (Stamina.winded(player)) {
             Guard.tell(player, "combat.iaf.winded");
-            return;                                            // out of breath: no strength for a blow
+            return;  // out of breath: no strength for a blow
         }
-        if (CombatData.isWeapon(weapon) && Executions.tryStart(player)) {   // finishing blows and combos only with a weapon
-            return;                                            // a finishing blow instead of a swing
+        if (CombatData.isWeapon(weapon) && Executions.tryStart(player)) {  // finishing blows and combos only with a weapon
+            return;  // a finishing blow instead of a swing
         }
         AttackDirection.choose(player, direction);
         int duration = (int) Math.round(durationTicks(weapon, Stamina.ratio(player), player.getOffhandItem()) * Wounds.swingSlowdown(player));
@@ -166,8 +171,8 @@ public final class Swing {
         WeaponStats stats = CombatData.weapon(weapon);
         Stamina.spend(player, (6.0 + stats.baseImpact() * 0.15) * direction.staminaCost
                 * (1 + Stamina.armourCostIncrease(player))
-                * net.picklejar.ignemadferrum.skills.Skills.swingCost(player, stats.style())
-                * CombatData.shield(player.getOffhandItem()).attackStaminaCost());   // a heavy shield tires the swing
+                * Skills.swingCost(player, stats.style())
+                * CombatData.shield(player.getOffhandItem()).attackStaminaCost());  // a heavy shield tires the swing
         if (combo != null) {
             broadcast(player, SwingS2C.COMBO, direction, duration, Combos.index(combo));
         } else {
@@ -175,7 +180,7 @@ public final class Swing {
         }
     }
 
-    /** Tells everyone around (and the fighter) to play an action on this entity's body. */
+    // tells everyone around (and the fighter) to play an action on this entity's body
     public static void broadcast(LivingEntity entity, int kind, AttackDirection direction, int durationTicks,
             int style) {
         if (!entity.level().isClientSide()) {
@@ -202,13 +207,13 @@ public final class Swing {
         }
     }
 
-    /** The blow lands: on the first living thing the blade meets in its sweep, within the weapon's reach. */
+    // the blow lands: on the first living thing the blade meets in its sweep, within the weapon's reach
     private static void strike(ServerPlayer player, AttackDirection direction, boolean master, double bonus) {
         WeaponStats stats = CombatData.weapon(player.getMainHandItem());
         BladeSweep.Mark mark = BladeSweep.sweep(player, direction, stats.reach(), stats.style(), entity -> true);
         LivingEntity target = mark == null ? null : mark.target();
         if (target != null && stats.style() == WeaponStats.POLEARM && mark.distance() < stats.reach() * 0.45) {
-            bonus *= 0.5;                                      // too close for the head: only the haft lands
+            bonus *= 0.5;  // too close for the head: only the haft lands
         }
         if (target == null) {
             if (player.level() instanceof ServerLevel level) {
@@ -218,9 +223,9 @@ public final class Swing {
             Combos.broken(player);
             return;
         }
-        if (target instanceof net.minecraft.world.entity.Mob foe && MobGuard.defends(foe, player, direction, master)) {
+        if (target instanceof Mob foe && MobGuard.defends(foe, player, direction, master)) {
             Combos.broken(player);
-            return;                                            // the foe guarded that side, or jumped back
+            return;  // the foe guarded that side, or jumped back
         }
         striking = true;
         masterStrike = master;

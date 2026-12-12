@@ -23,10 +23,8 @@ public final class ModCatalogContent {
 
     private ModCatalogContent() {}
 
-    /**
-     * Builds the catalog adapter and registers its block/item definitions,
-     * lazily on first use from the mod constructor.
-     */
+    // builds the catalog adapter and registers its block/item definitions,
+    // lazily on first use from the mod constructor
     private static NeoForgeCatalogAdapter adapter() {
         if (adapter == null) {
             IgnemAdFerrumCatalogs.bootstrap();
@@ -48,10 +46,8 @@ public final class ModCatalogContent {
         adapter().registerWorldgen(bus, provider);
     }
 
-    /**
-     * Register for runtime recipe and loot table generation.
-     * Should be called with the game event bus (not mod event bus).
-     */
+    // register for runtime recipe and loot table generation.
+    // Should be called with the game event bus (not mod event bus)
     public static void registerRuntimeData(IEventBus bus) {
         adapter().registerRuntimeData(bus);
     }

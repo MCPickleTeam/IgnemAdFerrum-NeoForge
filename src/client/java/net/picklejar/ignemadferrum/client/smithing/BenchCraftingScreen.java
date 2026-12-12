@@ -25,7 +25,7 @@ public class BenchCraftingScreen extends CraftingScreen {
     @Override
     public boolean keyPressed(KeyEvent event) {
         if (StationView.MODE_KEY.matches(event)) {
-            onClose();                                         // back to the assembly bench
+            onClose();  // back to the assembly bench
             return true;
         }
         return super.keyPressed(event);

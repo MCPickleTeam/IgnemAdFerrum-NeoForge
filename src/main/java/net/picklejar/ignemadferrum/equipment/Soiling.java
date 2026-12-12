@@ -1,5 +1,6 @@
 package net.picklejar.ignemadferrum.equipment;
 
+import net.neoforged.neoforge.common.NeoForgeMod;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -8,7 +9,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -16,12 +16,16 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.FurnaceBlock;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.picklejar.ignemadferrum.combat.Wounds;
+import net.picklejar.ignemadferrum.settings.Features;
 
 /**
  * Dirt, blood and wet on what is worn, as in Kingdom Come: they sit on the clothes, not the skin. Walking on earth,
@@ -38,7 +42,7 @@ public final class Soiling {
     public static final String BLOOD = "iaf_blood";
     public static final String WET = "iaf_wet";
 
-    /** Shown as dirty / bloody / wet from these shares of the visible clothes. */
+    // shown as dirty / bloody / wet from these shares of the visible clothes
     public static final double DIRTY_AT = 0.2;
     public static final double FILTHY_AT = 0.5;
     public static final double BLOODY_AT = 0.12;
@@ -51,14 +55,14 @@ public final class Soiling {
     public static void register() {
         NeoForge.EVENT_BUS.addListener(Soiling::onTick);
         NeoForge.EVENT_BUS.addListener(Soiling::onUseBlock);
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.LivingFallEvent event) -> {
+        NeoForge.EVENT_BUS.addListener((LivingFallEvent event) -> {
             if (event.getEntity() instanceof ServerPlayer player && event.getDistance() > 3.5) {
-                rolled(player, Math.min(0.25, 0.04 * (event.getDistance() - 3)));    // a hard landing rolls in the dirt
+                rolled(player, Math.min(0.25, 0.04 * (event.getDistance() - 3)));  // a hard landing rolls in the dirt
             }
         });
     }
 
-    // ---- the values on one thing ----
+    // the values on one thing
 
     public static double get(ItemStack stack, String key) {
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
@@ -89,19 +93,19 @@ public final class Soiling {
         return !stack.isEmpty() && stack.getItem() instanceof EquipmentItem && set(stack, key, get(stack, key) + amount);
     }
 
-    /** What a thing keeps warm and weighs as it is now: wet clothes warm less and weigh more. */
+    // what a thing keeps warm and weighs as it is now: wet clothes warm less and weigh more
     public static EquipmentItem.Stats effective(ItemStack stack, EquipmentItem.Stats stats) {
         double wet = get(stack, WET);
         if (wet <= 0) {
             return stats;
         }
-        double soaks = stats.warmth() > 0 ? 0.35 : 0.05;     // cloth drinks water, metal hardly
+        double soaks = stats.warmth() > 0 ? 0.35 : 0.05;  // cloth drinks water, metal hardly
         return new EquipmentItem.Stats(stats.warmth() * (1 - 0.6 * wet), stats.weight() * (1 + soaks * wet));
     }
 
-    // ---- what is worn where ----
+    // what is worn where
 
-    /** The things worn on a zone (0 head .. 4 feet), innermost first. */
+    // the things worn on a zone (0 head .. 4 feet), innermost first
     public static List<ItemStack> zone(Player player, int zone) {
         List<ItemStack> layers = new ArrayList<>();
         for (int layer = 0; layer <= 3; layer++) {
@@ -117,13 +121,13 @@ public final class Soiling {
         return layers;
     }
 
-    /** The outermost thing on a zone, or empty. */
+    // the outermost thing on a zone, or empty
     public static ItemStack outer(Player player, int zone) {
         List<ItemStack> layers = zone(player, zone);
         return layers.isEmpty() ? ItemStack.EMPTY : layers.get(layers.size() - 1);
     }
 
-    /** How dirty, bloody or wet the player looks: the visible (outermost) clothes, zone by zone. */
+    // how dirty, bloody or wet the player looks: the visible (outermost) clothes, zone by zone
     public static double visible(Player player, String key) {
         double sum = 0;
         int zones = 0;
@@ -134,10 +138,10 @@ public final class Soiling {
                 zones++;
             }
         }
-        return zones == 0 ? 0 : sum / Math.max(3, zones);   // one dirty glove does not make a dirty man
+        return zones == 0 ? 0 : sum / Math.max(3, zones);  // one dirty glove does not make a dirty man
     }
 
-    /** How wet what is worn is, all layers together (the wettest zone counts most). */
+    // how wet what is worn is, all layers together (the wettest zone counts most)
     public static double wetness(Player player) {
         double most = 0;
         double sum = 0;
@@ -153,11 +157,11 @@ public final class Soiling {
         return count == 0 ? 0 : Math.max(sum / count, most * 0.6);
     }
 
-    // ---- blood ----
+    // blood
 
-    /** A cut on a zone: blood on the clothes next to the skin, and through to the outer ones if it is a bad one. */
+    // a cut on a zone: blood on the clothes next to the skin, and through to the outer ones if it is a bad one
     public static void cut(Player player, int zone, double damage) {
-        if (!net.picklejar.ignemadferrum.settings.Features.on(net.picklejar.ignemadferrum.settings.Features.Feature.SOILING)) {
+        if (!Features.on(Features.Feature.SOILING)) {
             return;
         }
         List<ItemStack> layers = zone(player, zone);
@@ -168,9 +172,9 @@ public final class Soiling {
         }
     }
 
-    /** Bleeding soaks the clothes of the cut zones, inside out. */
+    // bleeding soaks the clothes of the cut zones, inside out
     public static void bleeding(Player player, int zone, int level) {
-        if (!net.picklejar.ignemadferrum.settings.Features.on(net.picklejar.ignemadferrum.settings.Features.Feature.SOILING)) {
+        if (!Features.on(Features.Feature.SOILING)) {
             return;
         }
         double amount = 0.012 * level;
@@ -178,15 +182,15 @@ public final class Soiling {
             double before = get(stack, BLOOD);
             add(stack, BLOOD, amount);
             if (before < 0.6) {
-                return;                                        // soaks through only once the inner layer is full
+                return;  // soaks through only once the inner layer is full
             }
             amount *= 0.6;
         }
     }
 
-    /** A foe cut close by: a splash on the outer clothes of the body and arms. */
+    // a foe cut close by: a splash on the outer clothes of the body and arms
     public static void splash(Player player, double amount) {
-        if (!net.picklejar.ignemadferrum.settings.Features.on(net.picklejar.ignemadferrum.settings.Features.Feature.SOILING)) {
+        if (!Features.on(Features.Feature.SOILING)) {
             return;
         }
         add(outer(player, Wounds.TORSO), BLOOD, amount);
@@ -194,9 +198,9 @@ public final class Soiling {
         add(outer(player, Wounds.HEAD), BLOOD, amount * 0.3);
     }
 
-    /** A roll on the ground (a dodge, a fall): earth on the body and legs. */
+    // a roll on the ground (a dodge, a fall): earth on the body and legs
     public static void rolled(Player player, double amount) {
-        if (!net.picklejar.ignemadferrum.settings.Features.on(net.picklejar.ignemadferrum.settings.Features.Feature.SOILING)) {
+        if (!Features.on(Features.Feature.SOILING)) {
             return;
         }
         if (!dirtyGround(player.level(), player.blockPosition().below())) {
@@ -208,17 +212,17 @@ public final class Soiling {
         add(outer(player, Wounds.FEET), DIRT, amount);
     }
 
-    // ---- each second ----
+    // each second
 
     private static void onTick(PlayerTickEvent.Post event) {
-        if (!net.picklejar.ignemadferrum.settings.Features.on(net.picklejar.ignemadferrum.settings.Features.Feature.SOILING)) {
+        if (!Features.on(Features.Feature.SOILING)) {
             return;
         }
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 20 != 0 || player.isSpectator()) {
             return;
         }
         Level level = player.level();
-        double depth = player.getFluidHeight(FluidTags.WATER);
+        double depth = player.getFluidTypeHeight(NeoForgeMod.WATER_TYPE.value());
         boolean under = player.isUnderWater();
         // how far up the water reaches: feet, legs, body and arms, head
         boolean[] inWater = {under, depth > 1.1 || player.isSwimming(), depth > 1.1 || player.isSwimming(),
@@ -238,7 +242,7 @@ public final class Soiling {
                 boolean outermost = i == layers.size() - 1;
                 if (inWater[zone]) {
                     set(stack, WET, 1.0);
-                    add(stack, DIRT, -0.06);                   // washing in the water
+                    add(stack, DIRT, -0.06);  // washing in the water
                     add(stack, BLOOD, -0.08);
                 } else if (rain) {
                     add(stack, WET, outermost ? 0.05 : 0.015);
@@ -258,15 +262,15 @@ public final class Soiling {
             add(outer(player, Wounds.LEGS), DIRT, 0.002);
         }
         if (player.tickCount % 100 == 0) {
-            PlayerEquipment.of(player).setChanged();          // the owner sees it in tooltips and the condition screen
+            PlayerEquipment.of(player).setChanged();  // the owner sees it in tooltips and the condition screen
         }
     }
 
-    /** How fast clothes dry here (per second, of a fully wet thing): sun and warmth help, a fire most. */
+    // how fast clothes dry here (per second, of a fully wet thing): sun and warmth help, a fire most
     private static double dryRate(ServerPlayer player) {
         Level level = player.level();
         BlockPos pos = player.blockPosition();
-        double rate = 0.004;                                   // about four minutes in shade
+        double rate = 0.004;  // about four minutes in shade
         float temperature = level.getBiome(pos).value().getBaseTemperature();
         rate *= Math.max(0.5, Math.min(2.0, 0.6 + temperature));
         if (level.isBrightOutside() && level.canSeeSky(pos)) {
@@ -282,8 +286,8 @@ public final class Soiling {
         for (BlockPos at : BlockPos.betweenClosed(pos.offset(-3, -1, -3), pos.offset(3, 2, 3))) {
             BlockState state = level.getBlockState(at);
             if (state.is(BlockTags.FIRE) || state.is(BlockTags.CAMPFIRES) && state.getValue(
-                    net.minecraft.world.level.block.CampfireBlock.LIT) || state.is(Blocks.LAVA)
-                    || state.is(Blocks.FURNACE) && state.getValue(net.minecraft.world.level.block.FurnaceBlock.LIT)) {
+                    CampfireBlock.LIT) || state.is(Blocks.LAVA)
+                    || state.is(Blocks.FURNACE) && state.getValue(FurnaceBlock.LIT)) {
                 return true;
             }
         }
@@ -297,7 +301,7 @@ public final class Soiling {
                 || state.is(Blocks.SOUL_SOIL) || state.is(Blocks.CLAY) || state.is(BlockTags.SNOW);
     }
 
-    /** A water cauldron, used with an empty hand while crouching: everything worn is washed (and gets wet). */
+    // a water cauldron, used with an empty hand while crouching: everything worn is washed (and gets wet)
     private static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
         Player player = event.getEntity();
         BlockState state = event.getLevel().getBlockState(event.getPos());

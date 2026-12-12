@@ -1109,5 +1109,8 @@
   "settings.iaf.feature.map_fog": "Туман на мапі",
   "item.iaf.modular_tool.war_hammer": "Бойовий молот",
   "item.iaf.modular_tool.head.war_hammer": "Головка бойового молота",
-  "item.iaf.modular_tool.pole.war_hammer": "Древковий бойовий молот"
+  "item.iaf.modular_tool.pole.war_hammer": "Древковий бойовий молот",
+  "block.iaf.fiber_rack": "Сушарка для волокна",
+  "key.category.iaf.iaf": "Ignem Ad Ferrum",
+  "settings.iaf.feature.combat": "Бій у стилі KCD"
 }

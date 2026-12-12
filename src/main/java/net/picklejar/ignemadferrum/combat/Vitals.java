@@ -2,6 +2,7 @@ package net.picklejar.ignemadferrum.combat;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import java.util.Locale;
 import java.util.function.Supplier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -33,7 +34,7 @@ public final class Vitals {
     public static final double FAMISHED = 25.0;
     public static final double STARVING = 10.0;
     private static final double START_NOURISHMENT = 75.0;
-    /** From full to empty in two in-game days. */
+    // from full to empty in two in-game days
     private static final double DECAY_PER_TICK = 100.0 / 48000.0;
     private static final double NOURISHMENT_PER_FOOD_POINT = 6.0;
     private static final int HELD_FOOD_LEVEL = 8;
@@ -47,7 +48,7 @@ public final class Vitals {
     private static final Supplier<AttachmentType<State>> STATE = ATTACHMENT_TYPES.register("vitals",
             () -> AttachmentType.builder(() -> new State()).serialize(State.CODEC).build());
 
-    /** A player's nourishment (saved; a new life starts at 75) and when they were last hurt (not saved). */
+    // a player's nourishment (saved; a new life starts at 75) and when they were last hurt (not saved)
     static final class State {
         static final MapCodec<State> CODEC = Codec.DOUBLE.fieldOf("nourishment").xmap(State::new, state -> state.nourishment);
 
@@ -63,7 +64,7 @@ public final class Vitals {
         }
     }
 
-    /** How fed someone is, shown by the hud and in the inventory. */
+    // how fed someone is, shown by the hud and in the inventory
     public enum Hunger {
         OVERFED, FED, HUNGRY, FAMISHED, STARVING;
 
@@ -81,10 +82,10 @@ public final class Vitals {
         }
 
         public String key() {
-            return "hud.iaf.hunger." + name().toLowerCase(java.util.Locale.ROOT);
+            return "hud.iaf.hunger." + name().toLowerCase(Locale.ROOT);
         }
 
-        /** Stamina this state takes off the most a fighter can have. */
+        // stamina this state takes off the most a fighter can have
         double staminaPenalty() {
             return switch (this) {
                 case OVERFED -> 15;
@@ -118,16 +119,14 @@ public final class Vitals {
         return Hunger.of(nourishment(player));
     }
 
-    /** Hard work makes one hungry: spent stamina costs a little nourishment. */
+    // hard work makes one hungry: spent stamina costs a little nourishment
     static void work(Player player, double staminaSpent) {
         State state = player.getData(STATE.get());
         state.nourishment = Math.max(0, state.nourishment - staminaSpent * 0.01);
     }
 
-    /**
-     * The most stamina a player can have now: as in Kingdom Come it is held down by their wounds (no more than their
-     * share of health), and by hunger or overeating.
-     */
+    // the most stamina a player can have now: as in Kingdom Come it is held down by their wounds (no more than their
+    // share of health), and by hunger or overeating
     public static double maxStamina(Player player) {
         double health = player.getHealth() / Math.max(1.0F, player.getMaxHealth());
         double max = Stamina.pool(player) * Math.min(1.0, 0.25 + health * 0.75) - hunger(player).staminaPenalty()
@@ -168,7 +167,7 @@ public final class Vitals {
         }
     }
 
-    /** A night's sleep heals, if there was something to eat before it. */
+    // a night's sleep heals, if there was something to eat before it
     private static void onWakeUp(PlayerWakeUpEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || event.wakeImmediately()) {
             return;

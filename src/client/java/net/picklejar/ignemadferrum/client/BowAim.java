@@ -6,6 +6,7 @@ import net.minecraft.world.item.BowItem;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.picklejar.ignemadferrum.skills.Skills;
 
 /**
  * Aiming a bow, as in Kingdom Come: there is no crosshair while drawing (the archer aims down the arrow), and the
@@ -52,7 +53,7 @@ public final class BowAim {
         }
         // an unpractised archer sways twice as much, a master a third
         float amplitude = Math.min(5.0F, 0.25F + held * 0.7F) * tiredness
-                * (float) net.picklejar.ignemadferrum.skills.Skills.bowSway(player);
+                * (float) Skills.bowSway(player);
         double time = System.currentTimeMillis() / 1000.0;
         float yawOffset = (float) (Math.sin(time * 1.3) * 0.7 + Math.sin(time * 2.9 + 1.0) * 0.3) * amplitude;
         float pitchOffset = (float) (Math.sin(time * 1.7 + 0.5) * 0.6 + Math.sin(time * 3.7) * 0.25) * amplitude;

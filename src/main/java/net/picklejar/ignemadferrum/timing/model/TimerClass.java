@@ -29,7 +29,7 @@ public enum TimerClass {
     MILK("iaf:milk", 20, ExecutorType.VANILLA_USE),
     PLACE_BLOCK("iaf:place_block", 10, ExecutorType.VANILLA_USE),
     BUCKET("iaf:bucket", 15, ExecutorType.VANILLA_USE),
-    /** Work at a smith's station (laying, taking, a step of assembling): the block's own use, replayed whole. */
+    // work at a smith's station (laying, taking, a step of assembling): the block's own use, replayed whole
     SMITHING("iaf:smithing", 10, ExecutorType.CUSTOM);
 
     private static final Map<Identifier, TimerClass> BY_ID = new HashMap<>();
@@ -63,13 +63,13 @@ public enum TimerClass {
         this.entityTypeTag = TagKey.create(BuiltInRegistries.ENTITY_TYPE.key(), tagId);
     }
 
-    /** TagKey for blocks — addon makers can add blocks to iaf:timer/<id> via data packs. */
+    // TagKey for blocks - addon makers can add blocks to iaf:timer/<id> via data packs
     public TagKey<Block> getBlockTag() { ensureTags(); return blockTag; }
 
-    /** TagKey for items — addon makers can add items to iaf:timer/<id> via data packs. */
+    // TagKey for items - addon makers can add items to iaf:timer/<id> via data packs
     public TagKey<Item> getItemTag() { ensureTags(); return itemTag; }
 
-    /** TagKey for entity types — addon makers can add entities to iaf:timer/<id> via data packs. */
+    // TagKey for entity types - addon makers can add entities to iaf:timer/<id> via data packs
     public TagKey<EntityType<?>> getEntityTypeTag() { ensureTags(); return entityTypeTag; }
 
     public Identifier getId() {
@@ -88,9 +88,7 @@ public enum TimerClass {
         return BY_ID.get(id);
     }
 
-    /**
-     * Finds a TimerClass by block tag. Returns null if the block is not in any timer tag.
-     */
+    // finds a TimerClass by block tag. Returns null if the block is not in any timer tag
     public static TimerClass getByBlockTag(TagKey<Block> tag) {
         for (TimerClass tc : values()) {
             if (tc.blockTag.equals(tag)) return tc;
@@ -98,9 +96,7 @@ public enum TimerClass {
         return null;
     }
 
-    /**
-     * Finds a TimerClass by item tag. Returns null if the item is not in any timer tag.
-     */
+    // finds a TimerClass by item tag. Returns null if the item is not in any timer tag
     public static TimerClass getByItemTag(TagKey<Item> tag) {
         for (TimerClass tc : values()) {
             if (tc.itemTag.equals(tag)) return tc;
@@ -108,9 +104,7 @@ public enum TimerClass {
         return null;
     }
 
-    /**
-     * Finds a TimerClass by entity type tag. Returns null if the entity is not in any timer tag.
-     */
+    // finds a TimerClass by entity type tag. Returns null if the entity is not in any timer tag
     public static TimerClass getByEntityTypeTag(TagKey<EntityType<?>> tag) {
         for (TimerClass tc : values()) {
             if (tc.entityTypeTag.equals(tag)) return tc;
@@ -118,13 +112,11 @@ public enum TimerClass {
         return null;
     }
 
-    /**
-     * How the interaction is executed after the timer completes.
-     */
+    // how the interaction is executed after the timer completes
     public enum ExecutorType {
-        /** Replays the vanilla interaction sequence (useItemOn -> PASS -> useItem). */
+        // replays the vanilla interaction sequence (useItemOn -> PASS -> useItem)
         VANILLA_USE,
-        /** Custom logic (e.g., harvest_crop with stage reset). */
+        // custom logic (e.g., harvest_crop with stage reset)
         CUSTOM
     }
 }

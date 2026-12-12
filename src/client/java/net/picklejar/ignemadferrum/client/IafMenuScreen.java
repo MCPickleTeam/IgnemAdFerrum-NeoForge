@@ -133,7 +133,7 @@ public class IafMenuScreen extends Screen {
         minecraft.setScreen(parent);
     }
 
-    /** An entry's click area; the screen draws the entry itself. */
+    // an entry's click area; the screen draws the entry itself
     private static final class EntryButton extends AbstractButton {
         private final Runnable action;
 

@@ -2,12 +2,14 @@ package net.picklejar.ignemadferrum.mixin;
 
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.entity.ItemOwner;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.picklejar.ignemadferrum.client.ClientSettings;
 import net.picklejar.ignemadferrum.client.smithing.HeatGlow;
 import net.picklejar.ignemadferrum.smithing.Heat;
+import net.picklejar.ignemadferrum.smithing.Quality;
 import net.picklejar.ignemadferrum.smithing.Smithing;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -24,14 +26,14 @@ public abstract class ItemModelResolverMixin {
             int glow = Heat.glow(Heat.of(item, Smithing.clientNow));
             if (glow != -1) {
                 ((HeatGlow) output).iaf$glow(glow);
-                return;                                        // hot: its glow is all one sees
+                return;  // hot: its glow is all one sees
             }
         }
-        if (item.has(Smithing.QUALITY.get()) && net.picklejar.ignemadferrum.client.ClientSettings.gradeLook) {
+        if (item.has(Smithing.QUALITY.get()) && ClientSettings.gradeLook) {
             // how well it was made shows: the low grades dull and grimy, the high ones gleaming
-            int grade = net.picklejar.ignemadferrum.smithing.Quality.grade(net.picklejar.ignemadferrum.smithing.Quality.of(item));
+            int grade = Quality.grade(Quality.of(item));
             int grime = switch (grade) {
-                case 0 -> 0xFF8C7C68;                          // terrible: dark, brown with grime and rust
+                case 0 -> 0xFF8C7C68;  // terrible: dark, brown with grime and rust
                 case 1 -> 0xFFA89A86;
                 case 2 -> 0xFFCCC2B2;
                 default -> -1;

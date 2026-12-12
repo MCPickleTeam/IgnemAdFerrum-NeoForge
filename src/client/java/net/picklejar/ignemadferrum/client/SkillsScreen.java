@@ -1,17 +1,24 @@
 package net.picklejar.ignemadferrum.client;
 
 import java.util.Locale;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.picklejar.ignemadferrum.IgnemAdFerrumClient;
 import net.picklejar.ignemadferrum.combat.WeaponStats;
+import net.picklejar.ignemadferrum.network.LearnPerkC2S;
 import net.picklejar.ignemadferrum.skills.Perk;
 import net.picklejar.ignemadferrum.skills.Skill;
 import net.picklejar.ignemadferrum.skills.Skills;
+import org.lwjgl.glfw.GLFW;
 
 /**
  * The skills page ("Навички"): the attributes of the body on the left, the skills of arms on the right, each with its
@@ -35,7 +42,7 @@ public final class SkillsScreen extends Screen {
 
     private int left;
     private int top;
-    /** The skill whose perks are shown (null: the list of skills). */
+    // the skill whose perks are shown (null: the list of skills)
     private Skill opened;
     private Skill hoveredRow;
     private static final int PERK_ROW = 22;
@@ -121,7 +128,7 @@ public final class SkillsScreen extends Screen {
         return y + 12;
     }
 
-    /** A skill's row: name, level, and a bar of the way to the next level. True if the mouse is on it. */
+    // a skill's row: name, level, and a bar of the way to the next level. True if the mouse is on it
     private boolean row(GuiGraphicsExtractor graphics, Player player, Skill skill, int x, int y, int mouseX, int mouseY) {
         int level = Skills.level(player, skill);
         double xp = Skills.xp(player, skill);
@@ -148,7 +155,7 @@ public final class SkillsScreen extends Screen {
         return over;
     }
 
-    /** The perks of the opened skill: what each does, what it asks for, and which are taken. */
+    // the perks of the opened skill: what each does, what it asks for, and which are taken
     private void perkPage(GuiGraphicsExtractor graphics, Player player, int mouseX, int mouseY) {
         boolean overBack = mouseX >= left + 8 && mouseX < left + 60 && mouseY >= top + 22 && mouseY < top + 34;
         graphics.text(font, Component.translatable("skills.iaf.perk.back"), left + 10, top + 24, overBack ? GOLD : FADED, false);
@@ -165,7 +172,7 @@ public final class SkillsScreen extends Screen {
             int colour = active ? GOLD : learned ? FADED : reason == null ? BONE : DIM;
             graphics.fill(left + 8, y - 3, left + WIDTH - 8, y + PERK_ROW - 5, over ? 0x30FFFFFF : 0x18FFFFFF);
             if (reason == null) {
-                graphics.fill(left + 8, y - 3, left + 10, y + PERK_ROW - 5, GOLD);   // can be taken now
+                graphics.fill(left + 8, y - 3, left + 10, y + PERK_ROW - 5, GOLD);  // can be taken now
             }
             boolean closed = "skills.iaf.perk.chosen_other".equals(reason);
             graphics.text(font, active ? "✔" : learned ? "·" : closed ? "✕" : "", left + 13, y + 3, closed ? 0xFF7A3A30 : colour, false);
@@ -192,32 +199,32 @@ public final class SkillsScreen extends Screen {
     }
 
     private Component perkTooltip(Player player, Perk perk) {
-        MutableComponent text = Skills.perkName(perk).copy().withStyle(net.minecraft.ChatFormatting.GOLD);
+        MutableComponent text = Skills.perkName(perk).copy().withStyle(ChatFormatting.GOLD);
         text.append("\n").append(Component.translatable("perk.iaf." + perk.kind().key() + ".desc"));
         text.append("\n").append(Component.translatable("skills.iaf.perk.min_level", perk.minLevel())
-                .withStyle(net.minecraft.ChatFormatting.GRAY));
+                .withStyle(ChatFormatting.GRAY));
         if (perk.requires() != null) {
             Perk before = Perk.byId(perk.requires());
             text.append("\n").append(Component.translatable("skills.iaf.perk.requires", Skills.perkName(before))
-                    .withStyle(net.minecraft.ChatFormatting.GRAY));
+                    .withStyle(ChatFormatting.GRAY));
         }
         if (perk.alternative() != null) {
             text.append("\n").append(Component.translatable("skills.iaf.perk.or", Skills.perkName(perk), Skills.perkName(perk.alternative()))
-                    .withStyle(net.minecraft.ChatFormatting.AQUA));
+                    .withStyle(ChatFormatting.AQUA));
         }
         String reason = Skills.cannotLearn(player, perk);
         boolean learned = Skills.learned(player).contains(perk.id());
         if (learned && !Skills.active(player, perk)) {
-            text.append("\n").append(Component.translatable("skills.iaf.perk.inactive").withStyle(net.minecraft.ChatFormatting.RED));
+            text.append("\n").append(Component.translatable("skills.iaf.perk.inactive").withStyle(ChatFormatting.RED));
         } else if (reason == null) {
-            text.append("\n").append(Component.translatable("skills.iaf.perk.click").withStyle(net.minecraft.ChatFormatting.YELLOW));
+            text.append("\n").append(Component.translatable("skills.iaf.perk.click").withStyle(ChatFormatting.YELLOW));
         } else if (!learned) {
-            text.append("\n").append(Component.translatable(reason).withStyle(net.minecraft.ChatFormatting.RED));
+            text.append("\n").append(Component.translatable(reason).withStyle(ChatFormatting.RED));
         }
         return text;
     }
 
-    /** The perk under the mouse on the perk page, or null. */
+    // the perk under the mouse on the perk page, or null
     private Perk perkAt(double mouseX, double mouseY) {
         int y = top + PERK_TOP;
         for (Perk perk : Perk.of(opened)) {
@@ -233,9 +240,9 @@ public final class SkillsScreen extends Screen {
         return String.format(Locale.ROOT, "%.2f", value);
     }
 
-    /** What a skill is, what it gives now and how it is learned. */
+    // what a skill is, what it gives now and how it is learned
     private Component tooltip(Player player, Skill skill) {
-        MutableComponent text = Skills.name(skill).copy().withStyle(net.minecraft.ChatFormatting.GOLD);
+        MutableComponent text = Skills.name(skill).copy().withStyle(ChatFormatting.GOLD);
         if (!skill.active) {
             return text.append("\n").append(Component.translatable("skills.iaf.coming"));
         }
@@ -243,13 +250,13 @@ public final class SkillsScreen extends Screen {
         text.append("\n").append(Component.translatable("skills.iaf.level_of", level, Skills.MAX_LEVEL,
                 Math.round(Skills.xp(player, skill)), Math.round(Skills.xpFor(Math.min(Skills.MAX_LEVEL, level + 1)))));
         text.append("\n").append(Component.translatable("skills.iaf." + skill.id() + ".desc"));
-        text.append("\n").append(effect(player, skill).withStyle(net.minecraft.ChatFormatting.YELLOW));
+        text.append("\n").append(effect(player, skill).withStyle(ChatFormatting.YELLOW));
         text.append("\n").append(Component.translatable("skills.iaf.perk.open", Skills.freePoints(player, skill))
-                .withStyle(net.minecraft.ChatFormatting.GRAY));
+                .withStyle(ChatFormatting.GRAY));
         if (skill.category == Skill.Category.ATTRIBUTE) {
             text.append("\n").append(Component.translatable(level <= Skills.SAFE_LEVEL ? "skills.iaf.death_safe"
                     : "skills.iaf.death_loss", Math.round(Skills.deathLoss(level) * 100), Skills.SAFE_LEVEL)
-                    .withStyle(net.minecraft.ChatFormatting.GRAY));
+                    .withStyle(ChatFormatting.GRAY));
         }
         return text;
     }
@@ -289,10 +296,10 @@ public final class SkillsScreen extends Screen {
             }
             Perk perk = event.button() == 0 ? perkAt(event.x(), event.y()) : null;
             if (perk != null && Skills.cannotLearn(minecraft.player, perk) == null) {
-                net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(
-                        new net.picklejar.ignemadferrum.network.LearnPerkC2S(perk.id()));
-                minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
-                        net.minecraft.sounds.SoundEvents.BOOK_PAGE_TURN, 1.0F));
+                ClientPacketDistributor.sendToServer(
+                        new LearnPerkC2S(perk.id()));
+                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(
+                        SoundEvents.BOOK_PAGE_TURN, 1.0F));
                 return true;
             }
         } else if (event.button() == 0 && hoveredRow != null) {
@@ -307,14 +314,14 @@ public final class SkillsScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (opened != null && event.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE) {
+        if (opened != null && event.key() == GLFW.GLFW_KEY_ESCAPE) {
             opened = null;
             return true;
         }
         if (ScreenTabs.key(ScreenTabs.Page.SKILLS, event)) {
             return true;
         }
-        if (net.picklejar.ignemadferrum.IgnemAdFerrumClient.SKILLS_KEY.matches(event)) {
+        if (IgnemAdFerrumClient.SKILLS_KEY.matches(event)) {
             onClose();
             return true;
         }

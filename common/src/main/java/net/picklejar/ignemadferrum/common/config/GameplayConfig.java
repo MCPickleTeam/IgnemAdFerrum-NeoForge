@@ -3,6 +3,8 @@ package net.picklejar.ignemadferrum.common.config;
 import dev.ua.theroer.magicutils.config.annotations.Comment;
 import dev.ua.theroer.magicutils.config.annotations.ConfigFile;
 import dev.ua.theroer.magicutils.config.annotations.ConfigValue;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -20,11 +22,20 @@ public final class GameplayConfig {
     @Setter
     private String inventory = "hard";
 
+    @ConfigValue("vanilla_changes")
+    @Comment("""
+            IAF's changes to vanilla: vanilla tools, weapons n armour out of recipes, loot, trades n mobs' hands; ores not
+            smelted in a furnace (metal only thru the bloomery); no crafting table (the assembly bench is it).
+            false = leave vanilla alone (for modpacks that need vanilla iron tools). needs a world restart.
+            """)
+    @Setter
+    private boolean vanillaChanges = true;
+
     @ConfigValue("features")
     @Comment("""
             The mod's systems, each on (true) or off (false):
               stamina, wounds, soiling, carrying, skills, smithing_aim, smithing_heat, weapon_blood
             """)
     @Setter
-    private java.util.Map<String, Boolean> features = new java.util.LinkedHashMap<>();
+    private Map<String, Boolean> features = new LinkedHashMap<>();
 }

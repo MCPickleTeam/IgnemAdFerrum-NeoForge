@@ -26,7 +26,7 @@ public final class BoneAnimations {
     private static final Logger LOGGER = LoggerFactory.getLogger("iaf/animations");
     private static Map<String, Animation> animations;
 
-    /** A pose of one bone at a moment: rotation in degrees, position in pixels (either may be missing). */
+    // a pose of one bone at a moment: rotation in degrees, position in pixels (either may be missing)
     public record BonePose(float[] rotation, float[] position) {}
 
     public static final class Animation {
@@ -39,7 +39,7 @@ public final class BoneAnimations {
             this.loop = loop;
         }
 
-        /** The bone's pose at {@code seconds} into the animation, or null if the animation does not move it. */
+        // the bone's pose at seconds into the animation, or null if the animation does not move it
         public BonePose sample(String bone, float seconds) {
             Channel[] channels = bones.get(bone);
             if (channels == null) {
@@ -51,7 +51,7 @@ public final class BoneAnimations {
         }
     }
 
-    /** One animated value of a bone: keys sorted by time, each with the value it arrives at and leaves with. */
+    // one animated value of a bone: keys sorted by time, each with the value it arrives at and leaves with
     static final class Channel {
         final float[] times;
         final float[][] pre;
@@ -186,7 +186,7 @@ public final class BoneAnimations {
                 try {
                     out[i] = array.get(i).getAsFloat();
                 } catch (RuntimeException molang) {
-                    out[i] = 0;                                // expressions are not used by these animations
+                    out[i] = 0;  // expressions are not used by these animations
                 }
             }
         }

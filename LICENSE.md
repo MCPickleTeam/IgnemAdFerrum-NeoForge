@@ -1,201 +1,163 @@
-Apache License
-Version 2.0, January 2004
-http://www.apache.org/licenses/
+# Pickle License
 
-TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+Version 1.0
 
-1. Definitions.
+Copyright (c) 2026 Pickle.jar (the Ignem Ad Ferrum development team) — the Code and Assets.
+Copyright (c) 2026 Lyhvyn Maryn — the World of Terrumbra.
 
-"License" shall mean the terms and conditions for use, reproduction,
-and distribution as defined by Sections 1 through 9 of this document.
+This license applies to Ignem Ad Ferrum ("the Mod") and to every release of it that ships with this file.
+It has three parts: **A** covers the Mod's code and assets, **B** covers the World of Terrumbra, and **C** covers
+third-party material. Part D applies to all of them.
 
-"Licensor" shall mean the copyright owner or entity authorized by
-the copyright owner that is granting the License.
+---
 
-"Legal Entity" shall mean the union of the acting entity and all
-other entities that control, are controlled by, or are under common
-control with that entity. For the purposes of this definition,
-"control" means (i) the power, direct or indirect, to cause the
-direction or management of such entity, whether by contract or
-otherwise, or (ii) ownership of fifty percent (50%) or more of the
-outstanding shares, or (iii) beneficial ownership of such entity.
+## 0. Definitions
 
-"You" (or "Your") shall mean an individual or Legal Entity
-exercising permissions granted by this License.
+- **"Code"** — the Mod's source code, compiled classes, build scripts, and data files (JSON and similar), except the
+  parts listed as Third-Party Material.
+- **"Assets"** — the Mod's textures, models, animations, sounds, fonts, and other media, except the parts listed as
+  Third-Party Material.
+- **"World"** or **"World of Terrumbra"** — the fictional world of Terrumbra and its setting: its lore, history,
+  peoples, factions, territories, place and character names, maps, concepts, ideas, and the written texts that
+  describe them, in this Mod and in any other work of Lyhvyn Maryn. The World is not limited to Minecraft.
+- **"Third-Party Material"** — every part of the Mod written or created by someone other than Pickle.jar and listed
+  in `THIRD_PARTY_NOTICES.md`, including libraries bundled in the Mod's JAR.
+- **"Addon"** — a separate mod that declares the Mod as a **required** dependency and does not work without it, and
+  that does not include the Mod itself (its JAR, or so much of its Code that it could replace the Mod).
+- **"Fork"** — a modified copy of the Mod, or a build of it made by someone other than Pickle.jar.
+- **"Commercial"** — selling the thing itself: charging money for it, or locking it behind a payment, paywall,
+  or paid subscription, so that people who don't pay can't get it.
 
-"Source" form shall mean the preferred form for making modifications,
-including but not limited to software source code, documentation
-source, and configuration files.
+  Mods are a community hobby, and supporting their makers is welcome. **None of these is Commercial:**
+  - donations, tips, and voluntary support (Patreon, Boosty, Ko-fi and similar), as long as the work is also
+    available for free — early access for supporters is fine if the work becomes free afterwards (and if the
+    platform it is posted on allows it);
+  - rewards paid by hosting platforms (CurseForge rewards, Modrinth payouts and similar);
+  - ad revenue from videos, streams, websites, and modpack pages;
+  - running a server, including one that takes donations or sells perks, within the Minecraft EULA;
+  - commissioned fan art made for a person's own use.
+- **"Holders"** — Pickle.jar for the Code and Assets; Lyhvyn Maryn for the World.
 
-"Object" form shall mean any form resulting from mechanical
-transformation or translation of a Source form, including but
-not limited to compiled object code, generated documentation,
-and conversions to other media types.
+---
 
-"Work" shall mean the work of authorship, whether in Source or
-Object form, made available under the License, as indicated by a
-copyright notice that is included in or attached to the work
-(an example is provided in the Appendix below).
+## Part A — Code and Assets
 
-"Derivative Works" shall mean any work, whether in Source or Object
-form, that is based on (or derived from) the Work and for which the
-editorial revisions, annotations, elaborations, or other modifications
-represent, as a whole, an original work of authorship. For the purposes
-of this License, Derivative Works shall not include works that remain
-separable from, or merely link (or bind by name) to the interfaces of,
-the Work and Derivative Works thereof.
+Holder: **Pickle.jar**.
 
-"Contribution" shall mean any work of authorship, including
-the original version of the Work and any modifications or additions
-to that Work or Derivative Works thereof, that is intentionally
-submitted to the Licensor for inclusion in the Work by the copyright owner
-or by an individual or Legal Entity authorized to submit on behalf of
-the copyright owner. For the purposes of this definition, "submitted"
-means any form of electronic, verbal, or written communication sent
-to the Licensor or its representatives, including but not limited to
-communication on electronic mailing lists, source code control systems,
-and issue tracking systems that are managed by, or on behalf of, the
-Licensor for the purpose of discussing and improving the Work, but
-excluding communication that is conspicuously marked or otherwise
-designated in writing by the copyright owner as "Not a Contribution."
+### A1. Everyone may
 
-"Contributor" shall mean Licensor and any individual or Legal Entity
-on behalf of whom a Contribution has been received by the Licensor and
-subsequently incorporated within the Work.
+1. **Read and study** the Code and Assets, learn from them, and take inspiration from them.
+2. **Use the Mod** in single-player, on servers, in videos, and in streams, including monetized ones.
+3. **Include the Mod in modpacks**, and redistribute its unmodified JAR, as long as the modpack or file can be
+   downloaded for free (platform rewards and donations are fine, see "Commercial"). Modpack authors are welcome
+   to contact Pickle.jar for help with adapting the Mod or for compatibility with other mods.
+4. **Copy parts of the Code into other projects** that are not Addons, for non-commercial use. Credit
+   ("based on Ignem Ad Ferrum by Pickle.jar", with a link) is expected; leaving it out is not recommended,
+   but giving it is a gesture of good will, not a condition.
+5. **Adapt and use the Assets** in other non-commercial projects, with credit that says where they come from.
+6. **Make Forks and their own builds**, and publish them, for non-commercial use, if the Fork:
+   - keeps this license and `THIRD_PARTY_NOTICES.md` in full;
+   - says clearly that it is an unofficial fork and not made or endorsed by Pickle.jar;
+   - does not use the Mod's name or logo in a way that suggests it is the official Mod.
 
-2. Grant of Copyright License. Subject to the terms and conditions of
-this License, each Contributor hereby grants to You a perpetual,
-worldwide, non-exclusive, no-charge, royalty-free, irrevocable
-copyright license to reproduce, prepare Derivative Works of,
-publicly display, publicly perform, sublicense, and distribute the
-Work and such Derivative Works in Source or Object form.
+### A2. Addon authors may additionally
 
-3. Grant of Patent License. Subject to the terms and conditions of
-this License, each Contributor hereby grants to You a perpetual,
-worldwide, non-exclusive, no-charge, royalty-free, irrevocable
-(except as stated in this section) patent license to make, have made,
-use, offer to sell, sell, import, and otherwise transfer the Work,
-where such license applies only to those patent claims licensable
-by such Contributor that are necessarily infringed by their
-Contribution(s) alone or by combination of their Contribution(s)
-with the Work to which such Contribution(s) was submitted. If You
-institute patent litigation against any entity (including a
-cross-claim or counterclaim in a lawsuit) alleging that the Work
-or a Contribution incorporated within the Work constitutes direct
-or contributory patent infringement, then any patent licenses
-granted to You under this License for that Work shall terminate
-as of the date such litigation is filed.
+1. **Freely copy, modify, and use any of the Code and Assets** in their Addons, without credit and without other
+   conditions from Pickle.jar.
+2. **License their Addons as they choose** and support them in every way listed under "Commercial" as not
+   Commercial. Pickle.jar doesn't forbid more than that for Addons, but Mojang's EULA does not allow mods to be
+   sold, so any further monetization of an Addon is up to Mojang's rules, not this license. Third-Party Material
+   copied into an Addon stays under its own license (see Part C).
 
-4. Redistribution. You may reproduce and distribute copies of the
-Work or Derivative Works thereof in any medium, with or without
-modifications, and in Source or Object form, provided that You
-meet the following conditions:
+### A3. Nobody may, without written permission from Pickle.jar
 
-(a) You must give any other recipients of the Work or
-Derivative Works a copy of this License; and
+1. Sell the Mod, a Fork, or a modpack containing the Mod, or lock any of them behind payment for good.
+2. Make a Fork for Commercial purposes.
+3. Use the Code or Assets Commercially outside an Addon.
+4. Claim the Code or Assets as their own work.
 
-(b) You must cause any modified files to carry prominent notices
-stating that You changed the files; and
+Pickle.jar keeps the right to use and license the Code and Assets Commercially, subject to the licenses of the
+Third-Party Material.
 
-(c) You must retain, in the Source form of any Derivative Works
-that You distribute, all copyright, patent, trademark, and
-attribution notices from the Source form of the Work,
-excluding those notices that do not pertain to any part of
-the Derivative Works; and
+---
 
-(d) If the Work includes a "NOTICE" text file as part of its
-distribution, then any Derivative Works that You distribute must
-include a readable copy of the attribution notices contained
-within such NOTICE file, excluding those notices that do not
-pertain to any part of the Derivative Works, in at least one
-of the following places: within a NOTICE text file distributed
-as part of the Derivative Works; within the Source form or
-documentation, if provided along with the Derivative Works; or,
-within a display generated by the Derivative Works, if and
-wherever such third-party notices normally appear. The contents
-of the NOTICE file are for informational purposes only and
-do not modify the License. You may add Your own attribution
-notices within Derivative Works that You distribute, alongside
-or as an addendum to the NOTICE text from the Work, provided
-that such additional attribution notices cannot be construed
-as modifying the License.
+## Part B — The World of Terrumbra
 
-You may add Your own copyright statement to Your modifications and
-may provide additional or different license terms and conditions
-for use, reproduction, or distribution of Your modifications, or
-for any such Derivative Works as a whole, provided Your use,
-reproduction, and distribution of the Work otherwise complies with
-the conditions stated in this License.
+Holder: **Lyhvyn Maryn**.
 
-5. Submission of Contributions. Unless You explicitly state otherwise,
-any Contribution intentionally submitted for inclusion in the Work
-by You to the Licensor shall be under the terms and conditions of
-this License, without any additional terms or conditions.
-Notwithstanding the above, nothing herein shall supersede or modify
-the terms of any separate license agreement you may have executed
-with Licensor regarding such Contributions.
+### B1. Canon
 
-6. Trademarks. This License does not grant permission to use the trade
-names, trademarks, service marks, or product names of the Licensor,
-except as required for reasonable and customary use in describing the
-origin of the Work and reproducing the content of the NOTICE file.
+The canon of the World is decided solely by Lyhvyn Maryn. Only works published by Lyhvyn Maryn, or approved by
+Lyhvyn Maryn in writing as canon, are canon.
 
-7. Disclaimer of Warranty. Unless required by applicable law or
-agreed to in writing, Licensor provides the Work (and each
-Contributor provides its Contributions) on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
-implied, including, without limitation, any warranties or conditions
-of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
-PARTICULAR PURPOSE. You are solely responsible for determining the
-appropriateness of using or redistributing the Work and assume any
-risks associated with Your exercise of permissions under this License.
+### B2. Fan works are welcome
 
-8. Limitation of Liability. In no event and under no legal theory,
-whether in tort (including negligence), contract, or otherwise,
-unless required by applicable law (such as deliberate and grossly
-negligent acts) or agreed to in writing, shall any Contributor be
-liable to You for damages, including any direct, indirect, special,
-incidental, or consequential damages of any character arising as a
-result of this License or out of the use or inability to use the
-Work (including but not limited to damages for loss of goodwill,
-work stoppage, computer failure or malfunction, or any and all
-other commercial damages or losses), even if such Contributor
-has been advised of the possibility of such damages.
+Anyone may create and share their own stories, art, lore, maps, characters, and other works set in the World
+("Fan Works"), and develop the World in their own way within its idea, if:
 
-9. Accepting Warranty or Additional Liability. While redistributing
-the Work or Derivative Works thereof, You may choose to offer,
-and charge a fee for, acceptance of support, warranty, indemnity,
-or other liability obligations and/or rights consistent with this
-License. However, in accepting such obligations, You may act only
-on Your own behalf and on Your sole responsibility, not on behalf
-of any other Contributor, and only if You agree to indemnify,
-defend, and hold each Contributor harmless for any liability
-incurred by, or claims asserted against, such Contributor by reason
-of your accepting any such warranty or additional liability.
+1. the Fan Work is non-commercial;
+2. it credits the World as "Terrumbra, created by Lyhvyn Maryn";
+3. it does not present itself as canon or as official.
 
-END OF TERMS AND CONDITIONS
+Addons may use the World as part of their game content. Conditions 2 and 3 above apply to them too: credit the
+World, and don't present the Addon's take on it as canon.
 
-APPENDIX: How to apply the Apache License to your work.
+### B3. Fan works and canon
 
-To apply the Apache License to your work, attach the following
-boilerplate notice, with the fields enclosed by brackets "[]"
-replaced with your own identifying information. (Don't include
-the brackets!)  The text should be enclosed in the appropriate
-comment syntax for the file format. We also recommend that a
-file or class name and description of purpose be included on the
-same "printed page" as the copyright notice for easier
-identification within third-party archives.
+A Fan Work does not become canon, and gives its author no say over the canon. Lyhvyn Maryn may develop the World in
+any direction, including directions similar to ideas in Fan Works; this creates no claim against Lyhvyn Maryn or
+Pickle.jar. Lyhvyn Maryn may ask that a Fan Work that is harmful to the World or misrepresents it as official be
+corrected or taken down.
 
-Copyright [2025] [MCPickleTeam]
+Making money from the World beyond what "Commercial" leaves open — merchandise, prints for sale, published books,
+other games — needs written permission from Lyhvyn Maryn. Ask; it's not a closed door.
 
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
+### B4. Reserved
 
-http://www.apache.org/licenses/LICENSE-2.0
+Everything not granted in Part B is reserved by Lyhvyn Maryn, including all Commercial use of the World outside
+Addons, and all official and canon works in the World, in Minecraft or in any other medium.
 
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
+---
+
+## Part C — Third-Party Material
+
+1. All Third-Party Material is listed in `THIRD_PARTY_NOTICES.md`. Listing it there is mandatory and is part of this
+   license: a copy of the Mod, a Fork, or an Addon that includes Third-Party Material must keep that file (or the
+   relevant entries) with it.
+2. Authorship and all rights in Third-Party Material remain with its authors. It is used under its own license,
+   which is reproduced or linked in `THIRD_PARTY_NOTICES.md`. **This license grants no rights in Third-Party
+   Material**, and nothing in Parts A or B overrides its own license. The exception is material listed there as
+   licensed under this Pickle License (such as DataCraft): it is covered by Part A like the Mod's own Code.
+3. The authors of Third-Party Material may dispose of their material as they wish.
+4. If an author of Third-Party Material reports an infringement of their rights, or wishes their material and its
+   mention to be removed from the Mod, Pickle.jar will remove the material together with its mention in the next
+   release of the Mod after the author has contacted the Pickle.jar team. This applies to future releases; it does
+   not change the terms under which earlier copies were received.
+
+---
+
+## Part D — General terms
+
+1. **No warranty.** THE MOD, THE CODE, THE ASSETS, AND THE WORLD ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+   KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+   PARTICULAR PURPOSE, AND NONINFRINGEMENT.
+2. **No liability.** IN NO EVENT SHALL THE HOLDERS OR CONTRIBUTORS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER
+   LIABILITY — INCLUDING LOST OR CORRUPTED WORLDS, SAVES, OR DATA — WHETHER IN AN ACTION OF CONTRACT, TORT, OR
+   OTHERWISE, ARISING FROM, OUT OF, OR IN CONNECTION WITH THE MOD OR ITS USE.
+3. **Termination.** The rights granted here end automatically for anyone who breaks this license. They are
+   restored if the breach is fixed within 30 days after the person is notified of it, unless the same person has
+   been notified of a breach before.
+4. **Contributions.** Anyone who contributes code or assets to the Mod keeps their authorship and agrees that the
+   contribution may be distributed under this license, and under any later version of it, by Pickle.jar.
+5. **Versions.** The Holders may publish new versions of this license. Each release of the Mod is governed by the
+   version of this license shipped with it.
+6. **Reservation.** All rights not expressly granted in this license are reserved by the Holders.
+7. **Not affiliated.** The Mod is not an official Minecraft product and is not approved by or associated with
+   Mojang Studios or Microsoft. Use of Minecraft and of material derived from it remains subject to the Minecraft
+   EULA and Mojang's usage guidelines.
+8. **Language.** This English text is the only authoritative version.
+9. **Platforms.** This license is the explicit written permission that hosting platforms (CurseForge, Modrinth and
+   others) may ask for, for the uses it allows: modpacks, re-uploads of the unmodified Mod, and Forks. Each
+   platform's own rules still apply on top of it (for example, a platform may require a Fork to change gameplay
+   and credit the original).
+10. **Permissions.** For any use not covered here, contact the Pickle.jar team.

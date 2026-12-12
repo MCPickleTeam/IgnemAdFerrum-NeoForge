@@ -34,20 +34,20 @@ public final class AnvilWork {
     private AnvilWork() {
     }
 
-    /** What hammering makes of a piece: from inputCount of the input, count (to countMax) of the result. */
+    // what hammering makes of a piece: from inputCount of the input, count (to countMax) of the result
     public record Work(String input, String form, int inputCount, String result, int count, int countMax, float strikes, boolean cold,
             String with, int withCount, int skill) {
         public ItemStack make() {
             return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(result)), count);
         }
 
-        /** The result, its count by chance between the least and the most. */
+        // the result, its count by chance between the least and the most
         public ItemStack make(RandomSource random) {
             return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(result)), count + random.nextInt(countMax - count + 1));
         }
     }
 
-    /** Every form a piece can be hammered into (by its own id, or by a tag it is in). */
+    // every form a piece can be hammered into (by its own id, or by a tag it is in)
     public static List<Work> all(ItemStack stack) {
         List<Work> works = data(stack);
         Work reforge = reforge(stack);
@@ -59,10 +59,8 @@ public final class AnvilWork {
         return all;
     }
 
-    /**
-     * Re-forging: a forged head (a blade, an axe or hammer head) heated and beaten again with two or three nuggets of
-     * its metal worked in at the end: its wear is gone, its grade starts from its own and may fall, stay or rise.
-     */
+    // re-forging: a forged head (a blade, an axe or hammer head) heated and beaten again with two or three nuggets of
+    // its metal worked in at the end: its wear is gone, its grade starts from its own and may fall, stay or rise
     private static Work reforge(ItemStack stack) {
         // any forged part: a plate, a rod, an armour part shaped on the anvil, a head or a blade (not an ingot, nuggets,
         // nails, wire or chains: those are forged anew from the ingot)
@@ -98,7 +96,7 @@ public final class AnvilWork {
         return List.of();
     }
 
-    /** What a piece will be hammered into: the form picked for it, or the first; null if nothing. */
+    // what a piece will be hammered into: the form picked for it, or the first; null if nothing
     public static Work of(ItemStack stack) {
         List<Work> works = all(stack);
         if (works.isEmpty()) {

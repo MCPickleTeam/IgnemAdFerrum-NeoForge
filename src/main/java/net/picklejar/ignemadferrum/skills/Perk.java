@@ -3,6 +3,7 @@ package net.picklejar.ignemadferrum.skills;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * A perk, as in Kingdom Come: something a skill teaches, chosen by the player. Every second level of a skill gives a
@@ -11,7 +12,7 @@ import java.util.List;
  * until it is regained).
  */
 public record Perk(String id, Skill skill, Kind kind, int rank, int minLevel, String requires) {
-    /** What a perk does (the effect, shared by its ranks and, for the weapon perks, by every weapon skill). */
+    // what a perk does (the effect, shared by its ranks and, for the weapon perks, by every weapon skill)
     public enum Kind {
         // strength
         MULE, HEAVY_HAND, BEAR_GRIP, MIGHTY_DRAW, BRUTE,
@@ -27,7 +28,7 @@ public record Perk(String id, Skill skill, Kind kind, int rank, int minLevel, St
         ARCHERS_EYE, DRAW, BOW_ENDURANCE, LONG_SHOT;
 
         public String key() {
-            return name().toLowerCase(java.util.Locale.ROOT);
+            return name().toLowerCase(Locale.ROOT);
         }
     }
 
@@ -60,8 +61,8 @@ public record Perk(String id, Skill skill, Kind kind, int rank, int minLevel, St
         add(Skill.AGILITY, Kind.QUICK_REFLEXES, 2, 8, "agility.quick_reflexes_1");
 
         add(Skill.WARFARE, Kind.RIPOSTE, 1, 2, null);
-        add(Skill.WARFARE, Kind.IRON_GUARD, 1, 4, null);              // cheaper blocks ...
-        add(Skill.WARFARE, Kind.EVASION, 1, 4, null);                 // ... or cheaper dodges
+        add(Skill.WARFARE, Kind.IRON_GUARD, 1, 4, null);  // cheaper blocks ...
+        add(Skill.WARFARE, Kind.EVASION, 1, 4, null);  // ... or cheaper dodges
         add(Skill.WARFARE, Kind.BATTLE_READY, 1, 6, "warfare.riposte_1");
         add(Skill.WARFARE, Kind.COMPOSURE, 1, 6, null);
         add(Skill.WARFARE, Kind.IRON_GUARD, 2, 8, "warfare.iron_guard_1");
@@ -70,10 +71,10 @@ public record Perk(String id, Skill skill, Kind kind, int rank, int minLevel, St
         for (Skill weapon : WEAPONS) {
             String w = weapon.id();
             add(weapon, Kind.DRILL, 1, 2, null);
-            add(weapon, Kind.ECONOMY, 1, 4, null);                    // cheaper swings ...
-            add(weapon, Kind.POWER, 1, 4, null);                      // ... or harder blows
-            add(weapon, Kind.ARMOUR_BREAKER, 1, 6, null);             // better against armour ...
-            add(weapon, Kind.FLESH_HUNTER, 1, 6, null);               // ... or against the lightly armoured
+            add(weapon, Kind.ECONOMY, 1, 4, null);  // cheaper swings ...
+            add(weapon, Kind.POWER, 1, 4, null);  // ... or harder blows
+            add(weapon, Kind.ARMOUR_BREAKER, 1, 6, null);  // better against armour ...
+            add(weapon, Kind.FLESH_HUNTER, 1, 6, null);  // ... or against the lightly armoured
             add(weapon, Kind.WARD, 1, 8, null);
             add(weapon, Kind.DRILL, 2, 10, w + ".drill_1");
         }
@@ -107,7 +108,7 @@ public record Perk(String id, Skill skill, Kind kind, int rank, int minLevel, St
         return null;
     }
 
-    /** The other perk offered at the same level of the same skill (only one of the two can be taken), or null. */
+    // the other perk offered at the same level of the same skill (only one of the two can be taken), or null
     public Perk alternative() {
         for (Perk other : ALL) {
             if (other != this && other.skill == skill && other.minLevel == minLevel) {
@@ -117,7 +118,7 @@ public record Perk(String id, Skill skill, Kind kind, int rank, int minLevel, St
         return null;
     }
 
-    /** Whether its kind comes in ranks (Mule I, II, III). */
+    // whether its kind comes in ranks (Mule I, II, III)
     public boolean ranked() {
         return ALL.stream().anyMatch(other -> other.skill == skill && other.kind == kind && other.rank > 1);
     }

@@ -32,7 +32,7 @@ public class CrateBlockEntity extends BaseContainerBlockEntity {
         @Override
         protected void onOpen(Level level, BlockPos pos, BlockState state) {
             sound(SoundEvents.BARREL_OPEN);
-            level.setBlock(pos, state.setValue(CrateBlock.OPEN, true), 3);   // the lid swings up
+            level.setBlock(pos, state.setValue(CrateBlock.OPEN, true), 3);  // the lid swings up
         }
 
         @Override
@@ -55,7 +55,7 @@ public class CrateBlockEntity extends BaseContainerBlockEntity {
         super(Smithing.CRATE_ENTITY.get(), pos, state);
     }
 
-    /** The places as they are (live: the bench takes from them). */
+    // the places as they are (live: the bench takes from them)
     public NonNullList<ItemStack> items() {
         return items;
     }

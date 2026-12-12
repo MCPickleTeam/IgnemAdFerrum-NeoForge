@@ -1,17 +1,21 @@
 package net.picklejar.ignemadferrum.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -29,17 +33,13 @@ import net.picklejar.ignemadferrum.network.WornS2C;
  * a thing show over it as they build up, and a wet thing is darker. The arms' shells are drawn in first person too.
  */
 public final class WornLayer<S extends HumanoidRenderState, M extends HumanoidModel<S>> extends RenderLayer<S, M> {
-    /** For each wearer: the worn things by place, each "id#DBW" (dirt, blood, wet as digits 0..9) and "#rrggbb" if dyed. */
+    // per wearer: worn stuff by slot, "id#DBW" (dirt blood wet 0..9) + "#rrggbb" if dyed
     private static final Map<Integer, List<String>> WORN = new HashMap<>();
 
-    /** Where a look goes on the body. */
     private enum Place { HEAD, BODY, BODY_ONLY, ARMS, LEGS, SHINS }
 
-    /**
-     * Where on the body a worn place is drawn, by the place alone (so any new thing, an addon's too, is drawn without
-     * being listed): head things on the head, torso things on the body and arms (the cuirass on the body only), arm
-     * things on the arms, leg things on the legs, footwear and greaves on the shins; small things are not drawn.
-     */
+    // where a slot gets drawn, by slot only so new stuff (addons too) just works: head on head, torso on body n arms
+    // (cuirass body only), arms on arms, legs on legs, shoes n greaves on shins. small stuff not drawn
     private static Place placeOf(EquipmentSlotKind kind) {
         return switch (kind) {
             case HAT, COIF, HELMET -> Place.HEAD;
@@ -52,9 +52,9 @@ public final class WornLayer<S extends HumanoidRenderState, M extends HumanoidMo
         };
     }
 
-    /** Whether the layer is installed (the shells are made on first use). */
+    // shells made on first use
     private static boolean layers;
-    /** One model per place on the body and look (drawing is deferred, so each keeps its own parts shown). */
+    // one model per slot n look (drawing is deferred so each keeps its parts)
     private static final Map<String, HumanoidModel<HumanoidRenderState>> MODELS = new HashMap<>();
 
     public WornLayer(RenderLayerParent<S, M> parent) {
@@ -68,12 +68,12 @@ public final class WornLayer<S extends HumanoidRenderState, M extends HumanoidMo
 
     public static void clear() {
         WORN.clear();
-        WornExtras.clear();                                     // read again next time (the packs may have changed)
+        WornExtras.clear();  // reread next time, packs may change
     }
 
     public static void addLayers(EntityRenderersEvent.AddLayers event) {
         for (var skin : event.getSkins()) {
-            net.minecraft.client.renderer.entity.player.AvatarRenderer<?> renderer = event.getPlayerRenderer(skin);
+            AvatarRenderer<?> renderer = event.getPlayerRenderer(skin);
             if (renderer != null) {
                 addTo(renderer);
             }
@@ -81,14 +81,14 @@ public final class WornLayer<S extends HumanoidRenderState, M extends HumanoidMo
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static void addTo(net.minecraft.client.renderer.entity.player.AvatarRenderer<?> renderer) {
-        ((net.minecraft.client.renderer.entity.LivingEntityRenderer) renderer).addLayer(new WornLayer(
+    private static void addTo(AvatarRenderer<?> renderer) {
+        ((LivingEntityRenderer) renderer).addLayer(new WornLayer(
                 (RenderLayerParent) (Object) renderer));
     }
 
-    /** One worn thing as sent: its id, how dirty, bloody and wet (0..1), and its dye (or -1). */
+    // one worn thing: id, dirt blood wet 0..1, dye or -1
     private record Worn(String id, float dirt, float blood, float wet, int dye, String construction, boolean chained, boolean lined) {
-        /** Parsed entries, kept: the same few strings come every frame for everyone in sight. */
+        // cache, same strings every frame for everyone around
         private static final Map<String, Worn> PARSED = new HashMap<>();
 
         static Worn parse(String entry) {
@@ -97,7 +97,7 @@ public final class WornLayer<S extends HumanoidRenderState, M extends HumanoidMo
 
         private static Worn read(String entry) {
             String[] parts = entry.split("#");
-            // the id, and after "@" how it was made and what was fitted to it (WornSync.variant)
+            // after "@" how it was made n whats fitted (WornSync.variant)
             String[] idAndVariant = parts[0].split("@", 2);
             String id = idAndVariant[0];
             String construction = "";
@@ -125,7 +125,7 @@ public final class WornLayer<S extends HumanoidRenderState, M extends HumanoidMo
         Identifier texture(String suffix) {
             Identifier item = Identifier.parse(id);
             if (!construction.isEmpty() && (suffix.isEmpty() || suffix.startsWith("_extra"))) {
-                // a coat of plates: its own covered look, if there is one
+                // coat of plates, own covered look if any
                 Identifier own = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID,
                         "textures/entity/worn/" + item.getPath() + "_" + construction + suffix + ".png");
                 if (exists(own)) {
@@ -139,20 +139,20 @@ public final class WornLayer<S extends HumanoidRenderState, M extends HumanoidMo
         private static final Map<Identifier, Boolean> EXISTS = new HashMap<>();
 
         static boolean exists(Identifier texture) {
-            return EXISTS.computeIfAbsent(texture, t -> net.minecraft.client.Minecraft.getInstance().getResourceManager().getResource(t).isPresent());
+            return EXISTS.computeIfAbsent(texture, t -> Minecraft.getInstance().getResourceManager().getResource(t).isPresent());
         }
     }
 
-    /** The passes that draw one thing, kept per thing (they depend only on what it is and how it looks). */
+    // passes per thing, cached
     private static final Map<Worn, List<Object[]>> PASSES = new HashMap<>();
 
-    /** The passes that draw one thing: (texture, tint, translucent). */
+    // (texture, tint, translucent)
     private static List<Object[]> passes(Worn thing) {
         return PASSES.computeIfAbsent(thing, WornLayer::makePasses);
     }
 
     private static List<Object[]> makePasses(Worn thing) {
-        List<Object[]> passes = new java.util.ArrayList<>();
+        List<Object[]> passes = new ArrayList<>();
         int wet = wetTint(thing.wet());
         if (thing.dye() >= 0) {
             passes.add(new Object[]{thing.texture("_dye"), multiply(wet, 0xFF000000 | thing.dye()), false});
@@ -160,7 +160,7 @@ public final class WornLayer<S extends HumanoidRenderState, M extends HumanoidMo
         } else {
             passes.add(new Object[]{thing.texture(""), wet, false});
         }
-        // mail at the joints showing where the plate leaves the body bare, a lining's edge under the plate
+        // mail at joints where plate leaves gaps, lining edge under plate
         if (thing.chained() && Worn.exists(thing.texture("_chained"))) {
             passes.add(new Object[]{thing.texture("_chained"), wet, false});
         }
@@ -178,7 +178,7 @@ public final class WornLayer<S extends HumanoidRenderState, M extends HumanoidMo
 
     private static final Map<Worn, List<Object[]>> EXTRA_PASSES = new HashMap<>();
 
-    /** The passes that draw a thing's raised parts: dyed and its trim, or as painted; darker when wet. */
+    // raised parts: dyed + trim or as painted, darker wet
     private static List<Object[]> extraPasses(Worn thing) {
         return EXTRA_PASSES.computeIfAbsent(thing, t -> {
             int wet = wetTint(t.wet());
@@ -208,7 +208,7 @@ public final class WornLayer<S extends HumanoidRenderState, M extends HumanoidMo
         }
         EquipmentSlotKind[] kinds = EquipmentSlotKind.values();
         int order = 0;
-        // a garment over it all (surcoat, tabard, mantle) hides the raised parts marked as lying under it
+        // surcoat/tabard/mantle hides raised parts marked as under it
         int outer = EquipmentSlotKind.TABARD.ordinal();
         boolean overGarment = outer < worn.size() && !worn.get(outer).isEmpty();
         for (int column = 0; column <= 3; column++) {
@@ -228,7 +228,7 @@ public final class WornLayer<S extends HumanoidRenderState, M extends HumanoidMo
                                     ? RenderTypes.armorTranslucent(texture) : RenderTypes.armorCutoutNoCull(texture),
                             light, OverlayTexture.NO_OVERLAY, (int) pass[1], null, state.outlineColor, null);
                 }
-                // its raised parts (rims, ridges, cops, a brim, a belt), if it has any
+                // rims ridges cops brim belt if any
                 var extras = WornExtras.model(thing.id());
                 if (extras.isPresent()) {
                     for (Object[] pass : extraPasses(thing)) {
@@ -242,10 +242,7 @@ public final class WornLayer<S extends HumanoidRenderState, M extends HumanoidMo
         }
     }
 
-    /**
-     * The shells of what is worn on the arms, over the first-person arms: the player model's arm poses are copied onto
-     * each layer's arm shell, which is drawn in the pose stack the arms were drawn in.
-     */
+    // arm shells over 1st person arms: arm poses copied on each, drawn in the same pose stack
     public static void submitFirstPersonArms(int entityId, PlayerModel player, PoseStack poseStack,
             SubmitNodeCollector collector, int light) {
         List<String> worn = WORN.get(entityId);
@@ -278,33 +275,30 @@ public final class WornLayer<S extends HumanoidRenderState, M extends HumanoidMo
         }
     }
 
-    /** A wet thing looks darker. */
+    // wet = darker
     private static int wetTint(float wet) {
         int shade = (int) (255 - 80 * wet);
         return 0xFF000000 | shade << 16 | shade << 8 | Math.min(255, shade + 12);
     }
 
-    /** Soiling shows as it builds up: faint at first, full when it is caked. */
+    // soil fades in as it builds
     private static int alpha(float amount) {
         return ((int) (Math.min(1.0F, 0.25F + amount) * 255) << 24) | 0xFFFFFF;
     }
 
-    /**
-     * How far each worn thing stands off the body (model units): clothing tight on the skin, the mail layer clear of
-     * it, plate clear of the mail; and within a layer the things that overlap apart too (gloves over the shirt's
-     * sleeves, wraps and shoes over the trousers, boots under the greaves), so no two shells ever share a surface.
-     */
+    // offset from body: clothing tight, mail above, plate above mail, n overlapping stuff in a layer apart too
+    // (gloves over sleeves, wraps n shoes over trousers, boots under greaves) so no two shells z-fight
     private static float inflate(EquipmentSlotKind kind) {
         return switch (kind) {
             case SHIRT, TROUSERS -> 0.06F;
             case SOCKS -> 0.08F;
             case HAT -> 0.10F;
             case GLOVES -> 0.12F;
-            case SLEEVE -> 0.09F;                              // padding under vambraces: just over the shirt, under the gloves
+            case SLEEVE -> 0.09F;  // padding under vambraces, over shirt under gloves
             case CHAUSSES, COIF -> 0.25F;
             case CHAINMAIL -> 0.28F;
-            case SHOES -> 0.32F;                               // footwear over the mail chausses
-            case BOOTS -> 0.54F;                               // sabatons, over everything on the feet
+            case SHOES -> 0.32F;  // over the mail chausses
+            case BOOTS -> 0.54F;  // sabatons over everything
             case HELMET, CUIRASS -> 0.45F;
             case GREAVES, VAMBRACE -> 0.50F;
             case TABARD -> 0.58F;
@@ -312,7 +306,7 @@ public final class WornLayer<S extends HumanoidRenderState, M extends HumanoidMo
         };
     }
 
-    /** The model of a place on the body, for a look of this kind, made once (its own volume, its own parts shown). */
+    // model per slot n look, made once
     private static HumanoidModel<HumanoidRenderState> modelFor(EquipmentSlotKind kind, Place place) {
         return MODELS.computeIfAbsent(kind.name() + "/" + place.name(), key -> {
             HumanoidModel<HumanoidRenderState> model = new HumanoidModel<>(LayerDefinition.create(
@@ -322,7 +316,6 @@ public final class WornLayer<S extends HumanoidRenderState, M extends HumanoidMo
         });
     }
 
-    /** Shows only the parts the thing covers. */
     private static void show(HumanoidModel<HumanoidRenderState> model, Place place) {
         model.head.visible = place == Place.HEAD;
         model.hat.visible = false;
@@ -333,10 +326,7 @@ public final class WornLayer<S extends HumanoidRenderState, M extends HumanoidMo
         model.leftLeg.visible = model.rightLeg.visible;
     }
 
-    /**
-     * The player's own skin overlay (hat, jacket, sleeves, trouser legs) is hidden where something is worn over it, so
-     * the clothing can lie tight on the body without the skin's outer layer showing through it.
-     */
+    // skin overlay (hat jacket sleeves) hidden under worn stuff so clothes can sit tight w/o it poking thru
     public static void hideCoveredSkin(PlayerModel model, int entityId) {
         List<String> worn = WORN.get(entityId);
         if (worn == null) {

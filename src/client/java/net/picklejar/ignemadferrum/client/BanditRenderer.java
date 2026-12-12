@@ -1,5 +1,6 @@
 package net.picklejar.ignemadferrum.client;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
@@ -16,7 +17,7 @@ import net.picklejar.ignemadferrum.entity.ModEntities;
 
 /** The bandit: a player-shaped body in his own skin (one of the faces of his recipe), wearing his clothes and armour as players do, bloodied as they are. */
 public final class BanditRenderer extends HumanoidMobRenderer<Bandit, BanditRenderer.State, HumanoidModel<BanditRenderer.State>> {
-    /** What is drawn of a bandit: a human body, and the face (skin) he was rolled with. */
+    // what is drawn of a bandit: a human body, and the face (skin) he was rolled with
     public static final class State extends HumanoidRenderState {
         public Identifier face = TEXTURE;
     }
@@ -42,9 +43,9 @@ public final class BanditRenderer extends HumanoidMobRenderer<Bandit, BanditRend
         state.face = bandit.face();
     }
 
-    /** Drawn at a player's size (the player model is shrunk so; his own height comes on top, from his scale). */
+    // drawn at a player's size (the player model is shrunk so; his own height comes on top, from his scale)
     @Override
-    protected void scale(State state, com.mojang.blaze3d.vertex.PoseStack poseStack) {
+    protected void scale(State state, PoseStack poseStack) {
         poseStack.scale(0.9375F, 0.9375F, 0.9375F);
     }
 

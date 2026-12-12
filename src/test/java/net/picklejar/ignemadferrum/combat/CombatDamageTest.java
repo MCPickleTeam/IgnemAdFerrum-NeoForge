@@ -25,11 +25,11 @@ class CombatDamageTest {
 
     @Test
     void penetrationRule() {
-        assertEquals(1.0, CombatDamage.reduction(40, 50), 1e-9);   // short of the defense: nothing through
+        assertEquals(1.0, CombatDamage.reduction(40, 50), 1e-9);  // short of the defense: nothing through
         assertEquals(0.75, CombatDamage.reduction(55, 50), 1e-9);  // 5 over: three quarters stopped
-        assertEquals(0.5, CombatDamage.reduction(60, 50), 1e-9);   // 10 over: half
+        assertEquals(0.5, CombatDamage.reduction(60, 50), 1e-9);  // 10 over: half
         assertEquals(0.0, CombatDamage.reduction(200, 50), 1e-9);  // far over: all through
-        assertEquals(0.0, CombatDamage.reduction(10, 0), 1e-9);    // no defense
+        assertEquals(0.0, CombatDamage.reduction(10, 0), 1e-9);  // no defense
     }
 
     @Test
