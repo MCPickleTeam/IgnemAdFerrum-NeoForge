@@ -3,9 +3,9 @@ package net.picklejar.ignemadferrum.common.catalog;
 import dev.theroer.datacraft.common.spec.CreativeTabEntry;
 
 /**
- * The mod's creative tabs, each for one kind of thing, plus the vanilla tabs the same things also appear in.
+ * The mod's creative tabs, each for one kind of thing. Nothing of the mod goes into the vanilla tabs.
  * Tab IDs match those registered by ModCreativeModeTabs (in this order):
- * stone, wood, nature, ores and metals, materials, food, weapons, clothing and armour, travel.
+ * stone, wood, nature, ores and metals, materials, food, weapons, clothing and armour, travel, creatures.
  */
 public final class CatalogTabs {
     private CatalogTabs() {}
@@ -26,17 +26,12 @@ public final class CatalogTabs {
     public static final CreativeTabEntry EQUIPMENT_IAF = new CreativeTabEntry("iaf:iaf_equipment_tab");
     // maps, map scrolls, the lore book (registered in the mod)
     public static final CreativeTabEntry TRAVEL_IAF = new CreativeTabEntry("iaf:iaf_travel_tab");
-
-    public static final CreativeTabEntry BLOCKS_BUILDING = new CreativeTabEntry("minecraft:building_blocks");
-    public static final CreativeTabEntry NATURAL_VANILLA = new CreativeTabEntry("minecraft:natural_blocks");
-    public static final CreativeTabEntry INGREDIENTS_VANILLA = new CreativeTabEntry("minecraft:ingredients");
-    public static final CreativeTabEntry COMBAT_VANILLA = new CreativeTabEntry("minecraft:combat");
-    public static final CreativeTabEntry FOOD_VANILLA = new CreativeTabEntry("minecraft:food_and_drink");
+    // spawn eggs of the mod's creatures
+    public static final CreativeTabEntry CREATURES_IAF = new CreativeTabEntry("iaf:iaf_creatures_tab");
 
     // the old names, kept for the catalogs that still use them
     public static final CreativeTabEntry BLOCKS_IAF = STONE_IAF;
     public static final CreativeTabEntry ORES_IAF = METALS_IAF;
-    public static final CreativeTabEntry ORES_NATURAL = NATURAL_VANILLA;
     public static final CreativeTabEntry INGREDIENTS_IAF = MATERIALS_IAF;
     public static final CreativeTabEntry COMBAT_IAF = WEAPONS_IAF;
 }

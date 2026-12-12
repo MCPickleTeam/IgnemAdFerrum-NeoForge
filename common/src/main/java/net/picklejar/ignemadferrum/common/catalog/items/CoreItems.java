@@ -15,21 +15,18 @@ import net.picklejar.ignemadferrum.common.catalog.CatalogTabs;
  */
 public final class CoreItems {
     private static final CreativeTabEntry TAB_INGREDIENTS = CatalogTabs.INGREDIENTS_IAF;
-    private static final CreativeTabEntry TAB_INGREDIENTS_VANILLA = CatalogTabs.INGREDIENTS_VANILLA;
     private static final CreativeTabEntry TAB_COMBAT = CatalogTabs.COMBAT_IAF;
-    private static final CreativeTabEntry TAB_COMBAT_VANILLA = CatalogTabs.COMBAT_VANILLA;
     private static final CreativeTabEntry TAB_FOOD_IAF = CatalogTabs.FOOD_IAF;
-    private static final CreativeTabEntry TAB_FOOD_VANILLA = CatalogTabs.FOOD_VANILLA;
 
-    private static final List<CreativeTabEntry> MATERIAL_TABS = List.of(TAB_INGREDIENTS, TAB_INGREDIENTS_VANILLA);
-    private static final List<CreativeTabEntry> COMBAT_TABS = List.of(TAB_COMBAT, TAB_COMBAT_VANILLA);
+    private static final List<CreativeTabEntry> MATERIAL_TABS = List.of(TAB_INGREDIENTS);
+    private static final List<CreativeTabEntry> COMBAT_TABS = List.of(TAB_COMBAT);
     // metals (ingots, nuggets, plates, chains, wire, springs, rivets) go with the ores
-    private static final List<CreativeTabEntry> METAL_TABS = List.of(CatalogTabs.METALS_IAF, TAB_INGREDIENTS_VANILLA);
+    private static final List<CreativeTabEntry> METAL_TABS = List.of(CatalogTabs.METALS_IAF);
 
     private static boolean isMetal(String id) {
         return id.matches(".*_(ingot|nugget|plate|chains|wire|spring)") || id.equals("rivets");
     }
-    private static final List<CreativeTabEntry> FOOD_TABS = List.of(TAB_FOOD_IAF, TAB_FOOD_VANILLA);
+    private static final List<CreativeTabEntry> FOOD_TABS = List.of(TAB_FOOD_IAF);
 
     private CoreItems() {
     }

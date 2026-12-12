@@ -53,6 +53,9 @@ public final class ModCatalogContent {
     }
 
     public static void populateCreativeTabs(BuildCreativeModeTabContentsEvent event) {
+        if (!event.getTabKey().identifier().getNamespace().equals(IgnemAdFerrum.MODID)) {
+            return;  // our things go only into our own tabs, never the vanilla ones
+        }
         adapter().populateTabs(event);
     }
 

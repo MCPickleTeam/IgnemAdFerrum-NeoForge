@@ -120,7 +120,7 @@ public final class GearItems {
                 .durability(durability)
                 .dyeable(dyeable)
                 .tab(CatalogTabs.EQUIPMENT_IAF)
-                .tab(CatalogTabs.COMBAT_VANILLA)
+                
                 .name("en_us", english)
                 .name("uk_ua", ukrainian);
         String vanilla = switch (gear.slot().toLowerCase(Locale.ROOT)) {

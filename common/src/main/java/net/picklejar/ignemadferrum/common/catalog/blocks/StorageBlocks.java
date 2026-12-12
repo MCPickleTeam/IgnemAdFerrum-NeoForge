@@ -12,7 +12,6 @@ import net.picklejar.ignemadferrum.common.catalog.CatalogTabs;
  */
 public final class StorageBlocks {
     private static final CreativeTabEntry TAB_IAF_ORES = CatalogTabs.ORES_IAF;
-    private static final CreativeTabEntry TAB_BUILDING_BLOCKS = CatalogTabs.BLOCKS_BUILDING;
 
     private StorageBlocks() {
     }
@@ -38,7 +37,6 @@ public final class StorageBlocks {
         public BlockEntry toEntry() {
             return BlockPresets.storage(id, ingredient.id())
                     .creativeTab(TAB_IAF_ORES)
-                    .creativeTab(TAB_BUILDING_BLOCKS)
                     .build();
         }
     }

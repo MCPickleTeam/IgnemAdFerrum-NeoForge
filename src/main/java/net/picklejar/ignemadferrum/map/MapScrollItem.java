@@ -61,8 +61,7 @@ public final class MapScrollItem extends Item {
     }
 
     private static void fillCreativeTab(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES
-                    || ModCreativeModeTabs.is(event.getTabKey(), "iaf_travel_tab")) {
+        if (ModCreativeModeTabs.is(event.getTabKey(), "iaf_travel_tab")) {
             for (String pack : MapPackInfo.all().keySet()) {
                 event.accept(of(pack));
             }

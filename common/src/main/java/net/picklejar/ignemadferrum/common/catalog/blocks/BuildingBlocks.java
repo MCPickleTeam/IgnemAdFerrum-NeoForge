@@ -16,9 +16,9 @@ import java.util.List;
 public final class BuildingBlocks {
     private BuildingBlocks() {}
 
-    private static final List<CreativeTabEntry> STONE_TABS = List.of(CatalogTabs.STONE_IAF, CatalogTabs.BLOCKS_BUILDING);
-    private static final List<CreativeTabEntry> WOOD_TABS = List.of(CatalogTabs.WOOD_IAF, CatalogTabs.BLOCKS_BUILDING);
-    private static final List<CreativeTabEntry> NATURE_TABS = List.of(CatalogTabs.NATURE_IAF, CatalogTabs.NATURAL_VANILLA);
+    private static final List<CreativeTabEntry> STONE_TABS = List.of(CatalogTabs.STONE_IAF);
+    private static final List<CreativeTabEntry> WOOD_TABS = List.of(CatalogTabs.WOOD_IAF);
+    private static final List<CreativeTabEntry> NATURE_TABS = List.of(CatalogTabs.NATURE_IAF);
 
     // each block in the tab of its kind: stone, wood (and what is made of it), or nature
     static List<CreativeTabEntry> tabsFor(BlockType type) {

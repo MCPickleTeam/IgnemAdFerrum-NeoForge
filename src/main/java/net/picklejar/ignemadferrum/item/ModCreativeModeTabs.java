@@ -35,6 +35,7 @@ public final class ModCreativeModeTabs {
     public static final Supplier<CreativeModeTab> EQUIPMENT =
             tab("iaf_equipment_tab", "equipment", "rusty_mail_hauberk", "iaf_weapons_tab");
     public static final Supplier<CreativeModeTab> TRAVEL = tab("iaf_travel_tab", "travel", "map_scroll", "iaf_equipment_tab");
+    public static final Supplier<CreativeModeTab> CREATURES = tab("iaf_creatures_tab", "creatures", "cancer_spawn_egg", "iaf_travel_tab");
 
     private ModCreativeModeTabs() {
     }

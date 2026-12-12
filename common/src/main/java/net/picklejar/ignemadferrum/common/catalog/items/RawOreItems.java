@@ -16,8 +16,7 @@ public final class RawOreItems {
     private RawOreItems() {}
 
     private static final List<CreativeTabEntry> TABS = List.of(
-            CatalogTabs.METALS_IAF,
-            CatalogTabs.INGREDIENTS_VANILLA);
+            CatalogTabs.METALS_IAF);
 
     public enum Entry implements ItemDefinition {
         RAW_TIN("raw_tin", "iaf:tin_ingot", 0.7f, 200, 100),

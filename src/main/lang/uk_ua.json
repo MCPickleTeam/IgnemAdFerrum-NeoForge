@@ -1113,5 +1113,6 @@
   "key.category.iaf.iaf": "Ignem Ad Ferrum",
   "settings.iaf.feature.combat": "Бій у стилі KCD",
   "entity.iaf.cancer": "Жук-рак",
-  "entity.iaf.bolotnyk": "Болотник"
+  "entity.iaf.bolotnyk": "Болотник",
+  "creativetab.iaf.creatures": "Ignem Ad Ferrum: Істоти"
 }
