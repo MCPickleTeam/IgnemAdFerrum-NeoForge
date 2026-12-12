@@ -8,6 +8,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -37,27 +38,53 @@ public final class MetalCatalog {
         return all.toArray(new MetalCatalog[0]);
     }
 
+    // iaf's own metals first, then every other jar that ships an iaf_metals/index.json (addons)
     private static List<MetalCatalog> load() {
         List<MetalCatalog> metals = new ArrayList<>();
-        JsonArray index = read("index").getAsJsonArray();
-        for (JsonElement id : index) {
-            metals.add(fromJson(id.getAsString(), read(id.getAsString()).getAsJsonObject()));
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        URL own = MetalCatalog.class.getResource("/iaf_metals/index.json");
+        if (own == null) {
+            throw new IllegalStateException("missing iaf_metals/index.json");
+        }
+        readIndex(own, false, metals, ids);
+        try {
+            var found = MetalCatalog.class.getClassLoader().getResources("iaf_metals/index.json");
+            while (found.hasMoreElements()) {
+                URL index = found.nextElement();
+                if (!index.toString().equals(own.toString())) {
+                    readIndex(index, true, metals, ids);
+                }
+            }
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException("can't look for addon metals", e);
         }
         return List.copyOf(metals);
     }
 
-    private static JsonElement read(String name) {
-        try (InputStream in = MetalCatalog.class.getResourceAsStream("/iaf_metals/" + name + ".json")) {
-            if (in == null) {
-                throw new IllegalStateException("missing iaf_metals/" + name + ".json");
+    private static void readIndex(URL index, boolean addon, List<MetalCatalog> metals, java.util.Set<String> ids) {
+        for (JsonElement id : read(index).getAsJsonArray()) {
+            String name = id.getAsString();
+            if (!ids.add(name)) {
+                System.err.println("[iaf] metal " + name + " from " + index + " is already defined, skipped");
+                continue;
             }
-            return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8));
-        } catch (java.io.IOException e) {
-            throw new IllegalStateException("can't read iaf_metals/" + name + ".json", e);
+            try {
+                metals.add(fromJson(name, read(new URL(index, name + ".json")).getAsJsonObject(), addon));
+            } catch (java.net.MalformedURLException e) {
+                throw new IllegalStateException(e);
+            }
         }
     }
 
-    private static MetalCatalog fromJson(String id, JsonObject json) {
+    private static JsonElement read(URL url) {
+        try (InputStream in = url.openStream()) {
+            return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8));
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException("can't read " + url, e);
+        }
+    }
+
+    private static MetalCatalog fromJson(String id, JsonObject json, boolean addon) {
         Kind kind = Kind.valueOf(json.get("kind").getAsString().toUpperCase(Locale.ROOT));
         JsonObject names = json.getAsJsonObject("names");
         JsonArray uk = names.getAsJsonArray("uk_ua");
@@ -85,7 +112,7 @@ public final class MetalCatalog {
                 json.get("mail").getAsFloat(), json.has("color") ? json.get("color").getAsString() : null, alloy,
                 heat.has("melts") ? heat.get("melts").getAsInt() : 0, work == null ? 0 : work.get(0).getAsInt(),
                 work == null ? 0 : work.get(1).getAsInt(), heat.has("burns") ? heat.get("burns").getAsInt() : 0,
-                heat.has("hardness") ? heat.get("hardness").getAsFloat() : 0);
+                heat.has("hardness") ? heat.get("hardness").getAsFloat() : 0, addon);
     }
 
     public enum Kind {
@@ -141,10 +168,13 @@ public final class MetalCatalog {
     public final int workHigh;
     public final int burns;
     public final float hardness;
+    // brought by an addon jar (its data and looks are made at game start)
+    public final boolean addon;
 
     private MetalCatalog(String id, Kind kind, String ingot, String ingotTexture, String english, String[] ukrainian, String tier,
             float speed, int durability, float damage, int strikes, float mail, String tint, String alloy, int melts, int workLow,
-            int workHigh, int burns, float hardness) {
+            int workHigh, int burns, float hardness, boolean addon) {
+        this.addon = addon;
         this.id = id;
         this.kind = kind;
         this.ingot = ingot;
@@ -332,17 +362,25 @@ public final class MetalCatalog {
         return id + "_" + part.suffix();
     }
 
+    public String englishName(Part part) {
+        return english + " " + part.english();
+    }
+
+    // adjective by gender ("Бронзовий злиток") or one genitive for 2 word names
+    public String ukrainianName(Part part) {
+        return ukrainian.length == 1
+                ? Character.toUpperCase(part.ukrainian().charAt(0)) + part.ukrainian().substring(1) + " " + ukrainian[0]
+                : ukrainian[part.gender()] + " " + part.ukrainian();
+    }
+
     // every part as a catalog line (worn ones through gear: equippable, worn layer)
     public static ItemDefinition[] definitions() {
         List<ItemDefinition> definitions = new ArrayList<>();
         for (MetalCatalog metal : values()) {
             for (Part part : metal.parts()) {
                 String id = metal.itemId(part);
-                // adjective by gender ("Бронзовий злиток") or one genitive for 2 word names
-                String ukrainian = metal.ukrainian.length == 1
-                        ? Character.toUpperCase(part.ukrainian().charAt(0)) + part.ukrainian().substring(1) + " " + metal.ukrainian[0]
-                        : metal.ukrainian[part.gender()] + " " + part.ukrainian();
-                String english = metal.english + " " + part.english();
+                String ukrainian = metal.ukrainianName(part);
+                String english = metal.englishName(part);
                 if (part.gear() != null) {
                     int wear = Math.round(part.wear() * metal.mail);
                     definitions.add(() -> GearItems.entry(id, part.gear(), wear, false, null, english, ukrainian));

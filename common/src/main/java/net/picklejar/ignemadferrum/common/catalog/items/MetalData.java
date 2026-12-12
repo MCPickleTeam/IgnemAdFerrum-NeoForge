@@ -33,10 +33,24 @@ public final class MetalData {
                 "{ \"input\": \"%s\", \"form\": \"%s\", \"result\": \"%s\", \"count\": %s, \"strikes\": %d }", input, form, result, count, strikes));
     }
 
+    // build time: the metals iaf ships (texgen list too)
     public static void generate(Path resources) throws IOException {
+        generate(resources, metal -> !metal.addon, "metals", true);
+    }
+
+    // game start: the metals addons bring, into a runtime data pack (own names for the shared files so iaf's stay)
+    public static void generateAddons(Path resources) throws IOException {
+        generate(resources, metal -> metal.addon, "addon_metals", false);
+    }
+
+    private static void generate(Path resources, java.util.function.Predicate<MetalCatalog> which, String shared, boolean texgen)
+            throws IOException {
         Path smithing = resources.resolve("data/iaf/smithing");
         List<String> list = new ArrayList<>();
         for (MetalCatalog metal : MetalCatalog.values()) {
+            if (!which.test(metal)) {
+                continue;
+            }
             String plate = "iaf:" + metal.id + "_plate";
             if (metal.tint != null) {
                 // a metal of its own making: forged in its heat, melted in a crucible, and, if an alloy, what makes it
@@ -143,7 +157,9 @@ public final class MetalData {
                     metal.id, metal.kind.name().toLowerCase(Locale.ROOT), metal.ingotTexture,
                     metal.tint == null ? "null" : "\"" + metal.tint + "\"", String.join(", ", parts)));
         }
-        write(resources.getParent().resolve("texgen/metals.json"), "[\n" + String.join(",\n", list) + "\n]");
+        if (texgen) {
+            write(resources.getParent().resolve("texgen/metals.json"), "[\n" + String.join(",\n", list) + "\n]");
+        }
         // what each metal's mail and plate protect: iron's, scaled by the metal (bronze a little less, steel more)
         Map<String, String> base = new LinkedHashMap<>();
         base.put("mail_coif", "\"stamina_cost_increase\": 0.01, \"defense\": {DEF 27 12 43}, \"protected_parts\": { \"neck\": { \"protection\": 0.95, \"impact_mitigation\": 0.16 }, \"side_head\": { \"protection\": 0.95, \"impact_mitigation\": 0.16 }, \"crown\": { \"protection\": 0.8, \"impact_mitigation\": 0.12 } }");
@@ -157,6 +173,9 @@ public final class MetalData {
         List<String> armour = new ArrayList<>();
         Pattern def = Pattern.compile("\\{DEF (\\d+) (\\d+) (\\d+)\\}");
         for (MetalCatalog metal : MetalCatalog.values()) {
+            if (!which.test(metal)) {
+                continue;
+            }
             for (MetalCatalog.Part part : metal.parts()) {
                 String values = base.get(part.suffix());
                 if (values == null) {
@@ -169,14 +188,14 @@ public final class MetalData {
                 armour.add("    \"iaf:" + metal.itemId(part) + "\": { " + m.replaceFirst(Matcher.quoteReplacement(defense)) + " }");
             }
         }
-        write(resources.resolve("data/iaf/combat/armor/metals.json"), "{\n  \"items\": {\n" + String.join(",\n", armour) + "\n  }\n}");
+        write(resources.resolve("data/iaf/combat/armor/" + shared + ".json"), "{\n  \"items\": {\n" + String.join(",\n", armour) + "\n  }\n}");
         // every metal's nails, as one tag (armour plates are riveted with any of them)
         List<String> nails = new ArrayList<>();
         for (MetalCatalog metal : MetalCatalog.values()) {
-            if (metal.parts().contains(MetalCatalog.NAILS)) {
+            if (which.test(metal) && metal.parts().contains(MetalCatalog.NAILS)) {
                 nails.add("\"iaf:" + metal.id + "_nails\"");
             }
         }
-        write(resources.resolve("data/iaf/tags/item/nails.json"), "{ \"values\": [" + String.join(", ", nails) + "] }");
+        write(resources.resolve("data/iaf/tags/item/nails.json"), "{ \"replace\": false, \"values\": [" + String.join(", ", nails) + "] }");
     }
 }

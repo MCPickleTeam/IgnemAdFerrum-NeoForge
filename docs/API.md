@@ -37,3 +37,27 @@ NeoForge.EVENT_BUS.addListener((IafEvents.SkillXp e) -> {
 - стабільне тільки те, що в `net.picklejar.ignemadferrum.api` і `net.picklejar.ignemadferrum.timing.api`. біля кожного класу `@since` - з якої версії він є
 - в межах 0.x поле чи метод API не прибирається одразу: спершу `@Deprecated` з підказкою, чим замінити, і тільки через мінорну версію - геть
 - формати даних (`smithing/kinds`, `combat/weapons`, `worldgen-src`) можуть мінятися, зміни пишуться в CHANGELOG
+
+## свій метал в аддоні
+
+поклади в jar аддона `iaf_metals/index.json` (список id) і по файлу на метал, `iaf_metals/<id>.json`:
+
+```json
+{
+  "kind": "hard",
+  "color": "#3FA36B",
+  "names": { "en_us": "Orichalcum", "uk_ua": ["Оріхалковий", "Оріхалкова", "Оріхалкове", "Оріхалкові"] },
+  "tool": { "tier": "iron", "speed": 6.5, "durability": 300, "damage": 2.5 },
+  "blows": 11,
+  "mail": 1.1,
+  "heat": { "melts": 1000, "work": [700, 1000], "burns": 1100, "hardness": 1.0 },
+  "alloy": { "minecraft:copper_ingot": [0.85, 0.92], "iaf:tin_ingot": [0.08, 0.15] }
+}
+```
+
+- `kind`: `soft` (пластини, цвяхи, дріт), `hard` (ще головки, кольчуга, броня), `brittle` (тільки лиття)
+- `ingot`: чужий злиток, якщо є (`"minecraft:iron_ingot"`); без нього IAF робить свій `iaf:<id>_ingot`
+- `alloy`: необов'язково, частки металів у сплаві
+- `uk_ua`: прикметник у чотирьох родах (ч, ж, с, мн) або один родовий відмінок (`["дзвонової бронзи"]`)
+
+IAF реєструє частини металу як `iaf:<id>_<частина>`, на старті генерує для них дані ковальства і показує їх сірою базою, пофарбованою в `color`. броня цього металу на тілі й головка на зібраному інструменті поки без власного вигляду.

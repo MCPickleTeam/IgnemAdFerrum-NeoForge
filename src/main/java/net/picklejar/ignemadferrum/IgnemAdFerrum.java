@@ -33,6 +33,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import net.picklejar.ignemadferrum.smithing.AddonMetals;
 import net.picklejar.ignemadferrum.worldgen.TerrumbraWolves;
 import net.picklejar.ignemadferrum.combat.BandageItem;
 import net.picklejar.ignemadferrum.combat.Combat;
@@ -111,6 +112,7 @@ public class IgnemAdFerrum {
         ModConfigs.getStartupWarnings().forEach(w -> LOGGER.warn("[IAF config] " + w));
 
         ModCatalogContent.register(modEventBus);
+        AddonMetals.register(modEventBus);  // metals from addon jars: their data and looks as a built-in pack
         ModCatalogContent.registerWorldgen(modEventBus);
         modEventBus.addListener(TerrumbraWorldgenRegistration::register);
         ModCreativeModeTabs.register(modEventBus);
