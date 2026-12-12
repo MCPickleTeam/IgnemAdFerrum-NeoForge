@@ -1,10 +1,11 @@
 {
   "homepage": "https://github.com/MCPickleTeam/IgnemAdFerrum-NeoForge",
   "promos": {
-    "26.1.2-latest": "0.5.3",
-    "26.1.2-recommended": "0.5.3"
+    "26.1.2-latest": "0.5.4",
+    "26.1.2-recommended": "0.5.4"
   },
   "26.1.2": {
+    "0.5.4": "api for armor, weapons, quality, metals; metals as data",
     "0.5.3": "datacraft as nested jars, creative tabs: own tabs only, smithing and creatures tabs",
     "0.5.2": "permission nodes for commands, config validation, key conflict contexts, api since tags",
     "0.5.1": "inventory mixin w/o redirect, ore loot in the optional pack, strict lang json, packet limiter",

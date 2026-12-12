@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.5.4] - 2026-12-12
+- api for armor, weapons, quality, metals
+- metals as data
+- tests removed
+
 ## [0.5.3] - 2026-12-12
 - creative tabs
 - datacraft jarjar
