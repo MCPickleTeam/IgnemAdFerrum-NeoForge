@@ -1,0 +1,40 @@
+{
+  "kind": "hard",
+  "color": "#8A5426",
+  "names": {
+    "en_us": "Bronze",
+    "uk_ua": [
+      "Бронзовий",
+      "Бронзова",
+      "Бронзове",
+      "Бронзові"
+    ]
+  },
+  "tool": {
+    "tier": "iron",
+    "speed": 6.0,
+    "durability": 220,
+    "damage": 2.0
+  },
+  "blows": 9,
+  "mail": 0.9,
+  "heat": {
+    "melts": 950,
+    "work": [
+      600,
+      900
+    ],
+    "burns": 1000,
+    "hardness": 0.9
+  },
+  "alloy": {
+    "minecraft:copper_ingot": [
+      0.85,
+      0.92
+    ],
+    "iaf:tin_ingot": [
+      0.08,
+      0.15
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "kind": "soft",
+  "color": "#B08A2A",
+  "names": {
+    "en_us": "Brass",
+    "uk_ua": [
+      "Латунний",
+      "Латунна",
+      "Латунне",
+      "Латунні"
+    ]
+  },
+  "tool": {
+    "tier": "copper",
+    "speed": 6.0,
+    "durability": 180,
+    "damage": 1.0
+  },
+  "blows": 7,
+  "mail": 0.7,
+  "heat": {
+    "melts": 930,
+    "work": [
+      500,
+      850
+    ],
+    "burns": 960,
+    "hardness": 0.75
+  },
+  "alloy": {
+    "minecraft:copper_ingot": [
+      0.6,
+      0.7
+    ],
+    "iaf:zinc_ingot": [
+      0.3,
+      0.4
+    ]
+  }
+}

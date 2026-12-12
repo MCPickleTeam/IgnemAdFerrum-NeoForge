@@ -2,49 +2,91 @@ package net.picklejar.ignemadferrum.common.catalog.items;
 
 import dev.theroer.datacraft.common.catalog.items.ItemDefinition;
 import dev.theroer.datacraft.common.spec.ItemEntry;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import net.picklejar.ignemadferrum.common.catalog.CatalogTabs;
 
 /**
- * The metals the smith works, one line each, and what each kind of metal can be made into. From a line come the
- * metal's forged parts as items (tool halves, wire, chains, mail sheets, as its kind allows), their names, the anvil's
- * work and the tool modules for them ({@link MetalData}), and the list the texture scripts colour the parts by, in
- * the tones of the metal's ingot (tools/texgen/modules.ps1, mail.ps1).
+ * The metals the smith works, one json each in iaf_metals/ (order in iaf_metals/index.json), and what each kind of
+ * metal can be made into. From a metal come its forged parts as items (tool halves, wire, chains, mail sheets, as its
+ * kind allows), their names, the anvil's work and the tool modules for them ({@link MetalData}), and the list the
+ * texture scripts colour the parts by, in the tones of the metal's ingot (tools/texgen/modules.ps1, mail.ps1).
  * <ul>
  * <li>{@link Kind#SOFT} (copper, gold, silver, tin): plates, nails, wire (a grip's wrap); too soft for tools, weapons, mail, armour;</li>
  * <li>{@link Kind#HARD} (iron, steel): everything: armour plates, rods (metal handles), chains and mail too;</li>
- * <li>{@link Kind#BRITTLE} (cast iron): only cast, never forged: no tools, no wire, no armour.</li>
+ * <li>{@link Kind#BRITTLE} (bell bronze): only cast, never forged: no tools, no wire, no armour.</li>
  * </ul>
  */
-public enum MetalCatalog {
-    IRON("iron", Kind.HARD, "minecraft:iron_ingot", "minecraft:item/iron_ingot", "Iron",
-            new String[] {"Залізний", "Залізна", "Залізне", "Залізні"}, "iron", 6.0F, 250, 2.0F, 10, 1.0F),
-    STEEL("steel", Kind.HARD, "iaf:steel_ingot", "iaf:item/steel_ingot", "Steel",
-            new String[] {"Сталевий", "Сталева", "Сталеве", "Сталеві"}, "diamond", 7.0F, 600, 3.0F, 14, 1.2F),
-    COPPER("copper", Kind.SOFT, "minecraft:copper_ingot", "minecraft:item/copper_ingot", "Copper",
-            new String[] {"Мідний", "Мідна", "Мідне", "Мідні"}, "copper", 5.0F, 190, 1.0F, 8, 0.8F),
-    GOLD("gold", Kind.SOFT, "minecraft:gold_ingot", "minecraft:item/gold_ingot", "Gold",
-            new String[] {"Золотий", "Золота", "Золоте", "Золоті"}, "gold", 12.0F, 32, 0.0F, 6, 0.5F),
-    SILVER("silver", Kind.SOFT, "iaf:silver_ingot", "iaf:item/silver_ingot", "Silver",
-            new String[] {"Срібний", "Срібна", "Срібне", "Срібні"}, "copper", 7.0F, 120, 1.0F, 6, 0.6F),
-    TIN("tin", Kind.SOFT, "iaf:tin_ingot", "iaf:item/tin_ingot", "Tin",
-            new String[] {"Олов'яний", "Олов'яна", "Олов'яне", "Олов'яні"}, "stone", 4.0F, 90, 0.5F, 5, 0.4F),
-    // zinc and alloys: own ingot (tinted), poured from a crucible of its metals in shares ("ingot:least-most"), forged hot
-    ZINC("zinc", Kind.SOFT, "Zinc", new String[] {"Цинковий", "Цинкова", "Цинкове", "Цинкові"}, "stone", 3.5F, 70, 0.5F, 5, 0.4F,
-            "#86929A", null, 420, 150, 350, 500, 0.4F),
-    BRONZE("bronze", Kind.HARD, "Bronze", new String[] {"Бронзовий", "Бронзова", "Бронзове", "Бронзові"}, "iron", 6.0F, 220, 2.0F, 9, 0.9F,
-            "#8A5426", "minecraft:copper_ingot:0.85-0.92,iaf:tin_ingot:0.08-0.15", 950, 600, 900, 1000, 0.9F),
-    BRASS("brass", Kind.SOFT, "Brass", new String[] {"Латунний", "Латунна", "Латунне", "Латунні"}, "copper", 6.0F, 180, 1.0F, 7, 0.7F,
-            "#B08A2A", "minecraft:copper_ingot:0.6-0.7,iaf:zinc_ingot:0.3-0.4", 930, 500, 850, 960, 0.75F),
-    STERLING_SILVER("sterling_silver", Kind.SOFT, "Sterling Silver", new String[] {"Стерлінговий", "Стерлінгова", "Стерлінгове", "Стерлінгові"},
-            "copper", 7.5F, 140, 1.0F, 6, 0.6F, "#B4B9C0", "iaf:silver_ingot:0.88-0.95,minecraft:copper_ingot:0.05-0.12", 893, 400, 780, 920, 0.6F),
-    // bell (gun) bronze, more tin, hard and brittle. cast only, never forged
-    BELL_BRONZE("bell_bronze", Kind.BRITTLE, "Bell Bronze", new String[] {"дзвонової бронзи"}, "stone", 0, 0, 0, 0, 0,
-            "#7A4E24", "minecraft:copper_ingot:0.75-0.82,iaf:tin_ingot:0.18-0.25", 900, 0, 0, 1000, 0),
-    // billon, silver with lots of copper, small coins
-    BILLON("billon", Kind.SOFT, "Billon", new String[] {"Білонний", "Білонна", "Білонне", "Білонні"}, "copper", 5.5F, 150, 1.0F, 6, 0.6F,
-            "#8E836E", "iaf:silver_ingot:0.25-0.5,minecraft:copper_ingot:0.5-0.75", 960, 450, 800, 980, 0.65F);
+public final class MetalCatalog {
+    private static List<MetalCatalog> all;
+
+    /** every metal, in the order of iaf_metals/index.json */
+    public static synchronized MetalCatalog[] values() {
+        if (all == null) {
+            all = load();
+        }
+        return all.toArray(new MetalCatalog[0]);
+    }
+
+    private static List<MetalCatalog> load() {
+        List<MetalCatalog> metals = new ArrayList<>();
+        JsonArray index = read("index").getAsJsonArray();
+        for (JsonElement id : index) {
+            metals.add(fromJson(id.getAsString(), read(id.getAsString()).getAsJsonObject()));
+        }
+        return List.copyOf(metals);
+    }
+
+    private static JsonElement read(String name) {
+        try (InputStream in = MetalCatalog.class.getResourceAsStream("/iaf_metals/" + name + ".json")) {
+            if (in == null) {
+                throw new IllegalStateException("missing iaf_metals/" + name + ".json");
+            }
+            return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8));
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException("can't read iaf_metals/" + name + ".json", e);
+        }
+    }
+
+    private static MetalCatalog fromJson(String id, JsonObject json) {
+        Kind kind = Kind.valueOf(json.get("kind").getAsString().toUpperCase(Locale.ROOT));
+        JsonObject names = json.getAsJsonObject("names");
+        JsonArray uk = names.getAsJsonArray("uk_ua");
+        String[] ukrainian = new String[uk.size()];
+        for (int i = 0; i < ukrainian.length; i++) {
+            ukrainian[i] = uk.get(i).getAsString();
+        }
+        JsonObject tool = json.getAsJsonObject("tool");
+        JsonObject heat = json.has("heat") ? json.getAsJsonObject("heat") : new JsonObject();
+        String alloy = null;
+        if (json.has("alloy")) {
+            List<String> parts = new ArrayList<>();
+            for (Map.Entry<String, JsonElement> part : json.getAsJsonObject("alloy").entrySet()) {
+                JsonArray share = part.getValue().getAsJsonArray();
+                parts.add(part.getKey() + ":" + share.get(0).getAsFloat() + "-" + share.get(1).getAsFloat());
+            }
+            alloy = String.join(",", parts);
+        }
+        JsonArray work = heat.has("work") ? heat.getAsJsonArray("work") : null;
+        return new MetalCatalog(id, kind,
+                json.has("ingot") ? json.get("ingot").getAsString() : "iaf:" + id + "_ingot",
+                json.has("ingot_texture") ? json.get("ingot_texture").getAsString() : "iaf:item/" + id + "_ingot",
+                names.get("en_us").getAsString(), ukrainian, tool.get("tier").getAsString(), tool.get("speed").getAsFloat(),
+                tool.get("durability").getAsInt(), tool.get("damage").getAsFloat(), json.get("blows").getAsInt(),
+                json.get("mail").getAsFloat(), json.has("color") ? json.get("color").getAsString() : null, alloy,
+                heat.has("melts") ? heat.get("melts").getAsInt() : 0, work == null ? 0 : work.get(0).getAsInt(),
+                work == null ? 0 : work.get(1).getAsInt(), heat.has("burns") ? heat.get("burns").getAsInt() : 0,
+                heat.has("hardness") ? heat.get("hardness").getAsFloat() : 0);
+    }
 
     public enum Kind {
         SOFT(true, false, true, false, false),
@@ -100,19 +142,7 @@ public enum MetalCatalog {
     public final int burns;
     public final float hardness;
 
-    MetalCatalog(String id, Kind kind, String ingot, String ingotTexture, String english, String[] ukrainian, String tier,
-            float speed, int durability, float damage, int strikes, float mail) {
-        this(id, kind, ingot, ingotTexture, english, ukrainian, tier, speed, durability, damage, strikes, mail, null, null, 0, 0, 0, 0, 0);
-    }
-
-    // own metal: iaf:<id>_ingot tinted
-    MetalCatalog(String id, Kind kind, String english, String[] ukrainian, String tier, float speed, int durability, float damage,
-            int strikes, float mail, String tint, String alloy, int melts, int workLow, int workHigh, int burns, float hardness) {
-        this(id, kind, "iaf:" + id + "_ingot", "iaf:item/" + id + "_ingot", english, ukrainian, tier, speed, durability, damage, strikes,
-                mail, tint, alloy, melts, workLow, workHigh, burns, hardness);
-    }
-
-    MetalCatalog(String id, Kind kind, String ingot, String ingotTexture, String english, String[] ukrainian, String tier,
+    private MetalCatalog(String id, Kind kind, String ingot, String ingotTexture, String english, String[] ukrainian, String tier,
             float speed, int durability, float damage, int strikes, float mail, String tint, String alloy, int melts, int workLow,
             int workHigh, int burns, float hardness) {
         this.id = id;

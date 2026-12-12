@@ -1,0 +1,22 @@
+{
+  "kind": "soft",
+  "ingot": "minecraft:gold_ingot",
+  "ingot_texture": "minecraft:item/gold_ingot",
+  "names": {
+    "en_us": "Gold",
+    "uk_ua": [
+      "Золотий",
+      "Золота",
+      "Золоте",
+      "Золоті"
+    ]
+  },
+  "tool": {
+    "tier": "gold",
+    "speed": 12.0,
+    "durability": 32,
+    "damage": 0.0
+  },
+  "blows": 6,
+  "mail": 0.5
+}

@@ -1,0 +1,22 @@
+{
+  "kind": "hard",
+  "ingot": "minecraft:iron_ingot",
+  "ingot_texture": "minecraft:item/iron_ingot",
+  "names": {
+    "en_us": "Iron",
+    "uk_ua": [
+      "Залізний",
+      "Залізна",
+      "Залізне",
+      "Залізні"
+    ]
+  },
+  "tool": {
+    "tier": "iron",
+    "speed": 6.0,
+    "durability": 250,
+    "damage": 2.0
+  },
+  "blows": 10,
+  "mail": 1.0
+}

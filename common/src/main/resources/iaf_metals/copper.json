@@ -1,0 +1,22 @@
+{
+  "kind": "soft",
+  "ingot": "minecraft:copper_ingot",
+  "ingot_texture": "minecraft:item/copper_ingot",
+  "names": {
+    "en_us": "Copper",
+    "uk_ua": [
+      "Мідний",
+      "Мідна",
+      "Мідне",
+      "Мідні"
+    ]
+  },
+  "tool": {
+    "tier": "copper",
+    "speed": 5.0,
+    "durability": 190,
+    "damage": 1.0
+  },
+  "blows": 8,
+  "mail": 0.8
+}

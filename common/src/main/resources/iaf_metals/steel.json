@@ -1,0 +1,20 @@
+{
+  "kind": "hard",
+  "names": {
+    "en_us": "Steel",
+    "uk_ua": [
+      "Сталевий",
+      "Сталева",
+      "Сталеве",
+      "Сталеві"
+    ]
+  },
+  "tool": {
+    "tier": "diamond",
+    "speed": 7.0,
+    "durability": 600,
+    "damage": 3.0
+  },
+  "blows": 14,
+  "mail": 1.2
+}

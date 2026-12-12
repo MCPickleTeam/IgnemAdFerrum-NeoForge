@@ -1,0 +1,20 @@
+{
+  "kind": "soft",
+  "names": {
+    "en_us": "Silver",
+    "uk_ua": [
+      "Срібний",
+      "Срібна",
+      "Срібне",
+      "Срібні"
+    ]
+  },
+  "tool": {
+    "tier": "copper",
+    "speed": 7.0,
+    "durability": 120,
+    "damage": 1.0
+  },
+  "blows": 6,
+  "mail": 0.6
+}
