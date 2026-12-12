@@ -322,7 +322,7 @@ public enum MetalCatalog {
                         && part != MAIL_SHEET && !SHAPED.contains(part);
                 definitions.add(() -> {
                     ItemEntry.Builder builder = ItemEntry.builder(id)
-                            .tab(material ? CatalogTabs.METALS_IAF : CatalogTabs.ORES_IAF)
+                            .tab(part == INGOT || part == NUGGET ? CatalogTabs.METALS_IAF : CatalogTabs.SMITHING_IAF)
                             .name("en_us", english)
                             .name("uk_ua", ukrainian);
                     if (part.single()) {

@@ -1,5 +1,6 @@
 package net.picklejar.ignemadferrum.common.catalog.blocks;
 
+import net.picklejar.ignemadferrum.common.catalog.CatalogTabs;
 import dev.theroer.datacraft.common.catalog.blocks.BlockDefinition;
 import dev.theroer.datacraft.common.spec.BlockEntry;
 import dev.theroer.datacraft.common.spec.CreativeTabEntry;
@@ -10,7 +11,7 @@ import dev.theroer.datacraft.common.spec.MineableTool;
  * models made by hand (tools/texgen/smithy.ps1). recipes in data/iaf/recipe (docs/PROGRESSION.md).
  */
 public final class SmithingBlocks {
-    private static final CreativeTabEntry FUNCTIONAL = new CreativeTabEntry("minecraft:functional_blocks");
+    private static final CreativeTabEntry SMITHING = CatalogTabs.SMITHING_IAF;
 
     private SmithingBlocks() {
     }
@@ -56,7 +57,7 @@ public final class SmithingBlocks {
         @Override
         public BlockEntry toEntry() {
             return BlockEntry.builder(id).factory(factory).ownModel().baseBlock(base).strength(hardness, hardness * 2)
-                    .mineableWith(tool).dropSelf().creativeTab(FUNCTIONAL)
+                    .mineableWith(tool).dropSelf().creativeTab(SMITHING)
                     .build();
         }
     }

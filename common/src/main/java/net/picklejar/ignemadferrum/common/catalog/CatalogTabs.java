@@ -18,6 +18,8 @@ public final class CatalogTabs {
     public static final CreativeTabEntry NATURE_IAF = new CreativeTabEntry("iaf:iaf_nature_tab");
     // ores and metals: ores, raw ores, ingots, nuggets, plates, chains, wire, storage blocks
     public static final CreativeTabEntry METALS_IAF = new CreativeTabEntry("iaf:iaf_ores_tab");
+    // smithing: blooms, plates, rods, wire, chains, heads, handles, crucibles, the stations
+    public static final CreativeTabEntry SMITHING_IAF = new CreativeTabEntry("iaf:iaf_smithing_tab");
     // materials: fibre, twine, cordage, bricks, shards and the like
     public static final CreativeTabEntry MATERIALS_IAF = new CreativeTabEntry("iaf:iaf_ingredients_tab");
     public static final CreativeTabEntry FOOD_IAF = new CreativeTabEntry("iaf:iaf_food_tab");

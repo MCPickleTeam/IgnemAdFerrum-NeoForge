@@ -27,8 +27,9 @@ public final class ModCreativeModeTabs {
     public static final Supplier<CreativeModeTab> WOOD = tab("iaf_wood_tab", "wood", "aspen_planks", "iaf_stone_tab");
     public static final Supplier<CreativeModeTab> NATURE = tab("iaf_nature_tab", "nature", "lavender", "iaf_wood_tab");
     public static final Supplier<CreativeModeTab> METALS = tab("iaf_ores_tab", "ores", "raw_tin", "iaf_nature_tab");
+    public static final Supplier<CreativeModeTab> SMITHING = tab("iaf_smithing_tab", "smithing", "smithing_anvil", "iaf_ores_tab");
     public static final Supplier<CreativeModeTab> MATERIALS =
-            tab("iaf_ingredients_tab", "ingredients", "cordage", "iaf_ores_tab");
+            tab("iaf_ingredients_tab", "ingredients", "cordage", "iaf_smithing_tab");
     public static final Supplier<CreativeModeTab> FOOD = tab("iaf_food_tab", "food", "cattail_root", "iaf_ingredients_tab");
     public static final Supplier<CreativeModeTab> WEAPONS =
             tab("iaf_weapons_tab", "weapons", "rusty_longsword", "iaf_food_tab");

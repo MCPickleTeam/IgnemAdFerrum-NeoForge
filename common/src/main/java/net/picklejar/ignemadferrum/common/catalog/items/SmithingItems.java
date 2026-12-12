@@ -1,5 +1,6 @@
 package net.picklejar.ignemadferrum.common.catalog.items;
 
+import dev.theroer.datacraft.common.spec.CreativeTabEntry;
 import dev.theroer.datacraft.common.catalog.items.ItemDefinition;
 import dev.theroer.datacraft.common.spec.ItemEntry;
 import net.picklejar.ignemadferrum.common.catalog.CatalogTabs;
@@ -76,9 +77,20 @@ public final class SmithingItems {
             return id;
         }
 
+        // ores and the rusty ingot go with the metals, leftovers and fibre with materials, the rest is smithing
+        private CreativeTabEntry tab() {
+            if (id.startsWith("stony_") || id.startsWith("small_stony_") || id.equals("rusty_iron_ingot")) {
+                return CatalogTabs.METALS_IAF;
+            }
+            if (java.util.Set.of("slag", "ash", "charcoal_dust", "plant_fiber", "dried_fiber").contains(id)) {
+                return CatalogTabs.MATERIALS_IAF;
+            }
+            return CatalogTabs.SMITHING_IAF;
+        }
+
         @Override
         public ItemEntry toItemEntry() {
-            ItemEntry.Builder builder = ItemEntry.builder(id).tab(CatalogTabs.ORES_IAF).name("en_us", english).name("uk_ua", ukrainian);
+            ItemEntry.Builder builder = ItemEntry.builder(id).tab(tab()).name("en_us", english).name("uk_ua", ukrainian);
             if (id.equals("modular_tool")) {
                 builder = builder.factory("iaf:modular_tool").stack(1).ownItemModel();
             }
