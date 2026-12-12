@@ -841,8 +841,7 @@
   "condition.iaf.bleeding.1": "Легка кровотеча",
   "condition.iaf.bleeding.2": "Кровотеча",
   "condition.iaf.bleeding.3": "Сильна кровотеча",
-  "condition.iaf.load": "Вдягнено %s кг (важко понад %s)
-Тепло одягу: %s",
+  "condition.iaf.load": "Вдягнено %s кг (важко понад %s)\nТепло одягу: %s",
   "status.iaf.bleeding": "Кровотеча",
   "status.iaf.bleeding.desc": "Ви втрачаєте здоров'я. Легка спиниться сама, сильнішу треба перев'язати бинтом.",
   "status.iaf.fracture": "Перелом",

@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** Picking things up only fills the places one can carry in ({@link Carrying}). */
@@ -55,9 +55,10 @@ public abstract class InventoryMixin {
 
     // in creative mode vanilla makes whatever does not fit vanish (with a full 36 places that was rare; with five it
     // is every pick-up): here it stays on the ground instead, as in survival
-    @Redirect(method = "add(ILnet/minecraft/world/item/ItemStack;)Z",
+    // ModifyExpressionValue not Redirect: chains w/ other mods touching the same call
+    @ModifyExpressionValue(method = "add(ILnet/minecraft/world/item/ItemStack;)Z",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;hasInfiniteMaterials()Z"))
-    private boolean iaf$keepWhatDoesNotFit(Player who) {
+    private boolean iaf$keepWhatDoesNotFit(boolean infinite) {
         return false;
     }
 

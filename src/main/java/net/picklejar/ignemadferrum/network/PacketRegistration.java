@@ -18,27 +18,27 @@ public class PacketRegistration {
         builder.playToServer(
                 HammerStrikeC2S.TYPE,
                 HammerStrikeC2S.STREAM_CODEC,
-                HammerStrikeC2S::handle);
+                PacketLimiter.limit(HammerStrikeC2S::handle));
         builder.playToServer(
                 StationActionC2S.TYPE,
                 StationActionC2S.STREAM_CODEC,
-                StationActionC2S::handle);
+                PacketLimiter.limit(StationActionC2S::handle));
         builder.playToServer(
                 StationC2S.TYPE,
                 StationC2S.STREAM_CODEC,
-                StationC2S::handle);
+                PacketLimiter.limit(StationC2S::handle));
         builder.playToServer(
                 CombatModeC2S.TYPE,
                 CombatModeC2S.STREAM_CODEC,
-                CombatModeC2S::handle);
+                PacketLimiter.limit(CombatModeC2S::handle));
         builder.playToServer(
                 CancelInteractionC2S.TYPE,
                 CancelInteractionC2S.STREAM_CODEC,
-                CancelInteractionC2S::handle);
+                PacketLimiter.limit(CancelInteractionC2S::handle));
         builder.playToServer(
                 LearnPerkC2S.TYPE,
                 LearnPerkC2S.STREAM_CODEC,
-                LearnPerkC2S::handle);
+                PacketLimiter.limit(LearnPerkC2S::handle));
         builder.playToClient(
                 SkillsS2C.TYPE,
                 SkillsS2C.STREAM_CODEC,
@@ -54,15 +54,15 @@ public class PacketRegistration {
         builder.playToServer(
                 AttackStartC2S.TYPE,
                 AttackStartC2S.STREAM_CODEC,
-                AttackStartC2S::handle);
+                PacketLimiter.limit(AttackStartC2S::handle));
         builder.playToServer(
                 DodgeC2S.TYPE,
                 DodgeC2S.STREAM_CODEC,
-                DodgeC2S::handle);
+                PacketLimiter.limit(DodgeC2S::handle));
         builder.playToServer(
                 FistGuardC2S.TYPE,
                 FistGuardC2S.STREAM_CODEC,
-                FistGuardC2S::handle);
+                PacketLimiter.limit(FistGuardC2S::handle));
         builder.playToClient(
                 WornS2C.TYPE,
                 WornS2C.STREAM_CODEC,
@@ -86,15 +86,15 @@ public class PacketRegistration {
         builder.playToServer(
                 AttackDirectionC2S.TYPE,
                 AttackDirectionC2S.STREAM_CODEC,
-                AttackDirectionC2S::handle);
+                PacketLimiter.limit(AttackDirectionC2S::handle));
         builder.playToServer(
                 OpenInventoryC2S.TYPE,
                 OpenInventoryC2S.STREAM_CODEC,
-                OpenInventoryC2S::handle);
+                PacketLimiter.limit(OpenInventoryC2S::handle));
         builder.playToServer(
                 MapTeleportC2S.TYPE,
                 MapTeleportC2S.STREAM_CODEC,
-                MapTeleportC2S::handle);
+                PacketLimiter.limit(MapTeleportC2S::handle));
 
         builder.playToClient(
                 MapExploredS2C.TYPE,
@@ -116,7 +116,7 @@ public class PacketRegistration {
         builder.playToClient(ThreatS2C.TYPE, ThreatS2C.STREAM_CODEC, ThreatS2C::handle);
 
         builder.playToClient(InventoryPresetS2C.TYPE, InventoryPresetS2C.STREAM_CODEC, InventoryPresetS2C::handle);
-        builder.playToServer(SettingC2S.TYPE, SettingC2S.STREAM_CODEC, SettingC2S::handle);
+        builder.playToServer(SettingC2S.TYPE, SettingC2S.STREAM_CODEC, PacketLimiter.limit(SettingC2S::handle));
 
         // ConfigSyncS2C - registered here because it doesn't need client-side methods
         builder.playToClient(

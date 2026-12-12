@@ -841,8 +841,7 @@
   "condition.iaf.bleeding.1": "Light bleeding",
   "condition.iaf.bleeding.2": "Bleeding",
   "condition.iaf.bleeding.3": "Heavy bleeding",
-  "condition.iaf.load": "Wearing %s kg (heavy above %s)
-Warmth of clothing: %s",
+  "condition.iaf.load": "Wearing %s kg (heavy above %s)\nWarmth of clothing: %s",
   "status.iaf.bleeding": "Bleeding",
   "status.iaf.bleeding.desc": "You are losing health. A light bleeding stops by itself; a worse one needs a bandage.",
   "status.iaf.fracture": "Broken bone",
