@@ -1,5 +1,6 @@
 {
   "default": {
+    "fauna": { "creature": { "sheep": [12, 4, 4], "pig": [10, 4, 4], "chicken": [10, 4, 4], "cow": [8, 4, 4] }, "ambient": { "bat": [10, 8, 8] }, "water_creature": { "squid": [2, 1, 4] }, "water_ambient": { "salmon": [5, 1, 5] }, "underground_water_creature": { "glow_squid": [10, 4, 6] }, "axolotls": { "axolotl": [10, 4, 6] } },
     "climate": { "has_precipitation": true, "temperature": 0.8, "downfall": 0.4 },
     "ambience": { "water_color": "#3F76E4" },
     "relief": {},
@@ -23,11 +24,13 @@
   },
 
   "water": {
+    "fauna": { "creature": null, "water_creature": { "squid": [10, 1, 4] }, "water_ambient": { "salmon": null, "cod": [10, 3, 6] } },
     "ground": { "top": "minecraft:gravel", "under": null },
     "variants": { "chance": 0.0 }
   },
 
   "lowland": {
+    "fauna": { "creature": { "horse": [3, 2, 6], "donkey": [1, 1, 3] } },
     "relief": { "base_height": 63, "height_multiplier": 0.05, "ridge_strength": 0.0, "ridge_sharpness": 0.0,
                 "transition": { "radius_blocks": 48 } },
     "ground": { "top": "minecraft:sand", "under": "minecraft:sand", "under_depth": 3 },
@@ -36,6 +39,7 @@
   },
 
   "plains": {
+    "fauna": { "creature": { "horse": [5, 2, 6], "donkey": [1, 1, 3] } },
     "relief": { "height_multiplier": 0.25, "rampart_height": 16 },
     "ground": { "patches": [
       { "block": "minecraft:stone", "noise": "iaf:terrumbra_surface_grain", "min_threshold": -1.0, "max_threshold": 1.0,
@@ -60,6 +64,7 @@
   },
 
   "forest": {
+    "fauna": { "creature": { "wolf": [5, 4, 4] } },
     "relief": { "height_multiplier": 0.5 },
     "flora": { "trees": { "oak": { "species": "minecraft:oak", "weight": 4 },
                           "birch": { "species": "minecraft:birch", "weight": 1 },
@@ -71,6 +76,7 @@
   },
 
   "larch_forest": {
+    "fauna": { "creature": { "wolf": [8, 4, 4], "rabbit": [4, 2, 3], "fox": [8, 2, 4] } },
     "relief": { "height_multiplier": 0.5 },
     "climate": { "downfall": 0.8 },
     "flora": { "trees": { "larch": { "species": "iaf:larch", "weight": 6 },
@@ -120,6 +126,7 @@
   },
 
   "mountains": {
+    "fauna": { "creature": { "pig": null, "chicken": null, "cow": null, "sheep": [6, 2, 4], "goat": [5, 1, 3] } },
     "relief": { "base_height": 128, "height_multiplier": 1.6, "ridge_sharpness": 0.55,
                 "transition": { "radius_blocks": 192, "falloff": 1.6, "width_variation": 0.45, "variation_scale_blocks": 256 } },
     "ground": { "top": "minecraft:stone", "under": null,
@@ -131,6 +138,7 @@
   },
 
   "swamp": {
+    "fauna": { "creature": { "frog": [10, 2, 5], "iaf:cancer": [14, 1, 3] }, "monster": { "iaf:bolotnyk": [10, 1, 1] } },
     "relief": { "base_height": 62.5, "height_multiplier": 0.0, "ridge_strength": 0.0, "ridge_sharpness": 0.0,
                 "transition": { "radius_blocks": 24, "falloff": 2.0, "width_variation": 0.25, "variation_scale_blocks": 384 } },
     "climate": { "downfall": 0.9 },
@@ -157,6 +165,7 @@
   },
 
   "swamp_upland": {
+    "fauna": { "creature": { "frog": [6, 2, 5], "iaf:cancer": [9, 1, 3] }, "monster": { "iaf:bolotnyk": [10, 1, 1] } },
     "relief": { "base_height": 66, "height_multiplier": 0.08, "ridge_strength": 0.0, "ridge_sharpness": 0.0,
                 "transition": { "radius_blocks": 24, "falloff": 2.0, "width_variation": 0.25, "variation_scale_blocks": 384 } },
     "climate": { "downfall": 0.9 },
@@ -178,6 +187,7 @@
   },
 
   "steppe": {
+    "fauna": { "creature": { "horse": [5, 2, 6], "donkey": [1, 1, 3], "rabbit": [4, 2, 3] } },
     "relief": { "height_multiplier": 0.2 },
     "climate": { "downfall": 0.3 },
     "flora": { "trees": { "oak": { "species": "minecraft:oak", "weight": 1 } }, "density": 0.02 },
@@ -187,6 +197,7 @@
   },
 
   "savanna": {
+    "fauna": { "creature": { "horse": [1, 2, 6], "donkey": [1, 1, 1], "llama": [8, 4, 4], "armadillo": [10, 2, 3], "wolf": [8, 4, 8] } },
     "relief": { "height_multiplier": 0.35 },
     "climate": { "has_precipitation": false, "downfall": 0.1 },
     "flora": { "trees": { "acacia": { "species": "minecraft:acacia", "weight": 3 },
@@ -197,6 +208,7 @@
   },
 
   "desert": {
+    "fauna": { "creature": { "sheep": null, "pig": null, "chicken": null, "cow": null, "rabbit": [12, 2, 3], "camel": [1, 1, 1] } },
     "relief": { "height_multiplier": 0.3 },
     "climate": { "has_precipitation": false, "downfall": 0.0 },
     "ground": { "top": "minecraft:sand", "under": "minecraft:sandstone", "under_depth": 4 },
@@ -206,6 +218,7 @@
   },
 
   "salt_flat": {
+    "fauna": { "creature": { "sheep": null, "pig": null, "chicken": null, "cow": null, "rabbit": [4, 2, 3] } },
     "relief": { "base_height": 62.5, "height_multiplier": 0.0, "ridge_strength": 0.0, "ridge_sharpness": 0.0,
                 "transition": { "radius_blocks": 48, "falloff": 2.0, "width_variation": 0.3, "variation_scale_blocks": 384 } },
     "climate": { "has_precipitation": false, "downfall": 0.0 },
@@ -218,6 +231,7 @@
   },
 
   "salt_flat_puddles": {
+    "fauna": { "creature": { "sheep": null, "pig": null, "chicken": null, "cow": null, "rabbit": [4, 2, 3] } },
     "relief": { "base_height": 62.5, "height_multiplier": 0.0, "ridge_strength": 0.0, "ridge_sharpness": 0.0,
                 "transition": { "radius_blocks": 48, "falloff": 2.0, "width_variation": 0.3, "variation_scale_blocks": 384 } },
     "climate": { "has_precipitation": false, "downfall": 0.0 },
@@ -232,6 +246,7 @@
   },
 
   "carpathians": {
+    "fauna": { "creature": { "wolf": [5, 4, 4], "goat": [3, 1, 3], "fox": [4, 2, 4] } },
     "relief": { "base_height": 60, "height_multiplier": 0.2, "ridge_strength": 0.0, "ridge_sharpness": 0.0,
                 "fold_height": 110,
                 "transition": { "radius_blocks": 128, "falloff": 1.5, "width_variation": 0.35, "variation_scale_blocks": 384 } },
@@ -261,6 +276,7 @@
   },
 
   "fjords": {
+    "fauna": { "creature": { "pig": null, "chicken": null, "goat": [5, 1, 3], "fox": [6, 2, 4], "rabbit": [4, 2, 3] } },
     "relief": { "base_height": 32, "height_multiplier": 0.15, "ridge_strength": 0.0, "ridge_sharpness": 0.0,
                 "fjord_height": 150,
                 "transition": { "radius_blocks": 96, "falloff": 1.6, "width_variation": 0.35, "variation_scale_blocks": 384 } },
@@ -283,6 +299,7 @@
   },
 
   "canyons": {
+    "fauna": { "creature": { "sheep": null, "pig": null, "chicken": null, "cow": null, "armadillo": [6, 1, 2], "wolf": [2, 4, 8] } },
     "relief": { "base_height": 60, "height_multiplier": 0.08, "ridge_strength": 0.0, "ridge_sharpness": 0.0,
                 "canyon_height": 87,
                 "transition": { "radius_blocks": 96, "falloff": 1.6, "width_variation": 0.3, "variation_scale_blocks": 384 } },
@@ -316,6 +333,7 @@
   },
 
   "jungle": {
+    "fauna": { "creature": { "parrot": [40, 1, 2], "ocelot": [2, 1, 3], "panda": [1, 1, 2] } },
     "relief": { "height_multiplier": 0.5 },
     "climate": { "downfall": 0.9 },
     "flora": { "trees": { "jungle": { "species": "minecraft:jungle", "weight": 4 },
@@ -327,6 +345,7 @@
   },
 
   "volcanic": {
+    "fauna": { "creature": { "sheep": null, "pig": null, "chicken": null, "cow": null, "goat": [3, 1, 2] } },
     "relief": { "base_height": 110, "height_multiplier": 0.9, "ridge_sharpness": 0.4 },
     "climate": { "has_precipitation": false, "downfall": 0.0 },
     "ground": { "top": "minecraft:basalt", "under": "minecraft:blackstone", "under_depth": 3,

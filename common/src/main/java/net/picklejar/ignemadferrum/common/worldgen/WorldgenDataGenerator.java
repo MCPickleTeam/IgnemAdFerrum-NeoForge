@@ -34,6 +34,8 @@ public final class WorldgenDataGenerator {
     private static final Set<String> PACK_KEYS = Set.of(
             "pack", "color", "terrain", "biomes", "shore", "variant_selection_scale_blocks");
     private static final Set<String> BIOME_KEYS = Set.of("weight", "template", "patch");
+    private static final Set<String> SPAWN_CATEGORIES = Set.of("monster", "creature", "ambient", "axolotls",
+            "underground_water_creature", "water_creature", "water_ambient", "misc");
     private static final Set<String> SHORE_KEYS = Set.of("biome", "template", "within_water_distance_blocks");
     private static final Set<String> RELIEF_KEYS = Set.of("base_height", "height_multiplier", "ridge_strength", "cuesta_height", "rampart_height", "canyon_height", "fold_height", "fjord_height", "rock_town_height",
             "ridge_sharpness", "noise_scale", "noise_octaves", "noise_lacunarity", "noise_persistence", "transition");
@@ -91,6 +93,9 @@ public final class WorldgenDataGenerator {
         private final JsonObject templates;
         private final JsonObject variants;
         private final JsonObject species;
+        private final JsonObject fauna;
+        // biome tags fauna.json asks for (variants of vanilla mobs, our wolf variants): tag id -> biomes
+        private final Map<String, JsonArray> faunaTags = new TreeMap<>();
         private final JsonObject noiseSettings;
         private final Map<String, String> colorNames = new LinkedHashMap<>();
         private final List<Path> packFiles;
@@ -102,6 +107,7 @@ public final class WorldgenDataGenerator {
             templates = read(source.resolve("templates.json"));
             variants = read(source.resolve("variants.json"));
             species = read(source.resolve("species.json"));
+            fauna = read(source.resolve("fauna.json"));
             noiseSettings = read(source.resolve("noise_settings.json"));
             JsonObject names = read(mapFile).getAsJsonObject("color_names");
             for (Map.Entry<String, JsonElement> entry : names.entrySet()) {
@@ -175,6 +181,8 @@ public final class WorldgenDataGenerator {
                     JsonObject templateBody = BodyMerge.merge(defaults, templates.getAsJsonObject(templateName));
                     JsonObject body = BodyMerge.merge(BodyMerge.merge(templateBody, packBody), bodyOf(entry.json()));
                     validateVariants(label, body);
+                    body = climateFauna(body, terrain);
+                    faunaTags(entry.name(), templateName, body);
                     if (!entry.shore() && body.has("climate")) {
                         // the pack's climate (for its map scroll): its biomes' climate weighted by their share
                         JsonObject biomeClimate = body.getAsJsonObject("climate");
@@ -266,6 +274,13 @@ public final class WorldgenDataGenerator {
             tagJson.addProperty("replace", false);
             tagJson.add("values", tag);
             files.put("data/iaf/tags/worldgen/biome/terrumbra_biomes.json", json(tagJson));
+            for (Map.Entry<String, JsonArray> faunaTag : faunaTags.entrySet()) {
+                String[] id = faunaTag.getKey().split(":", 2);
+                JsonObject json = new JsonObject();
+                json.addProperty("replace", false);
+                json.add("values", faunaTag.getValue());
+                files.put("data/" + id[0] + "/tags/worldgen/biome/" + id[1] + ".json", json(json));
+            }
 
             JsonObject settings = noiseSettings.deepCopy();
             int seaLevel = settings.get("sea_level").getAsInt();
@@ -347,9 +362,84 @@ public final class WorldgenDataGenerator {
                 features.add(ids);
             }
             biome.add("features", features);
-            biome.add("spawners", new JsonObject());
+            biome.add("spawners", spawners(label, body));
             biome.add("spawn_costs", new JsonObject());
             return biome;
+        }
+
+        // fauna (category -> mob -> [weight, min, max]) as vanilla spawners
+        private JsonObject spawners(String label, JsonObject body) {
+            JsonObject spawners = new JsonObject();
+            if (!body.has("fauna")) {
+                return spawners;
+            }
+            for (Map.Entry<String, JsonElement> category : body.getAsJsonObject("fauna").entrySet()) {
+                require(SPAWN_CATEGORIES.contains(category.getKey()), label + ": unknown spawn category '" + category.getKey() + "'");
+                JsonArray list = new JsonArray();
+                for (Map.Entry<String, JsonElement> mob : category.getValue().getAsJsonObject().entrySet()) {
+                    JsonArray numbers = mob.getValue().getAsJsonArray();
+                    require(numbers.size() == 3, label + ": " + mob.getKey() + " needs [weight, min, max]");
+                    String type = mob.getKey().contains(":") ? mob.getKey() : "minecraft:" + mob.getKey();
+                    // no vanilla monsters in terrumbra, it gets its own
+                    require(!category.getKey().equals("monster") || !type.startsWith("minecraft:"),
+                            label + ": vanilla monster " + type + " - terrumbra has none");
+                    JsonObject entry = new JsonObject();
+                    entry.addProperty("type", type);
+                    entry.addProperty("weight", numbers.get(0).getAsInt());
+                    entry.addProperty("minCount", numbers.get(1).getAsInt());
+                    entry.addProperty("maxCount", numbers.get(2).getAsInt());
+                    list.add(entry);
+                }
+                spawners.add(category.getKey(), list);
+            }
+            return spawners;
+        }
+
+        // the climate overlays of fauna.json (a cold land gets strays, foxes, white rabbits...) on top of the body
+        private JsonObject climateFauna(JsonObject body, String terrain) {
+            double temperature = body.getAsJsonObject("climate").get("temperature").getAsDouble();
+            for (Map.Entry<String, JsonElement> overlay : fauna.getAsJsonObject("climate").entrySet()) {
+                JsonObject rule = overlay.getValue().getAsJsonObject();
+                if (rule.has("terrain") && !rule.get("terrain").getAsString().equals(terrain)) {
+                    continue;
+                }
+                if (!inTemperature(rule, temperature)) {
+                    continue;
+                }
+                JsonObject over = new JsonObject();
+                over.add("fauna", rule.getAsJsonObject("fauna"));
+                body = BodyMerge.merge(body, over);
+            }
+            return body;
+        }
+
+        // which of fauna.json's tags this biome goes into. a rule matches when its temperature, templates n biomes all
+        // fit (those it names), or when the template is one of its or_templates
+        private void faunaTags(String biome, String template, JsonObject body) {
+            double temperature = body.getAsJsonObject("climate").get("temperature").getAsDouble();
+            for (Map.Entry<String, JsonElement> tagRule : fauna.getAsJsonObject("tags").entrySet()) {
+                JsonObject rule = tagRule.getValue().getAsJsonObject();
+                boolean match = inTemperature(rule, temperature)
+                        && (!rule.has("templates") || contains(rule.getAsJsonArray("templates"), template))
+                        && (!rule.has("biomes") || contains(rule.getAsJsonArray("biomes"), biome));
+                if (match || rule.has("or_templates") && contains(rule.getAsJsonArray("or_templates"), template)) {
+                    faunaTags.computeIfAbsent(tagRule.getKey(), k -> new JsonArray()).add("iaf:" + biome);
+                }
+            }
+        }
+
+        private static boolean inTemperature(JsonObject rule, double temperature) {
+            return (!rule.has("min_temperature") || temperature >= rule.get("min_temperature").getAsDouble())
+                    && (!rule.has("max_temperature") || temperature <= rule.get("max_temperature").getAsDouble());
+        }
+
+        private static boolean contains(JsonArray array, String value) {
+            for (JsonElement element : array) {
+                if (element.getAsString().equals(value)) {
+                    return true;
+                }
+            }
+            return false;
         }
 
         // writes the weighted tree selector and its placement once per distinct flora; returns the placed id

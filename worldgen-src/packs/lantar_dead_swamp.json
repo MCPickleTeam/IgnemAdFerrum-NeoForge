@@ -4,6 +4,7 @@
   "terrain": "land",
   "variant_selection_scale_blocks": 256,
   "climate": { "temperature": 0.25 },
+  "fauna": { "creature": { "sheep": null, "pig": null, "chicken": null, "cow": null, "frog": [3, 1, 2], "iaf:cancer": [30, 2, 4] } },
   "flora": { "density": 0 },
   "features": { "quagmire": "iaf:quagmire_patch_dense" },
   "ambience": { "water_color": "#45483A", "foliage_color": "#5E5C3E", "dry_foliage_color": "#5E4E36",

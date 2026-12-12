@@ -33,6 +33,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import net.picklejar.ignemadferrum.worldgen.TerrumbraWolves;
 import net.picklejar.ignemadferrum.combat.BandageItem;
 import net.picklejar.ignemadferrum.combat.Combat;
 import net.picklejar.ignemadferrum.combat.FencingManualItem;
@@ -131,6 +132,7 @@ public class IgnemAdFerrum {
         FencingManualItem.register(modEventBus);
         WornSync.register();
         Soiling.register();
+        TerrumbraWolves.register();  // wolf variants by our biome tags
         Carrying.register();
         Layering.register();
         ModEntities.register(modEventBus);

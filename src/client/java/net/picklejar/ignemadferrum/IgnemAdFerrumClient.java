@@ -18,6 +18,7 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 import net.picklejar.ignemadferrum.client.BanditRenderer;
+import net.picklejar.ignemadferrum.client.CancerRenderer;
 import net.picklejar.ignemadferrum.client.BodyBlood;
 import net.picklejar.ignemadferrum.client.BowAim;
 import net.picklejar.ignemadferrum.client.CameraShake;
@@ -140,6 +141,8 @@ public class IgnemAdFerrumClient {
         modEventBus.addListener(BodyBlood::addLayers);
         modEventBus.addListener(BanditRenderer::registerLayers);
         modEventBus.addListener(BanditRenderer::registerRenderers);
+        modEventBus.addListener(CancerRenderer::registerLayers);
+        modEventBus.addListener(CancerRenderer::registerRenderers);
         modEventBus.addListener(ThrownSpearRenderer::registerRenderers);
         modEventBus.addListener(SpearDraw::registerProperties);
         modEventBus.addListener(SmithingClient::registerProperties);

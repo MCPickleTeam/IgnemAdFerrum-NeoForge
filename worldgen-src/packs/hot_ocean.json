@@ -2,6 +2,7 @@
   "pack": "Hot Ocean",
   "color": "#3B8F93",
   "terrain": "water",
+  "fauna": { "water_creature": { "dolphin": [2, 1, 2] }, "water_ambient": { "cod": null, "tropical_fish": [25, 8, 8], "pufferfish": [15, 1, 3] } },
   "climate": { "temperature": 0.8, "downfall": 0.5 },
   "ambience": { "water_color": "#43D5EE" },
   "biomes": {

@@ -1112,5 +1112,7 @@
   "item.iaf.modular_tool.pole.war_hammer": "Древковий бойовий молот",
   "block.iaf.fiber_rack": "Сушарка для волокна",
   "key.category.iaf.iaf": "Ignem Ad Ferrum",
-  "settings.iaf.feature.combat": "Бій у стилі KCD"
+  "settings.iaf.feature.combat": "Бій у стилі KCD",
+  "entity.iaf.cancer": "Жук-рак",
+  "entity.iaf.bolotnyk": "Болотник"
 }

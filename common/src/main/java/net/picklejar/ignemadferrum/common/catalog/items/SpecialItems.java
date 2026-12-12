@@ -30,6 +30,10 @@ public final class SpecialItems {
         FENCING_MANUAL_STRONG_EDGE(manual("strong_edge", "Strong Edge", "сильне лезо")),
         BANDIT_SPAWN_EGG(ItemEntry.builder("bandit_spawn_egg").factory("iaf:spawn_egg", "iaf:bandit").tab(SPAWN_EGGS)
                 .name("en_us", "Bandit Spawn Egg").name("uk_ua", "Яйце виклику бандита")),
+        CANCER_SPAWN_EGG(ItemEntry.builder("cancer_spawn_egg").factory("iaf:spawn_egg", "iaf:cancer").tab(SPAWN_EGGS)
+                .name("en_us", "Cancer Spawn Egg").name("uk_ua", "Яйце виклику жука-рака")),
+        BOLOTNYK_SPAWN_EGG(ItemEntry.builder("bolotnyk_spawn_egg").factory("iaf:spawn_egg", "iaf:bolotnyk").tab(SPAWN_EGGS)
+                .name("en_us", "Bolotnyk Spawn Egg").name("uk_ua", "Яйце виклику болотника")),
         // the rusty axe: a woodsman's axe turned to war, the peasant's weapon, and an axe still (it fells and strips
         // wood); it takes the place of the vanilla axes
         RUSTY_AXE(ItemEntry.builder("rusty_axe").factory("iaf:axe").handheld()

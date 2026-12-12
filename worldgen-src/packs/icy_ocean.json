@@ -2,6 +2,7 @@
   "pack": "Icy Ocean",
   "color": "#1C3B5E",
   "terrain": "water",
+  "fauna": { "creature": { "polar_bear": [1, 1, 2] }, "water_ambient": { "cod": null, "salmon": [15, 1, 5] } },
   "climate": { "temperature": 0.0, "downfall": 0.5 },
   "ambience": { "water_color": "#3938C9" },
   "biomes": {

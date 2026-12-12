@@ -1112,5 +1112,7 @@ Warmth of clothing: %s",
   "item.iaf.modular_tool.pole.war_hammer": "Pole Hammer",
   "block.iaf.fiber_rack": "Fiber Drying Rack",
   "key.category.iaf.iaf": "Ignem Ad Ferrum",
-  "settings.iaf.feature.combat": "KCD-style combat"
+  "settings.iaf.feature.combat": "KCD-style combat",
+  "entity.iaf.cancer": "Cancer",
+  "entity.iaf.bolotnyk": "Bolotnyk"
 }

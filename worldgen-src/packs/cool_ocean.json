@@ -2,6 +2,7 @@
   "pack": "Cool Ocean",
   "color": "#235676",
   "terrain": "water",
+  "fauna": { "water_creature": { "dolphin": [1, 1, 2] }, "water_ambient": { "cod": [15, 3, 6], "salmon": [8, 1, 5] } },
   "climate": { "temperature": 0.5, "downfall": 0.5 },
   "ambience": { "water_color": "#3D57D6" },
   "biomes": {

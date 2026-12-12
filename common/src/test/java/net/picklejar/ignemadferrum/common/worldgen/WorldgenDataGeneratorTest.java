@@ -50,14 +50,28 @@ class WorldgenDataGeneratorTest {
     }
 
     @Test
-    void biomesHaveNoOverworldCarversOrMobsAndOnlyResolvableFeatures() throws IOException {
+    void biomesHaveNoOverworldCarversSpawnMobsAndOnlyResolvableFeatures() throws IOException {
         for (Map.Entry<String, String> file : files.entrySet()) {
             if (!file.getKey().startsWith("data/iaf/worldgen/biome/")) {
                 continue;
             }
             JsonObject biome = JsonParser.parseString(file.getValue()).getAsJsonObject();
             assertEquals(0, biome.getAsJsonArray("carvers").size(), file.getKey());
-            assertTrue(biome.getAsJsonObject("spawners").isEmpty(), file.getKey());
+            // vanilla animals spawn (fauna in templates.json), no vanilla monsters; sane entries
+            JsonObject spawners = biome.getAsJsonObject("spawners");
+            if (spawners.has("monster")) {
+                for (JsonElement entry : spawners.getAsJsonArray("monster")) {
+                    assertTrue(!entry.getAsJsonObject().get("type").getAsString().startsWith("minecraft:"), file.getKey());
+                }
+            }
+            for (String category : spawners.keySet()) {
+                for (JsonElement entry : spawners.getAsJsonArray(category)) {
+                    JsonObject mob = entry.getAsJsonObject();
+                    assertTrue(mob.get("type").getAsString().contains(":"), file.getKey());
+                    assertTrue(mob.get("weight").getAsInt() > 0, file.getKey() + " " + mob);
+                    assertTrue(mob.get("minCount").getAsInt() <= mob.get("maxCount").getAsInt(), file.getKey() + " " + mob);
+                }
+            }
             JsonArray steps = biome.getAsJsonArray("features");
             assertEquals(11, steps.size(), file.getKey());
             for (JsonElement step : steps) {

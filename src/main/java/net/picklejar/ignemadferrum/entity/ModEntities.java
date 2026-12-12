@@ -20,13 +20,23 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
-/** The mod's creatures: for now the bandit (and his spawn egg). */
+/** the mods creatures: the bandit, the bog cancer (n their spawn eggs). */
 public final class ModEntities {
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, IgnemAdFerrum.MODID);
 
     public static final DeferredHolder<EntityType<?>, EntityType<Bandit>> BANDIT = ENTITIES.register("bandit",
             () -> EntityType.Builder.of(Bandit::new, MobCategory.MONSTER).sized(0.6F, 1.8F).clientTrackingRange(8)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "bandit"))));
+
+    // the crab-beetle of the bogs (Cancer). a creature, not a monster: it leaves u be till u hit it
+    public static final DeferredHolder<EntityType<?>, EntityType<Cancer>> CANCER = ENTITIES.register("cancer",
+            () -> EntityType.Builder.of(Cancer::new, MobCategory.CREATURE).sized(0.7F, 0.5F).clientTrackingRange(8)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "cancer"))));
+
+    // the cancers big hostile cousin, bogs only
+    public static final DeferredHolder<EntityType<?>, EntityType<Bolotnyk>> BOLOTNYK = ENTITIES.register("bolotnyk",
+            () -> EntityType.Builder.of(Bolotnyk::new, MobCategory.MONSTER).sized(1.3F, 0.9F).clientTrackingRange(8)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "bolotnyk"))));
 
     // a spear in flight (see combat/SpearItem)
     public static final DeferredHolder<EntityType<?>, EntityType<ThrownSpear>> THROWN_SPEAR = ENTITIES.register("thrown_spear",
@@ -37,6 +47,10 @@ public final class ModEntities {
     // registered by DataCraft from the catalog (common: SpecialItems); a spawn egg's payload is its creature's id
     public static final DeferredItem<SpawnEggItem> BANDIT_SPAWN_EGG =
             DeferredItem.createItem(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "bandit_spawn_egg"));
+    public static final DeferredItem<SpawnEggItem> CANCER_SPAWN_EGG =
+            DeferredItem.createItem(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "cancer_spawn_egg"));
+    public static final DeferredItem<SpawnEggItem> BOLOTNYK_SPAWN_EGG =
+            DeferredItem.createItem(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "bolotnyk_spawn_egg"));
 
     private ModEntities() {
     }
@@ -47,6 +61,12 @@ public final class ModEntities {
                 properties.spawnEgg(BuiltInRegistries.ENTITY_TYPE.getValue(
                         Identifier.parse((String) entry.extras().payload())))));
         modEventBus.addListener((EntityAttributeCreationEvent event) -> event.put(BANDIT.get(), Bandit.createAttributes().build()));
+        modEventBus.addListener((EntityAttributeCreationEvent event) -> event.put(CANCER.get(), Cancer.createAttributes().build()));
+        modEventBus.addListener((EntityAttributeCreationEvent event) -> event.put(BOLOTNYK.get(), Bolotnyk.createAttributes().build()));
+        modEventBus.addListener((RegisterSpawnPlacementsEvent event) -> event.register(BOLOTNYK.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Bolotnyk::checkBolotnykSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE));
+        modEventBus.addListener((RegisterSpawnPlacementsEvent event) -> event.register(CANCER.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Cancer::checkSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE));
         // what human-shaped folk are made of: the recipes in the data packs
         NeoForge.EVENT_BUS.addListener((AddServerReloadListenersEvent event) ->
                 event.addListener(NpcRecipes.Loader.ID, new NpcRecipes.Loader()));
