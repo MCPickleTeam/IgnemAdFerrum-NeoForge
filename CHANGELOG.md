@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.5.5] - 2026-12-12
+- metals from addons
+
 ## [0.5.4] - 2026-12-12
 - api for armor, weapons, quality, metals
 - metals as data
