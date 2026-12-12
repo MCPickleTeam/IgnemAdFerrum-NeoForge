@@ -3,7 +3,7 @@
 Two kinds:
 
 - **yours** (map, HUD, the look) — `config/iaf-client.properties` on the client, change them any time
-- **the server's** (gameplay) — affect everyone, live on the server, sent to players on join n after every change.
+- **the server's** (gameplay) — affect everyone, live on the server, sent to players on join and after every change.
   only the world's owner (singleplayer / LAN host) or an operator (gamemaster permission) can change them in game;
   everyone else sees them greyed out
 
@@ -23,7 +23,7 @@ features:
   weapon_blood: true
   directional_combat: true  # off = no combat rose: each blow goes the way that suits the weapon, any guard in front holds
   body_aim: true       # off = blows land on a random body part
-  layer_rules: true    # off = mail n plate go on over anything
+  layer_rules: true    # off = mail and plate go on over anything
   map_fog: true        # off = the whole map is shown
 ```
 
@@ -43,8 +43,8 @@ shows "Custom".
 
 worldgen (Terrumbra is just a world preset to pick; the normal one stays).
 
-switchable now: the whole KCD fight (`COMBAT` - off = vanilla damage less what the armour holds) n vanilla changes
-(`vanilla_changes: false` in gameplay.yml - vanilla gear, ore smelting n the crafting table come back; needs a world restart).
+switchable now: the whole KCD fight (`COMBAT` - off = vanilla damage less what the armour holds) and vanilla changes
+(`vanilla_changes: false` in gameplay.yml - vanilla gear, ore smelting and the crafting table come back; needs a world restart).
 
 ## права на команди (PermissionAPI)
 

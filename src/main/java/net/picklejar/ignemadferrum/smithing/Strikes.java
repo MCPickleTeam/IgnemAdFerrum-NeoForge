@@ -32,20 +32,8 @@ import net.picklejar.ignemadferrum.skills.Skill;
 import net.picklejar.ignemadferrum.skills.Skills;
 
 /**
- * Beating with a hammer. A hammer does not mine: a left click with it at a block starts a blow; the hammer is raised (as a
- * blow in a fight, the same windup) and comes down a moment later, if the smith still stands at the anvil. Each blow
- * costs breath, cools the piece, and by plain chance with a few multipliers moves the work on and the quality up or
- * down:
- * <ul>
- * <li>a mark on the piece (a small glowing ring, a new one after each blow) shows where to strike: how near the
- * blow falls to it (aim 0..1) decides most of the work and the quality, a little chance stays;</li>
- * <li>work = 0.9..1.1 × (0.45 + 0.75 × aim) × (0.8 + 0.5 × smithing) × (0.55 out of the working heat) / hardness,
- * against what the piece needs × (1.5 for a novice .. 0.9 for a master); a blow costs 10 breath (a master 5)
- * and cools the piece 12..20 °C (a master less);</li>
- * <li>quality: up for a true blow in the working heat (more often for a better smith), down for one gone astray,
- * down out of the working heat, much down when burnt; on cold metal a blow does nothing but harm.</li>
- * </ul>
- * When the work reaches what the piece needs ({@link AnvilWork}), it becomes the thing, as hot and as good as it was.
+ * Hammer blows at the anvil: a left click raises the hammer, the blow lands a moment later. How work and quality are
+ * counted is in docs/SMITHING.md (hammer blow section).
  */
 public final class Strikes {
     // ticks from raise to blow

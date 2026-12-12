@@ -2,7 +2,7 @@
 
 **Version:** 0.5.2 | **License:** [Pickle License](LICENSE.md) — code by Pickle.jar, the World of Terrumbra by Lyhvyn Maryn
 
-A Renaissance-era survival mod for Minecraft (NeoForge 26.1.2). Think Kingdom Come: Deliverance-ish combat n smithing,
+A Renaissance-era survival mod for Minecraft (NeoForge 26.1.2). Think Kingdom Come: Deliverance-ish combat and smithing,
 done in the world instead of crafting windows. Almost everything can be turned off if it's too much for you.
 
 ---
@@ -12,26 +12,26 @@ done in the world instead of crafting windows. Almost everything can be turned o
 ### What's in it
 
 **Combat** — KCD-style: directional blows, guard, stamina, armour in layers (shirt, mail, plate...), body parts,
-wounds n bleeding, skills n perks, bandits on the roads.
+wounds and bleeding, skills and perks, bandits on the roads.
 
 **Smithing, in the world** (see [docs/SMITHING.md](docs/SMITHING.md))
-- bloomery for ore → bloom, forge w/ a bellows, tongs for hot stuff, anvil n hammer, quench tub (or any water cauldron)
+- bloomery for ore → bloom, forge with a bellows, tongs for hot stuff, anvil and hammer, quench tub (or any water cauldron)
 - the anvil's grade follows *your* aim: hit the mark, keep the rhythm. a master hammering anywhere makes junk
-- plates, rods, nails, wire, guards, blades, heads; re-forge a bad part w/ a couple of nuggets
+- plates, rods, nails, wire, guards, blades, heads; re-forge a bad part with a couple of nuggets
 - alloys in crucibles (bronze, brass, bell bronze, billon, sterling silver) in proper proportions
-- forge bed of coal over ash, dig it out w/ a shovel; coal smoulders down, it doesn't just die
+- forge bed of coal over ash, dig it out with a shovel; coal smoulders down, it doesn't just die
 
-**Modular tools n weapons** — on the assembly bench: a head (pick, axe, hatchet, broad axe, hammer, war hammer, shovel, hoe,
+**Modular tools and weapons** — on the assembly bench: a head (pick, axe, hatchet, broad axe, hammer, war hammer, shovel, hoe,
 swords, dagger, spear, mace...), a handle you carve yourself (short grip / handle / haft), a guard on blades, a binding
 (wedge, rivets, twine) and a wrap. every part keeps its own quality; mix anything (a long sword on a haft? sure).
-swords look LOTR-ish n have proper lengths; in hand they use large 32px sheets.
+swords look LOTR-ish and have proper lengths; in hand they use large 32px sheets.
 to start, before a forge: stone heads (pick, flint axe, shovel, hoe) from the crafting grid, lashed onto a carved handle.
-vanilla tools, weapons n armour are gone.
+vanilla tools, weapons and armour are gone.
 
 **Armour** — mail per metal, plate armour three ways (shaped at the anvil, riveted coat of plates, Moremian), fittings
-(mail at the joints, lining) you can see on it. old armour is stripped at the bench n burnt back to its parts in the forge.
+(mail at the joints, lining) you can see on it. old armour is stripped at the bench and burnt back to its parts in the forge.
 
-**Rust** — bandits n mobs carry rusty modular junk; take it apart, re-forge the blade, the rust's gone.
+**Rust** — bandits and mobs carry rusty modular junk; take it apart, re-forge the blade, the rust's gone.
 
 **The bench** — left half is a plain workbench (Tab at the bench switches workbench / assembly), right half assembles.
 the bench is crafted 2x2 in the inventory's crafting tab; the vanilla crafting table is gone.
@@ -45,7 +45,7 @@ the bench is crafted 2x2 in the inventory's crafting tab; the vanilla crafting t
 ### Settings
 
 `N` opens the IAF menu → Settings (or Mods → Ignem Ad Ferrum → Config). Three tabs:
-- **Map** n **Look** — yours only (map style, HUD, station camera lean, grade gleam, dirt on clothes, smoke)
+- **Map** and **Look** — yours only (map style, HUD, station camera lean, grade gleam, dirt on clothes, smoke)
 - **Server** — gameplay switches (stamina, wounds, dirt, carrying, skills, aiming at the anvil, cooling metal, weapon
   blood, directional combat, body-part aiming, layer rules, map fog), inventory size, interaction timing.
   only the world's owner or an operator can change these
@@ -76,7 +76,7 @@ gradlew.bat build
 
 Output: `build/libs/iaf-0.5.2.jar`
 
-On a release: bump `mod_version` in `gradle.properties` n add the version to `update.json` (the launcher update check reads it from GitHub).
+On a release: bump `mod_version` in `gradle.properties` and add the version to `update.json` (the launcher update check reads it from GitHub).
 
 ### Creating Addons
 
@@ -124,7 +124,7 @@ repositories {
 
 dependencies {
     // DataCraft comes with IAF at runtime (IAF ships it). compile against it, DON'T embed it in your jar:
-    // two jars w/ the same dev.theroer.datacraft package and NeoForge refuses to start ("... export package ...")
+    // two jars with the same dev.theroer.datacraft package and NeoForge refuses to start ("... export package ...")
     compileOnly files('../IAF/libs/datacraft-0.1.6.jar', '../IAF/libs/datacraft-neoforge-0.1.6.jar')
 
     // IAF itself (its API: timer bindings, events in net.picklejar.ignemadferrum.api)
@@ -459,13 +459,20 @@ To check the mod's status, use `/magicutils diagnostics`.
 
 ## How it's made
 
-The idea, game design, rules, lore, names and art direction are ours. A large part of the code was written with AI coding tools under our direction, then checked and tested in game by us.
+We don't hide it: an AI agent, Claude (Claude Code by Anthropic), helped make this mod, working under the team's
+direction and review. It did the most work where a person would drown in volume: the universal generators (worldgen,
+textures, data packs) and crunching huge amounts of data. Everything it made was checked and tested in game by us.
+
+The world of Terrumbra, the idea, the game design, the rules, the lore, the names and the art direction are ours.
+
+We know some players are put off by AI being used at all. That's exactly why we say it openly: we'd rather you judge
+the mod by its world and its idea, by what it means and how it feels, than by whether AI touched it.
 
 ## License
 
 [Pickle License 1.0](LICENSE.md), in short:
 - **code and assets** (Pickle.jar, DataCraft too): read, learn, use in modpacks (free to download), fork and build
-  your own (not sold, marked unofficial). donations, Patreon, platform rewards n ads are fine everywhere. **Addons** may copy any of it freely, no strings
+  your own (not sold, marked unofficial). donations, Patreon, platform rewards and ads are fine everywhere. **Addons** may copy any of it freely, no strings
 - **the World of Terrumbra** (Lyhvyn Maryn): fan works welcome (non-commercial, credited, not presented as canon);
   canon is the author's call
 - **third-party parts** stay their authors' under their own licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
