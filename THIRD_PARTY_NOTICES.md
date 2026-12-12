@@ -65,7 +65,7 @@ SOFTWARE.
 
 - Author: THEROER (Pickle.jar)
 - License: Pickle License 1.0, same as IAF (LICENSE.md): addons may use it freely (Part A2)
-- Use: block and item catalogs, pack generation. Bundled (shaded) in the IAF JAR, unchanged.
+- Use: block and item catalogs, pack generation. Nested in the IAF JAR as separate jars (jarJar), unchanged.
 
 ## Minecraft (Mojang Studios)
 

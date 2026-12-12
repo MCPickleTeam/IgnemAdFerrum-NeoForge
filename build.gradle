@@ -73,6 +73,8 @@ tasks.named('processResources') {
 
 repositories {
     mavenCentral()
+    // DataCraft, as a tiny maven repo in the project (jarJar needs coordinates with a version); syncDataCraft fills it
+    maven { url = rootProject.file('libs/maven'); metadataSources { artifact() } }
     maven { url = "https://maven.theroer.dev/releases" }
 }
 
@@ -174,18 +176,19 @@ tasks.named('compileClientJava', JavaCompile) {
     mustRunAfter('compileJava')
 }
 
-// embeddedRuntime: plain libraries shaded into the mod JAR (common + datacraft).
-// MagicUtils is NOT here — it is jar-in-jar'd as a nested mod via jarJar.
+// embeddedRuntime: our own common module, shaded into the mod JAR. DataCraft and MagicUtils are not here, both go in
+// as nested jars (jarJar). not transitive, so the api deps of common (DataCraft) are not shaded back in
 var embeddedRuntime = configurations.create('embeddedRuntime') {
     canBeConsumed = false
     canBeResolved = true
+    transitive = false
     attributes.attribute(
         org.gradle.api.attributes.Usage.USAGE_ATTRIBUTE,
         objects.named(org.gradle.api.attributes.Usage, org.gradle.api.attributes.Usage.JAVA_RUNTIME)
     )
 }
 
-// Add datacraft-neoforge and common to embeddedRuntime (inside dependencies block below)
+// common goes into embeddedRuntime (dependencies block below)
 
 dependencies {
     // Unit testing with JUnit 5 + Mockito for mocking Minecraft classes
@@ -211,10 +214,11 @@ dependencies {
     // Example mod dependency using a file as dependency
     // implementation files("libs/coolmod-${mc_version}-${coolmod_version}.jar")
 
-    // DataCraft — JAR libraries from libs/
-    compileOnly files("libs/datacraft-${datacraft_version}.jar", "libs/datacraft-neoforge-${datacraft_version}.jar")
-    // FIXME датакрафт вшитий без релокейту. другий мод з ним же і привіт модулі неофордж впаде
-    add('embeddedRuntime', files("libs/datacraft-${datacraft_version}.jar", "libs/datacraft-neoforge-${datacraft_version}.jar"))
+    // DataCraft: nested jars (jarJar), not shaded. if several mods carry it, NeoForge keeps one copy, the newest in range
+    compileOnly "dev.theroer:datacraft:${datacraft_version}"
+    compileOnly "dev.theroer:datacraft-neoforge:${datacraft_version}"
+    jarJar("dev.theroer:datacraft") { version { strictly "[${datacraft_version},0.2)"; prefer datacraft_version } }
+    jarJar("dev.theroer:datacraft-neoforge") { version { strictly "[${datacraft_version},0.2)"; prefer datacraft_version } }
 
     // Common module — compileOnly + shaded into JAR via embeddedRuntime
     compileOnly project(':common')
@@ -267,7 +271,7 @@ tasks.named('processResources') {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
-// Shade plain libraries (common + datacraft) into the JAR.
+// Shade our common module into the JAR.
 // MagicUtils is jar-in-jar'd separately by jarJar.
 tasks.named('jar', Jar) {
     dependsOn(':common:jar')
@@ -544,15 +548,18 @@ var syncDataCraft = tasks.register('syncDataCraft') {
         }
 
         // Step 5: Copy JARs to libs/
-        var targetCommon = new File(libsDir.asFile, "datacraft-${dcVersion}.jar")
-        var targetNeo = new File(libsDir.asFile, "datacraft-neoforge-${dcVersion}.jar")
+        // into the in-project maven repo (libs/maven), where jarJar picks them up by coordinates
+        var targetCommon = new File(libsDir.asFile, "maven/dev/theroer/datacraft/${dcVersion}/datacraft-${dcVersion}.jar")
+        var targetNeo = new File(libsDir.asFile, "maven/dev/theroer/datacraft-neoforge/${dcVersion}/datacraft-neoforge-${dcVersion}.jar")
+        targetCommon.parentFile.mkdirs()
+        targetNeo.parentFile.mkdirs()
 
         java.nio.file.Files.copy(commonJar.toPath(), targetCommon.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
         java.nio.file.Files.copy(neoJar.toPath(), targetNeo.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
 
         println("=== syncDataCraft: Copied successfully ===")
-        println("  ${commonJar.name} -> libs/${targetCommon.name}")
-        println("  ${neoJar.name} -> libs/${targetNeo.name}")
+        println("  ${commonJar.name} -> ${targetCommon}")
+        println("  ${neoJar.name} -> ${targetNeo}")
     }
 }
 

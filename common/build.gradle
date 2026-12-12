@@ -12,12 +12,15 @@ java {
 
 repositories {
     mavenCentral()
+    // DataCraft, as a tiny maven repo in the project (jarJar needs coordinates with a version); syncDataCraft fills it
+    maven { url = rootProject.file('libs/maven'); metadataSources { artifact() } }
     maven { url 'https://maven.theroer.dev/releases' }
 }
 
 dependencies {
-    // DataCraft core library (catalog + pack generator) — JAR from libs/
-    api files("../libs/datacraft-${datacraft_version}.jar", "../libs/datacraft-neoforge-${datacraft_version}.jar")
+    // DataCraft core library (catalog + pack generator) — from libs/maven
+    api "dev.theroer:datacraft:${datacraft_version}"
+    api "dev.theroer:datacraft-neoforge:${datacraft_version}"
 
     // MagicUtils core (config annotations only — the full bundle is a mod loaded at runtime)
     compileOnly 'dev.ua.theroer:magicutils-neoforge-bundle:1.27.4+java25'

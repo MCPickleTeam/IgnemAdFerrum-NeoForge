@@ -120,12 +120,16 @@ java {
 repositories {
     mavenCentral()
     maven { url 'https://maven.theroer.dev/releases' }
+    // DataCraft from the IAF checkout (its in-project maven repo)
+    maven { url = file('../IAF/libs/maven'); metadataSources { artifact() } }
 }
 
 dependencies {
-    // DataCraft comes with IAF at runtime (IAF ships it). compile against it, DON'T embed it in your jar:
-    // two jars with the same dev.theroer.datacraft package and NeoForge refuses to start ("... export package ...")
-    compileOnly files('../IAF/libs/datacraft-0.1.6.jar', '../IAF/libs/datacraft-neoforge-0.1.6.jar')
+    // DataCraft ships inside IAF as a nested jar (jarJar). compiling against it is enough; if you want your addon to
+    // carry it too, jarJar it with a range - NeoForge keeps one copy, the newest, so there is no clash
+    compileOnly "dev.theroer:datacraft:0.1.6"
+    compileOnly "dev.theroer:datacraft-neoforge:0.1.6"
+    // jarJar("dev.theroer:datacraft") { version { strictly "[0.1.6,0.2)"; prefer "0.1.6" } }
 
     // IAF itself (its API: timer bindings, events in net.picklejar.ignemadferrum.api)
     compileOnly files('../IAF/build/libs/iaf-0.5.2.jar')
