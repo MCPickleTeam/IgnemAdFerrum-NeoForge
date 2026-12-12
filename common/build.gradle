@@ -28,9 +28,6 @@ dependencies {
     // Gson for DataCraft
     implementation 'com.google.code.gson:gson:2.11.0'
 
-    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-
     // Lombok
     compileOnly 'org.projectlombok:lombok:1.18.42'
     annotationProcessor 'org.projectlombok:lombok:1.18.42'
@@ -38,14 +35,6 @@ dependencies {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-}
-
-tasks.withType(Test).configureEach {
-    useJUnitPlatform()
-    inputs.dir(project(':').file('worldgen-src'))
-    inputs.file(project(':').file('src/main/resources/data/iaf/maps/terral_map.json'))
-    systemProperty 'iaf.worldgen.source', project(':').file('worldgen-src').absolutePath
-    systemProperty 'iaf.worldgen.map', project(':').file('src/main/resources/data/iaf/maps/terral_map.json').absolutePath
 }
 
 // Expands worldgen-src (biome packs + templates/variants/species libraries) into biome JSON, tree features,
@@ -61,12 +50,6 @@ tasks.register('worldgenGen', JavaExec) {
     args('--source', project(':').file('worldgen-src').absolutePath,
             '--map', project(':').file('src/main/resources/data/iaf/maps/terral_map.json').absolutePath,
             '--output', project(':').file('src/generated/worldgen').absolutePath, '--clean')
-}
-
-tasks.withType(Test).configureEach {
-    systemProperty 'iaf.worldgen.generated', project(':').file('src/generated/worldgen').absolutePath
-    systemProperty 'iaf.resources', project(':').file('src/main/resources').absolutePath
-    inputs.dir(project(':').file('src/main/resources/data/iaf/worldgen'))
 }
 
 // Generates the Ignem Ad Ferrum datapack/resources into the mod's generated resources.

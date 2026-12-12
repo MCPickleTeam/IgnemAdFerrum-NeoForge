@@ -2,7 +2,6 @@ package net.picklejar.ignemadferrum.common.catalog.items;
 
 import dev.theroer.datacraft.common.catalog.items.ItemDefinition;
 import dev.theroer.datacraft.common.catalog.items.RecipePresets;
-import dev.theroer.datacraft.common.spec.CreativeTabEntry;
 import dev.theroer.datacraft.common.spec.ItemEntry;
 import dev.theroer.datacraft.common.spec.ToolTier;
 import dev.theroer.datacraft.common.spec.WeaponForm;

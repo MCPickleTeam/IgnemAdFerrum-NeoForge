@@ -360,7 +360,6 @@ timedItems:
 - Конфіг timedItems (armor_stand, bone_meal)
 - TimerBindings API
 - checkTimingForbiddenPatterns: 29 файлів, 0 заборонених шаблонів
-- Юніт-тести: 23/23 пройшли (15 TimerResolverTest + 8 TimerBindingsTest)
 
 ### Заплановано (не реалізовано)
 - Етап C: виконавці (VANILLA_USE/CUSTOM рефакторинг)
