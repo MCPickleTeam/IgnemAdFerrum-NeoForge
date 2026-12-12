@@ -9,7 +9,6 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.combat.CombatData;
 
-/** Server → Client: the combat values of weapons and worn pieces (for tooltips and the inventory screen). */
 public record CombatDataS2C(String json) implements CustomPacketPayload {
     public static final Type<CombatDataS2C> TYPE =
             new Type<>(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "combat_data"));

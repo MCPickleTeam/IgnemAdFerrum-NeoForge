@@ -3,11 +3,7 @@ package net.picklejar.ignemadferrum.network;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
-/**
- * Registers C2S and ConfigSyncS2C network packets.
- * The timed-interaction S2C packets (ConfirmStart, ConfirmCancel, ConfirmComplete, SwingArm) are registered here
- * too, on both sides; the client sets what they do (TimingHooks).
- */
+
 public class PacketRegistration {
 
     @SubscribeEvent
@@ -117,11 +113,17 @@ public class PacketRegistration {
 
         builder.playToClient(InventoryPresetS2C.TYPE, InventoryPresetS2C.STREAM_CODEC, InventoryPresetS2C::handle);
         builder.playToServer(SettingC2S.TYPE, SettingC2S.STREAM_CODEC, PacketLimiter.limit(SettingC2S::handle));
-
         // ConfigSyncS2C - registered here because it doesn't need client-side methods
         builder.playToClient(
                 ConfigSyncS2C.TYPE,
                 ConfigSyncS2C.STREAM_CODEC,
                 ConfigSyncS2C::handle);
+        //        builder.playToClient(
+        //                ConfigSyncS2C.TYPE,
+        //                ConfigSyncS2C.STREAM_CODEC,
+        //        );
+        //
+        //
+        //
     }
 }

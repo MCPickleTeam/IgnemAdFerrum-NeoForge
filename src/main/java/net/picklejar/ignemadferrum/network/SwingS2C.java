@@ -9,22 +9,16 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
-/**
- * Server → Client: play a combat action on an entity's body: a swing, a change of stance, a blocked blow, or being
- * staggered; with its direction on the rose, its length and how the weapon is swung (its style).
- */
+
 public record SwingS2C(int entityId, int kind, int direction, int durationTicks, int style)
         implements CustomPacketPayload {
     public static final int ATTACK = 0;
     public static final int STANCE = 1;
     public static final int BLOCK = 2;
     public static final int STAGGER = 3;
-    // a combo move: its finishing direction, and the combo (by its index) in the style field
     public static final int COMBO = 4;
-    // a finishing blow (the striker), and being finished (the foe)
     public static final int EXECUTION = 5;
     public static final int EXECUTED = 6;
-    // a blow landed on this body (from the attacker's direction): it flinches
     public static final int HIT = 7;
 
     public static final Type<SwingS2C> TYPE = new Type<>(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "swing"));

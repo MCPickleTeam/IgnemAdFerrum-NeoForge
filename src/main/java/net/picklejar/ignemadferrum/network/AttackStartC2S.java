@@ -11,7 +11,7 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.combat.AttackDirection;
 import net.picklejar.ignemadferrum.combat.Swing;
 
-/** Client → Server: the player clicked to swing their weapon in this direction. */
+
 public record AttackStartC2S(int direction) implements CustomPacketPayload {
     public static final Type<AttackStartC2S> TYPE =
             new Type<>(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "attack_start"));

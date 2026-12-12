@@ -9,12 +9,6 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
-/**
- * Server → Client: the player's condition for the status icons, the paper doll and the condition screen: wounds by
- * zone (head, torso, arms, legs, feet: bruises and cuts 0..3, broken bones 0/1), bleeding (0..3), the condition of
- * each worn layer (3 per zone: 0 none, 1 whole, 2 worn, 3 damaged, 4 broken), the conditions around the body (bits),
- * and what is worn weighs (kg) and how warm it keeps.
- */
 public record StatusS2C(int[] bruises, int[] cuts, int[] fractures, int bleeding, int[] layers, int flags,
                         float weight, float warmth) implements CustomPacketPayload {
     public static final int WET = 1;
@@ -64,7 +58,6 @@ public record StatusS2C(int[] bruises, int[] cuts, int[] fractures, int bleeding
         return values;
     }
 
-    // a digest, to send only changes
     public int hash() {
         return Arrays.hashCode(new int[]{Arrays.hashCode(bruises), Arrays.hashCode(cuts), Arrays.hashCode(fractures),
                 bleeding, Arrays.hashCode(layers), flags, Math.round(weight * 10), Math.round(warmth * 10)});

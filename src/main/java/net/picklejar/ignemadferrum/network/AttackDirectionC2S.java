@@ -12,7 +12,7 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.combat.AttackDirection;
 import net.picklejar.ignemadferrum.combat.Swing;
 
-/** Client → Server: the direction the player picked on the combat rose. */
+/** Client → Server: direction tho */
 public record AttackDirectionC2S(int direction) implements CustomPacketPayload {
     public static final Type<AttackDirectionC2S> TYPE =
             new Type<>(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "attack_direction"));
@@ -29,7 +29,7 @@ public record AttackDirectionC2S(int direction) implements CustomPacketPayload {
             Player player = context.player();
             AttackDirection direction = AttackDirection.byIndex(packet.direction());
             AttackDirection.choose(player, direction);
-            // others see the fighter's guard move
+            // idk som shit
             PacketDistributor.sendToPlayersTrackingEntity(player, new SwingS2C(
                     player.getId(), SwingS2C.STANCE, direction.ordinal(), 0,
                     Swing.style(player.getMainHandItem())));

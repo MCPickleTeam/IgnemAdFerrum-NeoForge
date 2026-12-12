@@ -10,10 +10,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.client.InteractionProgressRenderer;
 
-/**
- * Server → Client: confirm interaction started with duration and server start tick.
- * startTick allows client to calculate accurate progress without drift.
- */
+
 public record ConfirmStartS2C(int durationTicks, long startTick) implements CustomPacketPayload {
 
     public static final Type<ConfirmStartS2C> TYPE =

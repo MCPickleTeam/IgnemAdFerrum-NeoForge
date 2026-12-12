@@ -18,10 +18,7 @@ import net.picklejar.ignemadferrum.smithing.AssemblyBenchBlockEntity;
 import net.picklejar.ignemadferrum.smithing.ModularTools;
 import net.picklejar.ignemadferrum.smithing.Smithing;
 
-/**
- * Client → Server, from a station view's book: on an anvil, the form picked for the piece on it ("form" its name); on
- * the assembly bench, the schematic picked to work by ("pick").
- */
+
 public record StationActionC2S(BlockPos station, String action, String value) implements CustomPacketPayload {
     public static final Type<StationActionC2S> TYPE = new Type<>(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "station_action"));
     public static final StreamCodec<ByteBuf, StationActionC2S> STREAM_CODEC = StreamCodec.composite(

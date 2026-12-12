@@ -13,13 +13,7 @@ import net.picklejar.ignemadferrum.common.config.ModConfigs;
 import net.picklejar.ignemadferrum.equipment.Carrying;
 import net.picklejar.ignemadferrum.settings.Features;
 
-/**
- * Client → server: a server setting changed from the mod's settings screen (gameplay: the inventory, the systems on
- * or off; the interaction timing). Only the owner of the world or an operator may: it changes the game for everyone,
- * is saved in the server's settings and sent to every player.
- * Keys: "inventory" (hard, standard, casual), "feature.<key>" (true, false), "timing.enabled", "timing.hold",
- * "timing.skip_creative" (true, false), "timing.multiplier" (a number).
- */
+
 public record SettingC2S(String key, String value) implements CustomPacketPayload {
     public static final Type<SettingC2S> TYPE = new Type<>(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "setting"));
     public static final StreamCodec<RegistryFriendlyByteBuf, SettingC2S> STREAM_CODEC =
@@ -30,7 +24,7 @@ public record SettingC2S(String key, String value) implements CustomPacketPayloa
         return TYPE;
     }
 
-    // whether this player may change the server's settings: the world's owner, or an operator
+    // whether this player may change the server's settings. mb the world's owner, or an operator
     public static boolean allowed(ServerPlayer player) {
         var server = player.level().getServer();
         return server.isSingleplayerOwner(player.nameAndId()) || player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);

@@ -10,7 +10,6 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.skills.Skills;
 
-/** Server → Client: what the player has learned: experience by skill (in the order of the skills) and the perks chosen. */
 public record SkillsS2C(float[] xp, String[] perks) implements CustomPacketPayload {
     public static final Type<SkillsS2C> TYPE = new Type<>(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "skills"));
     public static final StreamCodec<ByteBuf, SkillsS2C> STREAM_CODEC = new StreamCodec<>() {

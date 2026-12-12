@@ -10,10 +10,7 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
-/**
- * Server → Client: what a player wears, place by place (in the order of {@code EquipmentSlotKind}; an empty string
- * for nothing), so that everyone around sees their clothing and armour on them.
- */
+
 public record WornS2C(int entityId, List<String> items) implements CustomPacketPayload {
     public static final Type<WornS2C> TYPE = new Type<>(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "worn"));
     public static final StreamCodec<ByteBuf, WornS2C> STREAM_CODEC = StreamCodec.composite(

@@ -9,9 +9,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.client.InteractionProgressRenderer;
 
-/**
- * Server → Client: confirm interaction completed.
- */
+
 public record ConfirmCompleteS2C() implements CustomPacketPayload {
 
     public static final Type<ConfirmCompleteS2C> TYPE =

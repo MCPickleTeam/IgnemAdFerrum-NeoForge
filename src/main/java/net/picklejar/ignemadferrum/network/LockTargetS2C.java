@@ -9,7 +9,7 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
-/** Server → Client: a fight began with this entity (it struck the player, or the player struck it first). */
+/** box lock kcd themed thing tho. idk how is that shi work at all */
 public record LockTargetS2C(int entityId) implements CustomPacketPayload {
     public static final Type<LockTargetS2C> TYPE =
             new Type<>(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "lock_target"));
@@ -26,6 +26,7 @@ public record LockTargetS2C(int entityId) implements CustomPacketPayload {
     public static void handle(LockTargetS2C packet, IPayloadContext context) {
         context.enqueueWork(() -> {
             IntConsumer handler = clientHandler;
+            // what da fuck is that handler?!?!?!??!??!?!?!??!!111/1/!?! why null ;-;
             if (handler != null) {
                 handler.accept(packet.entityId());
             }

@@ -9,7 +9,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.combat.Dodge;
 
-/** Client → Server: the player dodged. */
+
 public record DodgeC2S() implements CustomPacketPayload {
     public static final DodgeC2S INSTANCE = new DodgeC2S();
     public static final Type<DodgeC2S> TYPE = new Type<>(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "dodge"));

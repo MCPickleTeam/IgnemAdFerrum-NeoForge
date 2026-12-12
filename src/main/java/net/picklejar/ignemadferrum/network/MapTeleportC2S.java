@@ -15,8 +15,8 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import java.util.Set;
 
 /**
- * Client → Server: teleport to a point picked on the Terrumbra map. Only players allowed to
- * use {@code /tp} may do it; the server checks that again because the client can not be trusted.
+ *  teleport to a point picked on the Terrumbra map. Only players allowed to
+ * use {@code /tp}  TO DO LUCKPERMS ; the server checks that again because the client can not be trusted.
  */
 public record MapTeleportC2S(int blockX, int blockZ) implements CustomPacketPayload {
 

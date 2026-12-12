@@ -10,7 +10,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.combat.FistGuard;
 
-/** Client → Server: the player raised (or lowered) their bare fists to guard. */
+
 public record FistGuardC2S(boolean raised) implements CustomPacketPayload {
     public static final Type<FistGuardC2S> TYPE = new Type<>(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "fist_guard"));
     public static final StreamCodec<ByteBuf, FistGuardC2S> STREAM_CODEC =
