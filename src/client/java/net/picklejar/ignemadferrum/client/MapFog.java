@@ -43,7 +43,7 @@ public final class MapFog {
         final String id;
         final int paper;
         final int ink;
-        // headings, selected n hovered: oxblood (bone on blood paper)
+        // headings, selected and hovered: oxblood (bone on blood paper)
         final int accent;
         final Identifier clouds;
 
@@ -69,7 +69,7 @@ public final class MapFog {
     private static final int CLOUD_TEXTURE_HEIGHT = 137;
     // cloud grid, map px
     private static final int GRID = 16;
-    // walk this share n the whole region opens
+    // walk this share and the whole region opens
     private static final double COMPLETE_SHARE = 0.75;
 
     private static final IntOpenHashSet explored = new IntOpenHashSet();
@@ -124,12 +124,12 @@ public final class MapFog {
         return List.copyOf(discovered);
     }
 
-    // always true w/o fog
+    // always true without fog
     public static boolean packSeen(int pack) {
         return !received || (pack >= 0 && pack < seenPacks.length && seenPacks[pack]);
     }
 
-    // only after the server told us whats explored (server w/o the mod = whole map)
+    // only after the server told us what's explored (server without the mod = whole map)
     public static boolean active() {
         return received && Features.on(Features.Feature.MAP_FOG);  // fog off on server
     }
@@ -161,7 +161,7 @@ public final class MapFog {
         ClientSettings.save();
     }
 
-    // fogged map from the clean one: explored px as is w/ a torn ink rim, rest of a visited region faint outline,
+    // fogged map from the clean one: explored px as is with a torn ink rim, rest of a visited region faint outline,
     // everything else paper. clouds over the unknown
     public static void paint(int[] source, int[] target, short[] pixelPack, String[] packNames, int width, int height) {
         Theme style = theme();
@@ -209,7 +209,7 @@ public final class MapFog {
             }
         }
 
-        // 3/4 walked = whole region. land region visited or charted from a scroll shows outline (water only where u went)
+        // 3/4 walked = whole region. land region visited or charted from a scroll shows outline (water only where you went)
         boolean[] complete = new boolean[Math.max(1, packCount)];
         boolean[] packSeen = new boolean[Math.max(1, packCount)];
         boolean[] packCharted = new boolean[Math.max(1, packCount)];
@@ -344,7 +344,7 @@ public final class MapFog {
                 }
             }
         }
-        // rows of overlapping clouds, staggered so no paper peeks thru
+        // rows of overlapping clouds, staggered so no paper peeks through
         int[] cover = new int[gw * gh];
         List<Cloud> result = new ArrayList<>();
         int[][] passes = {
@@ -417,7 +417,7 @@ public final class MapFog {
                                   int clipLeft, int clipTop, int clipRight, int clipBottom) {
         double time = (System.currentTimeMillis() % 3_600_000L) / 1000.0;
         Identifier texture = theme().clouds;
-        // in real screen px, each sprite px a whole number (1..14) of them, finer than gui n never uneven
+        // in real screen px, each sprite px a whole number (1..14) of them, finer than gui and never uneven
         float gui = (float) Minecraft.getInstance().getWindow().getGuiScale();
         graphics.pose().pushMatrix();
         graphics.pose().scale(1.0F / gui, 1.0F / gui);

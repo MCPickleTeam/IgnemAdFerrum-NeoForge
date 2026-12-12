@@ -72,8 +72,10 @@ public class IgnemAdFerrumClient {
             "key.iaf.open_menu", GLFW.GLFW_KEY_N, IgnemAdFerrumClient.KEYS);
     public static final KeyMapping OPEN_MAP_KEY = new KeyMapping(
             "key.iaf.open_map", GLFW.GLFW_KEY_M, IgnemAdFerrumClient.KEYS);
-    public static final KeyMapping MAP_TELEPORT_KEY = new KeyMapping(
-            "key.iaf.map_teleport", GLFW.GLFW_KEY_T, IgnemAdFerrumClient.KEYS);
+    // only on the map screen (GUI), so it doesn't clash with chat on T
+    public static final KeyMapping MAP_TELEPORT_KEY = new KeyMapping("key.iaf.map_teleport",
+            net.neoforged.neoforge.client.settings.KeyConflictContext.GUI, com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_T, IgnemAdFerrumClient.KEYS);
     public static final KeyMapping CONDITION_KEY = new KeyMapping(
             "key.iaf.condition", GLFW.GLFW_KEY_K, IgnemAdFerrumClient.KEYS);
     public static final KeyMapping SKILLS_KEY = new KeyMapping(

@@ -157,8 +157,8 @@ public final class CombatAnimator {
                 || action.kind() == SwingS2C.EXECUTION || action.kind() == SwingS2C.EXECUTED);
     }
 
-    // stance: weapon or fists n a fight on. own player = locked on, others = blow/block/hit seen lately.
-    // just carrying a sword isnt a stance
+    // stance: weapon or fists and a fight on. own player = locked on, others = blow/block/hit seen lately.
+    // just carrying a sword isn't a stance
     static boolean armed(Player player) {
         boolean ready = CombatData.isWeapon(player.getMainHandItem()) || fists(player);
         if (!ready || player.getPose() != Pose.STANDING && player.getPose() != Pose.CROUCHING) {
@@ -174,7 +174,7 @@ public final class CombatAnimator {
                 || guarding(player);
     }
 
-    // last seen fighting n how long the stance holds after
+    // last seen fighting and how long the stance holds after
     private static final Map<Integer, Long> LAST_FIGHT_MS = new HashMap<>();
     private static final long FIGHT_MEMORY_MS = 6000;
 
@@ -207,7 +207,7 @@ public final class CombatAnimator {
         return STANCES.getOrDefault(player.getId(), AttackDirection.RIGHT);
     }
 
-    // anim variant: one hand, two hand sword, polearm, heavy
+    // animation variant: one hand, two hand sword, polearm, heavy
     private static String suffix(int style) {
         return switch (style) {
             case WeaponStats.LONGSWORD -> "_longsword";
@@ -272,7 +272,7 @@ public final class CombatAnimator {
         int style = Swing.style(player.getMainHandItem());
         AttackDirection direction = stance(player);
 
-        // stance fades in/out w/ the weapon
+        // stance fades in/out with the weapon
         float target = armed(player) && !player.isSprinting() ? 1 : 0;
         float weight = STANCE_WEIGHT.getOrDefault(entityId, 0F);
         weight += Math.signum(target - weight) * Math.min(Math.abs(target - weight), frame / BLEND_SECONDS * 0.5F);
@@ -280,7 +280,7 @@ public final class CombatAnimator {
 
         Action action = action(entityId);
         if (guarding(player) && (action == null || action.kind() != SwingS2C.BLOCK)) {
-            // guard up, block anim at its height, still
+            // guard up, block animation at its height, still
             BoneAnimations.Animation block = find(blockName(direction, style), "block_right");
             if (block != null) {
                 layer(model, block, Math.min(0.18F, block.length), 1.0F);
@@ -389,7 +389,7 @@ public final class CombatAnimator {
         model.leftArm.zRot -= 0.32F * w;
     }
 
-    // whose model is posed now n weapon turn per entity this frame
+    // whose model is posed now and weapon turn per entity this frame
     private static int current = -1;
     private static final Map<Integer, float[]> ITEM = new HashMap<>();
 
@@ -420,7 +420,7 @@ public final class CombatAnimator {
         if (weight <= 0) {
             return;
         }
-        // arms n torso take the pose, head n legs add on top
+        // arms and torso take the pose, head and legs add on top
         replace(model.rightArm, animation.sample("rightArm", seconds), weight);
         replace(model.leftArm, animation.sample("leftArm", seconds), weight);
         add(model.head, animation.sample("head", seconds), weight * 0.5F);

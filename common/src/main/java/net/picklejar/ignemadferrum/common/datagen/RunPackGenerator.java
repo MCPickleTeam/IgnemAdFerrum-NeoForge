@@ -18,8 +18,8 @@ import net.picklejar.ignemadferrum.common.catalog.items.MetalData;
 public final class RunPackGenerator {
     private RunPackGenerator() {}
 
-    // the optional datapack w/ everything IAF changes in vanilla: its ore smelting, tool / weapon / armour recipes
-    // n the crafting table switched off, vanilla gear taken out of loot. the mod adds it (always on) unless
+    // the optional datapack with everything IAF changes in vanilla: its ore smelting, tool / weapon / armour recipes
+    // and the crafting table switched off, vanilla gear taken out of loot. the mod adds it (always on) unless
     // gameplay.yml says vanilla_changes: false - so a modpack can keep vanilla's stuff
     static void vanillaChanges(Path resources) throws IOException {
         Path pack = resources.resolve("packs/iaf_vanilla_changes");

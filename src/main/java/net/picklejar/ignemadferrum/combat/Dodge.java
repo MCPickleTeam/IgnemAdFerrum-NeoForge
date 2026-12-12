@@ -35,7 +35,7 @@ public final class Dodge {
         LAST.put(player.getUUID(), now);
         Stamina.spend(player, COST * (1 + Stamina.armourCostIncrease(player))
                 * Skills.dodgeCost(player)
-                * CombatData.shield(player.getOffhandItem()).dodgeStaminaCost());  // a heavy shield is a burden to throw aside
+                * CombatData.shield(player.getOffhandItem()).dodgeStaminaCost()); // a heavy shield is a burden to throw aside
         EVADING_UNTIL.put(player.getUUID(), now + EVADE_TICKS);
         Soiling.add(Soiling.outer(player, Wounds.FEET),
                 Soiling.DIRT, 0.015);

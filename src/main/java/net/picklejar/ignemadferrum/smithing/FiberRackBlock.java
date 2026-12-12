@@ -32,7 +32,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * a drying rack: a little board w/ three pegs, hung on a wall (it needs one behind it). right click w/ green fiber
+ * a drying rack: a little board with three pegs, hung on a wall (it needs one behind it). right click with green fiber
  * hangs a bunch, empty hand takes the last one off.
  */
 public class FiberRackBlock extends BaseEntityBlock {

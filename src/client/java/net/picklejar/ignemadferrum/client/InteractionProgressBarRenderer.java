@@ -39,10 +39,10 @@ public class InteractionProgressBarRenderer {
     private static long clientStartTick = 0;
     private static int clientDuration = 0;
     
-    // mounts go separate, client cant catch the click for those (EntityMountEvent comes after)
+    // mounts go separate, client can't catch the click for those (EntityMountEvent comes after)
     private static boolean clientMountActive = false;
     
-    // red flash when u let go too early
+    // red flash when you let go too early
     private static long cancelFlashStart = 0;
     private static final int CANCEL_FLASH_DURATION = 15;  // ticks
 
@@ -66,7 +66,7 @@ public class InteractionProgressBarRenderer {
             return;
         }
 
-        // timer running already: eat every right click. mc spams them when held n each one swings the arm before the event even fires
+        // timer running already: eat every right click. mc spams them when held and each one swings the arm before the event even fires
         if (clientActive) {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.PASS);
@@ -92,16 +92,16 @@ public class InteractionProgressBarRenderer {
             return;
         }
 
-        // ticks >= 0 means theres a binding (0 instant)
+        // ticks >= 0 means there's a binding (0 instant)
         BlockPos pos = event.getPos();
         Identifier blockId = BuiltInRegistries.BLOCK.getKey(
                 event.getLevel().getBlockState(pos).getBlock());
 
-        // cancel n wait for server
+        // cancel and wait for server
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.PASS);
 
-        // duration comes w/ ConfirmStartS2C
+        // duration comes with ConfirmStartS2C
         clientActive = true;
         clientTargetPos = pos;
         clientStartTick = 0;
@@ -139,7 +139,7 @@ public class InteractionProgressBarRenderer {
                 player, event.getHand(), event.getItemStack(),
                 event.getTarget());
 
-        // mounts arent in the resolver, MountMountHandler does them
+        // mounts aren't in the resolver, MountMountHandler does them
         TimerResolver resolver = TimerResolver.instance();
         TimerResolver.TimerResolution resolution = resolver.resolve(context);
 
@@ -168,7 +168,7 @@ public class InteractionProgressBarRenderer {
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Pre event) {
-        // mounts dont check target
+        // mounts don't check target
         if (clientMountActive) {
             handleMountTick();
             return;
@@ -248,7 +248,7 @@ public class InteractionProgressBarRenderer {
         }
     }
 
-    // mount timer tick. no target check (horse walks around) but holdToUse n timeout still apply
+    // mount timer tick. no target check (horse walks around) but holdToUse and timeout still apply
     private static void handleMountTick() {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
@@ -315,7 +315,7 @@ public class InteractionProgressBarRenderer {
     }
 
     // server confirmed start. for mounts client never caught the click,
-    // so clientActive is false here n we flip clientMountActive instead
+    // so clientActive is false here and we flip clientMountActive instead
     public static void onConfirmStart(int durationTicks) {
         Minecraft mc = Minecraft.getInstance();
         long tick = mc.level.getGameTime();
@@ -352,7 +352,7 @@ public class InteractionProgressBarRenderer {
         }
     }
 
-    // someone else finished smth, swing their arm for us
+    // someone else finished something, swing their arm for us
     public static void onSwingArm(int entityId) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null && mc.level != null) {
@@ -409,7 +409,7 @@ public class InteractionProgressBarRenderer {
         }
     }
 
-    // ring drawn pixel by pixel. progress 0..1, colors w/o alpha (edges fade it), maxAlpha 0..255
+    // ring drawn pixel by pixel. progress 0..1, colors without alpha (edges fade it), maxAlpha 0..255
     private static void drawRing(GuiGraphicsExtractor gui, int centerX, int centerY,
                                   int ringSize, int radius, int thickness,
                                   float progress, int fillColor, int dimColor, int maxAlpha) {
@@ -437,7 +437,7 @@ public class InteractionProgressBarRenderer {
                     } else {
                         edgeFade = (float) (outerEdge - dist) / (thickness / 2.0f);
                     }
-                    // cubic so the edges r nearly gone
+                    // cubic so the edges are nearly gone
                     edgeFade = edgeFade * edgeFade * edgeFade;
                     edgeFade = Math.max(0.0f, Math.min(1.0f, edgeFade));
 

@@ -58,7 +58,7 @@ public final class VanillaGearRemoval {
 
     public static void register(IEventBus modEventBus) {
         LOOT_MODIFIERS.register(modEventBus);
-        // the recipes n loot switched off live in a built-in datapack, added (always on) only when the changes are on
+        // the recipes and loot switched off live in a built-in datapack, added (always on) only when the changes are on
         modEventBus.addListener((AddPackFindersEvent event) -> {
             if (active()) {
                 event.addPackFinders(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "packs/iaf_vanilla_changes"),

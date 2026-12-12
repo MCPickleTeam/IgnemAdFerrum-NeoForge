@@ -19,7 +19,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 /**
  * a drying rack on the wall: three pegs, a bunch of green fiber on each. it dries in a few minutes (not while rain
- * falls on it, quicker in a dry hot place), then u take it off n twist it into twine.
+ * falls on it, quicker in a dry hot place), then you take it off and twist it into twine.
  */
 public class FiberRackBlockEntity extends BlockEntity {
     public static final int PEGS = 3;
@@ -89,7 +89,7 @@ public class FiberRackBlockEntity extends BlockEntity {
         if (level.isRainingAt(pos) || level.isRainingAt(pos.above())) {
             return;  // rained on: it won't dry
         }
-        int step = 20 * (level.getBiome(pos).value().getBaseTemperature() > 1.0F ? 2 : 1);  // hot n dry: twice as quick
+        int step = 20 * (level.getBiome(pos).value().getBaseTemperature() > 1.0F ? 2 : 1);  // hot and dry: twice as quick
         for (int i = 0; i < PEGS; i++) {
             if (!green(rack.hung.get(i))) {
                 continue;

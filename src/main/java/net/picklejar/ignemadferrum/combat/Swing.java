@@ -172,7 +172,7 @@ public final class Swing {
         Stamina.spend(player, (6.0 + stats.baseImpact() * 0.15) * direction.staminaCost
                 * (1 + Stamina.armourCostIncrease(player))
                 * Skills.swingCost(player, stats.style())
-                * CombatData.shield(player.getOffhandItem()).attackStaminaCost());  // a heavy shield tires the swing
+                * CombatData.shield(player.getOffhandItem()).attackStaminaCost()); // a heavy shield tires the swing
         if (combo != null) {
             broadcast(player, SwingS2C.COMBO, direction, duration, Combos.index(combo));
         } else {

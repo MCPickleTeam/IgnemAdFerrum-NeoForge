@@ -95,7 +95,7 @@ public final class SmithingClient {
     private static HammerStrikeC2S strike(BlockPos pos) {
         var hit = Minecraft.getInstance().hitResult;
         Vec3 at = hit != null ? hit.getLocation() : Vec3.atCenterOf(pos);
-        // from the camera, not the eyes (leaning moves it) to the anvil face, so it lands where u see the mark
+        // from the camera, not the eyes (leaning moves it) to the anvil face, so it lands where you see the mark
         var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
         Vec3 from = camera.position();
         Vec3 look = Vec3.directionFromRotation(camera.xRot(), camera.yRot());
@@ -146,9 +146,9 @@ public final class SmithingClient {
         }
     }
 
-    // the feel like hands-on delight: stuff drops n bounces, struck piece squashes back, glowing mark
+    // the feel like hands-on delight: stuff drops and bounces, struck piece squashes back, glowing mark
 
-    // bounce height for smth laid at this time
+    // bounce height for something laid at this time
     static float drop(long laidAt) {
         float t = (System.currentTimeMillis() - laidAt) / 1000F;
         if (laidAt == 0 || t > 0.7F) {
@@ -171,7 +171,7 @@ public final class SmithingClient {
         // forge bed top px
         float bedTop = 8;
         int count = 1;
-        // bench shelf: whats on each spot n bounce
+        // bench shelf: what's on each spot and bounce
         final List<ItemStackRenderState> shelf = new ArrayList<>();
         final List<Float> shelfDrops = new ArrayList<>();
         // spot under cursor, -1 none
@@ -313,7 +313,7 @@ public final class SmithingClient {
                 item.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
                 pose.popPose();
             }
-            // shelf stuff side by side, a bit askew like stuff ppl put down
+            // shelf stuff side by side, a bit askew like stuff people put down
             for (int i = 0; i < state.shelf.size(); i++) {
                 ItemStackRenderState item = state.shelf.get(i);
                 if (item.isEmpty()) {
@@ -335,7 +335,7 @@ public final class SmithingClient {
         }
     }
 
-    // piece on the anvil: drops in, squashes per blow n springs back, next spot glows as a ring
+    // piece on the anvil: drops in, squashes per blow and springs back, next spot glows as a ring
     public static final class AnvilRenderer implements BlockEntityRenderer<AnvilBlockEntity, PiecesState> {
         private static final float FACE = 16.3F / 16;
         // heap positions
@@ -356,7 +356,7 @@ public final class SmithingClient {
                 ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
             BlockEntityRenderer.super.extractRenderState(anvil, state, partialTicks, camera, breakProgress);
             state.items.clear();
-            // whats to be welded in (plate on ingot, nuggets on blade) on top
+            // what's to be welded in (plate on ingot, nuggets on blade) on top
             state.shelf.clear();
             if (!anvil.extra().isEmpty()) {
                 ItemStackRenderState extra = new ItemStackRenderState();
@@ -384,7 +384,7 @@ public final class SmithingClient {
                 return;
             }
             float s = state.squash;
-            // heap of blooms, each a bit shifted n turned
+            // heap of blooms, each a bit shifted and turned
             for (int n = 0; n < state.count; n++) {
                 pose.pushPose();
                 pose.translate(0.5 + PILE[n % PILE.length][0], FACE + state.drops.get(0) + s * 0.02 + n * 0.03,
@@ -410,7 +410,7 @@ public final class SmithingClient {
             }
         }
 
-        // mark: white ring w/ a dot, breathing
+        // mark: white ring with a dot, breathing
         private static void mark(PiecesState state, PoseStack pose, SubmitNodeCollector collector) {
             float pulse = (float) Math.sin(System.currentTimeMillis() / 180.0);
             int alpha = (int) (150 + 60 * pulse);
@@ -453,7 +453,7 @@ public final class SmithingClient {
         }
     }
 
-    // bloomery charge piled on the flue top, charcoal n ore in turns, so u see how much
+    // bloomery charge piled on the flue top, charcoal and ore in turns, so you see how much
     public static final class BloomeryRenderer implements BlockEntityRenderer<BloomeryBlockEntity, PiecesState> {
         private static final float TOP = 23.1F / 16;
         private static final double[][] CELLS = {{-0.09, -0.09}, {0.09, 0.08}, {0.08, -0.09}, {-0.08, 0.09}};

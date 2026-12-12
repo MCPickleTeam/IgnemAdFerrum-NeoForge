@@ -8,7 +8,7 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * rusty weapons are just modular ones that saw better days: an iron blade/head gone rusty, an old grip, a rusty guard,
- * whatever held it together, sometimes a ragged wrap. bandits n mobs carry these; take one apart on the bench n u get
+ * whatever held it together, sometimes a ragged wrap. bandits and mobs carry these; take one apart on the bench and you get
  * the rusty blade, the guard etc as parts. re-forge the blade on the anvil (+ a couple nuggets) and the rust's gone.
  * the old iaf:rusty_* weapon items still exist (old saves, creative tab) but turn into these as soon as someone holds one.
  */
@@ -44,7 +44,7 @@ public final class RustyGear {
         return !stack.isEmpty() && KITS.containsKey(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
     }
 
-    // what a bandit grabs, by weight: mostly short stuff, a long sword or a polearm now n then
+    // what a bandit grabs, by weight: mostly short stuff, a long sword or a polearm now and then
     private static final String[][] BANDIT_KINDS = {
             {"hunting_sword", "3"}, {"short_sword", "3"}, {"dagger", "2"}, {"long_sword", "1"}, {"mace", "2"}, {"cudgel", "2"},
             {"axe", "3"}, {"hatchet", "2"}, {"spear", "2"}, {"broad_axe", "1"}};

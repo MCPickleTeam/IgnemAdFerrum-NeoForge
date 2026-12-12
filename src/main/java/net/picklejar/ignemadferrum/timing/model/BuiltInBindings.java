@@ -21,7 +21,7 @@ import static net.picklejar.ignemadferrum.timing.model.EntityPredicates.*;
  *
  * Design principles:
  * 1. Use BlockEntity interfaces (Container, MenuProvider) for universal block detection —
- *    modded blocks that implement these interfaces are automatically detected.
+ * modded blocks that implement these interfaces are automatically detected.
  * 2. Use ItemAbility (NeoForge) for tools - hoe_till, shovel_flatten work with any modded tool.
  * 3. Use DataComponents for item exemptions - CONSUMABLE, BLOCKS_ATTACKS, KINETIC_WEAPON, INSTRUMENT.
  * 4. Use BlockTags for seeds/saplings - CROPS, SAPLINGS tags cover vanilla and modded plants.
@@ -65,7 +65,7 @@ public class BuiltInBindings {
 
         // item on block
 
-        // hoe, any modded one thru ItemAbility
+        // hoe, any modded one through ItemAbility
         resolver.addBinding(TimerBinding.builder().target(TimerClass.TILL)
                 .itemAbility(Identifier.fromNamespaceAndPath("minecraft", "hoe_till"), (ctx, binding) -> {
                     if (!ctx.hasBlockTarget()) return false;
@@ -83,14 +83,14 @@ public class BuiltInBindings {
                     return state.getToolModifiedState(useCtx, ItemAbilities.SHOVEL_FLATTEN, false) != null;
                 }).build());
 
-        // frames n paintings. armor stand n co r in config timedItems
+        // frames and paintings. armor stand and co are in config timedItems
         resolver.addBinding(TimerBinding.builder().target(TimerClass.HANG)
                 .itemAbility(Identifier.fromNamespaceAndPath("iaf", "hang"), (ctx, binding) -> {
                     if (ctx.stack().isEmpty()) return false;
                     return InteractionPredicates.isHangingEntityItem(ctx.stack().getItem());
                 }).build());
 
-        // spawn eggs (ENTITY_DATA), not on blocks w/ a BlockEntity
+        // spawn eggs (ENTITY_DATA), not on blocks with a BlockEntity
         resolver.addBinding(TimerBinding.builder().target(TimerClass.HANG)
                 .itemAbility(Identifier.fromNamespaceAndPath("iaf", "spawn_egg"), (ctx, binding) -> {
                     if (ctx.stack().isEmpty()) return false;
@@ -142,7 +142,7 @@ public class BuiltInBindings {
 
         // entities
 
-        // mounts r server side, MountMountHandler. client just reacts to ConfirmStartS2C
+        // mounts are server side, MountMountHandler. client just reacts to ConfirmStartS2C
 
         // shears (SHEARS_DIG)
         resolver.addBinding(TimerBinding.builder().target(TimerClass.SHEAR)
@@ -164,7 +164,7 @@ public class BuiltInBindings {
 
         // placing
 
-        // buckets: empty only on fluids, full only w/ air on that face. else no timer
+        // buckets: empty only on fluids, full only with air on that face. else no timer
         resolver.addBinding(TimerBinding.builder().target(TimerClass.BUCKET)
                 .itemAbility(Identifier.fromNamespaceAndPath("iaf", "bucket"), (ctx, binding) -> {
                     if (ctx.stack().isEmpty()) return false;
@@ -198,7 +198,7 @@ public class BuiltInBindings {
 
         // exemptions
 
-        // stuff w/ its own use (getUseDuration): shield bow crossbow trident spyglass horn food potions + modded
+        // stuff with its own use (getUseDuration): shield bow crossbow trident spyglass horn food potions + modded
         resolver.exemptItemPredicate(BlockPredicates::isExempt);
     }
 }

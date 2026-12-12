@@ -7,7 +7,7 @@ import net.picklejar.ignemadferrum.timing.model.TimerResolver;
  * Client-side state for interaction progress.
  * Receives S2C packets and stores config flags + multipliers for TimerResolver.
  * No client API dependencies - safe to reference from main source set.
- * 
+ *
  * The client uses the same TimerResolver as the server for the "intercept or not" decision.
  * Duration comes from ConfirmStartS2C, not computed locally.
  */

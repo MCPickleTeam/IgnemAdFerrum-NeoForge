@@ -57,6 +57,8 @@ import net.picklejar.ignemadferrum.timing.model.TimerResolver;
  *
  * @see TimerResolver
  * @see TimerClass
+ *
+ * @since 0.1.1
  */
 public final class TimerBindings {
 

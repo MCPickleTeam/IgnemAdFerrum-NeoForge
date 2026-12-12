@@ -7,9 +7,11 @@ import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.ICancellableEvent;
 
 /**
- * IAF's own events, on {@code NeoForge.EVENT_BUS}, for other mods n addons to hook into the fight, wounds, skills n
+ * IAF's own events, on {@code NeoForge.EVENT_BUS}, for other mods and addons to hook into the fight, wounds, skills and
  * the anvil. this package (net.picklejar.ignemadferrum.api) is the public part: it stays stable between versions,
  * the rest may change. see docs/API.md.
+ *
+ * @since 0.4.0
  */
 public final class IafEvents {
     private IafEvents() {
@@ -18,6 +20,8 @@ public final class IafEvents {
     /**
      * a melee blow about to be worked out by IAF's damage model (body part, armour layers, blow kinds). cancel it to
      * leave the hit to vanilla, or change the damage it starts from.
+     *
+     * @since 0.4.0
      */
     public static final class CombatHit extends Event implements ICancellableEvent {
         private final LivingEntity attacker;
@@ -61,7 +65,11 @@ public final class IafEvents {
         }
     }
 
-    /** a blow caught on a guard or a shield (after IAF decided how): perfect = a parry that opens a master strike */
+    /**
+     * a blow caught on a guard or a shield (after IAF decided how): perfect = a parry that opens a master strike
+     *
+     * @since 0.4.0
+     */
     public static final class Guarded extends Event {
         private final LivingEntity defender;
         private final LivingEntity attacker;
@@ -93,7 +101,11 @@ public final class IafEvents {
         }
     }
 
-    /** a player about to be wounded: kind = bruise, cut or broken; zone = head, torso, arms, legs, feet. cancel = no wound */
+    /**
+     * a player about to be wounded: kind = bruise, cut or broken; zone = head, torso, arms, legs, feet. cancel = no wound
+     *
+     * @since 0.4.0
+     */
     public static final class Wounded extends Event implements ICancellableEvent {
         private final Player player;
         private final String kind;
@@ -118,7 +130,11 @@ public final class IafEvents {
         }
     }
 
-    /** a player about to gain skill xp; change the amount or cancel it */
+    /**
+     * a player about to gain skill xp; change the amount or cancel it
+     *
+     * @since 0.4.0
+     */
     public static final class SkillXp extends Event implements ICancellableEvent {
         private final Player player;
         private final String skill;
@@ -148,7 +164,11 @@ public final class IafEvents {
         }
     }
 
-    /** a piece finished on the anvil: the result can be changed (its quality etc) before it's handed on */
+    /**
+     * a piece finished on the anvil: the result can be changed (its quality etc) before it's handed on
+     *
+     * @since 0.4.0
+     */
     public static final class Forged extends Event {
         private final Player smith;
         private final ItemStack result;

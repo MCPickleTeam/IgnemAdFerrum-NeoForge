@@ -112,7 +112,7 @@ public final class BoneAnimations {
 
     private static Map<String, Animation> load() {
         Map<String, Animation> loaded = new HashMap<>();
-        // players' n humanoids' clips, n the creatures' own (mob_animations: the bog cancer...)
+        // players' and humanoids' clips, and the creatures' own (mob_animations: the bog cancer...)
         Map<Identifier, Resource> files = new HashMap<>(Minecraft.getInstance().getResourceManager()
                 .listResources("player_animations", id -> id.getPath().endsWith(".json")));
         files.putAll(Minecraft.getInstance().getResourceManager()

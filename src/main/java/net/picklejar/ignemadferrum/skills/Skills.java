@@ -52,7 +52,7 @@ import net.picklejar.ignemadferrum.settings.Features;
  */
 public final class Skills {
     public static final int MAX_LEVEL = 20;
-    // till this lvl death takes almost nothing, n never drops an attribute below it
+    // until this level death takes almost nothing, and never drops an attribute below it
     public static final int SAFE_LEVEL = 6;
     private static final Skill[] ALL = Skill.values();
 
@@ -66,7 +66,7 @@ public final class Skills {
                             .apply(instance, State::of)))
                     .copyOnDeath().build());
 
-    // client copy of own xp n perks
+    // client copy of own xp and perks
     private static double[] clientXp = new double[ALL.length];
     private static Set<String> clientPerks = Set.of();
 
@@ -128,7 +128,7 @@ public final class Skills {
         NeoForge.EVENT_BUS.addListener(SkillCommands::register);
     }
 
-    // levels n xp
+    // levels and xp
 
     // xp to reach a level from 0: lvl2 200 (~15 hits), lvl6 5000, lvl10 16200, lvl20 72200. master = years not an afternoon
     public static double xpFor(int level) {
@@ -293,7 +293,7 @@ public final class Skills {
         gain(player, Skill.VITALITY, stamina * 0.15);
     }
 
-    // what skills n perks do (others at 1.0)
+    // what skills and perks do (others at 1.0)
 
     // blow strength: weapon skill most, strength some, perks
     public static double meleeDamage(LivingEntity attacker, int style) {
@@ -314,7 +314,7 @@ public final class Skills {
                 : 1 + 0.15 * perks(attacker, Perk.Kind.FLESH_HUNTER, skill);
     }
 
-    // breath per swing, noobs pay way more
+    // breath per swing, beginners pay way more
     public static double swingCost(LivingEntity attacker, int style) {
         if (!(attacker instanceof Player)) {
             return 1.0;
@@ -337,7 +337,7 @@ public final class Skills {
         return blockCost(defender, -1);
     }
 
-    // same w/ a weapon style (its ward perk)
+    // same with a weapon style (its ward perk)
     public static double blockCost(LivingEntity defender, int style) {
         if (!(defender instanceof Player)) {
             return 1.0;
@@ -396,7 +396,7 @@ public final class Skills {
         return player.level().isClientSide() ? clientPerks : player.getData(STATE.get()).perks;
     }
 
-    // learned n skill high enough
+    // learned and skill high enough
     public static boolean active(LivingEntity entity, Perk perk) {
         return entity instanceof Player player && learned(player).contains(perk.id()) && level(player, perk.skill()) >= perk.minLevel();
     }
@@ -455,7 +455,7 @@ public final class Skills {
         }
         Perk other = perk.alternative();
         if (other != null && learned(player).contains(other.id())) {
-            return "skills.iaf.perk.chosen_other";  // only one of the two at this lvl
+            return "skills.iaf.perk.chosen_other";  // only one of the two at this level
         }
         if (level(player, perk.skill()) < perk.minLevel()) {
             return "skills.iaf.perk.needs_level";
@@ -497,7 +497,7 @@ public final class Skills {
         return perk.ranked() ? name.append(" " + "I".repeat(Math.min(3, perk.rank())).replace("III", "III")) : name;
     }
 
-    // what death takes (share of all xp), 1% of the lvl below 6
+    // what death takes (share of all xp), 1% of the level below 6
     public static double deathLoss(int level) {
         if (level <= SAFE_LEVEL) {
             return 0.01;
@@ -559,7 +559,7 @@ public final class Skills {
         }
     }
 
-    // wounds harden u
+    // wounds harden you
     private static void onHurtPost(LivingDamageEvent.Post event) {
         if (event.getEntity() instanceof Player player && event.getHealthDamage() > 0) {
             // capped (void or /kill teaches nothing)

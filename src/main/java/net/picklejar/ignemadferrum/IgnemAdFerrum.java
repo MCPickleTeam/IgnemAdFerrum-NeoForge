@@ -108,6 +108,7 @@ public class IgnemAdFerrum {
         LOGGER.info("MagicUtils runtime initialised for Ignem Ad Ferrum");
 
         ModConfigs.init(bootstrap.configManager());
+        ModConfigs.getStartupWarnings().forEach(w -> LOGGER.warn("[IAF config] " + w));
 
         ModCatalogContent.register(modEventBus);
         ModCatalogContent.registerWorldgen(modEventBus);
@@ -122,7 +123,7 @@ public class IgnemAdFerrum {
         MapScrollItem.register(modEventBus);
         LoreBookItem.register(modEventBus);
 
-        // layered gear n inventory
+        // layered gear and inventory
         PlayerEquipment.register(modEventBus);
         EquipmentItems.register(modEventBus);
         IafInventoryMenu.register(modEventBus);
@@ -133,6 +134,7 @@ public class IgnemAdFerrum {
         WornSync.register();
         Soiling.register();
         TerrumbraWolves.register();  // wolf variants by our biome tags
+        net.picklejar.ignemadferrum.commands.IafPermissions.register();  // command nodes for luckperms and co
         Carrying.register();
         Layering.register();
         ModEntities.register(modEventBus);
@@ -141,7 +143,7 @@ public class IgnemAdFerrum {
         Smithing.register(modEventBus);
         VanillaGearRemoval.register(modEventBus);
 
-        // runtime recipes n loot
+        // runtime recipes and loot
         ModCatalogContent.registerRuntimeData(NeoForge.EVENT_BUS);
 
         // timing, server side
@@ -258,7 +260,7 @@ public class IgnemAdFerrum {
     }
 
     // on login
-    // settings changed in game (own world): save n resend to all
+    // settings changed in game (own world): save and resend to all
     // gameplay settings from file put in force (server, or both sides in own world)
     public static void loadGameplay() {
         var gameplay = ModConfigs.getGameplay();

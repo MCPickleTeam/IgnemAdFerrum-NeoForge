@@ -26,7 +26,7 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
  *   "combat_set": { "reach": 1.6 }, what it changes in that entry (optional)
  *   "combat_short": { "style": "one_handed" } } what changes when it's NOT on a haft (a spear on a short grip)
  * </pre>
- * a kind w/o a file falls back to a plain one (a weapon, held by rivets, nothing special).
+ * a kind without a file falls back to a plain one (a weapon, held by rivets, nothing special).
  */
 public final class HeadKinds {
     public record Kind(String id, float speed, float blow, double swing, String mines, String action, String holds, boolean blade,

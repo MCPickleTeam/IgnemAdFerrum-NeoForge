@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * Key methods:
  * - isContainer(): BlockEntity instanceof Container (chests, barrels, hoppers, dispensers, shulkers)
  * - isWorkstation(): BlockEntity instanceof MenuProvider (enchanting, loom, cartography, brewing,
- *   crafter, lectern, furnaces, anvil, grindstone, crafting table, stonecutter, smithing table)
+ * crafter, lectern, furnaces, anvil, grindstone, crafting table, stonecutter, smithing table)
  * - isBed(): BedBlock instanceof + minecraft:beds tag
  * - isExempt(): getUseDuration() > 0 (food, potions, bow, crossbow, shield, trident, spyglass, goat horn)
  */
@@ -45,7 +45,7 @@ public final class BlockPredicates {
     // This covers ALL blocks that open a GUI, including:
     // - Blocks where BlockEntity implements MenuProvider (lectern, furnace, anvil, etc.)
     // - Blocks where Block.getMenuProvider() returns a SimpleMenuProvider (enchanting table,
-    //   loom, cartography table, stonecutter, smithing table, grindstone, crafting table)
+    // loom, cartography table, stonecutter, smithing table, grindstone, crafting table)
     // Modded blocks: if the block's getMenuProvider returns non-null, it's detected automatically
     public static boolean isWorkstation(Level level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);

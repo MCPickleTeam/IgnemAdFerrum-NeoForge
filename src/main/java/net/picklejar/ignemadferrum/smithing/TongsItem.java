@@ -42,7 +42,7 @@ public class TongsItem extends Item {
     }
 
     public static void hold(ItemStack tongs, ItemStack piece) {
-        // gripping hot metal wears them (green-wood ones char n go quick, iron ones last ages)
+        // gripping hot metal wears them (green-wood ones char and go quick, iron ones last ages)
         if (!piece.isEmpty() && tongs.isDamageableItem() && piece.has(Smithing.HEAT.get())) {  // still warm at all
             tongs.setDamageValue(tongs.getDamageValue() + 1);
             if (tongs.getDamageValue() >= tongs.getMaxDamage()) {

@@ -26,14 +26,14 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
  * Crucibles (docs/SMITHING.md, the user's schemes): pots set in the forge, filled there with a right click on the
  * quarter they stand in.
  * <ul>
- *   <li>A melting crucible (ceramic or cast iron) takes metal that melts below the forge's heat (copper, tin, silver,
- *       gold; not iron): blooms, cleaned ore, ingots. Heated past the metal's melting point it holds it molten; held
- *       in tongs it is poured into a clay ingot mould, three measures to an ingot. A ceramic crucible may crack when
- *       poured from; a cast iron one lasts. Several metals together make an alloy if their shares (by measure) fall in
- *       its ranges ({@code smithing/alloys}, generated from MetalCatalog): bronze, brass, electrum...; on melting they run
- *       together into ingots of it; shares that make none melt but will not pour.</li>
- *   <li>A cementation crucible takes iron (blooms, ingots) and charcoal dust (one to each piece); kept long in a hot
- *       forge (from 900 °C) the iron takes up the carbon and becomes steel blooms.</li>
+ * <li>A melting crucible (ceramic or cast iron) takes metal that melts below the forge's heat (copper, tin, silver,
+ * gold; not iron): blooms, cleaned ore, ingots. Heated past the metal's melting point it holds it molten; held
+ * in tongs it is poured into a clay ingot mould, three measures to an ingot. A ceramic crucible may crack when
+ * poured from; a cast iron one lasts. Several metals together make an alloy if their shares (by measure) fall in
+ * its ranges ({@code smithing/alloys}, generated from MetalCatalog): bronze, brass, electrum...; on melting they run
+ * together into ingots of it; shares that make none melt but will not pour.</li>
+ * <li>A cementation crucible takes iron (blooms, ingots) and charcoal dust (one to each piece); kept long in a hot
+ * forge (from 900 °C) the iron takes up the carbon and becomes steel blooms.</li>
  * </ul>
  * What melts and how, and what cements, is data: {@code smithing/melting/<id>.json}
  * ({@code {"input": "iaf:copper_bloom", "units": 1, "melts": 1085, "result": "minecraft:copper_ingot"}}) and

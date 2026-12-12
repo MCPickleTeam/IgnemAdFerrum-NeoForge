@@ -12,9 +12,9 @@ import net.picklejar.ignemadferrum.common.catalog.CatalogTabs;
  * work and the tool modules for them ({@link MetalData}), and the list the texture scripts colour the parts by, in
  * the tones of the metal's ingot (tools/texgen/modules.ps1, mail.ps1).
  * <ul>
- *   <li>{@link Kind#SOFT} (copper, gold, silver, tin): plates, nails, wire (a grip's wrap); too soft for tools, weapons, mail, armour;</li>
- *   <li>{@link Kind#HARD} (iron, steel): everything: armour plates, rods (metal handles), chains and mail too;</li>
- *   <li>{@link Kind#BRITTLE} (cast iron): only cast, never forged: no tools, no wire, no armour.</li>
+ * <li>{@link Kind#SOFT} (copper, gold, silver, tin): plates, nails, wire (a grip's wrap); too soft for tools, weapons, mail, armour;</li>
+ * <li>{@link Kind#HARD} (iron, steel): everything: armour plates, rods (metal handles), chains and mail too;</li>
+ * <li>{@link Kind#BRITTLE} (cast iron): only cast, never forged: no tools, no wire, no armour.</li>
  * </ul>
  */
 public enum MetalCatalog {
@@ -30,7 +30,7 @@ public enum MetalCatalog {
             new String[] {"Срібний", "Срібна", "Срібне", "Срібні"}, "copper", 7.0F, 120, 1.0F, 6, 0.6F),
     TIN("tin", Kind.SOFT, "iaf:tin_ingot", "iaf:item/tin_ingot", "Tin",
             new String[] {"Олов'яний", "Олов'яна", "Олов'яне", "Олов'яні"}, "stone", 4.0F, 90, 0.5F, 5, 0.4F),
-    // zinc n alloys: own ingot (tinted), poured from a crucible of its metals in shares ("ingot:least-most"), forged hot
+    // zinc and alloys: own ingot (tinted), poured from a crucible of its metals in shares ("ingot:least-most"), forged hot
     ZINC("zinc", Kind.SOFT, "Zinc", new String[] {"Цинковий", "Цинкова", "Цинкове", "Цинкові"}, "stone", 3.5F, 70, 0.5F, 5, 0.4F,
             "#86929A", null, 420, 150, 350, 500, 0.4F),
     BRONZE("bronze", Kind.HARD, "Bronze", new String[] {"Бронзовий", "Бронзова", "Бронзове", "Бронзові"}, "iron", 6.0F, 220, 2.0F, 9, 0.9F,
@@ -39,10 +39,10 @@ public enum MetalCatalog {
             "#B08A2A", "minecraft:copper_ingot:0.6-0.7,iaf:zinc_ingot:0.3-0.4", 930, 500, 850, 960, 0.75F),
     STERLING_SILVER("sterling_silver", Kind.SOFT, "Sterling Silver", new String[] {"Стерлінговий", "Стерлінгова", "Стерлінгове", "Стерлінгові"},
             "copper", 7.5F, 140, 1.0F, 6, 0.6F, "#B4B9C0", "iaf:silver_ingot:0.88-0.95,minecraft:copper_ingot:0.05-0.12", 893, 400, 780, 920, 0.6F),
-    // bell (gun) bronze, more tin, hard n brittle. cast only, never forged
+    // bell (gun) bronze, more tin, hard and brittle. cast only, never forged
     BELL_BRONZE("bell_bronze", Kind.BRITTLE, "Bell Bronze", new String[] {"дзвонової бронзи"}, "stone", 0, 0, 0, 0, 0,
             "#7A4E24", "minecraft:copper_ingot:0.75-0.82,iaf:tin_ingot:0.18-0.25", 900, 0, 0, 1000, 0),
-    // billon, silver w/ lots of copper, small coins
+    // billon, silver with lots of copper, small coins
     BILLON("billon", Kind.SOFT, "Billon", new String[] {"Білонний", "Білонна", "Білонне", "Білонні"}, "copper", 5.5F, 150, 1.0F, 6, 0.6F,
             "#8E836E", "iaf:silver_ingot:0.25-0.5,minecraft:copper_ingot:0.5-0.75", 960, 450, 800, 980, 0.65F);
 
@@ -51,15 +51,15 @@ public enum MetalCatalog {
         HARD(true, true, true, true, true),
         BRITTLE(false, false, false, false, false);
 
-        // plates n nails (soft ones too, they bend but hold a rivet)
+        // plates and nails (soft ones too, they bend but hold a rivet)
         public final boolean forge;
         // heads: hard metal only, soft bends on the first hit
         public final boolean tools;
         // wire (soft wire also wraps grips)
         public final boolean wire;
-        // rings n mail
+        // rings and mail
         public final boolean mail;
-        // armour plates n rods (metal handles)
+        // armour plates and rods (metal handles)
         public final boolean armour;
 
         Kind(boolean forge, boolean tools, boolean wire, boolean mail, boolean armour) {
@@ -73,13 +73,13 @@ public enum MetalCatalog {
 
     public final String id;
     public final Kind kind;
-    // ingot n its texture tones
+    // ingot and its texture tones
     public final String ingot;
     public final String ingotTexture;
     public final String english;
     // ua adjective by gender m/f/n/pl (or one genitive "дзвонової бронзи")
     public final String[] ukrainian;
-    // tier speed durability dmg
+    // tier speed durability damage
     public final String tier;
     public final float speed;
     public final int durability;
@@ -169,10 +169,10 @@ public enum MetalCatalog {
     public static final Part BROAD_AXE_BLADE = new Part("broad_axe_blade", "Broad Axe Blade", "широке лезо сокири", 2, false);
     public static final Part HAMMER_HEAD = new Part("hammer_head", "Hammer Head", "головка молота", 1, false);
     public static final Part SHOVEL_HEAD = new Part("shovel_head", "Shovel Blade", "полотно лопати", 2, false);
-    // horsemans war hammer, face n beak
+    // horsemans war hammer, face and beak
     public static final Part WAR_HAMMER_HEAD = new Part("war_hammer_head", "War Hammer Head", "головка бойового молота", 1, false);
     public static final Part HOE_HEAD = new Part("hoe_head", "Hoe Head", "головка мотики", 1, false);
-    // blades n heads: hard metal, anvil, then bench on a grip/haft/rod
+    // blades and heads: hard metal, anvil, then bench on a grip/haft/rod
     public static final Part HUNTING_SWORD_BLADE = new Part("hunting_sword_blade", "Hunting Sword Blade", "лезо мисливського меча", 2, false);
     public static final Part SHORT_SWORD_BLADE = new Part("short_sword_blade", "Short Sword Blade", "лезо короткого меча", 2, false);
     public static final Part LONG_SWORD_BLADE = new Part("long_sword_blade", "Long Sword Blade", "лезо довгого меча", 2, false);
@@ -181,7 +181,7 @@ public enum MetalCatalog {
     public static final Part CUDGEL_HEAD = new Part("cudgel_head", "Cudgel Cap", "оголів'я кийка", 2, false);
     public static final Part MACE_HEAD = new Part("mace_head", "Mace Head", "оголів'я булави", 2, false);
 
-    // heads: kind, part, forged from (plate rod ingot) n how many, welded on at the end (plate or none), work vs a plain half,
+    // heads: kind, part, forged from (plate rod ingot) and how many, welded on at the end (plate or none), work vs a plain half,
     // sides (2 = one piece over both sides of the haft), weapon or not (mines nothing).
     // most blades from plates, massive heads ingot + plate, long blades rod + plate
     public record Head(String kind, Part part, String from, int count, String with, float work, int sides, boolean weapon,
@@ -215,9 +215,9 @@ public enum MetalCatalog {
             new Head("mace", MACE_HEAD, "ingot", 1, "plate", 1.8F, 2, true),
             // tesak, broad single edge falchion, heavy point, 2 plates
             new Head("hunting_sword", MOREMIAN_TESAK_BLADE, "plate", 2, null, 1.8F, 2, true, "moremia", 6, "\"damage\": 1.5, \"speed\": 0.95"),
-            // long blade w/ deep fuller, lighter, lasts
+            // long blade with deep fuller, lighter, lasts
             new Head("long_sword", MOREMIAN_LONG_SWORD_BLADE, "rod", 1, "plate", 3.0F, 2, true, "moremia", 6, "\"damage\": 0.5, \"durability\": 60"),
-            // spear w/ lugs that keep the foe off the haft
+            // spear with lugs that keep the foe off the haft
             new Head("spear", MOREMIAN_SPEAR_HEAD, "plate", 1, null, 1.5F, 2, true, "moremia", 6, "\"damage\": 0.5, \"durability\": 40"));
     public static final Part WIRE = new Part("wire", "Wire", "дріт", 0, false);
     public static final Part CHAINS = new Part("chains", "Chains", "ланцюги", 3, false);
@@ -250,7 +250,7 @@ public enum MetalCatalog {
             parts.add(INGOT);  // own ingot (zinc, alloys)
         }
         if (ownNugget()) {
-            parts.add(NUGGET);  // reforging n small measures
+            parts.add(NUGGET);  // reforging and small measures
         }
         if (kind.forge) {
             parts.add(PLATE);
@@ -269,7 +269,7 @@ public enum MetalCatalog {
             parts.add(AXE_HALF);
             for (Head head : HEADS) {
                 if (head.part() != null) {
-                    parts.add(head.part());  // beyond pick n axe half
+                    parts.add(head.part());  // beyond pick and axe half
                 }
             }
         }
@@ -284,7 +284,7 @@ public enum MetalCatalog {
         return parts;
     }
 
-    // vanillas or ours if theres one already, else generated
+    // vanillas or ours if there's one already, else generated
     public String nugget() {
         return switch (id) {
             case "iron", "copper", "gold" -> "minecraft:" + id + "_nugget";
@@ -302,7 +302,7 @@ public enum MetalCatalog {
         return id + "_" + part.suffix();
     }
 
-    // every part as a catalog line (worn ones thru gear: equippable, worn layer)
+    // every part as a catalog line (worn ones through gear: equippable, worn layer)
     public static ItemDefinition[] definitions() {
         List<ItemDefinition> definitions = new ArrayList<>();
         for (MetalCatalog metal : values()) {

@@ -55,7 +55,7 @@ public abstract class InventoryMixin {
 
     // in creative mode vanilla makes whatever does not fit vanish (with a full 36 places that was rare; with five it
     // is every pick-up): here it stays on the ground instead, as in survival
-    // ModifyExpressionValue not Redirect: chains w/ other mods touching the same call
+    // ModifyExpressionValue not Redirect: chains with other mods touching the same call
     @ModifyExpressionValue(method = "add(ILnet/minecraft/world/item/ItemStack;)Z",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;hasInfiniteMaterials()Z"))
     private boolean iaf$keepWhatDoesNotFit(boolean infinite) {

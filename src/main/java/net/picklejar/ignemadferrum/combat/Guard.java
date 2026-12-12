@@ -43,9 +43,9 @@ import net.picklejar.ignemadferrum.skills.Skills;
 public final class Guard {
     public static final int PERFECT_WINDOW_TICKS = 6;
     private static final double PERFECT_COST = 4.0;
-    // impact thru armour that staggers
+    // impact through armour that staggers
     private static final double STAGGER_IMPACT = 15.0;
-    // our weapons (DataCraft) n axes till the new sets
+    // our weapons (DataCraft) and axes until the new sets
     private static final List<String> GUARDING_WEAPONS = List.of("iaf:iron_messer", "iaf:steel_zwiehander",
             "iaf:rusty_hunting_sword", "iaf:rusty_short_sword", "iaf:rusty_mace", "iaf:rusty_longsword", "iaf:rusty_halberd",
             "iaf:rusty_axe", "iaf:rusty_spear", "iaf:smith_hammer", "iaf:war_hammer",
@@ -60,7 +60,7 @@ public final class Guard {
         NeoForge.EVENT_BUS.addListener(Guard::onBlock);
     }
 
-    // guard: instant, front, dmg to onBlock
+    // guard: instant, front, damage to onBlock
     private static void addGuard(ModifyDefaultComponentsEvent event) {
         BlocksAttacks guard = new BlocksAttacks(0.0F, 1.0F,
                 List.of(new BlocksAttacks.DamageReduction(100.0F, Optional.empty(), 0.0F, 1.0F)),
@@ -99,7 +99,7 @@ public final class Guard {
         LivingEntity attacker = event.getDamageSource().getEntity() instanceof LivingEntity living ? living : null;
         double impact = attacker == null ? 10 : CombatData.weapon(attacker.getMainHandItem()).baseImpact();
         WeaponStats weapon = CombatData.weapon(guard);
-        // weapon guards the rose side n parries only from there. shield covers its cone in front from any side
+        // weapon guards the rose side and parries only from there. shield covers its cone in front from any side
         boolean rightSide;
         if (isShield) {
             if (attacker != null && !withinShield(defender, attacker, shield)) {
@@ -133,7 +133,7 @@ public final class Guard {
         }
         double cost = impact * (1.0 - guardMitigation * 0.5) * (1 + Stamina.armourCostIncrease(defender))
                 * Skills.blockCost(defender, weapon.style())
-                * (attacker != null && Skills.has(attacker, Perk.Kind.BRUTE) ? 1.25 : 1.0);  // brute hits the guard harder
+                * (attacker != null && Skills.has(attacker, Perk.Kind.BRUTE) ? 1.25 : 1.0); // brute hits the guard harder
         if (!Stamina.spend(defender, cost)) {
             // out of stamina, guard beaten down
             event.setBlockedDamage(0.0F);
@@ -181,7 +181,7 @@ public final class Guard {
         return AttackDirection.of(defender) == AttackDirection.of(attacker).asSeenByDefender();
     }
 
-    // stagger if enough impact gets thru
+    // stagger if enough impact gets through
     public static void afterHit(LivingEntity attacker, LivingEntity target, CombatDamage.Hit hit) {
         double impact = CombatData.weapon(attacker.getMainHandItem()).baseImpact() * (1 - hit.impactMitigation());
         Stamina.spend(target, impact * 0.2);
@@ -191,7 +191,7 @@ public final class Guard {
         }
     }
 
-    // off balance: slowed n next swing restarts
+    // off balance: slowed and next swing restarts
     private static final Map<UUID, Long> STAGGERED_UNTIL = new HashMap<>();
 
     public static boolean staggered(LivingEntity entity) {

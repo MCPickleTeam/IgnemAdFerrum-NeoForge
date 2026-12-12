@@ -11,7 +11,7 @@ import net.minecraft.server.level.ServerPlayer;
 /**
  * Context for a single interaction event. Contains all information needed to resolve
  * the timer binding and execute the interaction.
- * 
+ *
  * On the server side, player is a ServerPlayer. On the client side, it may be a LocalPlayer.
  * The TimerResolver uses player.level() and player.pick(), which work for both.
  */

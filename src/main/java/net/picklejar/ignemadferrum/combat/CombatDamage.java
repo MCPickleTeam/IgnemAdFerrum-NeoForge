@@ -54,7 +54,7 @@ public final class CombatDamage {
             TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "humanoid"));
     private static final double REACH = 6.0;
     private static final double PENETRATION_PER_DAMAGE = 6.0;
-    // how much of a layers impact soak comes off the blunt share that gets thru
+    // how much of a layers impact soak comes off the blunt share that gets through
     private static final double BLUNT_SOAK = 0.7;
     // min share a winded body feels from a blow on armour
     private static final double WINDED_FLOOR = 0.25;
@@ -76,7 +76,7 @@ public final class CombatDamage {
             return;
         }
         if (!Features.on(Features.Feature.COMBAT)) {
-            // kcd fight off: vanilla dmg minus what armour holds
+            // kcd fight off: vanilla damage minus what armour holds
             event.setAmount((float) (event.getAmount() * (1 - plainProtection(event.getEntity()))));
             return;
         }
@@ -115,7 +115,7 @@ public final class CombatDamage {
         }
         base = hitEvent.damage();
         Hit hit = resolveLayers(base, panel, part, worn(target), 1 - Stamina.armourReduction(target), Stamina.winded(target));
-        // armour held it but u still lose breath
+        // armour held it but you still lose breath
         double soaked = base * part.damageMultiplier - hit.damage();
         if (soaked > 0.1) {
             Stamina.spend(target, soaked * 0.8);
@@ -135,7 +135,7 @@ public final class CombatDamage {
         event.addReductionModifier(DamageContainer.Reduction.ARMOR, (container, reduction) -> 0.0F);
     }
 
-    // after the layers: dmg n soaked impact
+    // after the layers: damage and soaked impact
     public record Hit(double damage, BodyPart part, double impactMitigation, int[] layers, int kind,
                       List<LayerHit> worn) {
         public Hit(double damage, BodyPart part, double impactMitigation) {
@@ -169,12 +169,12 @@ public final class CombatDamage {
         }
     }
 
-    // dmg thru these layers on this part
+    // damage through these layers on this part
     public static Hit resolve(double base, DamageProfile panel, BodyPart part, List<ArmorStats> layers) {
         return resolve(base, panel, part, layers, 1.0);
     }
 
-    // same w/ defenseScale (tired defender)
+    // same with defenseScale (tired defender)
     public static Hit resolve(double base, DamageProfile panel, BodyPart part, List<ArmorStats> layers, double defenseScale) {
         List<WornLayer> placed = new ArrayList<>();
         for (int i = 0; i < layers.size(); i++) {
@@ -189,8 +189,8 @@ public final class CombatDamage {
         return resolveLayers(base, panel, part, layers, defenseScale, false);
     }
 
-    // same for a maybe winded defender. like kcd: mail n plate hold what doesnt pierce while u have breath,
-    // let some thru once ur spent
+    // same for a maybe winded defender. like kcd: mail and plate hold what doesn't pierce while you have breath,
+    // let some through once your spent
     public static Hit resolveLayers(double base, DamageProfile panel, BodyPart part, List<WornLayer> layers,
             double defenseScale, boolean winded) {
         int[] results = {NONE, NONE, NONE};
@@ -212,12 +212,12 @@ public final class CombatDamage {
             }
             double before = thrust + strike + slash;
             double protection = cover.protection() * defenseScale * (0.35 + 0.65 * worn.condition());
-            // let thru even unpierced: cloth/padding any shock, mail/plate blunt shock, cuts/thrusts only when winded
+            // let through even unpierced: cloth/padding any shock, mail/plate blunt shock, cuts/thrusts only when winded
             double most = 1 - passThrough(worn, winded);
             double mostBlunt = 1 - bluntPassThrough(worn, winded);
             thrust *= 1 - Math.min(most, reduction(penThrust, layer.defense().thrust() * protection));
             strike *= 1 - Math.min(mostBlunt, reduction(penStrike, layer.defense().strike() * protection));
-            // even what gets thru is softened by padding n plate curve, a mace too, by the layers impact soak
+            // even what gets through is softened by padding and plate curve, a mace too, by the layers impact soak
             strike *= 1 - cover.impactMitigation() * BLUNT_SOAK * (0.35 + 0.65 * worn.condition()) * defenseScale;
             slash *= 1 - Math.min(most, reduction(penSlash, layer.defense().slash() * protection));
             impact = Math.max(impact, cover.impactMitigation());
@@ -229,13 +229,13 @@ public final class CombatDamage {
         }
         double damage = (thrust + strike + slash) * part.damageMultiplier;
         if (winded && !hits.isEmpty()) {
-            // spent = a quarter always gets thru no matter how many layers
+            // spent = a quarter always gets through no matter how many layers
             damage = Math.max(damage, base * part.damageMultiplier * WINDED_FLOOR);
         }
         return new Hit(damage, part, impact, results, kind, hits);
     }
 
-    // defense per kind averaged over some body parts (all equal), by coverage n wear. inventory n condition screen use it
+    // defense per kind averaged over some body parts (all equal), by coverage and wear. inventory and condition screen use it
     public static DamageProfile defenseOf(List<WornLayer> layers, Collection<BodyPart> parts) {
         double thrust = 0;
         double strike = 0;
@@ -296,7 +296,7 @@ public final class CombatDamage {
         }
     }
 
-    // min share a layer lets thru (kcd): cloth leather padding always 0.35. mail n plate hold unpierced while u have breath,
+    // min share a layer lets through (kcd): cloth leather padding always 0.35. mail and plate hold unpierced while you have breath,
     // winded: mail 0.3 plate 0.2. by the thing (felt hat in helmet slot is still cloth) or by place if no thing
     public static double passThrough(WornLayer worn, boolean winded) {
         if (worn.stack().isEmpty()) {
@@ -311,7 +311,7 @@ public final class CombatDamage {
         return metal ? (winded ? 0.2 : 0) : 0.35;
     }
 
-    // blunt: plate n mail dont stop a mace (1/4, 2/5 when winded). cloth as usual
+    // blunt: plate and mail don't stop a mace (1/4, 2/5 when winded). cloth as usual
     public static double bluntPassThrough(WornLayer worn, boolean winded) {
         double any = passThrough(worn, false);
         if (any > 0) {
@@ -334,7 +334,7 @@ public final class CombatDamage {
         return Math.max(0, 0.5 * (1 - (over - 10) / Math.max(10, defense)));
     }
 
-    // armour vs plain dmg 0..0.8 when the fight is off: defense (3 kinds avg) x how much body it covers
+    // armour vs plain damage 0..0.8 when the fight is off: defense (3 kinds avg) x how much body it covers
     // TODO грубо як сокирою. броня середнім по тілу потім підкрутити шоб не було імбою
     static double plainProtection(LivingEntity target) {
         double held = 0;
@@ -428,7 +428,7 @@ public final class CombatDamage {
         return BodyPart.at(height, side, front);
     }
 
-    // mobs dont aim, random (mostly body)
+    // mobs don't aim, random (mostly body)
     static BodyPart randomPart(RandomSource random) {
         int roll = random.nextInt(100);
         if (roll < 6) {

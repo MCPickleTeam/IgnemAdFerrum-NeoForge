@@ -17,8 +17,8 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
 /**
- * adds an item to some loot when its conditions hold: grass dropping green plant fiber now n then
- * (data/iaf/loot_modifiers/grass_fiber.json says which grass n how often).
+ * adds an item to some loot when its conditions hold: grass dropping green plant fiber now and then
+ * (data/iaf/loot_modifiers/grass_fiber.json says which grass and how often).
  */
 public final class GrassFiber {
     private static final DeferredRegister<MapCodec<? extends IGlobalLootModifier>> LOOT_MODIFIERS =

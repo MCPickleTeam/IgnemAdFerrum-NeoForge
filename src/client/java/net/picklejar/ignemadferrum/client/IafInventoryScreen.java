@@ -43,7 +43,7 @@ public class IafInventoryScreen extends AbstractContainerScreen<IafInventoryMenu
     private static final int TEXTURE = 256;
     private static final int TEXT = 0xFFE8D5B0;
     private static final int TEXT_DIM = 0xFF9A8670;
-    // stat rows: atlas u of the icon, translation key
+    // stat rows: atlas you of the icon, translation key
     private static final int[] STAT_ICON_U = {96, 0, 16, 32, 48, 64};
     private static final String[] STAT_KEYS = {"defense", "slash", "pierce", "blunt", "weight", "warmth"};
     // the big boxes at the ends of the two rows: page back, page on, (off hand), crafting

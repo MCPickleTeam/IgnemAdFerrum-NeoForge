@@ -20,7 +20,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
-/** the mods creatures: the bandit, the bog cancer (n their spawn eggs). */
+/** the mods creatures: the bandit, the bog cancer (and their spawn eggs). */
 public final class ModEntities {
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, IgnemAdFerrum.MODID);
 
@@ -28,7 +28,7 @@ public final class ModEntities {
             () -> EntityType.Builder.of(Bandit::new, MobCategory.MONSTER).sized(0.6F, 1.8F).clientTrackingRange(8)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "bandit"))));
 
-    // the crab-beetle of the bogs (Cancer). a creature, not a monster: it leaves u be till u hit it
+    // the crab-beetle of the bogs (Cancer). a creature, not a monster: it leaves you be until you hit it
     public static final DeferredHolder<EntityType<?>, EntityType<Cancer>> CANCER = ENTITIES.register("cancer",
             () -> EntityType.Builder.of(Cancer::new, MobCategory.CREATURE).sized(0.7F, 0.5F).clientTrackingRange(8)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "cancer"))));

@@ -185,7 +185,7 @@ public final class TerrumbraMapData {
                 return new BiomeVariant(pack.shoreBiome(), 1);
             }
         }
-        // Every biome of the pack has its own smooth field and the largest u^(1/weight) wins: regions instead of a
+        // Every biome of the pack has its own smooth field and the largest you^(1/weight) wins: regions instead of a
         // change on every map pixel, shares proportional to the weights, and any two biomes may border each other
         // (one shared field would put the biomes in bands with thin strips of the middle ones between).
         BiomeVariant best = null;

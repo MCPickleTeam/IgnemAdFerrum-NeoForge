@@ -33,15 +33,15 @@ public final class SmithingItems {
         SLAG("slag", "Slag", "Шлак"),
         STEEL_BLOOM("steel_bloom", "Steel Bloom", "Сталева криця"),
         CHARCOAL_DUST("charcoal_dust", "Charcoal Dust", "Деревно-вугільний пил"),
-        // plant fiber: falls from grass now n then (green), dries on a rack on the wall, twisted into twine
+        // plant fiber: falls from grass now and then (green), dries on a rack on the wall, twisted into twine
         PLANT_FIBER("plant_fiber", "Plant Fiber", "Рослинне волокно"),
         DRIED_FIBER("dried_fiber", "Dried Fiber", "Сухе волокно"),
-        // stone heads for the start, before a forge: made in the crafting grid, put on a carved handle, lashed w/ twine
+        // stone heads for the start, before a forge: made in the crafting grid, put on a carved handle, lashed with twine
         STONE_PICK_HEAD("stone_pick_head", "Stone Pick Head", "Кам'яна головка кайла"),
         STONE_AXE_HEAD("stone_axe_head", "Flint Axe Head", "Кременева головка сокири"),
         STONE_SHOVEL_HEAD("stone_shovel_head", "Stone Shovel Blade", "Кам'яне полотно лопати"),
         STONE_HOE_HEAD("stone_hoe_head", "Stone Hoe Head", "Кам'яна головка мотики"),
-        // a hammerstone on a handle: the first hammer, the one u forge the first iron with
+        // a hammerstone on a handle: the first hammer, the one you forge the first iron with
         STONE_HAMMER_HEAD("stone_hammer_head", "Stone Hammer Head", "Кам'яна головка молота"),
         // old iron gone rusty: bakes back into a plain ingot in the forge, a bit worse for it
         RUSTY_IRON_INGOT("rusty_iron_ingot", "Rusty Iron Ingot", "Іржавий залізний злиток"),

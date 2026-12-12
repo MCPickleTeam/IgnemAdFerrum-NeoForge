@@ -413,7 +413,7 @@ public final class WorldgenDataGenerator {
             return body;
         }
 
-        // which of fauna.json's tags this biome goes into. a rule matches when its temperature, templates n biomes all
+        // which of fauna.json's tags this biome goes into. a rule matches when its temperature, templates and biomes all
         // fit (those it names), or when the template is one of its or_templates
         private void faunaTags(String biome, String template, JsonObject body) {
             double temperature = body.getAsJsonObject("climate").get("temperature").getAsDouble();

@@ -68,7 +68,7 @@ public final class CombatData {
         return TagKey.create(Registries.ITEM, Identifier.parse(id));
     }
 
-    // common weapon tags other mods put their stuff in, n the template each fights as (swords pick by how hard they hit)
+    // common weapon tags other mods put their stuff in, and the template each fights as (swords pick by how hard they hit)
     private static final List<Map.Entry<TagKey<Item>, String>> TAG_KINDS = List.of(
             Map.entry(itemTag("c:tools/spear"), "iaf:rusty_spear"),
             Map.entry(itemTag("minecraft:spears"), "iaf:rusty_spear"),
@@ -77,9 +77,9 @@ public final class CombatData {
             Map.entry(itemTag("minecraft:swords"), "sword"),
             Map.entry(itemTag("c:tools/melee_weapon"), "sword"));
 
-    // a weapon from another mod we know nothing about: if it's tagged as a sword, a spear, a mace etc (the vanilla n
+    // a weapon from another mod we know nothing about: if it's tagged as a sword, a spear, a mace etc (the vanilla and
     // common tags), it fights as ours of that kind - so a Simply Swords blade doesn't hit like a bare fist. how hard
-    // it hits still comes from its own attack damage; only the kind of blow n the reach come from the template
+    // it hits still comes from its own attack damage; only the kind of blow and the reach come from the template
     private static JsonObject byTag(ItemStack stack) {
         for (var kind : TAG_KINDS) {
             if (!stack.is(kind.getKey())) {
@@ -120,7 +120,7 @@ public final class CombatData {
         String head = ModularTools.isTool(stack)
                 ? ModularTools.in(stack, "head") : null;
         var module = head == null ? null : ModularTools.byKey(head);
-        // what entry the head fights as, n what changes in it: from its kind's data (smithing/kinds/<kind>.json)
+        // what entry the head fights as, and what changes in it: from its kind's data (smithing/kinds/<kind>.json)
         var headKind = module == null ? null : HeadKinds.of(module.kind());
         String template = headKind == null ? null : headKind.combat();
         if (template != null) {

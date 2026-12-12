@@ -38,8 +38,8 @@ public final class WornLayer<S extends HumanoidRenderState, M extends HumanoidMo
 
     private enum Place { HEAD, BODY, BODY_ONLY, ARMS, LEGS, SHINS }
 
-    // where a slot gets drawn, by slot only so new stuff (addons too) just works: head on head, torso on body n arms
-    // (cuirass body only), arms on arms, legs on legs, shoes n greaves on shins. small stuff not drawn
+    // where a slot gets drawn, by slot only so new stuff (addons too) just works: head on head, torso on body and arms
+    // (cuirass body only), arms on arms, legs on legs, shoes and greaves on shins. small stuff not drawn
     private static Place placeOf(EquipmentSlotKind kind) {
         return switch (kind) {
             case HAT, COIF, HELMET -> Place.HEAD;
@@ -54,7 +54,7 @@ public final class WornLayer<S extends HumanoidRenderState, M extends HumanoidMo
 
     // shells made on first use
     private static boolean layers;
-    // one model per slot n look (drawing is deferred so each keeps its parts)
+    // one model per slot and look (drawing is deferred so each keeps its parts)
     private static final Map<String, HumanoidModel<HumanoidRenderState>> MODELS = new HashMap<>();
 
     public WornLayer(RenderLayerParent<S, M> parent) {
@@ -97,7 +97,7 @@ public final class WornLayer<S extends HumanoidRenderState, M extends HumanoidMo
 
         private static Worn read(String entry) {
             String[] parts = entry.split("#");
-            // after "@" how it was made n whats fitted (WornSync.variant)
+            // after "@" how it was made and what's fitted (WornSync.variant)
             String[] idAndVariant = parts[0].split("@", 2);
             String id = idAndVariant[0];
             String construction = "";
@@ -286,8 +286,8 @@ public final class WornLayer<S extends HumanoidRenderState, M extends HumanoidMo
         return ((int) (Math.min(1.0F, 0.25F + amount) * 255) << 24) | 0xFFFFFF;
     }
 
-    // offset from body: clothing tight, mail above, plate above mail, n overlapping stuff in a layer apart too
-    // (gloves over sleeves, wraps n shoes over trousers, boots under greaves) so no two shells z-fight
+    // offset from body: clothing tight, mail above, plate above mail, and overlapping stuff in a layer apart too
+    // (gloves over sleeves, wraps and shoes over trousers, boots under greaves) so no two shells z-fight
     private static float inflate(EquipmentSlotKind kind) {
         return switch (kind) {
             case SHIRT, TROUSERS -> 0.06F;
@@ -306,7 +306,7 @@ public final class WornLayer<S extends HumanoidRenderState, M extends HumanoidMo
         };
     }
 
-    // model per slot n look, made once
+    // model per slot and look, made once
     private static HumanoidModel<HumanoidRenderState> modelFor(EquipmentSlotKind kind, Place place) {
         return MODELS.computeIfAbsent(kind.name() + "/" + place.name(), key -> {
             HumanoidModel<HumanoidRenderState> model = new HumanoidModel<>(LayerDefinition.create(
@@ -326,7 +326,7 @@ public final class WornLayer<S extends HumanoidRenderState, M extends HumanoidMo
         model.leftLeg.visible = model.rightLeg.visible;
     }
 
-    // skin overlay (hat jacket sleeves) hidden under worn stuff so clothes can sit tight w/o it poking thru
+    // skin overlay (hat jacket sleeves) hidden under worn stuff so clothes can sit tight without it poking through
     public static void hideCoveredSkin(PlayerModel model, int entityId) {
         List<String> worn = WORN.get(entityId);
         if (worn == null) {

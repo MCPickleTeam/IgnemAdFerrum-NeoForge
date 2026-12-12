@@ -25,8 +25,8 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * cancer: a crab-beetle of the bogs. leaves u alone till u hit one, then every cancer around (n bolotnyk) gets mad
- * at u for a while, like zombified piglins. small bites, a hard shell. lots of them in bogs, annoying
+ * cancer: a crab-beetle of the bogs. leaves you alone until you hit one, then every cancer around (and bolotnyk) gets mad
+ * at you for a while, like zombified piglins. small bites, a hard shell. lots of them in bogs, annoying
  */
 public class Cancer extends PathfinderMob {
     // how far a hit one calls the others
@@ -90,12 +90,12 @@ public class Cancer extends PathfinderMob {
         }
     }
 
-    // a cancer cools down; a bolotnyk doesnt
+    // a cancer cools down; a bolotnyk doesn't
     protected boolean forgets() {
         return true;
     }
 
-    // beetle n spider noises, higher - its small
+    // beetle and spider noises, higher - its small
     @Override
     protected SoundEvent getAmbientSound() {
         return SoundEvents.SPIDER_AMBIENT;

@@ -37,20 +37,20 @@ import net.picklejar.ignemadferrum.skills.Skills;
  * costs breath, cools the piece, and by plain chance with a few multipliers moves the work on and the quality up or
  * down:
  * <ul>
- *   <li>a mark on the piece (a small glowing ring, a new one after each blow) shows where to strike: how near the
- *       blow falls to it (aim 0..1) decides most of the work and the quality, a little chance stays;</li>
- *   <li>work = 0.9..1.1 × (0.45 + 0.75 × aim) × (0.8 + 0.5 × smithing) × (0.55 out of the working heat) / hardness,
- *       against what the piece needs × (1.5 for a novice .. 0.9 for a master); a blow costs 10 breath (a master 5)
- *       and cools the piece 12..20 °C (a master less);</li>
- *   <li>quality: up for a true blow in the working heat (more often for a better smith), down for one gone astray,
- *       down out of the working heat, much down when burnt; on cold metal a blow does nothing but harm.</li>
+ * <li>a mark on the piece (a small glowing ring, a new one after each blow) shows where to strike: how near the
+ * blow falls to it (aim 0..1) decides most of the work and the quality, a little chance stays;</li>
+ * <li>work = 0.9..1.1 × (0.45 + 0.75 × aim) × (0.8 + 0.5 × smithing) × (0.55 out of the working heat) / hardness,
+ * against what the piece needs × (1.5 for a novice .. 0.9 for a master); a blow costs 10 breath (a master 5)
+ * and cools the piece 12..20 °C (a master less);</li>
+ * <li>quality: up for a true blow in the working heat (more often for a better smith), down for one gone astray,
+ * down out of the working heat, much down when burnt; on cold metal a blow does nothing but harm.</li>
  * </ul>
  * When the work reaches what the piece needs ({@link AnvilWork}), it becomes the thing, as hot and as good as it was.
  */
 public final class Strikes {
     // ticks from raise to blow
     private static final int WINDUP = 9;
-    // breath per blow for a noob (master pays half)
+    // breath per blow for a beginner (master pays half)
     private static final double COST = 10.0;
     private static final Map<UUID, Pending> PENDING = new HashMap<>();
 
@@ -63,7 +63,7 @@ public final class Strikes {
     private static final ThreadLocal<Boolean> PROBING = ThreadLocal.withInitial(() -> false);
 
     // claim mods (FTB Chunks, OPAC) block via the left click event, our blows come by packet so ask them the same way.
-    // the blow IS a left click, client just doesnt send it as one
+    // the blow IS a left click, client just doesn't send it as one
     public static boolean mayWork(ServerPlayer player, BlockPos pos) {
         if (!player.level().mayInteract(player, pos)) {
             return false;  // spawn protection
@@ -82,7 +82,7 @@ public final class Strikes {
         NeoForge.EVENT_BUS.addListener(Strikes::onLeftClick);
     }
 
-    // hammer doesnt mine, left click = blow (client sends HammerStrikeC2S), mining stopped both sides
+    // hammer doesn't mine, left click = blow (client sends HammerStrikeC2S), mining stopped both sides
     private static void onLeftClick(PlayerInteractEvent.LeftClickBlock event) {
         if (!PROBING.get() && Hammers.is(event.getEntity().getMainHandItem())) {
             event.setCanceled(true);
@@ -100,12 +100,12 @@ public final class Strikes {
             return;
         }
         hit = checked(player, anvil, hit);
-        // overhead swing anim
+        // overhead swing animation
         Swing.broadcast(player, SwingS2C.ATTACK, AttackDirection.TOP, WINDUP + 4, Swing.style(player.getMainHandItem()));
         PENDING.put(player.getUUID(), new Pending(anvil.immutable(), hit, player.level().getGameTime() + WINDUP));
     }
 
-    // dont trust the client point. we get our own from the eyes n from the leaned-in view (client can be anywhere between
+    // don't trust the client point. we get our own from the eyes and from the leaned-in view (client can be anywhere between
     // or not lean), take the clients only if its on that line close enough, else ours
     private static Vec3 checked(ServerPlayer player, BlockPos anvil, Vec3 claimed) {
         Vec3 eye = player.getEyePosition();
@@ -184,7 +184,7 @@ public final class Strikes {
             return;
         }
         if (work.cold()) {
-            // cold work (charcoal to dust), hit till it gives
+            // cold work (charcoal to dust), hit until it gives
             float skill = (Skills.level(player, Skill.SMITHING) - 1) / 19.0F;
             float progress = piece.getOrDefault(Smithing.WORK.get(), 0.0F) + (0.8F + 0.4F * skill) * (0.9F + random.nextFloat() * 0.2F);
             if (work.result().contains("dust")) {
@@ -236,9 +236,9 @@ public final class Strikes {
         float roll = 0.9F + random.nextFloat() * 0.2F;
         float done = roll * (0.45F + 0.75F * aim) * (0.8F + 0.5F * skill) * (working ? 1.0F : 0.55F)
                 / Math.max(0.2F, metal.hardness());
-        // grade follows the hand not the lvl: only true blows raise it n the finer the piece the truer they gotta be.
-        // rhythm raises faster, a miss breaks it. sloppy blows ruin it at any lvl, even a master hammering anywhere makes junk.
-        // lvl only caps how far u can carry it, past that a true blow helps only now n then
+        // grade follows the hand not the level: only true blows raise it and the finer the piece the truer they gotta be.
+        // rhythm raises faster, a miss breaks it. sloppy blows ruin it at any level, even a master hammering anywhere makes junk.
+        // level only caps how far you can carry it, past that a true blow helps only now and then
         if (!Features.on(Features.Feature.SMITHING_AIM)) {
             aim = 1.0F;  // aim off: every blow true, skill still caps
         }
@@ -249,7 +249,7 @@ public final class Strikes {
             quality = -4;
             anvil.streak = 0;
         } else if (!working) {
-            quality = -2;  // too cold, cracks n laps
+            quality = -2;  // too cold, cracks and laps
             anvil.streak = 0;
         } else if (aim >= needed) {
             anvil.streak++;

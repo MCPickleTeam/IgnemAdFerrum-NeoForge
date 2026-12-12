@@ -97,7 +97,7 @@ public class TimerResolver {
         exemptItemTags.add(tag);
     }
 
-    // exempt by predicate (getUseDuration n such)
+    // exempt by predicate (getUseDuration and such)
     public void exemptItemPredicate(BiPredicate<ItemStack, Player> predicate) {
         exemptItemPredicates.add(predicate);
     }

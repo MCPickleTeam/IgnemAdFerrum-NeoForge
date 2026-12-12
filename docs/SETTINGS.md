@@ -45,3 +45,13 @@ worldgen (Terrumbra is just a world preset to pick; the normal one stays).
 
 switchable now: the whole KCD fight (`COMBAT` - off = vanilla damage less what the armour holds) n vanilla changes
 (`vanilla_changes: false` in gameplay.yml - vanilla gear, ore smelting n the crafting table come back; needs a world restart).
+
+## права на команди (PermissionAPI)
+
+вузли neo PermissionAPI, щоб LuckPerms і подібні могли видавати їх ролям. за замовчуванням - тільки оператори (як було). консоль і командні блоки - за рівнем оператора.
+
+| вузол | команда |
+|---|---|
+| `iaf.command.config.reload` | `/iaf config reload` |
+| `iaf.command.interaction.reload` | `/iaf interaction reload` |
+| `iaf.command.skill` | `/iaf skill ...` (навички й перки гравців) |

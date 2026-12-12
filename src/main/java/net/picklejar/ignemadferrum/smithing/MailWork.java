@@ -30,7 +30,7 @@ public final class MailWork {
     private MailWork() {
     }
 
-    // what a job needs: item or #tag n count
+    // what a job needs: item or #tag and count
     public record Need(String item, int count) {
         // look (tag = its first item) for the book
         public ItemStack icon() {
@@ -61,7 +61,7 @@ public final class MailWork {
     }
 
     public static boolean isRings(ItemStack stack) {
-        // metals hard enough for mail (soft ones arent, MetalCatalog)
+        // metals hard enough for mail (soft ones aren't, MetalCatalog)
         if (!id(stack).startsWith("iaf:") || !id(stack).endsWith("_chains")) {
             return false;
         }
@@ -120,7 +120,7 @@ public final class MailWork {
         return metal != null && metal.kind.wire;
     }
 
-    // wood for handles n wedges: stick, planks, log
+    // wood for handles and wedges: stick, planks, log
     public static boolean isWood(ItemStack stack) {
         return stack.is(Items.STICK) || stack.is(ItemTags.PLANKS)
                 || stack.is(ItemTags.LOGS);
@@ -170,7 +170,7 @@ public final class MailWork {
         List<Option> options = new ArrayList<>();
         String metal = metal(piece);
         if (isWood(piece)) {
-            // drawknife n chisel
+            // drawknife and chisel
             for (String[] carve : CARVE.get(woodKind(piece))) {
                 ItemStack made = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(carve[1])), Integer.parseInt(carve[2]));
                 options.add(new Option("carve_" + carve[0], "carve", Component.translatable("smithing.iaf.carve",
@@ -210,7 +210,7 @@ public final class MailWork {
             options.add(new Option("chausses", "garment", Component.translatable("item.iaf." + metal + "_mail_chausses"), List.of(new Need(sheet(metal), 1))));
             options.add(new Option("hauberk", "garment", Component.translatable("item.iaf." + metal + "_mail_hauberk"), List.of(new Need(sheet(metal), 3))));
         } else if (isArmorPlate(piece)) {
-            // plates on leather w/ nails, mail at joints
+            // plates on leather with nails, mail at joints
             for (var entry : PLATE.entrySet()) {
                 PlateRecipe recipe = entry.getValue();
                 List<Need> needs = new ArrayList<>();
@@ -327,8 +327,8 @@ public final class MailWork {
 
     private static final Map<String, PlateRecipe> PLATE = new LinkedHashMap<>();
 
-    // other way: parts shaped on the anvil, fitted w/ straps n few rivets. less plates n nails, long anvil work,
-    // best protection. PLATE (riveted on leather) is the cheap one. option id -> piece, other part n count, leather, nails, chains
+    // other way: parts shaped on the anvil, fitted with straps and few rivets. less plates and nails, long anvil work,
+    // best protection. PLATE (riveted on leather) is the cheap one. option id -> piece, other part and count, leather, nails, chains
     private record ShapedRecipe(String piece, String other, int others, int leather, int nails, int chains) {
     }
 
@@ -336,13 +336,13 @@ public final class MailWork {
 
     static {
         // each piece one way on the anvil (helmet = bowl raised from 2 plates, curved stuff never riveted).
-        // mail at joints n lining come after as fittings
+        // mail at joints and lining come after as fittings
         SHAPED.put("helmet_bowl", Map.of("helmet", new ShapedRecipe("helmet", null, 0, 1, 2, 0)));
         SHAPED.put("breastplate", Map.of("cuirass", new ShapedRecipe("cuirass", "backplate", 1, 2, 4, 0)));
         SHAPED.put("backplate", Map.of("cuirass", new ShapedRecipe("cuirass", "breastplate", 1, 2, 4, 0)));
         SHAPED.put("vambrace_tube", Map.of("vambraces", new ShapedRecipe("vambraces", "vambrace_tube", 1, 1, 2, 0)));
         SHAPED.put("greave_shell", Map.of("greaves", new ShapedRecipe("greaves", "greave_shell", 1, 2, 2, 0)));
-        // gauntlets: bent plates on straps n glove backs
+        // gauntlets: bent plates on straps and glove backs
         SHAPED.put("gauntlet_plates", Map.of("gauntlets", new ShapedRecipe("gauntlets", null, 0, 2, 4, 0)));
     }
 
@@ -351,7 +351,7 @@ public final class MailWork {
     }
 
     static {
-        // only a body works like this (brigandine). helmet vambraces greaves r curved, anvil only
+        // only a body works like this (brigandine). helmet vambraces greaves are curved, anvil only
         PLATE.put("brigandine", new PlateRecipe("cuirass", 4, 8, 2, 0));
     }
 
@@ -450,7 +450,7 @@ public final class MailWork {
             lines.accept(Component.translatable("smithing.iaf.mail_woven", woven(stack), ROWS).withColor(0xA0A0A0));
         }
         if (isGarment(stack)) {
-            // metal is in the name, say whats added
+            // metal is in the name, say what's added
             if (stack.has(Smithing.LINING.get())) {
                 lines.accept(Component.translatable("smithing.iaf.mail_lined").withColor(0xA0A0A0));
             }

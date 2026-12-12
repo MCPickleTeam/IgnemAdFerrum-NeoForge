@@ -39,7 +39,7 @@ final class SkillCommands {
     static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("iaf")
                 .then(Commands.literal("skill")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(source -> net.picklejar.ignemadferrum.commands.IafPermissions.has(source, net.picklejar.ignemadferrum.commands.IafPermissions.SKILL))
                         .then(Commands.literal("set")
                                 .then(Commands.argument("players", EntityArgument.players())
                                         .then(Commands.argument("skill", StringArgumentType.word())

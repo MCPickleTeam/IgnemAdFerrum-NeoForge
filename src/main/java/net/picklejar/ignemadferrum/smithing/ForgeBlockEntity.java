@@ -34,13 +34,13 @@ import net.minecraft.world.phys.Vec3;
 public class ForgeBlockEntity extends BlockEntity {
     public static final int SLOTS = 4;
     public static final int MAX_FUEL = 16;
-    // ticks per coal (faster w/ air)
+    // ticks per coal (faster with air)
     private static final int BURN_TICKS = 1600;
     // embers base + what a lively fire adds, bellows add more
-    private static final float EMBERS = 450.0F;  // no air, glows dull red n burns down
+    private static final float EMBERS = 450.0F;  // no air, glows dull red and burns down
     private static final float LIVELY = 400.0F;
     private static final float BLOWN = 750.0F;
-    // life lost w/o air per tick (~a minute to embers)
+    // life lost without air per tick (~a minute to embers)
     private static final float FADING = 1.0F / 1200;
 
     private final NonNullList<ItemStack> pieces = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
@@ -111,7 +111,7 @@ public class ForgeBlockEntity extends BlockEntity {
         return ItemStack.EMPTY;
     }
 
-    // height in layers n ash on top
+    // height in layers and ash on top
     void showBed() {
         if (level == null) {
             return;
@@ -225,7 +225,7 @@ public class ForgeBlockEntity extends BlockEntity {
             }
         }
         if (forge.burn > 0) {
-            // no air sinks to embers, slower w/ a deep bed. doesnt go out, smoulders coal to ash
+            // no air sinks to embers, slower with a deep bed. doesn't go out, smoulders coal to ash
             forge.vigour = Math.max(0, forge.vigour - FADING / (1 + forge.fuel / 4.0F));
         }
         float target = forge.burn > 0 ? EMBERS + forge.vigour * LIVELY + forge.air * BLOWN : Heat.AIR;
@@ -240,7 +240,7 @@ public class ForgeBlockEntity extends BlockEntity {
                 float t = Heat.of(piece, now);
                 t += (forge.temperature - t) * 0.02F;
                 Heat.set(piece, t, now);
-                Crucibles.heat(piece, t, 10);  // crucible: melt n cement
+                Crucibles.heat(piece, t, 10);  // crucible: melt and cement
                 // rusty ingot at work heat a while: rust scales off, plain iron left (10-15 worse)
                 if (BuiltInRegistries.ITEM.getKey(piece.getItem()).toString().equals("iaf:rusty_iron_ingot") && t >= 800) {
                     float baked = piece.getOrDefault(Smithing.WORK.get(), 0.0F) + 10;
@@ -255,7 +255,7 @@ public class ForgeBlockEntity extends BlockEntity {
                     }
                     piece.set(Smithing.WORK.get(), baked);
                 }
-                // old armour: leather n cloth burn, shaped parts stay
+                // old armour: leather and cloth burn, shaped parts stay
                 var left = Salvage.burn(piece, t, 10, now, level.getRandom());
                 if (left != null) {
                     forge.pieces.set(i, left.get(0));
@@ -291,7 +291,7 @@ public class ForgeBlockEntity extends BlockEntity {
         }
     }
 
-    // client ms each spot was filled, for the drop anim (0 long ago)
+    // client ms each spot was filled, for the drop animation (0 long ago)
     public final long[] laidAt = new long[SLOTS];
     private boolean loadedOnce;
 

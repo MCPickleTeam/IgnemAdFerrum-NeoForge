@@ -25,7 +25,7 @@ import net.neoforged.neoforge.common.ItemAbilities;
 /**
  * Factory for building InteractionContext instances.
  * Shared between server and client to ensure consistent Kind determination.
- * 
+ *
  * Uses universal mechanisms:
  * - DataComponents for exemptions (CONSUMABLE, BLOCKS_ATTACKS, KINETIC_WEAPON, INSTRUMENT)
  * - BlockTags for seeds/saplings (CROPS, SAPLINGS)
@@ -40,7 +40,7 @@ public final class InteractionContextFactory {
     private InteractionContextFactory() {}
 
     // context for a block right click, null if no level.
-    // item can do smth to the block (tool, seeds, bucket) -> ITEM_ON_BLOCK, else BLOCK_USE. shift-click is vanillas business
+    // item can do something to the block (tool, seeds, bucket) -> ITEM_ON_BLOCK, else BLOCK_USE. shift-click is vanillas business
     public static InteractionContext forBlockClick(
             Player player, InteractionHand hand, ItemStack stack,
             BlockPos pos, BlockHitResult hitResult) {
@@ -92,8 +92,8 @@ public final class InteractionContextFactory {
                 null, null, target);
     }
 
-    // harvest by empty hand right click: berry bush, glow lichen, modded stuff w/ AGE.
-    // NOT crops - wheat n co are broken, not clicked
+    // harvest by empty hand right click: berry bush, glow lichen, modded stuff with AGE.
+    // NOT crops - wheat and co are broken, not clicked
     public static boolean isHarvestableBlock(BlockState state) {
         if (state.getBlock() instanceof CropBlock) {
             return false;
@@ -114,7 +114,7 @@ public final class InteractionContextFactory {
         return false;
     }
 
-    // can this item act on THIS block. true = ITEM_ON_BLOCK, timer ends w/ item.useOn (buckets, spawn eggs, bone meal).
+    // can this item act on THIS block. true = ITEM_ON_BLOCK, timer ends with item.useOn (buckets, spawn eggs, bone meal).
     // only true when it really fits, seeds on farmland not on a chest, or useOn runs on random blocks
     public static boolean isItemOnBlockItem(ItemStack item, BlockState state, BlockHitResult hitResult) {
         // seeds: only if the soil takes them
@@ -137,29 +137,29 @@ public final class InteractionContextFactory {
             }
         }
 
-        // config timedItems (armor stand, bone meal) w/o a common interface
+        // config timedItems (armor stand, bone meal) without a common interface
         if (InteractionPredicates.isConfigTimedItem(item)) {
             if (state.getBlock() instanceof BonemealableBlock) return true;
-            // armor stand n co on anything, they spawn an entity
+            // armor stand and co on anything, they spawn an entity
             if (!(item.getItem() instanceof BoneMealItem)) return true;
         }
 
-        // buckets: empty one only on fluids, full one goes thru as BLOCK_USE n vanilla pours
+        // buckets: empty one only on fluids, full one goes through as BLOCK_USE and vanilla pours
         if (InteractionPredicates.isBucketItem(item.getItem())) {
             // BUCKETS_EMPTY tag from neo
             boolean isEmpty = InteractionPredicates.isEmptyBucket(item);
             if (isEmpty) {
                 return !state.getFluidState().isEmpty();
             } else {
-                // full: not ITEM_ON_BLOCK so a chest still opens n a wall gets the water. bucket binding still catches it
+                // full: not ITEM_ON_BLOCK so a chest still opens and a wall gets the water. bucket binding still catches it
                 return false;
             }
         }
 
         // spawn eggs on plain solid blocks only, not chests
-        // getMenuProvider(null, null) NPEs, dont
+        // getMenuProvider(null, null) NPEs, don't
         if (InteractionPredicates.isSpawnEggItem(item)) {
-            // no level+pos here so cant look at the block entity.
+            // no level+pos here so can't look at the block entity.
             // cheap rule: no BlockEntity = ok for eggs
             BlockEntity be = null;
             if (!state.hasBlockEntity()) {
@@ -178,7 +178,7 @@ public final class InteractionContextFactory {
         return false;
     }
 
-    // can this soil take seeds or saplings. used here n in BuiltInBindings
+    // can this soil take seeds or saplings. used here and in BuiltInBindings
     public static boolean canPlantOnBlock(BlockState state) {
         if (state.is(BlockTags.SUPPORTS_CROPS)) return true;
         if (state.is(BlockTags.SUPPORTS_VEGETATION)) return true;

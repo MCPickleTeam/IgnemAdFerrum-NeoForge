@@ -103,7 +103,7 @@ public final class NpcRecipes {
         }
 
         private ItemStack make(Option option, RandomSource random) {
-            // a rusty weapon: a modular one w/ rusty parts, not the old flat item
+            // a rusty weapon: a modular one with rusty parts, not the old flat item
             ItemStack rusty = RustyGear.make(option.item(), random);
             if (!rusty.isEmpty()) {
                 return rusty;

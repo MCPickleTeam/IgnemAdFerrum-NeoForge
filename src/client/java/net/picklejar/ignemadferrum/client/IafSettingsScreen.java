@@ -70,7 +70,7 @@ public class IafSettingsScreen extends Screen {
         int sheetHeight = 30 + 16 + headingCount * 16 + rowCount * ROW_HEIGHT + 34;
         sheetLeft = (width - SHEET_WIDTH) / 2;
         sheetRight = sheetLeft + SHEET_WIDTH;
-        // too tall for the window? then it scrolls w/ the wheel
+        // too tall for the window? then it scrolls with the wheel
         int overflow = Math.max(0, sheetHeight + 12 - height);
         scroll = Math.clamp(scroll, 0, overflow);
         sheetTop = (overflow > 0 ? 6 : (height - sheetHeight) / 2) - scroll;

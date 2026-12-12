@@ -26,15 +26,49 @@ public final class ModConfigs {
         ores = configManager.register(OreConfig.class);
         timing = configManager.register(TimingConfig.class);
         gameplay = configManager.register(GameplayConfig.class);
+        startupWarnings = validate();
     }
 
-    // reads every IAF settings file again (after it was edited by hand)
-    public static void reload() {
-        if (manager != null) {
-            manager.reload(timing);
-            manager.reload(gameplay);
+    // what was out of range on first load (the mod logs it)
+    @Getter
+    private static java.util.List<String> startupWarnings = java.util.List.of();
+
+    // reads every IAF settings file again (after it was edited by hand). a broken file or a value out of range
+    // doesn't break anything: that file keeps what it had, the value goes back to default. returns the warnings
+    public static java.util.List<String> reload() {
+        java.util.List<String> warnings = new java.util.ArrayList<>();
+        if (manager == null) {
+            return warnings;
         }
+        for (Object config : new Object[] {timing, gameplay}) {
+            try {
+                manager.reload(config);
+            } catch (RuntimeException exception) {
+                warnings.add(config.getClass().getSimpleName() + ": couldnt read the file, kept the old values (" + exception.getMessage() + ")");
+            }
+        }
+        warnings.addAll(validate());
+        return warnings;
     }
+
+    // values out of range back to their defaults
+    private static java.util.List<String> validate() {
+        java.util.List<String> warnings = new java.util.ArrayList<>();
+        if (gameplay != null && !java.util.Set.of("hard", "standard", "casual").contains(gameplay.getInventory())) {
+            String fallback = new GameplayConfig().getInventory();
+            warnings.add("gameplay.yml inventory: '" + gameplay.getInventory() + "' is not hard/standard/casual, using " + fallback);
+            gameplay.setInventory(fallback);
+        }
+        if (timing != null) {
+            double m = timing.getGlobalMultiplier();
+            if (Double.isNaN(m) || m < 0 || m > 20) {
+                warnings.add("timing.yml globalMultiplier: " + m + " is out of 0..20, using 1.0");
+                timing.setGlobalMultiplier(1.0);
+            }
+        }
+        return warnings;
+    }
+
 
     // writes the gameplay settings back to their file (after they were changed in game)
     public static void saveGameplay() {

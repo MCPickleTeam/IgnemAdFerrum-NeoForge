@@ -8,7 +8,7 @@ import static org.mockito.Mockito.*;
 /**
  * Unit tests for TimerResolver multiplier logic and resolution order.
  * Tests the formula: ticks = round(baseTicks × binding.multiplier × configClassMultiplier × configTargetMultiplier × globalMultiplier)
- * 
+ *
  * Note: Full integration tests with Minecraft classes (Player, Level, BlockState)
  * require the game runtime and are covered by runClient verification.
  */

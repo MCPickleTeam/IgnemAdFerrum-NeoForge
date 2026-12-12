@@ -10,7 +10,7 @@ import com.google.gson.JsonObject;
 public record WeaponStats(DamageProfile panel, double baseImpact, double blockImpactMitigation, double armorBreak,
                           double attackSpeedMultiplier, int style, double reach) {
     // how a weapon is held and swung, which picks its animations: one hand, a two-handed sword, a polearm, a heavy
-    //  one-handed weapon (mace, axe)
+    // one-handed weapon (mace, axe)
     public static final int ONE_HANDED = 0;
     public static final int LONGSWORD = 1;
     public static final int POLEARM = 2;

@@ -42,12 +42,12 @@ public final class Stamina {
     private static final double ATTACK_COST = 6.0;
     private static final double SPRINT_COST_PER_TICK = 0.25;
     private static final double JUMP_COST = 3.0;
-    // armour worse at half stamina n at none (linear between)
+    // armour worse at half stamina and at none (linear between)
     private static final double LOW_ARMOR_REDUCTION = 0.1;
     private static final double EXHAUSTED_ARMOR_REDUCTION = 0.35;
-    // winded till back to this
+    // winded until back to this
     private static final double RECOVERED_AT = 0.33;
-    // under this u walk slower, down to WINDED_SLOWDOWN winded
+    // under this you walk slower, down to WINDED_SLOWDOWN winded
     private static final double TIRED_BELOW = 0.35;
     private static final double WINDED_SLOWDOWN = 0.35;
     private static final Identifier FATIGUE = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "fatigue");
@@ -66,7 +66,7 @@ public final class Stamina {
         double lastNourishment = -1;
         boolean winded;
         boolean lastWinded;
-        // foe let its breath run low, holds off till most is back
+        // foe let its breath run low, holds off until most is back
         boolean resting;
         double lastSlowdown = -1;
     }
@@ -106,7 +106,7 @@ public final class Stamina {
         });
     }
 
-    // players n foes that play by these rules, others always rested
+    // players and foes that play by these rules, others always rested
     public static double current(LivingEntity entity) {
         if (entity instanceof Player player) {
             return player.getData(STATE.get()).current;
@@ -122,7 +122,7 @@ public final class Stamina {
                         || entity.typeHolder().is(BeastLunge.BEAST));
     }
 
-    // player grows w/ vitality
+    // player grows with vitality
     public static double pool(LivingEntity entity) {
         return Skills.staminaPool(entity);
     }
@@ -131,7 +131,7 @@ public final class Stamina {
         return Math.min(1.0, current(entity) / pool(entity));
     }
 
-    // max now (wounds n hunger lower it)
+    // max now (wounds and hunger lower it)
     public static double max(LivingEntity entity) {
         return entity instanceof Player player ? Vitals.maxStamina(player) : MAX;
     }
@@ -181,9 +181,9 @@ public final class Stamina {
         return 0.5 + 0.5 * Math.min(1, ratio(entity) / 0.6);
     }
 
-    // foe takes a breather: from under 1/5 till back over 3/5 (or winded), so it fights in bouts
-    // unskilled (bandit = peasant w/ a rusty blade) pays more, recovers slower n doesnt save any, swings till winded.
-    // trained ones (n later leaders, soldiers) fight in bouts
+    // foe takes a breather: from under 1/5 until back over 3/5 (or winded), so it fights in bouts
+    // unskilled (bandit = peasant with a rusty blade) pays more, recovers slower and doesn't save any, swings until winded.
+    // trained ones (and later leaders, soldiers) fight in bouts
     public static boolean novice(LivingEntity entity) {
         return entity instanceof Bandit;
     }
@@ -220,7 +220,7 @@ public final class Stamina {
         return 1 + 0.6 * Math.max(0, 1 - ratio / 0.6);
     }
 
-    // extra cost from whats worn
+    // extra cost from what's worn
     public static double armourCostIncrease(LivingEntity entity) {
         double increase = 0;
         for (ArmorStats layer : CombatDamage.wornLayers(entity)) {

@@ -128,7 +128,7 @@ public final class Wounds {
         NeoForge.EVENT_BUS.addListener(Wounds::onMobTick);
     }
 
-    // foes only bleed (0..3) n since when, nothing else
+    // foes only bleed (0..3) and since when, nothing else
     private static final Map<LivingEntity, long[]> MOB_BLEEDING = new WeakHashMap<>();
 
     // ticks per hp lost by bleed level
@@ -186,7 +186,7 @@ public final class Wounds {
         };
     }
 
-    // after a hit: wear what it met, wound if it got thru
+    // after a hit: wear what it met, wound if it got through
     static void afterHit(LivingEntity target, CombatDamage.Hit hit) {
         bleed(target, hit);
         for (CombatDamage.LayerHit layer : hit.worn()) {
@@ -243,7 +243,7 @@ public final class Wounds {
         }
     }
 
-    // cut or stab that got thru spills blood, hard one more
+    // cut or stab that got through spills blood, hard one more
     private static void bleed(LivingEntity target, CombatDamage.Hit hit) {
         if (hit.damage() < 0.5 || hit.kind() == CombatDamage.STRIKE
                 || !(target.level() instanceof ServerLevel level)) {
@@ -258,7 +258,7 @@ public final class Wounds {
         int count = (int) Math.min(24, 4 + hit.damage() * 2.5);
         level.sendParticles(new DustParticleOptions(0x7A0C0C, 1.1F), target.getX(),
                 target.getY() + target.getBbHeight() * height, target.getZ(), count, 0.18, 0.12, 0.18, 0.02);
-        // drops n mist
+        // drops and mist
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,
                         Blocks.NETHER_WART_BLOCK.defaultBlockState()), target.getX(),
                 target.getY() + target.getBbHeight() * height, target.getZ(), count / 2 + 2, 0.15, 0.1, 0.15, 0.15);
@@ -266,7 +266,7 @@ public final class Wounds {
                 target.getY() + target.getBbHeight() * height, target.getZ(), 3, 0.25, 0.15, 0.25, 0.01);
     }
 
-    // wear by points, never breaks, stays worn thru
+    // wear by points, never breaks, stays worn through
     private static void wear(ItemStack stack, int points) {
         if (stack.isEmpty() || !stack.isDamageableItem()) {
             return;
@@ -280,7 +280,7 @@ public final class Wounds {
         return state.bleeding > 0 || state.total(state.cuts) > 0;
     }
 
-    // bandage: less bleeding, worst cut closes a bit. true if there was smth
+    // bandage: less bleeding, worst cut closes a bit. true if there was something
     public static boolean bandage(Player player) {
         State state = of(player);
         int worst = -1;
@@ -314,7 +314,7 @@ public final class Wounds {
         return entity instanceof Player player && of(player).fractures[ARMS] > 0 ? 1.3 : 1.0;
     }
 
-    // max stamina loss: bruises tire, cuts n broken rib weaken
+    // max stamina loss: bruises tire, cuts and broken rib weaken
     public static double staminaPenalty(Player player) {
         State state = of(player);
         return state.total(state.bruises) * 2 + state.total(state.cuts) * 3 + state.fractures[TORSO] * 15;
@@ -330,7 +330,7 @@ public final class Wounds {
         return kind.vanilla != null ? player.getItemBySlot(kind.vanilla) : PlayerEquipment.of(player).get(kind);
     }
 
-    // weight kg n warmth
+    // weight kg and warmth
     public static EquipmentItem.Stats wornStats(Player player) {
         EquipmentItem.Stats total = EquipmentItem.Stats.NONE;
         for (EquipmentSlotKind kind : EquipmentSlotKind.values()) {
@@ -385,7 +385,7 @@ public final class Wounds {
         }
     }
 
-    // broken leg slows n no sprint, heavy load slows
+    // broken leg slows and no sprint, heavy load slows
     private static void applyEffects(ServerPlayer player, State state) {
         boolean broken = legBroken(player) && !player.isCreative();
         setModifier(player.getAttribute(Attributes.MOVEMENT_SPEED), LEG_FRACTURE, broken ? -0.25 : 0);
@@ -497,7 +497,7 @@ public final class Wounds {
         } else if (Stamina.ratio(player) < 0.35) {
             flags |= StatusS2C.EXHAUSTED;
         }
-        // mail n plate clink
+        // mail and plate clink
         for (EquipmentSlotKind kind : EquipmentSlotKind.values()) {
             if (kind.layer >= 1 && kind.layer <= 2 && kind.zone < ZONES && worn(player, kind).getItem() instanceof EquipmentItem item
                     && item.stats().weight() >= 2 && item.stats().warmth() <= 1) {

@@ -25,7 +25,7 @@ public class CancerModel extends EntityModel<CancerRenderer.State> {
         find(root);
     }
 
-    // every named bone, down the tree (the cube_r wrappers r leaves n not animated)
+    // every named bone, down the tree (the cube_r wrappers are leaves and not animated)
     private void find(ModelPart part) {
         for (String name : BONES) {
             if (part.hasChild(name) && bones.putIfAbsent(name, part.getChild(name)) == null) {
@@ -178,7 +178,7 @@ public class CancerModel extends EntityModel<CancerRenderer.State> {
         apply(BoneAnimations.get("cancer_walk"), state.walkAnimationPos * 0.6F, Math.min(1.0F, state.walkAnimationSpeed * 2.5F));
     }
 
-    // adds a clip to the bones (rotations: x n y flipped like the mesh, positions: x flipped, y down)
+    // adds a clip to the bones (rotations: x and y flipped like the mesh, positions: x flipped, y down)
     private void apply(BoneAnimations.Animation animation, float seconds, float weight) {
         if (animation == null || weight <= 0.001F) {
             return;

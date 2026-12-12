@@ -31,7 +31,7 @@ public final class SmithingBlocks {
         MILLSTONE("millstone", "iaf:millstone", "minecraft:stone", 2.5F, MineableTool.PICKAXE),
         // a crate in the bench's make: 6 by 6 places of sixteen; the bench near it takes from it
         BENCH_CRATE("bench_crate", "iaf:bench_crate", "minecraft:barrel", 2.0F, MineableTool.AXE),
-        // a little board w/ pegs on the wall: green plant fiber hung on it dries
+        // a little board with pegs on the wall: green plant fiber hung on it dries
         FIBER_RACK("fiber_rack", "iaf:fiber_rack", "minecraft:oak_planks", 0.5F, MineableTool.AXE);
 
         private final String id;

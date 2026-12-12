@@ -27,13 +27,13 @@ public final class Features {
         // hot metal cools (off: once heated it stays workable)
         SMITHING_HEAT,
         // the whole KCD-style fight (off: vanilla-like - plain damage less what the armour holds, no stamina, no rose,
-        //  no aiming, a guard just halves a blow). turns the three below off w/ it
+        // no aiming, a guard just halves a blow). turns the three below off with it
         COMBAT,
-        // KCD-style directional blows n guard (off: each blow goes the way that suits the weapon best, any guard in front holds)
+        // KCD-style directional blows and guard (off: each blow goes the way that suits the weapon best, any guard in front holds)
         DIRECTIONAL_COMBAT,
         // aiming at body parts (off: blows land on a random part, like mobs do)
         BODY_AIM,
-        // what must be worn under what (off: mail n plate go on over anything)
+        // what must be worn under what (off: mail and plate go on over anything)
         LAYER_RULES,
         // fog of war on the map (off: the whole map is shown)
         MAP_FOG,

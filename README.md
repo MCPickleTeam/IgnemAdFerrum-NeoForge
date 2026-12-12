@@ -1,6 +1,6 @@
 # Ignem Ad Ferrum
 
-**Version:** 0.5.1 | **License:** [Pickle License](LICENSE.md) — code by Pickle.jar, the World of Terrumbra by Lyhvyn Maryn
+**Version:** 0.5.2 | **License:** [Pickle License](LICENSE.md) — code by Pickle.jar, the World of Terrumbra by Lyhvyn Maryn
 
 A Renaissance-era survival mod for Minecraft (NeoForge 26.1.2). Think Kingdom Come: Deliverance-ish combat n smithing,
 done in the world instead of crafting windows. Almost everything can be turned off if it's too much for you.
@@ -74,7 +74,9 @@ Opening chests, working at stations etc takes a moment: hold right-click till th
 gradlew.bat build
 ```
 
-Output: `build/libs/iaf-0.5.1.jar`
+Output: `build/libs/iaf-0.5.2.jar`
+
+On a release: bump `mod_version` in `gradle.properties` n add the version to `update.json` (the launcher update check reads it from GitHub).
 
 ### Creating Addons
 
@@ -126,7 +128,7 @@ dependencies {
     compileOnly files('../IAF/libs/datacraft-0.1.6.jar', '../IAF/libs/datacraft-neoforge-0.1.6.jar')
 
     // IAF itself (its API: timer bindings, events in net.picklejar.ignemadferrum.api)
-    compileOnly files('../IAF/build/libs/iaf-0.5.1.jar')
+    compileOnly files('../IAF/build/libs/iaf-0.5.2.jar')
 
     // MagicUtils comes nested inside IAF too (jarJar); compile against it only if you use it
     compileOnly 'dev.ua.theroer:magicutils-neoforge-bundle:1.27.4+java25'
@@ -454,6 +456,10 @@ To check the mod's status, use `/magicutils diagnostics`.
 - NeoForge Documentation: https://docs.neoforged.net/
 - NeoForged Discord: https://discord.neoforged.net/
 - MagicUtils Documentation: https://magicutils.theroer.dev/docs
+
+## How it's made
+
+The idea, game design, rules, lore, names and art direction are ours. A large part of the code was written with AI coding tools under our direction, then checked and tested in game by us.
 
 ## License
 

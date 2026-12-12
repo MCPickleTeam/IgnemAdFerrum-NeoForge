@@ -55,10 +55,10 @@ public final class RemovedVanillaGear {
     public static void contribute() {
         PackContributions.itemTag(TAG, items().stream().map(item -> "minecraft:" + item).toList());
         // the recipes themselves are switched off in the optional iaf_vanilla_changes datapack (RunPackGenerator):
-        // on by default, off w/ gameplay.yml vanilla_changes: false
+        // on by default, off with gameplay.yml vanilla_changes: false
     }
 
-    // every vanilla recipe the optional pack switches off: the gear's n the crafting table (the bench's left half is it now)
+    // every vanilla recipe the optional pack switches off: the gear's and the crafting table (the bench's left half is it now)
     public static List<String> allRecipes() {
         List<String> all = new ArrayList<>(recipes());
         all.add("minecraft:crafting_table");

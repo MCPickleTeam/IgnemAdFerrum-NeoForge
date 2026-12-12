@@ -10,8 +10,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.network.handling.IPayloadHandler;
 
 /**
- * caps how often a client may send each of our packets: a spamming (or hacked) client cant flood the server w/
- * hammer blows or station clicks. whats over the cap is dropped quietly
+ * caps how often a client may send each of our packets: a spamming (or hacked) client can't flood the server with
+ * hammer blows or station clicks. what's over the cap is dropped quietly
  */
 public final class PacketLimiter {
     // per player, per packet kind, per tick. normal play sends 1-2 (a blow, a click, a swing), a held key a few

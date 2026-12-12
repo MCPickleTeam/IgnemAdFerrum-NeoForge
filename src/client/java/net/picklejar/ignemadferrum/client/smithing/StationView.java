@@ -38,8 +38,20 @@ public final class StationView {
     private static final float HOLD_YAW = 55;
     private static final float HOLD_PITCH = 40;
     // switches the bench between its workbench (the crafting grid) and the assembly bench
-    public static final KeyMapping MODE_KEY = new KeyMapping("key.iaf.station_mode",
-            GLFW.GLFW_KEY_TAB, IgnemAdFerrumClient.KEYS);
+    // only at a station: Tab there switches the bench mode, so it doesn't count as a clash with the player list
+    private static final net.neoforged.neoforge.client.settings.IKeyConflictContext AT_STATION = new net.neoforged.neoforge.client.settings.IKeyConflictContext() {
+        @Override
+        public boolean isActive() {
+            return working();
+        }
+
+        @Override
+        public boolean conflicts(net.neoforged.neoforge.client.settings.IKeyConflictContext other) {
+            return other == this;
+        }
+    };
+    public static final KeyMapping MODE_KEY = new KeyMapping("key.iaf.station_mode", AT_STATION,
+            com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_TAB, IgnemAdFerrumClient.KEYS);
     private static BlockPos station;
     private static Direction facing = Direction.NORTH;
     private static boolean anvil;

@@ -89,12 +89,12 @@ public final class Smithing {
     // plate made "shaped" (anvil parts) or "riveted" (plates on leather)
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> CONSTRUCTION =
             COMPONENTS.registerComponentType("construction", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
-    // nail metal n mail at joints
+    // nail metal and mail at joints
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> NAILS =
             COMPONENTS.registerComponentType("nails", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> CHAINED =
             COMPONENTS.registerComponentType("chained", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
-    // lining (wool) n edging (leather)
+    // lining (wool) and edging (leather)
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> LINING =
             COMPONENTS.registerComponentType("lining", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> EDGING =
@@ -242,7 +242,7 @@ public final class Smithing {
         tell(player, "smithing.iaf.burnt");
     }
 
-    // hot metal w/o tongs burns n drops
+    // hot metal without tongs burns and drops
     private static void onPlayerTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
         if (player.level().isClientSide() || player.tickCount % 10 != 0 || player.isCreative()) {
@@ -260,7 +260,7 @@ public final class Smithing {
         }
     }
 
-    // last station click per player n side, the item use right after gets skipped
+    // last station click per player and side, the item use right after gets skipped
     private static final Map<String, Long> STATION_CLICK = new ConcurrentHashMap<>();
 
     private static boolean station(Block block) {
@@ -315,7 +315,7 @@ public final class Smithing {
         }
     }
 
-    // cools faster on ground (1.5x), instantly in water w/ a hiss
+    // cools faster on ground (1.5x), instantly in water with a hiss
     private static void onEntityTick(EntityTickEvent.Post event) {
         if (!(event.getEntity() instanceof ItemEntity entity) || entity.level().isClientSide()
                 || entity.tickCount % 10 != 0 || !entity.getItem().has(HEAT.get())) {
@@ -339,7 +339,7 @@ public final class Smithing {
         }
     }
 
-    // tooltip: heat (stage by colour, 10 pips, degrees w/ advanced) n quality
+    // tooltip: heat (stage by colour, 10 pips, degrees with advanced) and quality
     public static void describe(ItemStack stack, Consumer<Component> tooltip, boolean advanced) {
         MailWork.describe(stack, tooltip);
         if (stack.has(HEAT.get())) {

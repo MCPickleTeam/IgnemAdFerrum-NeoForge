@@ -10,7 +10,7 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.entity.Cancer;
 import net.picklejar.ignemadferrum.entity.ModEntities;
 
-/** the bog cancer, small n low, n the bolotnyk: the same body, bigger, in its own shell */
+/** the bog cancer, small and low, and the bolotnyk: the same body, bigger, in its own shell */
 public final class CancerRenderer extends MobRenderer<Cancer, CancerRenderer.State, CancerModel> {
     public static final class State extends LivingEntityRenderState {
     }

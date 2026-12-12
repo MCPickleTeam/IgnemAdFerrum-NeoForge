@@ -17,7 +17,7 @@ import org.slf4j.LoggerFactory;
  * The client uses the same TimerResolver as the server, so it only needs:
  * - enabled, holdToUse, skipInCreative (flags)
  * - classMultipliers, targetMultipliers, globalMultiplier (multipliers)
- * 
+ *
  * Duration is computed by TimerResolver on both sides using the same formula.
  * The final duration is sent in ConfirmStartS2C, so the client doesn't compute ticks itself.
  */

@@ -62,7 +62,7 @@ public final class ModularTools {
     private ModularTools() {
     }
 
-    // one module: slot, key (model name), kind + metal for heads, style (faction), stats (dur added, speed x, dmg added),
+    // one module: slot, key (model name), kind + metal for heads, style (faction), stats (dur added, speed x, damage added),
     // handle length short/normal/long, binding holds eye/tang/any
     public record Module(String item, String slot, String key, String kind, String material, int durability, float speed,
             String style, float damage, int sides, String length, String holds) {
@@ -142,7 +142,7 @@ public final class ModularTools {
     }
 
 
-    // kinds r data now, HeadKinds (smithing/kinds/*.json)
+    // kinds are data now, HeadKinds (smithing/kinds/*.json)
 
     // blade on a tang, short grip under it takes a guard
     public static boolean isBlade(String kind) {
@@ -188,7 +188,7 @@ public final class ModularTools {
         return tool;
     }
 
-    // rust flag for heads n guards, null for the rest
+    // rust flag for heads and guards, null for the rest
     private static DataComponentType<Boolean> rust(String slot) {
         return switch (slot) {
             case "head" -> Smithing.HEAD_RUST.get();
@@ -269,7 +269,7 @@ public final class ModularTools {
         return true;
     }
 
-    // whats under it is there?
+    // what's under it is there?
     public static boolean open(ItemStack tool, String slot) {
         return switch (slot) {
             case "wrap" -> in(tool, "handle") != null;
@@ -298,7 +298,7 @@ public final class ModularTools {
         result.set(component(slot), module.key());
         setPartQuality(result, slot, Quality.of(part));
         rustFrom(result, slot, part);
-        // stuff that lost its footing falls off: guard w/o short grip or w/o blade
+        // stuff that lost its footing falls off: guard without short grip or without blade
         if (in(result, "guard") != null && !open(result, "guard")) {
             result = remove(result, "guard", old);
         }
@@ -309,7 +309,7 @@ public final class ModularTools {
         return result;
     }
 
-    // speed factor n blow from the kind
+    // speed factor and blow from the kind
     private static float kindSpeed(String kind) {
         return HeadKinds.of(kind).speed();
     }
@@ -318,12 +318,12 @@ public final class ModularTools {
         return HeadKinds.of(kind).blow();
     }
 
-    // attack speed from the head. dagger fast, mace n long blades slow
+    // attack speed from the head. dagger fast, mace and long blades slow
     private static double swing(Module head) {
         return head == null ? -2.8 : HeadKinds.of(head.kind()).swing();
     }
 
-    // axe-ish = wood n a heavier swing
+    // axe-ish = wood and a heavier swing
     public static boolean axeLike(String kind) {
         return HeadKinds.of(kind).mines().equals("axe");
     }
@@ -337,7 +337,7 @@ public final class ModularTools {
         return head != null && head.kind().equals("hammer");
     }
 
-    // take a module off (copy returned), whats on top of it falls too
+    // take a module off (copy returned), what's on top of it falls too
     public static ItemStack remove(ItemStack tool, String slot, Consumer<ItemStack> old) {
         ItemStack result = tool.copy();
         if (in(result, slot) == null) {
@@ -355,7 +355,7 @@ public final class ModularTools {
             }
             result.remove(Smithing.HEAD_RIGHT.get());
         }
-        // binding goes w/ what it held, wrap w/ handle, guard w/ its footing
+        // binding goes with what it held, wrap with handle, guard with its footing
         if ((slot.equals("head") || slot.equals("handle")) && in(result, "binding") != null) {
             old.accept(partOf(result, "binding"));
             result.remove(component("binding"));
@@ -393,7 +393,7 @@ public final class ModularTools {
             rustPart(part);
         }
         if (slot.equals("head") && tool.has(DataComponents.MAX_DAMAGE) && tool.getDamageValue() > 0) {
-            // wear goes w/ the head (blunt chipped edge), anvil fixes it
+            // wear goes with the head (blunt chipped edge), anvil fixes it
             part.set(Smithing.WEAR.get(), (float) tool.getDamageValue() / tool.getMaxDamage());
         }
         return part;
@@ -410,7 +410,7 @@ public final class ModularTools {
         return tool.getOrDefault(Smithing.PART_QUALITY.get(), Map.<String, Integer>of()).getOrDefault(slot, -1);
     }
 
-    // tool quality: head 7/10, handle 2, binding 1, of whats there
+    // tool quality: head 7/10, handle 2, binding 1, of what's there
     private static int partsQuality(ItemStack tool) {
         Map<String, Integer> qualities = tool.getOrDefault(Smithing.PART_QUALITY.get(), Map.of());
         float sum = 0;
@@ -450,7 +450,7 @@ public final class ModularTools {
         if (wear != null && tool.has(DataComponents.MAX_DAMAGE)) {
             tool.setDamageValue(Math.max(tool.getDamageValue(), Math.min(tool.getMaxDamage() - 1, Math.round(wear * tool.getMaxDamage()))));
         } else if (wear != null) {
-            tool.set(Smithing.WEAR.get(), Math.max(wear, tool.getOrDefault(Smithing.WEAR.get(), 0.0F)));  // kept till theres a handle
+            tool.set(Smithing.WEAR.get(), Math.max(wear, tool.getOrDefault(Smithing.WEAR.get(), 0.0F)));  // kept until there's a handle
         }
     }
 
@@ -473,8 +473,8 @@ public final class ModularTools {
         return MATERIALS.getOrDefault(head.material(), new ToolMaterial("", "stone", 4, 131, 1));
     }
 
-    // stats from parts. head w/o handle is just a part (null). no binding = loose, ~half life n softer hits.
-    // blade on short grip w/o guard cuts a bit worse
+    // stats from parts. head without handle is just a part (null). no binding = loose, ~half life and softer hits.
+    // blade on short grip without guard cuts a bit worse
     public static Stats stats(ItemStack tool) {
         Module head = moduleIn(tool, "head");
         Module handle = moduleIn(tool, "handle");
@@ -497,7 +497,7 @@ public final class ModularTools {
             }
         }
         if (rusty(tool, "head")) {
-            durability *= 0.6F;  // rust, chips n wears fast
+            durability *= 0.6F;  // rust, chips and wears fast
             damage *= 0.85F;
         }
         if (binding == null) {
@@ -525,7 +525,7 @@ public final class ModularTools {
         };
     }
 
-    // sets everything from modules: quality, what it mines n up to what tier, speed, life (wear kept proportional), dmg.
+    // sets everything from modules: quality, what it mines and up to what tier, speed, life (wear kept proportional), damage.
     // no head on handle = just parts, does nothing
     public static void rebuild(ItemStack tool) {
         migrate(tool);
@@ -553,7 +553,7 @@ public final class ModularTools {
         }
         tool.set(DataComponents.TOOL, new Tool(rules, 1.0F, 1, true));
         tool.set(DataComponents.MAX_DAMAGE, stats.durability());
-        // worn head wear (till theres a life to wear) else own wear proportional
+        // worn head wear (until there's a life to wear) else own wear proportional
         Float headWear = tool.get(Smithing.WEAR.get());
         if (headWear != null) {
             worn = Math.max(worn, headWear);
@@ -568,7 +568,7 @@ public final class ModularTools {
                 .build());
     }
 
-    // named by head (n haft for polearms), parts in tooltip
+    // named by head (and haft for polearms), parts in tooltip
     public static class ModularToolItem extends Item {
         public ModularToolItem(Item.Properties properties) {
             super(properties.stacksTo(1));
