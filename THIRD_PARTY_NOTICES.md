@@ -2,8 +2,8 @@
 
 Everything below belongs to its own authors and is used under its own license. Authorship and all rights stay with
 them; the Pickle License (LICENSE.md, Part C) grants no rights in any of it. This list is mandatory: keep it with any
-copy, fork or addon that includes these parts. An author who wants their part (and its mention) removed: contact the
-Pickle.jar team, it goes in the next release.
+copy, fork or addon that includes these parts. Authors can always contact the Pickle.jar team to
+discuss their licenses and the presence of their work in the mod; what is agreed applies to future releases only.
 
 ## Kingdom Come Combat
 

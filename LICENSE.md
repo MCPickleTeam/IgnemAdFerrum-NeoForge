@@ -51,7 +51,7 @@ Holder: **Pickle.jar**.
 3. **Include the Mod in modpacks**, and redistribute its unmodified JAR, as long as the modpack or file can be
    downloaded for free (platform rewards and donations are fine, see "Commercial"). Modpack authors are welcome
    to contact Pickle.jar for help with adapting the Mod or for compatibility with other mods.
-4. **Copy parts of the Code into other projects** that are not Addons, for non-commercial use. Credit
+4. **Use and copy the Code, in whole or in part,** in other projects that are not Addons, for non-commercial use. Credit
    ("based on Ignem Ad Ferrum by Pickle.jar", with a link) is expected; leaving it out is not recommended,
    but giving it is a gesture of good will, not a condition.
 5. **Adapt and use the Assets** in other non-commercial projects, with credit that says where they come from.
@@ -129,10 +129,10 @@ Addons, and all official and canon works in the World, in Minecraft or in any ot
    Material**, and nothing in Parts A or B overrides its own license. The exception is material listed there as
    licensed under this Pickle License (such as DataCraft): it is covered by Part A like the Mod's own Code.
 3. The authors of Third-Party Material may dispose of their material as they wish.
-4. If an author of Third-Party Material reports an infringement of their rights, or wishes their material and its
-   mention to be removed from the Mod, Pickle.jar will remove the material together with its mention in the next
-   release of the Mod after the author has contacted the Pickle.jar team. This applies to future releases; it does
-   not change the terms under which earlier copies were received.
+4. Authors of Third-Party Material can always contact the Pickle.jar team to discuss their licenses and the presence
+   of their material in the Mod. Anything agreed in such a discussion applies to future releases only: releases
+   already published stay under the terms they were published with, as long as the material was used lawfully under
+   its license. If an author reports an infringement of their rights, it is dealt with as the law requires.
 
 ---
 
@@ -161,3 +161,13 @@ Addons, and all official and canon works in the World, in Minecraft or in any ot
    platform's own rules still apply on top of it (for example, a platform may require a Fork to change gameplay
    and credit the original).
 10. **Permissions.** For any use not covered here, contact the Pickle.jar team.
+11. **Scope of rights, and AI.** Parts of the Code were made with the help of an AI agent under the team's direction
+    and review (see README). To avoid any conflict over which parts the law protects, the Code is open: anyone may
+    use, copy and change it, in whole or in part, for non-commercial purposes, as Part A allows.
+    The design of the Mod — its idea, its core modules and what they do, its concepts, the logic of how the modules
+    work together and how Addons connect to it — is the authorship of Pickle.jar. Others may use it as well; credit
+    is welcome.
+    Beyond that, the Holders claim every right the law gives them in what the team wrote, designed, chose and
+    arranged, in the Assets, in the World, and in the Mod as a whole. Where the law of a country gives some part of
+    the Mod no copyright, that part is still offered only under this license, as the terms of use of the Mod for
+    everyone who gets it from its official pages.
