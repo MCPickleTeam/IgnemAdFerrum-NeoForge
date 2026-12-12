@@ -500,7 +500,7 @@ idea {
 // syncDataCraft: build DataCraft from source and copy JARs to libs/
 // Usage: gradlew.bat syncDataCraft (run manually, not a dependency of compileJava)
 var syncDataCraft = tasks.register('syncDataCraft') {
-    var dcDir = project.findProperty('datacraft_dir') ?: file('../../datacraft-new').absolutePath
+    var dcDir = project.findProperty('datacraft_dir') ?: file('../../datacraft').absolutePath
     var dcVersion = project.property('datacraft_version')
     var libsDir = layout.projectDirectory.dir('libs')
 
