@@ -1,0 +1,23 @@
+{
+  "kinds": {
+    "hunting_sword": { "weight": 3, "parts": { "handle": { "items": { "iaf:short_handle": 6, "minecraft:bone": 1 } } } },
+    "short_sword": { "weight": 3, "parts": { "handle": { "items": { "iaf:short_handle": 6, "minecraft:bone": 1 } } } },
+    "dagger": { "weight": 2, "parts": { "handle": { "items": { "iaf:short_handle": 6, "minecraft:bone": 1 } } } },
+    "long_sword": { "weight": 1, "parts": { "handle": { "items": { "iaf:short_handle": 1 } } } },
+    "spear": { "weight": 2, "parts": { "handle": { "items": { "iaf:haft": 1 } } } },
+    "broad_axe": { "weight": 1, "parts": { "handle": { "items": { "iaf:haft": 1 } } } },
+    "mace": 2,
+    "cudgel": 2,
+    "axe": 3,
+    "hatchet": 2
+  },
+  "metals": { "rusty_iron": 14, "iron": 4, "bronze": 3, "steel": 1 },
+  "parts": {
+    "handle": { "items": { "iaf:tool_handle": 1 } },
+    "guard": { "chance": 0.9, "items": { "iaf:rusty_iron_guard": 7, "iaf:iron_guard": 3, "iaf:steel_guard": 1 } },
+    "binding": { "items": { "iaf:fiber_twine": 1, "iaf:wedge": 4, "iaf:iron_nails": 3, "iaf:rusty_iron_nails": 2 } },
+    "wrap": { "chance": 0.35, "items": { "minecraft:leather": 1, "minecraft:string": 1 } }
+  },
+  "quality": [3, 33],
+  "worn": [0.2, 0.7]
+}

@@ -53,13 +53,6 @@ public final class Metals {
                 return metal;
             }
         }
-        if (BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals("iaf:rusty_iron_ingot")) {
-            for (Metal metal : METALS.values()) {
-                if (metal.id().getPath().equals("iron")) {
-                    return metal;  // rusty iron heats as iron
-                }
-            }
-        }
         // a forged part of a metal (a plate, a rod, a blade, a head, an armour part), known by its name: it heats and
         // is worked as its metal is ("iaf:steel_plate" → steel)
         var made = MailWork.metalOf(stack);

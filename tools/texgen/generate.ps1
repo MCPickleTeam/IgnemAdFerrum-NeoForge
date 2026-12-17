@@ -313,21 +313,6 @@ function Weapon($name, $steps, $n = 16, $mirror = $false) {
   if ($mirror) { $bloody = Flip $bloody }
   Sprite "item\${name}_bloody" $bloody ($wChars + "xy") ($wCols + @("#5E1010", "#8E1A16"))
 }
-Weapon "rusty_hunting_sword" @("axis 1 1 g", "axis 2 4 hHh", "cross 5 -2 2 g", "axis 6 12 bbrbRbb", "edge 6 11 llrlll", "axis 13 13 l")
-Weapon "rusty_short_sword" @("axis 1 1 g", "axis 2 4 hHh", "cross 5 -2 2 g", "axis 6 13 bRbbbrbb", "edge 6 12 lllrlll", "axis 14 14 l")
-Weapon "rusty_longsword" @("axis 0 0 g", "axis 1 4 hHhH", "cross 5 -3 3 dgggggd", "axis 6 14 bbbrbbRbb", "edge 6 13 lllrllll", "axis 15 15 l")
-Weapon "rusty_mace" @("axis 1 1 g", "axis 2 5 hHhH", "axis 6 9 dbdb", "cross 10 -1 1 dbd", "cross 11 -2 2 dbrbR", "cross 12 -2 2 rblbd", "cross 13 -1 1 dbd", "axis 14 14 g")
-# a cudgel: two sticks bound together with twine, a grip wound in twine, a few nails in the head
-Weapon "cudgel" @("axis 0 4 hHhHh", "axis 5 14 wWwwWwwWww", "edge 6 14 WwwWwwwWw", "under 7 14 wWwwWwwW", "cross 5 -1 1 lll", "cross 10 -1 1 lll", "cross 14 -1 0 ll", "edge 12 12 d", "under 9 9 d", "axis 15 15 W")
-Weapon "rusty_halberd" @("axis 0 10 WwwW", "cross 8 1 3 bbR", "cross 9 1 4 lbbr", "cross 10 1 3 lbd", "cross 9 -2 -1 dd", "axis 11 15 dllbl", "edge 11 13 bbl")
-# the long weapons in the hand, drawn at full length (the icons above stay 16 px)
-Weapon "rusty_longsword_large" @("axis 0 0 d", "cross 1 -1 1 gdg", "axis 2 6 hHhHh", "cross 7 -3 3 dgggggd", "axis 8 8 d",
-  "axis 9 21 bbbbrbbbbRbbb", "edge 9 20 lllllrllllll", "under 9 20 ddddddddRddd", "axis 22 23 ll") 24
-Weapon "rusty_halberd_large" @("axis 0 1 dd", "axis 2 28 WwwW", "axis 9 12 hHhH", "axis 24 27 dgdg",
-  "crossw 24 1 2 dd", "crossw 25 1 4 bbbl", "crossw 26 1 5 bbrbl", "crossw 27 1 6 bbbbbl", "crossw 28 1 6 bRbbbl",
-  "crossw 29 1 6 bbbbrl", "crossw 30 1 5 bbbbl", "cross 31 1 3 bbl",
-  "crossw 27 -2 -1 dd", "crossw 28 -3 -1 bdd", "cross 29 -4 -3 lb",
-  "axis 29 35 ddbbbll", "edge 30 34 bblll") 36 $true
 # ---- linen bandage: a rolled strip of linen with a loose end (o outline, a/b/c linen dark/mid/light, s stitched edge)
 Sprite "item\linen_bandage" @(
 "................", "................", "................", ".....oooooo.....", "....obbcccbo....", "...obcccccccbo..",

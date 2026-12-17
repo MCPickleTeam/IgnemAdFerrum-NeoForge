@@ -22,7 +22,6 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
  *   "action": "axe_strip", what it does to a block on right click: axe_strip / shovel_flatten / hoe_till (optional)
  *   "holds": "eye",      what holds it on a handle: eye (a wedge) or tang (rivets, a tang or a socket)
  *   "blade": false,      a blade: takes a guard over a short grip, draws on the swords' grid
- *   "combat": "iaf:rusty_axe",      the combat entry it fights as (data/iaf/combat/weapons)
  *   "combat_set": { "reach": 1.6 }, what it changes in that entry (optional)
  *   "combat_short": { "style": "one_handed" } } what changes when it's NOT on a haft (a spear on a short grip)
  * </pre>

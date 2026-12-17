@@ -79,18 +79,7 @@ public final class MailWork {
 
     // metal by our item id (iaf:bronze_mail_hauberk -> bronze) or null
     public static MetalCatalog metalOf(ItemStack stack) {
-        String id = id(stack);
-        if (!id.startsWith("iaf:")) {
-            return null;
-        }
-        String path = id.substring(4);
-        MetalCatalog found = null;
-        for (var metal : MetalCatalog.values()) {
-            if (path.startsWith(metal.id + "_") && (found == null || metal.id.length() > found.id.length())) {
-                found = metal;  // longest name wins (bell_bronze vs bronze)
-            }
-        }
-        return found;
+        return MetalCatalog.ofItem(id(stack));
     }
 
     private static String suffix(ItemStack stack) {

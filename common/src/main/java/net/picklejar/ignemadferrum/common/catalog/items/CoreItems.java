@@ -40,14 +40,6 @@ public final class CoreItems {
         // Weapons
         IRON_MESSER("iron_messer", Category.WEAPON, ToolTier.IRON, 3.0f, -2.4f),
         STEEL_ZWIEHANDER("steel_zwiehander", Category.WEAPON, ToolTier.IRON, 3.0f, -2.4f),
-        // Rusty: the first, worn-out weapons (stone durability). Long forms also have an <id>_large texture
-        RUSTY_HUNTING_SWORD("rusty_hunting_sword", WeaponForm.SHORT, ToolTier.STONE, 3.5f, -2.1f),
-        RUSTY_SHORT_SWORD("rusty_short_sword", WeaponForm.SHORT, ToolTier.STONE, 4.0f, -2.3f),
-        RUSTY_MACE("rusty_mace", WeaponForm.SHORT, ToolTier.STONE, 5.0f, -2.7f),
-        // a cudgel: two sticks bound with twine, the poor man's club
-        CUDGEL("cudgel", WeaponForm.SHORT, ToolTier.STONE, 2.0f, -2.4f),
-        RUSTY_LONGSWORD("rusty_longsword", WeaponForm.LONGSWORD, ToolTier.STONE, 5.5f, -2.8f),
-        RUSTY_HALBERD("rusty_halberd", WeaponForm.POLEARM, ToolTier.STONE, 6.0f, -3.1f),
         // Copper
         // Tin
         TIN_INGOT("tin_ingot", Category.MATERIAL),

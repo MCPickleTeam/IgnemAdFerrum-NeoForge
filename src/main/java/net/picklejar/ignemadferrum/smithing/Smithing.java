@@ -171,6 +171,7 @@ public final class Smithing {
     }
 
     public static void register(IEventBus modEventBus) {
+        Assembly.rusted = Rust::rusted;
         COMPONENTS.register(modEventBus);
         SmithingTimers.register();
         GrassFiber.register(modEventBus);

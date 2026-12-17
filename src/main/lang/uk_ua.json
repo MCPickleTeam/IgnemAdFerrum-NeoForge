@@ -1101,8 +1101,6 @@
   "settings.iaf.feature.smithing_aim": "Кування: влучати в кружок",
   "settings.iaf.feature.smithing_heat": "Метал холоне",
   "settings.iaf.feature.weapon_blood": "Кров на зброї",
-  "item.iaf.modular_tool.rusty": "%s (іржа)",
-  "item.iaf.rusty_part": "%s (іржа)",
   "settings.iaf.feature.directional_combat": "Напрямкові удари й блок",
   "settings.iaf.feature.body_aim": "Прицілювання по частинах тіла",
   "settings.iaf.feature.layer_rules": "Що під чим носити",

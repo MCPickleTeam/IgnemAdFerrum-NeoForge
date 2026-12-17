@@ -310,7 +310,7 @@ public final class CombatDamage {
                 sound = SoundEvents.CHAIN_HIT;
                 pitch = 1.1F;
             } else if (id.contains("iron") || id.contains("steel") || id.contains("gold") || id.contains("copper")
-                    || id.startsWith("rusty_")) {
+                    || net.picklejar.ignemadferrum.smithing.MailWork.metalOf(layer.stack()) != null) {
                 sound = SoundEvents.ANVIL_PLACE;
                 pitch = 1.7F + target.getRandom().nextFloat() * 0.2F;
             } else {
@@ -340,7 +340,7 @@ public final class CombatDamage {
         if (path.contains("mail")) {
             return winded ? 0.3 : 0;
         }
-        boolean metal = path.startsWith("rusty_") || path.startsWith("iron_") || path.startsWith("golden_")
+        boolean metal = net.picklejar.ignemadferrum.smithing.MailWork.metalOf(worn.stack()) != null || path.startsWith("iron_") || path.startsWith("golden_")
                 || path.startsWith("diamond_") || path.startsWith("netherite_") || path.startsWith("copper_");
         return metal ? (winded ? 0.2 : 0) : 0.35;
     }

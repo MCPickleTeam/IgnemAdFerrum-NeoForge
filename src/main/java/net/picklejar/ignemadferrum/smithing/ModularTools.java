@@ -107,11 +107,11 @@ public final class ModularTools {
     }
 
     private static Assembly standard(Module head) {
-        Assembly assembly = Assembly.EMPTY.with(ToolSlots.HEAD, new Assembly.Part(head.item(), -1, false));
+        Assembly assembly = Assembly.EMPTY.with(ToolSlots.HEAD, new Assembly.Part(head.item(), -1));
         for (String item : head.madeWith()) {
             Module part = module(item);
             if (part != null) {
-                assembly = assembly.with(part.slot(), new Assembly.Part(part.item(), -1, false));
+                assembly = assembly.with(part.slot(), new Assembly.Part(part.item(), -1));
             }
         }
         return assembly;
@@ -166,8 +166,7 @@ public final class ModularTools {
 
     private static void put(ItemStack tool, String slot, ItemStack part) {
         ToolSlots.Slot kind = ToolSlots.of(slot);
-        boolean rusty = kind != null && kind.rust() != null && Boolean.TRUE.equals(part.get(Smithing.RUSTED.get()));
-        set(tool, assembly(tool).with(slot, new Assembly.Part(of(part).item(), Quality.of(part), rusty)));
+        set(tool, assembly(tool).with(slot, new Assembly.Part(of(Rust.migrate(part)).item(), Quality.of(part))));
     }
 
     public static String in(ItemStack tool, String slot) {
@@ -269,17 +268,6 @@ public final class ModularTools {
         }
         rebuild(tool);
         return tool;
-    }
-
-    public static boolean rusty(ItemStack tool, String slot) {
-        Assembly.Part part = assembly(tool).get(slot);
-        return part != null && part.rusty();
-    }
-
-    // loose part rusty, name says it. reforge = new clean one
-    public static void rustPart(ItemStack part) {
-        part.set(Smithing.RUSTED.get(), true);
-        part.set(DataComponents.ITEM_NAME, Component.translatable("item.iaf.rusty_part", part.getItem().getName(part)));
     }
 
     // single module tool goes back to just the module
@@ -445,9 +433,6 @@ public final class ModularTools {
         } else if (slot.equals("head")) {
             Quality.set(part, Quality.of(tool));  // old tool, quality was the heads
         }
-        if (rusty(tool, slot)) {
-            rustPart(part);
-        }
         if (slot.equals("head") && tool.has(DataComponents.MAX_DAMAGE) && tool.getDamageValue() > 0) {
             // wear goes with the head (blunt chipped edge), anvil fixes it
             part.set(Smithing.WEAR.get(), (float) tool.getDamageValue() / tool.getMaxDamage());
@@ -559,8 +544,7 @@ public final class ModularTools {
             }
         }
         for (ToolSlots.Slot slot : ToolSlots.all()) {
-            ToolSlots.Factors factors = rusty(tool, slot.id()) ? slot.rust()
-                    : in(tool, slot.id()) == null && open(tool, slot.id()) ? slot.missing() : null;
+            ToolSlots.Factors factors = in(tool, slot.id()) == null && open(tool, slot.id()) ? slot.missing() : null;
             if (factors != null) {
                 durability *= factors.durability();
                 damage *= factors.damage();
@@ -707,7 +691,7 @@ public final class ModularTools {
                         : Component.translatableWithFallback("item.iaf.modular_tool." + head.style() + "." + shape,
                                 Component.translatable("item.iaf.modular_tool." + shape).getString());
             }
-            return rusty(stack, "head") ? Component.translatable("item.iaf.modular_tool.rusty", name) : name;
+            return name;
         }
 
         @Override

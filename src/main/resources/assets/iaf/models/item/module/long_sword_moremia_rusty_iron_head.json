@@ -1,0 +1,1 @@
+{ "parent": "minecraft:item/handheld", "textures": { "layer0": "iaf:item/module/long_sword_moremia_rusty_iron_head" } }

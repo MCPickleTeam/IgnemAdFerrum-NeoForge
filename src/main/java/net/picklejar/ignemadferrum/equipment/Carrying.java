@@ -15,7 +15,6 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.picklejar.ignemadferrum.combat.Wounds;
 import net.picklejar.ignemadferrum.settings.Features;
-import net.picklejar.ignemadferrum.smithing.RustyGear;
 
 /**
  * What a body can carry, as in Kingdom Come: the hands and belt hold five things (the five places of the hotbar), and
@@ -148,9 +147,8 @@ public final class Carrying {
         }
         Inventory inventory0 = player.getInventory();
         for (int index = 0; index < inventory0.getContainerSize(); index++) {
-            if (RustyGear.isOld(inventory0.getItem(index))) {
-                // old flat rusty weapon (old save, creative tab): becomes the modular one
-                inventory0.setItem(index, RustyGear.convert(inventory0.getItem(index), player.getRandom()));
+            if (Boolean.TRUE.equals(inventory0.getItem(index).get(net.picklejar.ignemadferrum.smithing.Smithing.RUSTED.get()))) {
+                inventory0.setItem(index, net.picklejar.ignemadferrum.smithing.Rust.migrate(inventory0.getItem(index)));
             }
         }
         Inventory inventory = player.getInventory();

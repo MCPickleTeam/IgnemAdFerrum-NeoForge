@@ -36,6 +36,8 @@ public final class Combat {
         Executions.register();
         NeoForge.EVENT_BUS.addListener((AddServerReloadListenersEvent event) ->
                 event.addListener(CombatData.Loader.ID, new CombatData.Loader()));
+        NeoForge.EVENT_BUS.addListener((AddServerReloadListenersEvent event) ->
+                event.addListener(net.picklejar.ignemadferrum.smithing.Arms.Loader.ID, new net.picklejar.ignemadferrum.smithing.Arms.Loader()));
         NeoForge.EVENT_BUS.addListener(CombatDamage::onIncomingDamage);
         NeoForge.EVENT_BUS.addListener((OnDatapackSyncEvent event) ->
                 event.getRelevantPlayers().forEach(Combat::sendData));

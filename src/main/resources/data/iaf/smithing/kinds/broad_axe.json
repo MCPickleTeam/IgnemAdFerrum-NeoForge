@@ -1,1 +1,1 @@
-{ "speed": 0.85, "blow": 5.0, "swing": -3.0, "mines": "axe", "action": "axe_strip", "holds": "eye", "combat": "iaf:rusty_axe" }
+{ "speed": 0.85, "blow": 5.0, "swing": -3.0, "mines": "axe", "action": "axe_strip", "holds": "eye", "combat": "iaf:axe" }

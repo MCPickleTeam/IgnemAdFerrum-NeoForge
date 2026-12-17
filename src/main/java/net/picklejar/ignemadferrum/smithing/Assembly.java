@@ -11,14 +11,17 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
 public record Assembly(Map<String, Part> parts) {
-    public record Part(String item, int quality, boolean rusty) {
+    public record Part(String item, int quality) {
         static final Codec<Part> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.STRING.fieldOf("item").forGetter(Part::item),
                 Codec.INT.optionalFieldOf("quality", -1).forGetter(Part::quality),
-                Codec.BOOL.optionalFieldOf("rusty", false).forGetter(Part::rusty)).apply(instance, Part::new));
+                Codec.BOOL.optionalFieldOf("rusty", false).forGetter(part -> false))
+                .apply(instance, (item, quality, rusty) -> new Part(rusty ? rusted.apply(item) : item, quality)));
         static final StreamCodec<ByteBuf, Part> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Part::item,
-                ByteBufCodecs.VAR_INT, Part::quality, ByteBufCodecs.BOOL, Part::rusty, Part::new);
+                ByteBufCodecs.VAR_INT, Part::quality, Part::new);
     }
+
+    static UnaryOperator<String> rusted = UnaryOperator.identity();
 
     public static final Assembly EMPTY = new Assembly(Map.of());
     public static final Codec<Assembly> CODEC = Codec.unboundedMap(Codec.STRING, Part.CODEC).xmap(Assembly::new, Assembly::parts);
@@ -57,7 +60,7 @@ public record Assembly(Map<String, Part> parts) {
         Map<String, Part> parts = new HashMap<>();
         found.forEach((slot, key) -> {
             int quality = qualities != null ? qualities.getOrDefault(slot, -1) : slot.equals("head") ? toolQuality : -1;
-            parts.put(slot, new Part(items.apply(key), quality, rusty.contains(slot)));
+            parts.put(slot, new Part(rusty.contains(slot) ? rusted.apply(items.apply(key)) : items.apply(key), quality));
         });
         return new Assembly(parts);
     }

@@ -1,1 +1,0 @@
-{ "model": { "type": "minecraft:select", "property": "minecraft:component", "component": "iaf:rusted", "cases": [ { "when": true, "model": { "type": "minecraft:model", "model": "iaf:item/iron_moremian_tesak_blade_rusty" } } ], "fallback": { "type": "minecraft:model", "model": "iaf:item/iron_moremian_tesak_blade" } } }

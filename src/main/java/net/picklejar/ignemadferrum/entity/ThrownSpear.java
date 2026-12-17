@@ -101,7 +101,7 @@ public class ThrownSpear extends AbstractArrow {
 
     @Override
     protected ItemStack getDefaultPickupItem() {
-        return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("iaf", "rusty_spear")));
+        return ItemStack.EMPTY;
     }
 
     @Override

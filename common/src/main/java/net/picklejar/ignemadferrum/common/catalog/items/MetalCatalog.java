@@ -112,7 +112,8 @@ public final class MetalCatalog {
                 json.get("mail").getAsFloat(), json.has("color") ? json.get("color").getAsString() : null, alloy,
                 heat.has("melts") ? heat.get("melts").getAsInt() : 0, work == null ? 0 : work.get(0).getAsInt(),
                 work == null ? 0 : work.get(1).getAsInt(), heat.has("burns") ? heat.get("burns").getAsInt() : 0,
-                heat.has("hardness") ? heat.get("hardness").getAsFloat() : 0, addon);
+                heat.has("hardness") ? heat.get("hardness").getAsFloat() : 0, addon,
+                json.has("rusted_from") ? json.get("rusted_from").getAsString() : null);
     }
 
     public enum Kind {
@@ -170,11 +171,13 @@ public final class MetalCatalog {
     public final float hardness;
     // brought by an addon jar (its data and looks are made at game start)
     public final boolean addon;
+    public final String rustedFrom;
 
     private MetalCatalog(String id, Kind kind, String ingot, String ingotTexture, String english, String[] ukrainian, String tier,
             float speed, int durability, float damage, int strikes, float mail, String tint, String alloy, int melts, int workLow,
-            int workHigh, int burns, float hardness, boolean addon) {
+            int workHigh, int burns, float hardness, boolean addon, String rustedFrom) {
         this.addon = addon;
+        this.rustedFrom = rustedFrom;
         this.id = id;
         this.kind = kind;
         this.ingot = ingot;
@@ -346,6 +349,9 @@ public final class MetalCatalog {
 
     // vanillas or ours if there's one already, else generated
     public String nugget() {
+        if (rustedFrom != null) {
+            return byId(rustedFrom).nugget();
+        }
         return switch (id) {
             case "iron", "copper", "gold" -> "minecraft:" + id + "_nugget";
             case "tin", "silver" -> "iaf:" + id + "_nugget";
@@ -355,7 +361,21 @@ public final class MetalCatalog {
 
     // nobody else makes it
     public boolean ownNugget() {
-        return kind.forge && nugget().equals("iaf:" + id + "_nugget") && !id.equals("tin") && !id.equals("silver");
+        return kind.forge && rustedFrom == null && nugget().equals("iaf:" + id + "_nugget") && !id.equals("tin") && !id.equals("silver");
+    }
+
+    public static MetalCatalog ofItem(String item) {
+        if (!item.startsWith("iaf:")) {
+            return null;
+        }
+        String path = item.substring(4);
+        MetalCatalog found = null;
+        for (MetalCatalog metal : values()) {
+            if (path.startsWith(metal.id + "_") && (found == null || metal.id.length() > found.id.length())) {
+                found = metal;
+            }
+        }
+        return found;
     }
 
     public String itemId(Part part) {

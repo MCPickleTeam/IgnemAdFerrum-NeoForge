@@ -50,8 +50,6 @@ public final class SmithingItems {
         WOODEN_LONG_SWORD_BLADE("wooden_long_sword_blade", "Wooden Long Sword Blade", "Дерев'яне лезо довгого меча"),
         WOODEN_SPEAR_HEAD("wooden_spear_head", "Wooden Spear Tip", "Дерев'яне вістря списа"),
         WOODEN_GUARD("wooden_guard", "Wooden Guard", "Дерев'яна гарда"),
-        // old iron gone rusty: bakes back into a plain ingot in the forge, a bit worse for it
-        RUSTY_IRON_INGOT("rusty_iron_ingot", "Rusty Iron Ingot", "Іржавий залізний злиток"),
         // what burnt coal leaves in the forge, dug out of its bed layer by layer
         ASH("ash", "Ash", "Попіл"),
         // crucibles (smithing/Crucibles): their model and texture are still to be drawn
@@ -85,7 +83,7 @@ public final class SmithingItems {
 
         // ores and the rusty ingot go with the metals, leftovers and fibre with materials, the rest is smithing
         private CreativeTabEntry tab() {
-            if (id.startsWith("stony_") || id.startsWith("small_stony_") || id.equals("rusty_iron_ingot")) {
+            if (id.startsWith("stony_") || id.startsWith("small_stony_")) {
                 return CatalogTabs.METALS_IAF;
             }
             if (java.util.Set.of("slag", "ash", "charcoal_dust", "plant_fiber", "dried_fiber").contains(id)) {

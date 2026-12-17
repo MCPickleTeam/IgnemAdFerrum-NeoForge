@@ -22,7 +22,12 @@ public final class MetalData {
     private MetalData() {
     }
 
+    private static boolean noForging;
+
     private static void write(Path file, String json) throws IOException {
+        if (noForging && file.getParent().getFileName().toString().equals("anvil")) {
+            return;
+        }
         Files.createDirectories(file.getParent());
         Files.writeString(file, json + "\n", StandardCharsets.UTF_8);
     }
@@ -52,6 +57,7 @@ public final class MetalData {
                 continue;
             }
             String plate = "iaf:" + metal.id + "_plate";
+            noForging = metal.rustedFrom != null;
             if (metal.tint != null) {
                 // a metal of its own making: forged in its heat, melted in a crucible, and, if an alloy, what makes it
                 if (metal.kind.forge) {  // a brittle metal is only cast: no working heat
@@ -59,8 +65,10 @@ public final class MetalData {
                             "{ \"items\": [\"%s\"], \"work\": [%d, %d], \"burns\": %d, \"hardness\": %.2f }",
                             metal.ingot, metal.workLow, metal.workHigh, metal.burns, metal.hardness));
                 }
-                write(smithing.resolve("melting/" + metal.id + "_ingot.json"), String.format(
+                if (metal.rustedFrom == null) {
+                    write(smithing.resolve("melting/" + metal.id + "_ingot.json"), String.format(
                         "{ \"input\": \"%s\", \"units\": 3, \"melts\": %d, \"result\": \"%s\" }", metal.ingot, metal.melts, metal.ingot));
+                }
                 if (metal.alloy != null) {
                     List<String> parts = new ArrayList<>();
                     for (String part : metal.alloy.split(",")) {
@@ -116,9 +124,9 @@ public final class MetalData {
                         continue;  // no rod of this metal: no long blade
                     }
                     write(smithing.resolve("anvil/" + metal.id + "_" + head.from() + "_to_" + suffix + ".json"), String.format(
-                            "{ \"input\": \"%s\", \"input_count\": %d, %s\"form\": \"%s\", \"result\": \"%s\", \"count\": 1, \"strikes\": %d, \"skill\": %d }",
+                            "{ \"input\": \"%s\", \"input_count\": %d, %s\"form\": \"%s\", \"result\": \"%s\", \"count\": 1, \"strikes\": %d }",
                             from, head.count(), head.with() == null ? "" : "\"with\": \"" + plate + "\", ", suffix, item,
-                            Math.round(metal.strikes * head.work()), head.skill()));
+                            Math.round(metal.strikes * head.work())));
                 }
             }
             if (metal.kind.armour) {
@@ -152,10 +160,11 @@ public final class MetalData {
                         "{ \"input\": \"iaf:%s_wire\", \"result\": \"iaf:%s_chains\", \"count\": [3, 4], \"strikes\": %d, \"cold\": true }",
                         metal.id, metal.id, Math.max(4, metal.strikes / 2)));
             }
+            noForging = false;
             List<String> parts = metal.parts().stream().map(part -> "\"" + part.suffix() + "\"").toList();
-            list.add(String.format("  { \"id\": \"%s\", \"kind\": \"%s\", \"ingot\": \"%s\", \"tint\": %s, \"parts\": [%s] }",
+            list.add(String.format("  { \"id\": \"%s\", \"kind\": \"%s\", \"ingot\": \"%s\", \"tint\": %s, \"rusted_from\": %s, \"parts\": [%s] }",
                     metal.id, metal.kind.name().toLowerCase(Locale.ROOT), metal.ingotTexture,
-                    metal.tint == null ? "null" : "\"" + metal.tint + "\"", String.join(", ", parts)));
+                    metal.tint == null ? "null" : "\"" + metal.tint + "\"", metal.rustedFrom == null ? "null" : "\"" + metal.rustedFrom + "\"", String.join(", ", parts)));
         }
         if (texgen) {
             write(resources.getParent().resolve("texgen/metals.json"), "[\n" + String.join(",\n", list) + "\n]");

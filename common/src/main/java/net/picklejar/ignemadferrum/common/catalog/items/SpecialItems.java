@@ -31,19 +31,6 @@ public final class SpecialItems {
                 .name("en_us", "Cancer Spawn Egg").name("uk_ua", "Яйце виклику жука-рака")),
         BOLOTNYK_SPAWN_EGG(ItemEntry.builder("bolotnyk_spawn_egg").factory("iaf:spawn_egg", "iaf:bolotnyk").tab(CatalogTabs.CREATURES_IAF)
                 .name("en_us", "Bolotnyk Spawn Egg").name("uk_ua", "Яйце виклику болотника")),
-        // the rusty axe: a woodsman's axe turned to war, the peasant's weapon, and an axe still (it fells and strips
-        // wood); it takes the place of the vanilla axes
-        RUSTY_AXE(ItemEntry.builder("rusty_axe").factory("iaf:axe").handheld()
-                .weapon(new ItemEntry.WeaponSpec(ToolTier.STONE, 3.5F, -2.6F,
-                        WeaponForm.SHORT))
-                .tab(CatalogTabs.WEAPONS_IAF)
-                .name("en_us", "Rusty Axe").name("uk_ua", "Іржава сокира")),
-        // the rusty spear: a polearm, and thrown out of a fight (combat/SpearItem); it takes the place of the vanilla spears
-        RUSTY_SPEAR(ItemEntry.builder("rusty_spear").factory("iaf:spear").handheld().modelWhen("iaf:drawing_throw", "rusty_spear_drawn")
-                .weapon(new ItemEntry.WeaponSpec(ToolTier.STONE, 4.0F, -2.8F,
-                        WeaponForm.POLEARM))
-                .tab(CatalogTabs.WEAPONS_IAF)
-                .name("en_us", "Rusty Spear").name("uk_ua", "Іржавий спис")),
         // smith's tongs: hold a piece of hot metal (smithing/TongsItem); another model while they hold one
         TONGS(ItemEntry.builder("tongs").factory("iaf:tongs").handheld().stack(1).durability(400)
                 .modelWhen("iaf:tongs_holding", "tongs_holding")
@@ -54,22 +41,11 @@ public final class SpecialItems {
                 .modelWhen("iaf:tongs_holding", "wooden_tongs_holding")
                 .tab(CatalogTabs.WEAPONS_IAF)
                 .name("en_us", "Wooden Tongs").name("uk_ua", "Дерев'яні кліщі")),
-        // hammers: 3D models of their own (tools/texgen/hammers.ps1), in the common hammer tag the smithing to come knows
-        SMITH_HAMMER(ItemEntry.builder("smith_hammer").handheld().ownModel(false)
-                .weapon(new ItemEntry.WeaponSpec(ToolTier.IRON, 2.5F, -2.6F,
-                        WeaponForm.HAMMER))
-                .tab(CatalogTabs.WEAPONS_IAF)
-                .name("en_us", "Smith's Hammer").name("uk_ua", "Ковальський молот")),
         STONE_HAMMER(ItemEntry.builder("stone_hammer").handheld()
                 .weapon(new ItemEntry.WeaponSpec(ToolTier.STONE, 1.5F, -2.8F,
                         WeaponForm.HAMMER))
                 .tab(CatalogTabs.WEAPONS_IAF)
                 .name("en_us", "Stone Hammer").name("uk_ua", "Кам'яний молот")),
-        WAR_HAMMER(ItemEntry.builder("war_hammer").handheld().ownModel(false)
-                .weapon(new ItemEntry.WeaponSpec(ToolTier.IRON, 5.0F, -2.9F,
-                        WeaponForm.HAMMER))
-                .tab(CatalogTabs.WEAPONS_IAF)
-                .name("en_us", "War Hammer").name("uk_ua", "Бойовий молот")),
         // shields: their own models (a disc, a five-sided heater) laid as the guard animations expect; what they do is in combat/shields
         WOODEN_ROUND_SHIELD(ItemEntry.builder("wooden_round_shield").factory("iaf:shield").stack(1).durability(180).ownModel(false)
                 .tab(CatalogTabs.WEAPONS_IAF)

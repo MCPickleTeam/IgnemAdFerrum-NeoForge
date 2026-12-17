@@ -1101,8 +1101,6 @@
   "settings.iaf.feature.smithing_aim": "Smithing: hit the mark",
   "settings.iaf.feature.smithing_heat": "Metal cools down",
   "settings.iaf.feature.weapon_blood": "Blood on weapons",
-  "item.iaf.modular_tool.rusty": "Rusty %s",
-  "item.iaf.rusty_part": "Rusty %s",
   "settings.iaf.feature.directional_combat": "Directional blows & guard",
   "settings.iaf.feature.body_aim": "Aiming at body parts",
   "settings.iaf.feature.layer_rules": "What goes under what",

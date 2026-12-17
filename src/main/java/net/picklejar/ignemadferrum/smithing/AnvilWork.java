@@ -81,7 +81,11 @@ public final class AnvilWork {
             return null;
         }
         int nuggets = suffix.equals("plate") || suffix.equals("rod") ? 2 : 3;
-        return new Work(id, "reforge", 1, id, 1, 1, Math.max(4, metal.strikes * 0.6F), false, metal.nugget(), nuggets);
+        String result = metal.rustedFrom == null ? id : "iaf:" + metal.rustedFrom + "_" + suffix;
+        if (!BuiltInRegistries.ITEM.containsKey(Identifier.parse(result))) {
+            result = id;
+        }
+        return new Work(id, "reforge", 1, result, 1, 1, Math.max(4, metal.strikes * 0.6F), false, metal.nugget(), nuggets);
     }
 
     private static List<Work> data(ItemStack stack) {

@@ -30,9 +30,8 @@ public final class Layering {
         NeoForge.EVENT_BUS.addListener(Layering::onTick);
     }
 
-    // metal (mail or plate): for now, the rusty pieces
     static boolean metal(ItemStack stack) {
-        return !stack.isEmpty() && BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().startsWith("rusty_");
+        return !stack.isEmpty() && net.picklejar.ignemadferrum.smithing.MailWork.metalOf(stack) != null;
     }
 
     // the places one of which must be worn under this thing in this place (empty if it stands alone)

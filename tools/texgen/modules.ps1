@@ -517,55 +517,10 @@ foreach ($k in $bindings.Keys) {
   Save $bindings[$k][1] "module/binding_${k}_blade"; SaveModel "binding_${k}_blade"
 }
 
-# rust: iron n steel heads/guards gone rusty (for bandits' n mobs' junk). same pixels, recoloured: most of it rust
-# brown by its own lightness, patches of dark pitted metal left; the outline stays. re-forging cleans it in game.
-function RustHash($x, $y, $s) { $h = [Math]::Sin($x * 12.9898 + $y * 78.233 + $s * 37.719) * 43758.5453; return $h - [Math]::Floor($h) }
-$rustTones = @((C "#2E1A12"), (C "#4E2A18"), (C "#6E3A20"), (C "#8E4E28"), (C "#A8673A"))
-function Rusty($src, $seed) {
-  $b = New-Object System.Drawing.Bitmap($src.Width, $src.Height, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
-  for ($y = 0; $y -lt $src.Height; $y++) { for ($x = 0; $x -lt $src.Width; $x++) {
-    $c = $src.GetPixel($x, $y); if ($c.A -lt 128) { continue }
-    $l = Lum $c
-    if ($l -lt 0.16) { $b.SetPixel($x, $y, $c); continue }                         # the outline
-    if ((RustHash $x $y $seed) -lt 0.3) {
-      $g = [int](45 + 70 * $l); $b.SetPixel($x, $y, [System.Drawing.Color]::FromArgb(255, $g, $g - 4, $g - 8)); continue   # pitted metal
-    }
-    $b.SetPixel($x, $y, $rustTones[[Math]::Min(4, [int][Math]::Floor($l * 5.2))])
-  } }
-  return $b
-}
-$rustMetals = @($metals.Keys | Where-Object { $_ -eq "iron" -or $_ -eq "steel" })
-foreach ($k in $kinds.Keys) { foreach ($m in $rustMetals) {
-  $src = New-Object System.Drawing.Bitmap("$assets\textures\item\module\${k}_${m}_head.png"); $r = Rusty $src 1; $src.Dispose()
-  Save $r "module/${k}_${m}_head_rusty"; SaveModel "${k}_${m}_head_rusty"
-  $p = New-Object System.Drawing.Bitmap(32, 32, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
-  for ($y = 0; $y -lt 16; $y++) { for ($x = 0; $x -lt 16; $x++) { $c = $r.GetPixel($x, $y); if ($c.A -ge 128) { $p.SetPixel($x + 16, $y, $c) } } }
-  $p.Save("$assets\textures\item\module\pole\${k}_${m}_head_rusty.png", [System.Drawing.Imaging.ImageFormat]::Png)
-  # the loose part: its icon rusty when it's rusted (the item def picks it by the iaf:rusted component)
-  $part = "${m}_$($partOf[$k])"
-  $icon = New-Object System.Drawing.Bitmap("$assets\textures\item\$part.png"); Save (Rusty $icon 2) "${part}_rusty"; $icon.Dispose()
-  Set-Content -Path "$assets\models\item\${part}_rusty.json" -Encoding ascii -Value "{ `"parent`": `"minecraft:item/handheld`", `"textures`": { `"layer0`": `"iaf:item/${part}_rusty`" } }"
-  Set-Content -Path "$assets\items\$part.json" -Encoding ascii -Value "{ `"model`": { `"type`": `"minecraft:select`", `"property`": `"minecraft:component`", `"component`": `"iaf:rusted`", `"cases`": [ { `"when`": true, `"model`": { `"type`": `"minecraft:model`", `"model`": `"iaf:item/${part}_rusty`" } } ], `"fallback`": { `"type`": `"minecraft:model`", `"model`": `"iaf:item/$part`" } } }"
-} }
-# the swords' own sheets (16 n large) rusty too: blades n their guards
-foreach ($k in $swords.Keys) {
-  foreach ($m in $rustMetals) {
-    $src = New-Object System.Drawing.Bitmap("$assets\textures\item\module\large\${k}_${m}_head.png"); SaveLarge (Rusty $src 1) "${k}_${m}_head_rusty"; $src.Dispose()
+if (Test-Path "$PSScriptRoot\overrides\item\module") {
+  Get-ChildItem "$PSScriptRoot\overrides\item\module" -Recurse -Filter *.png | ForEach-Object {
+    Copy-Item $_.FullName (Join-Path "$assets\textures\item\module" $_.FullName.Substring("$PSScriptRoot\overrides\item\module\".Length)) -Force
   }
-  foreach ($gm in $swordGuards) { if ($rustMetals -notcontains $gm) { continue }
-    $src = New-Object System.Drawing.Bitmap("$assets\textures\item\module\guard_${gm}_$k.png"); Save (Rusty $src 3) "module/guard_${gm}_${k}_rusty"; $src.Dispose(); SaveModel "guard_${gm}_${k}_rusty"
-    $src = New-Object System.Drawing.Bitmap("$assets\textures\item\module\large\guard_${gm}_$k.png"); SaveLarge (Rusty $src 3) "guard_${gm}_${k}_rusty"; $src.Dispose()
-  }
-}
-# a rusty iron ingot: our iron ingot, rusty (it bakes back to plain iron in the forge, a bit worse for it)
-$ingot = New-Object System.Drawing.Bitmap("$assets\textures\item\iron_ingot.png"); Save (Rusty $ingot 5) "rusty_iron_ingot"; $ingot.Dispose()
-foreach ($metal in $guardMetals) { if ($rustMetals -notcontains $metal.id) { continue }
-  $src = New-Object System.Drawing.Bitmap("$assets\textures\item\module\guard_$($metal.id).png"); Save (Rusty $src 3) "module/guard_$($metal.id)_rusty"; $src.Dispose()
-  SaveModel "guard_$($metal.id)_rusty"
-  $part = "$($metal.id)_guard"
-  $icon = New-Object System.Drawing.Bitmap("$assets\textures\item\$part.png"); Save (Rusty $icon 4) "${part}_rusty"; $icon.Dispose()
-  Set-Content -Path "$assets\models\item\${part}_rusty.json" -Encoding ascii -Value "{ `"parent`": `"minecraft:item/generated`", `"textures`": { `"layer0`": `"iaf:item/${part}_rusty`" } }"
-  Set-Content -Path "$assets\items\$part.json" -Encoding ascii -Value "{ `"model`": { `"type`": `"minecraft:select`", `"property`": `"minecraft:component`", `"component`": `"iaf:rusted`", `"cases`": [ { `"when`": true, `"model`": { `"type`": `"minecraft:model`", `"model`": `"iaf:item/${part}_rusty`" } } ], `"fallback`": { `"type`": `"minecraft:model`", `"model`": `"iaf:item/$part`" } } }"
 }
 
 # the long sheets' models: held as a handheld tool, twice as large in the hand; in the inventory the whole sheet
@@ -611,13 +566,10 @@ function Heads($prefix) {
   $cases = @(); foreach ($k in $kinds.Keys) { foreach ($m in $metals.Keys) { if (-not (Has $k $m)) { continue }; $cases += "{ `"when`": `"${k}_$m`", `"model`": $(Model "$prefix${k}_${m}_head") }" } }
   foreach ($k in $stoneKinds.Keys) { $cases += "{ `"when`": `"${k}_stone`", `"model`": $(Model "$prefix${k}_stone_head") }" }
   foreach ($k in $flintKinds) { $cases += "{ `"when`": `"${k}_flint`", `"model`": $(Model "$prefix${k}_flint_head") }" }
-  $rusty = @(); foreach ($k in $kinds.Keys) { foreach ($m in $rustMetals) { $rusty += "{ `"when`": `"${k}_$m`", `"model`": $(Model "$prefix${k}_${m}_head_rusty") }" } }
-  # a rusty head (iaf:head_rust) its rusty look, else the clean one
-  return "{ `"type`": `"minecraft:select`", `"property`": `"minecraft:component`", `"component`": `"iaf:head_rust`", `"cases`": [ { `"when`": true, `"model`": $(Pick "head_left" $rusty) } ], `"fallback`": $(Pick "head_left" $cases) }"
+  return Pick "head_left" $cases
 }
 $guardCases = @(); foreach ($metal in $guardMetals) { $guardCases += "{ `"when`": `"guard_$($metal.id)`", `"model`": $(Model "guard_$($metal.id)") }" }
-$guardRusty = @(); foreach ($metal in $guardMetals) { if ($rustMetals -contains $metal.id) { $guardRusty += "{ `"when`": `"guard_$($metal.id)`", `"model`": $(Model "guard_$($metal.id)_rusty") }" } }
-$guardModel = "{ `"type`": `"minecraft:select`", `"property`": `"minecraft:component`", `"component`": `"iaf:guard_rust`", `"cases`": [ { `"when`": true, `"model`": $(Pick 'guard' $guardRusty) } ], `"fallback`": $(Pick 'guard' $guardCases) }"
+$guardModel = Pick 'guard' $guardCases
 function Bindings($suffix) { $cases = @(); foreach ($k in $bindings.Keys) { $cases += "{ `"when`": `"$k`", `"model`": $(Model "binding_$k$suffix") }" }; return Pick 'binding' $cases }
 $handleModel = ByHead { param($s) ByWrap { param($w) Handles $w $s } }
 $small = "{ `"type`": `"minecraft:composite`", `"models`": [ $handleModel, $(Heads ''), $(ByHead { param($s) Bindings $s }), $guardModel ] }"
@@ -629,14 +581,13 @@ function SwordModel($k, $m, $prefix) {
     $cases += "{ `"when`": `"stick`", `"model`": $(Model "$prefix$(if ($w) { "handle_handle_$w" } else { "handle_handle" })_$k") }"
     Pick "handle" $cases }
   $clean = Model "$prefix${k}_${m}_head"
-  $head = if ($rustMetals -contains $m) { "{ `"type`": `"minecraft:select`", `"property`": `"minecraft:component`", `"component`": `"iaf:head_rust`", `"cases`": [ { `"when`": true, `"model`": $(Model "$prefix${k}_${m}_head_rusty") } ], `"fallback`": $clean }" } else { $clean }
+  $head = $clean
   $bcases = @(); foreach ($b in $bindings.Keys) { $bcases += "{ `"when`": `"$b`", `"model`": $(Model "${prefix}binding_${b}_$k") }" }
-  $gclean = @(); $grust = @()
+  $gclean = @()
   foreach ($gm in $swordGuards) {
     $gclean += "{ `"when`": `"guard_$gm`", `"model`": $(Model "${prefix}guard_${gm}_$k") }"
-    if ($rustMetals -contains $gm) { $grust += "{ `"when`": `"guard_$gm`", `"model`": $(Model "${prefix}guard_${gm}_${k}_rusty") }" }
   }
-  $guard = "{ `"type`": `"minecraft:select`", `"property`": `"minecraft:component`", `"component`": `"iaf:guard_rust`", `"cases`": [ { `"when`": true, `"model`": $(Pick 'guard' $grust) } ], `"fallback`": $(Pick 'guard' $gclean) }"
+  $guard = Pick 'guard' $gclean
   return "{ `"type`": `"minecraft:composite`", `"models`": [ $handle, $head, $(Pick 'binding' $bcases), $guard ] }"
 }
 $swordCases = @()
@@ -647,7 +598,6 @@ foreach ($k in $swords.Keys) { foreach ($m in $metals.Keys) {
 $small = "{ `"type`": `"minecraft:select`", `"property`": `"minecraft:component`", `"component`": `"iaf:head_left`", `"cases`": [ " + ($swordCases -join ", ") + " ], `"fallback`": $small }"
 $tool = "{ `"model`": { `"type`": `"minecraft:select`", `"property`": `"minecraft:component`", `"component`": `"iaf:handle`", `"cases`": [ { `"when`": `"haft`", `"model`": $long } ], `"fallback`": $small } }"
 # the parts are read off the tool's one assembly component (client PartProperty), by slot
-$tool = $tool -replace '"property": "minecraft:component", "component": "iaf:(head|guard)_rust"', '"property": "iaf:part_rust", "slot": "$1"'
 $tool = $tool -replace '"property": "minecraft:component", "component": "iaf:head_left"', '"property": "iaf:part", "slot": "head"'
 $tool = $tool -replace '"property": "minecraft:component", "component": "iaf:(handle|wrap|binding|guard)"', '"property": "iaf:part", "slot": "$1"'
 Set-Content -Path "$assets\items\modular_tool.json" -Value $tool -Encoding ascii

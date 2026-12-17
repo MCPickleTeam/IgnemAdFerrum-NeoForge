@@ -23,7 +23,6 @@ import net.minecraft.world.item.component.DyedItemColor;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.equipment.EquipmentSlotKind;
 import net.picklejar.ignemadferrum.equipment.Layering;
-import net.picklejar.ignemadferrum.smithing.RustyGear;
 
 /**
  * Recipes for human-shaped folk: every such creature (a bandit now; leaders, soldiers, villagers to come, and an
@@ -38,9 +37,7 @@ import net.picklejar.ignemadferrum.smithing.RustyGear;
  *   "palettes": { "drab": ["#6B4A2B", "#4E5A3A"] },
  *   "outfit": [
  *     { "slot": "shirt", "options": [ { "item": "iaf:linen_shirt", "weight": 3, "palette": "drab" } ] },
- *     { "slot": "helmet", "chance": 0.4, "options": [ { "item": "iaf:rusty_helmet", "worn": [0.2, 0.65] } ] }
  *   ],
- *   "weapons": [ { "item": "iaf:rusty_short_sword", "weight": 2 } ],
  *   "offhand": { "chance": 0.25, "options": [ { "item": "iaf:wooden_round_shield" } ] },
  *   "drops": { "layers": [0.22, 0.16, 0.12, 0.2], "weapon": 0.3 }
  * }
@@ -58,7 +55,7 @@ public final class NpcRecipes {
     }
 
     // one choice for a place: a thing, how likely against the others, its colours, how worn
-    record Option(String item, int weight, String palette, float wornMin, float wornMax) {
+    record Option(String item, String arms, int weight, String palette, float wornMin, float wornMax) {
     }
 
     // a place: how likely it is filled at all, and the choices
@@ -103,10 +100,8 @@ public final class NpcRecipes {
         }
 
         private ItemStack make(Option option, RandomSource random) {
-            // a rusty weapon: a modular one with rusty parts, not the old flat item
-            ItemStack rusty = RustyGear.make(option.item(), random);
-            if (!rusty.isEmpty()) {
-                return rusty;
+            if (option.arms() != null) {
+                return net.picklejar.ignemadferrum.smithing.Arms.make(Identifier.parse(option.arms()), random);
             }
             ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(option.item())));
             if (stack.isDamageableItem()) {
@@ -210,7 +205,8 @@ public final class NpcRecipes {
                 min = worn.get(0).getAsFloat();
                 max = worn.get(1).getAsFloat();
             }
-            options.add(new Option(option.get("item").getAsString(), option.has("weight") ? option.get("weight").getAsInt() : 1,
+            options.add(new Option(option.has("item") ? option.get("item").getAsString() : null,
+                    option.has("arms") ? option.get("arms").getAsString() : null, option.has("weight") ? option.get("weight").getAsInt() : 1,
                     option.has("palette") ? option.get("palette").getAsString() : null, min, max));
         }
         return options;

@@ -241,11 +241,12 @@ public class ForgeBlockEntity extends BlockEntity {
                 t += (forge.temperature - t) * 0.02F;
                 Heat.set(piece, t, now);
                 Crucibles.heat(piece, t, 10);  // crucible: melt and cement
-                // rusty ingot at work heat a while: rust scales off, plain iron left (10-15 worse)
-                if (BuiltInRegistries.ITEM.getKey(piece.getItem()).toString().equals("iaf:rusty_iron_ingot") && t >= 800) {
+                var rusted = MailWork.metalOf(piece);
+                if (rusted != null && rusted.rustedFrom != null && BuiltInRegistries.ITEM.getKey(piece.getItem()).toString().equals(rusted.ingot) && t >= 800) {
                     float baked = piece.getOrDefault(Smithing.WORK.get(), 0.0F) + 10;
                     if (baked >= 200) {
-                        ItemStack iron = new ItemStack(Items.IRON_INGOT);
+                        ItemStack iron = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(
+                                net.picklejar.ignemadferrum.common.catalog.items.MetalCatalog.byId(rusted.rustedFrom).ingot)));
                         Quality.set(iron, Math.max(0, Quality.of(piece) - 10 - level.getRandom().nextInt(6)));
                         Heat.set(iron, t, now);
                         forge.pieces.set(i, iron);

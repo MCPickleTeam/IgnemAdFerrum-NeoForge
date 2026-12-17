@@ -1,1 +1,0 @@
-{ "model": { "type": "minecraft:select", "property": "minecraft:component", "component": "iaf:rusted", "cases": [ { "when": true, "model": { "type": "minecraft:model", "model": "iaf:item/steel_shovel_head_rusty" } } ], "fallback": { "type": "minecraft:model", "model": "iaf:item/steel_shovel_head" } } }

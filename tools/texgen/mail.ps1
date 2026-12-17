@@ -135,13 +135,13 @@ foreach ($metal in $list) {
     # the look it is made from: our rusty armour (gauntlets: our leather gloves, all of them turned to metal)
     $base = if ($piece -eq "gauntlets") { "leather_gloves" } else { "rusty_$piece" }
     $cleanIron = Tint (Ours "entity/worn/$base") $ironTone 0.78 -all
-    Save $(if ($metal.id -eq "iron") { $cleanIron } else { Tint $cleanIron $tone 1.0 -satScale $sats }) "entity/worn/$id"
+    Save $(if ($metal.rusted_from -and $piece -ne "gauntlets") { Ours "entity/worn/$base" } elseif ($metal.id -eq "iron") { $cleanIron } else { Tint $cleanIron $tone 1.0 -satScale $sats }) "entity/worn/$id"
     foreach ($mask in "_dirt", "_blood") { Copy-Item "$root\entity\worn\$base$mask.png" "$root\entity\worn\$id$mask.png" -Force }
     if (Test-Path "$extras\$base.json") {
       # the raised relief as it is (never dyed: it is metal)
       (Get-Content "$extras\$base.json" -Raw) -replace '"dyed": true', '"dyed": false' | Set-Content "$extras\$id.json" -Encoding UTF8
       $extraIron = Tint (Ours "entity/worn/${base}_extra") $ironTone 0.78 -all
-      Save $(if ($metal.id -eq "iron") { $extraIron } else { Tint $extraIron $tone 1.0 -satScale $sats }) "entity/worn/${id}_extra"
+      Save $(if ($metal.rusted_from) { Ours "entity/worn/${base}_extra" } elseif ($metal.id -eq "iron") { $extraIron } else { Tint $extraIron $tone 1.0 -satScale $sats }) "entity/worn/${id}_extra"
       foreach ($layer in "_extra_dye", "_extra_trim") {
         if (Test-Path "$root\entity\worn\$base$layer.png") { Copy-Item "$root\entity\worn\$base$layer.png" "$root\entity\worn\$id$layer.png" -Force }
       }

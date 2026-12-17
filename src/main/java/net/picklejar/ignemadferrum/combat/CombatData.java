@@ -70,10 +70,10 @@ public final class CombatData {
 
     // common weapon tags other mods put their stuff in, and the template each fights as (swords pick by how hard they hit)
     private static final List<Map.Entry<TagKey<Item>, String>> TAG_KINDS = List.of(
-            Map.entry(itemTag("c:tools/spear"), "iaf:rusty_spear"),
-            Map.entry(itemTag("minecraft:spears"), "iaf:rusty_spear"),
-            Map.entry(itemTag("c:tools/mace"), "iaf:rusty_mace"),
-            Map.entry(itemTag("c:tools/dagger"), "iaf:rusty_hunting_sword"),
+            Map.entry(itemTag("c:tools/spear"), "iaf:spear"),
+            Map.entry(itemTag("minecraft:spears"), "iaf:spear"),
+            Map.entry(itemTag("c:tools/mace"), "iaf:mace"),
+            Map.entry(itemTag("c:tools/dagger"), "iaf:hunting_sword"),
             Map.entry(itemTag("minecraft:swords"), "sword"),
             Map.entry(itemTag("c:tools/melee_weapon"), "sword"));
 
@@ -89,7 +89,7 @@ public final class CombatData {
             if (template.equals("sword")) {
                 double damage = stack.getAttributeModifiers().compute(Attributes.ATTACK_DAMAGE, 1.0,
                         EquipmentSlot.MAINHAND);
-                template = damage >= 7 ? "iaf:rusty_longsword" : "iaf:rusty_short_sword";  // a big one swings like a long sword
+                template = damage >= 7 ? "iaf:long_sword" : "iaf:short_sword";
             }
             for (Entry entry : weapons) {
                 if (entry.key().equals(template)) {

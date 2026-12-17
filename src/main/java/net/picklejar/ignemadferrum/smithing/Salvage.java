@@ -37,18 +37,14 @@ public final class Salvage {
         return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(id)), count);
     }
 
-    // whether a thing is old and rusty (its metal iron, its quality what rust has left)
     public static boolean rusty(ItemStack stack) {
-        return id(stack).startsWith("iaf:rusty_");
+        var metal = MailWork.metalOf(stack);
+        return metal != null && metal.rustedFrom != null;
     }
 
-    // the metal of a piece of armour (a rusty one's iron) and what it is ("helmet", "mail_hauberk"), or null
     private static String[] metalAndPiece(ItemStack stack) {
-        if (rusty(stack)) {
-            return new String[] {"iron", id(stack).substring("iaf:rusty_".length())};
-        }
         var metal = MailWork.metalOf(stack);
-        return metal == null ? null : new String[] {metal.id, id(stack).substring(4 + metal.id.length() + 1)};
+        return metal == null ? null : new String[] {metal.rustedFrom != null ? metal.rustedFrom : metal.id, id(stack).substring(4 + metal.id.length() + 1)};
     }
 
     // plate armour (a helmet, a cuirass, vambraces, greaves, gauntlets), new or rusty

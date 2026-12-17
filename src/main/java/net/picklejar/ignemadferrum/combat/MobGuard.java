@@ -21,7 +21,6 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.picklejar.ignemadferrum.handler.ServerState;
 import net.picklejar.ignemadferrum.network.SwingS2C;
-import net.picklejar.ignemadferrum.smithing.RustyGear;
 
 /**
  * How armed humanoid foes defend, as in Kingdom Come. A foe fighting a player holds its guard on one side and moves
@@ -55,17 +54,6 @@ public final class MobGuard {
         }
     }
 
-    // what humanoid foes may carry when they appear (vanilla weapons are gone): the rusty sets
-    private static final Map<String, List<String>> ARMS = Map.of(
-            "zombie", List.of("rusty_hunting_sword", "rusty_short_sword", "rusty_mace"),
-            "husk", List.of("rusty_mace", "rusty_short_sword"),
-            "zombie_villager", List.of("rusty_hunting_sword", "rusty_mace"),
-            "vindicator", List.of("rusty_longsword", "rusty_mace"),
-            "piglin", List.of("rusty_short_sword", "rusty_hunting_sword"),
-            "piglin_brute", List.of("rusty_halberd"),
-            "zombified_piglin", List.of("rusty_short_sword"),
-            "wither_skeleton", List.of("rusty_longsword"));
-
     private MobGuard() {
     }
 
@@ -73,23 +61,10 @@ public final class MobGuard {
         NeoForge.EVENT_BUS.addListener(MobGuard::onTick);
     }
 
-    // a humanoid foe newly in the world may be armed (half the time; always for those that fight with weapons)
     public static void arm(Mob mob) {
-        if (!mob.getMainHandItem().isEmpty()) {
-            return;
+        if (mob.getMainHandItem().isEmpty()) {
+            net.picklejar.ignemadferrum.smithing.Arms.arm(mob);
         }
-        String type = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getPath();
-        List<String> choices = ARMS.get(type);
-        if (choices == null) {
-            return;
-        }
-        boolean always = type.equals("vindicator") || type.equals("piglin_brute") || type.equals("wither_skeleton");
-        if (!always && mob.getRandom().nextFloat() > 0.5F) {
-            return;
-        }
-        String id = choices.get(mob.getRandom().nextInt(choices.size()));
-        mob.setItemSlot(EquipmentSlot.MAINHAND, RustyGear.make("iaf:" + id, mob.getRandom()));
-        mob.setDropChance(EquipmentSlot.MAINHAND, 0.15F);
     }
 
     private static boolean armed(Mob mob) {

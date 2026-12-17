@@ -18,7 +18,6 @@ public record PartProperty(String slot) implements SelectItemModelProperty<Strin
 
     public static void register(RegisterSelectItemModelPropertyEvent event) {
         event.register(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "part"), TYPE);
-        event.register(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "part_rust"), Rust.TYPE);
     }
 
     @Override
@@ -36,23 +35,4 @@ public record PartProperty(String slot) implements SelectItemModelProperty<Strin
         return TYPE;
     }
 
-    record Rust(String slot) implements SelectItemModelProperty<Boolean> {
-        private static final MapCodec<Rust> CODEC = Codec.STRING.fieldOf("slot").xmap(Rust::new, Rust::slot);
-        private static final Type<Rust, Boolean> TYPE = Type.create(CODEC, Codec.BOOL);
-
-        @Override
-        public Boolean get(ItemStack stack, ClientLevel level, LivingEntity owner, int seed, ItemDisplayContext context) {
-            return ModularTools.rusty(stack, slot);
-        }
-
-        @Override
-        public Codec<Boolean> valueCodec() {
-            return Codec.BOOL;
-        }
-
-        @Override
-        public Type<Rust, Boolean> type() {
-            return TYPE;
-        }
-    }
 }

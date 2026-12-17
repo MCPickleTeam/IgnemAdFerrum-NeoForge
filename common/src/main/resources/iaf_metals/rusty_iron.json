@@ -1,0 +1,13 @@
+{
+  "kind": "hard",
+  "rusted_from": "iron",
+  "color": "#5E3A2A",
+  "names": {
+    "en_us": "Rusty Iron",
+    "uk_ua": ["Іржавий", "Іржава", "Іржаве", "Іржаві"]
+  },
+  "tool": { "tier": "iron", "speed": 5.0, "durability": 150, "damage": 1.7 },
+  "blows": 10,
+  "mail": 0.85,
+  "heat": { "work": [800, 1250], "burns": 1350, "hardness": 1.0 }
+}
