@@ -188,19 +188,8 @@ public final class Smithing {
         ItemFactories.register("iaf:crucible", (entry, properties) -> new Crucibles.CrucibleItem(
                 properties, entry.id().contains("cementation"), entry.id().contains("ceramic")));
         ItemFactories.register("iaf:tongs", (entry, properties) -> new TongsItem(properties));
-        NeoForge.EVENT_BUS.addListener((AddServerReloadListenersEvent event) -> {
-            event.addListener(Metals.Loader.ID, new Metals.Loader());
-            event.addListener(HeadKinds.Loader.ID, new HeadKinds.Loader());
-            event.addListener(AnvilWork.Loader.ID, new AnvilWork.Loader());
-            event.addListener(Crushing.Loader.ID, new Crushing.Loader());
-            event.addListener(BloomeryBlockEntity.Loader.ID, new BloomeryBlockEntity.Loader());
-            event.addListener(Crucibles.MeltLoader.ID, new Crucibles.MeltLoader());
-            event.addListener(Crucibles.CementLoader.ID, new Crucibles.CementLoader());
-            event.addListener(Crucibles.AlloyLoader.ID, new Crucibles.AlloyLoader());
-            event.addListener(Milling.Loader.ID, new Milling.Loader());
-            event.addListener(ModularTools.ModuleLoader.ID, new ModularTools.ModuleLoader());
-            event.addListener(ModularTools.MaterialLoader.ID, new ModularTools.MaterialLoader());
-        });
+        NeoForge.EVENT_BUS.addListener((AddServerReloadListenersEvent event) -> SmithingSync.loaders().forEach(event::addListener));
+        SmithingSync.register();
         NeoForge.EVENT_BUS.addListener(Smithing::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Smithing::onPickup);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Smithing::onClickStation);

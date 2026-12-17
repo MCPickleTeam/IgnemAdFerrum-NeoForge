@@ -108,6 +108,7 @@ public class PacketRegistration {
         builder.playToClient(SwingArmS2C.TYPE, SwingArmS2C.STREAM_CODEC,
                 (packet, context) -> context.enqueueWork(() -> TimingHooks.onSwingArm.accept(packet.entityId())));
 
+        builder.playToClient(SmithingDataS2C.TYPE, SmithingDataS2C.STREAM_CODEC, SmithingDataS2C::handle);
         builder.playToClient(FoeStaminaS2C.TYPE, FoeStaminaS2C.STREAM_CODEC, FoeStaminaS2C::handle);
         builder.playToClient(ThreatS2C.TYPE, ThreatS2C.STREAM_CODEC, ThreatS2C::handle);
 
