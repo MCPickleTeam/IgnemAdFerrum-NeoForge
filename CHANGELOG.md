@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.5.6] - 2026-12-17
+- jei
+- smithing data on servers
+
 ## [0.5.5] - 2026-12-12
 - metals from addons
 
