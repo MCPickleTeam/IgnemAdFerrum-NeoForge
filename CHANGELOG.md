@@ -1,5 +1,46 @@
 # Changelog
 
+## [0.5.15] - 2026-12-17
+- less text on screen
+- stone heads from pebbles, flint heads
+- first steps advancement
+- no smith level on anvil
+- no unfinished warnings
+
+## [0.5.14] - 2026-12-17
+- carving on the bench
+- wooden weapons from parts
+- hints
+
+## [0.5.13] - 2026-12-17
+- flint tools
+- pebbles, flint, sticks on the ground
+- training weapons
+- broken clothes
+
+## [0.5.12] - 2026-12-17
+- start kit
+- straw sandals
+
+## [0.5.11] - 2026-12-17
+- quests page
+- condition in inventory
+
+## [0.5.10] - 2026-12-17
+- quest panel
+
+## [0.5.9] - 2026-12-17
+- guide quests
+
+## [0.5.8] - 2026-12-17
+- tool slots as data
+- one assembly component
+
+## [0.5.7] - 2026-12-17
+- state leak fix
+- version check
+- packet check
+
 ## [0.5.6] - 2026-12-17
 - jei
 - smithing data on servers

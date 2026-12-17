@@ -1,6 +1,6 @@
 # Ignem Ad Ferrum
 
-**Version:** 0.5.6 | **License:** [Pickle License](LICENSE.md) — code by Pickle.jar, the World of Terrumbra by Lyhvyn Maryn
+**Version:** 0.5.15 | **License:** [Pickle License](LICENSE.md) — code by Pickle.jar, the World of Terrumbra by Lyhvyn Maryn
 
 A Renaissance-era survival mod for Minecraft (NeoForge 26.1.2). Think Kingdom Come: Deliverance-ish combat and smithing,
 done in the world instead of crafting windows. Almost everything can be turned off if it's too much for you.
@@ -25,7 +25,7 @@ wounds and bleeding, skills and perks, bandits on the roads.
 swords, dagger, spear, mace...), a handle you carve yourself (short grip / handle / haft), a guard on blades, a binding
 (wedge, rivets, twine) and a wrap. every part keeps its own quality; mix anything (a long sword on a haft? sure).
 swords look LOTR-ish and have proper lengths; in hand they use large 32px sheets.
-to start, before a forge: stone heads (pick, flint axe, shovel, hoe) from the crafting grid, lashed onto a carved handle.
+to start, before a forge: flint heads (axe, pick, hoe, hammer) knapped on the same bench, lashed onto a carved handle.
 vanilla tools, weapons and armour are gone.
 
 **Armour** — mail per metal, plate armour three ways (shaped at the anvil, riveted coat of plates, Moremian), fittings
@@ -74,7 +74,7 @@ Opening chests, working at stations etc takes a moment: hold right-click till th
 gradlew.bat build
 ```
 
-Output: `build/libs/iaf-0.5.6.jar`
+Output: `build/libs/iaf-0.5.15.jar`
 
 On a release: bump `mod_version` in `gradle.properties` and add the version to `update.json` (the launcher update check reads it from GitHub).
 
@@ -132,7 +132,7 @@ dependencies {
     // jarJar("dev.theroer:datacraft") { version { strictly "[0.1.6,0.2)"; prefer "0.1.6" } }
 
     // IAF itself (its API: timer bindings, events in net.picklejar.ignemadferrum.api)
-    compileOnly files('../IAF/build/libs/iaf-0.5.6.jar')
+    compileOnly files('../IAF/build/libs/iaf-0.5.15.jar')
 
     // MagicUtils comes nested inside IAF too (jarJar); compile against it only if you use it
     compileOnly 'dev.ua.theroer:magicutils-neoforge-bundle:1.27.4+java25'
@@ -447,7 +447,7 @@ Enum that determines derived shapes: `NATURAL_STONE`, `ARTIFICIAL_STONE`, `PLANK
 
 ## Configuration
 
-The mod uses MagicUtils for configuration. Configs are stored in `config/iaf/` and support YAML format.
+The mod uses MagicUtils for configuration. Configs are stored in `config/ignemadferrum/` and support YAML format.
 
 To view configuration in-game, use the `/magicutils config` command.
 
