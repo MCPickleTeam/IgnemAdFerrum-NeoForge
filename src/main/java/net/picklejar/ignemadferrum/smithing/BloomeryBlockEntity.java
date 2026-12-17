@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.Reader;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -57,7 +58,15 @@ public class BloomeryBlockEntity extends BlockEntity {
     private static final int OPEN_BLOWS = 3;
     private static final Map<String, Yield> YIELDS = new HashMap<>();
 
-    record Yield(String input, String bloom, int blooms, float extra, String slag) {
+    public record Yield(String input, String bloom, int blooms, float extra, String slag) {
+    }
+
+    public static List<Yield> yields() {
+        return List.copyOf(YIELDS.values());
+    }
+
+    public static int ticks(int ores) {
+        return BASE_TICKS + PER_ORE_TICKS * ores;
     }
 
     private final NonNullList<ItemStack> ore = NonNullList.withSize(MAX_ORE, ItemStack.EMPTY);
@@ -140,7 +149,7 @@ public class BloomeryBlockEntity extends BlockEntity {
         if (level.getRandom().nextFloat() < 0.45F + 0.45F * skill) {
             charcoal -= ores;
             changed();
-            total = left = BASE_TICKS + PER_ORE_TICKS * ores;
+            total = left = ticks(ores);
             setStage(1);
             level.playSound(null, worldPosition, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.8F, 0.8F);
         } else {

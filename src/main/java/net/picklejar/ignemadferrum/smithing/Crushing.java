@@ -36,16 +36,21 @@ import net.picklejar.ignemadferrum.skills.Skills;
  */
 public final class Crushing {
     private static final Map<String, Crush> CRUSHES = new HashMap<>();
+
+    public static List<Crush> all() {
+        return List.copyOf(CRUSHES.values());
+    }
+
     // how far each block being broken has got (by place)
     private static final Map<BlockPos, Float> PROGRESS = new HashMap<>();
 
     private Crushing() {
     }
 
-    record Drop(String item, int count, float chance) {
+    public record Drop(String item, int count, float chance) {
     }
 
-    record Crush(String block, float strikes, List<Drop> drops) {
+    public record Crush(String block, float strikes, List<Drop> drops) {
     }
 
     // a hammer blow at a block: true if it is a block that breaks so (it took the blow)

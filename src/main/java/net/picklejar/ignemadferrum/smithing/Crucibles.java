@@ -45,22 +45,34 @@ public final class Crucibles {
     public static final int CAPACITY = 9;
     // how much iron a cementation crucible takes, and the heat it needs
     public static final int CEMENT_PIECES = 4;
-    private static final float CEMENT_HEAT = 900.0F;
+    public static final float CEMENT_HEAT = 900.0F;
     private static final String DUST = "iaf:charcoal_dust";
     private static final Map<String, Melt> MELTS = new HashMap<>();
     private static final Map<String, Cement> CEMENTS = new HashMap<>();
 
-    record Melt(String input, int units, float melts, String result) {
+    public record Melt(String input, int units, float melts, String result) {
     }
 
-    record Cement(String input, String result, int ticks) {
+    public record Cement(String input, String result, int ticks) {
     }
 
     // an alloy: what it pours, where it melts, and each metal in it (by the ingot that metal pours) with its share range
-    record Alloy(String id, String result, float melts, Map<String, float[]> parts) {
+    public record Alloy(String id, String result, float melts, Map<String, float[]> parts) {
     }
 
     private static final Map<String, Alloy> ALLOYS = new HashMap<>();
+
+    public static List<Melt> melts() {
+        return List.copyOf(MELTS.values());
+    }
+
+    public static List<Cement> cements() {
+        return List.copyOf(CEMENTS.values());
+    }
+
+    public static List<Alloy> alloys() {
+        return List.copyOf(ALLOYS.values());
+    }
 
     // the alloys as the public api shows them (IafSmithing)
     public static java.util.List<net.picklejar.ignemadferrum.api.IafSmithing.Alloy> alloysForApi() {

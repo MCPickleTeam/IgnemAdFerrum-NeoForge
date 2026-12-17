@@ -71,6 +71,10 @@ public final class ModularTools {
     public record ToolMaterial(String material, String tier, float speed, int durability, float damage) {
     }
 
+    public static List<Module> modules(String slot) {
+        return MODULES.values().stream().filter(module -> module.slot().equals(slot)).toList();
+    }
+
     public static Module of(ItemStack stack) {
         return stack.isEmpty() ? null : MODULES.get(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
     }

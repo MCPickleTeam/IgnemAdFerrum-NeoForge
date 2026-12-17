@@ -76,6 +76,7 @@ repositories {
     // DataCraft, as a tiny maven repo in the project (jarJar needs coordinates with a version); syncDataCraft fills it
     maven { url = rootProject.file('libs/maven'); metadataSources { artifact() } }
     maven { url = "https://maven.theroer.dev/releases" }
+    maven { url = "https://maven.blamejared.com"; content { includeGroup "mezz.jei" } }
 }
 
 base {
@@ -185,6 +186,10 @@ dependencies {
     // and config sub-commands on NeoForge.
     compileOnly 'dev.ua.theroer:magicutils-commands-neoforge:1.27.4'
     jarJar 'dev.ua.theroer:magicutils-commands-neoforge:1.27.4'
+
+    // JEI is optional: compiled against, never shipped
+    clientCompileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    clientCompileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.

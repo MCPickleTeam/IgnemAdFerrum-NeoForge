@@ -29,10 +29,14 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
 public final class Milling {
     private static final List<Grind> GRINDS = new ArrayList<>();
 
+    public static List<Grind> all() {
+        return List.copyOf(GRINDS);
+    }
+
     private Milling() {
     }
 
-    record Result(String item, int count, float chance) {
+    public record Result(String item, int count, float chance) {
     }
 
     // one grinding: what goes in (an item or a #tag), how long it takes (ticks), what comes out

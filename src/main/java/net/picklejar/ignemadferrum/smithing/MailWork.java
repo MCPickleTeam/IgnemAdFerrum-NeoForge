@@ -277,6 +277,43 @@ public final class MailWork {
         return options;
     }
 
+    public record Job(Need piece, String kind, List<Need> needs, ItemStack result) {
+    }
+
+    /** every job that makes a new thing at the bench, whole (a mail sheet as all its rows) */
+    public static List<Job> jobs() {
+        List<Job> jobs = new ArrayList<>();
+        Map.of("stick", "minecraft:stick", "planks", "#minecraft:planks", "log", "#minecraft:logs").forEach((wood, from) -> {
+            for (String[] carve : CARVE.get(wood)) {
+                jobs.add(new Job(new Need(from, 1), "carve", List.of(), new Need(carve[1], Integer.parseInt(carve[2])).icon()));
+            }
+        });
+        for (var item : BuiltInRegistries.ITEM) {
+            ItemStack piece = new ItemStack(item);
+            if (!id(piece).startsWith("iaf:") || !workable(piece) || Salvage.rusty(piece)) {
+                continue;
+            }
+            String metal = "iaf:" + metal(piece) + "_";
+            if (isRings(piece)) {
+                jobs.add(new Job(new Need(id(piece), 4 * ROWS), "weave", List.of(), new Need(sheet(metal(piece)), 1).icon()));
+                continue;
+            }
+            for (Option option : options(piece)) {
+                String made = switch (option.id()) {
+                    case "wire", "armor_plate", "moremian_armor_plate" -> metal + option.id();
+                    case "coif", "chausses", "hauberk" -> metal + "mail_" + option.id();
+                    case "brigandine" -> metal + "cuirass";
+                    case "helmet", "cuirass", "vambraces", "greaves", "gauntlets" -> metal + option.id();
+                    default -> null;
+                };
+                if (made != null) {
+                    jobs.add(new Job(new Need(id(piece), 1), option.kind(), option.needs(), new Need(made, option.id().equals("wire") ? 2 : 1).icon()));
+                }
+            }
+        }
+        return jobs;
+    }
+
     public static Option option(ItemStack piece, String id) {
         for (Option option : options(piece)) {
             if (option.id().equals(id)) {

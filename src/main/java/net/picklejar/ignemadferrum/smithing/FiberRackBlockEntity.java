@@ -24,7 +24,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 public class FiberRackBlockEntity extends BlockEntity {
     public static final int PEGS = 3;
     // how long a bunch takes to dry, ticks (3 min)
-    private static final int DRY_TICKS = 3600;
+    public static final int DRY_TICKS = 3600;
 
     private final NonNullList<ItemStack> hung = NonNullList.withSize(PEGS, ItemStack.EMPTY);
     private final int[] drying = new int[PEGS];

@@ -31,6 +31,10 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
 public final class AnvilWork {
     private static final Map<String, List<Work>> WORKS = new LinkedHashMap<>();
 
+    public static List<Work> works() {
+        return WORKS.values().stream().flatMap(List::stream).toList();
+    }
+
     private AnvilWork() {
     }
 
