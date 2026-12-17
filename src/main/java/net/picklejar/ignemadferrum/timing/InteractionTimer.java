@@ -35,6 +35,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import net.picklejar.ignemadferrum.handler.ServerState;
 import net.picklejar.ignemadferrum.network.ConfirmCancelS2C;
 import net.picklejar.ignemadferrum.network.ConfirmCompleteS2C;
 import net.picklejar.ignemadferrum.network.ConfirmStartS2C;
@@ -52,7 +53,7 @@ import org.slf4j.LoggerFactory;
 public class InteractionTimer {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(InteractionTimer.class);
-    private static final Map<UUID, InteractionState> activeInteractions = new ConcurrentHashMap<>();
+    private static final Map<UUID, InteractionState> activeInteractions = ServerState.perServer(new ConcurrentHashMap<>());
 
     // for the debug log
     public static boolean hasActiveInteraction(UUID playerUuid) {

@@ -26,6 +26,10 @@ public final class TerritoryToast {
         queue.add(territory);
     }
 
+    static boolean showing() {
+        return current != null || !queue.isEmpty();
+    }
+
     public static void render(GuiGraphicsExtractor graphics) {
         long now = System.currentTimeMillis();
         if (current != null && now - shownAt > SHOW_MS) {

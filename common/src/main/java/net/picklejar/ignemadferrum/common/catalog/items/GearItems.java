@@ -67,6 +67,7 @@ public final class GearItems {
         RUSTY_GREAVES("rusty_greaves", "greaves", 0, 2.5, PLATE, false, "Rusty Greaves", "Іржаві наголінники", null),
         LEATHER_SHOES("leather_shoes", "shoes", 1, 0.8, CLOTH, true, "Leather Shoes", "Шкіряні черевики",
                 RecipePresets.shaped("leather_shoes", 1, List.of("L L", "T T"), 'L', LEATHER, 'T', TWINE)),
+        STRAW_SANDALS("straw_sandals", "shoes", 0, 0.2, 40, false, "Straw Sandals", "Солом'яні сандалі", null),
         FOOT_WRAPS("foot_wraps", "socks", 1, 0.1, CLOTH, true, "Foot Wraps", "Онучі",
                 RecipePresets.shaped("foot_wraps", 1, List.of("T T"), 'T', TWINE)),
         RIDING_BOOTS("riding_boots", "shoes", 1, 1.2, CLOTH, true, "Riding Boots", "Чоботи",

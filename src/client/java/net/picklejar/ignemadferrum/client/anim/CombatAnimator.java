@@ -29,11 +29,7 @@ import net.picklejar.ignemadferrum.combat.Swing;
 import net.picklejar.ignemadferrum.combat.WeaponStats;
 import net.picklejar.ignemadferrum.network.SwingS2C;
 
-/**
- * Plays the combat animations on players' bodies: the guard stance of the picked direction while a weapon is in hand,
- * the guard raised while blocking, and over them the actions (a swing, a blocked blow, being staggered) the server
- * announces. Also tells the first-person view what the local player is doing.
- */
+
 public final class CombatAnimator {
     private static final float DEG = (float) (Math.PI / 180.0);
     private static final float BLEND_SECONDS = 0.12F;

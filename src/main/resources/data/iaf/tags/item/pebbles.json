@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    "iaf:alabaster_pebble",
+    "iaf:andesite_pebble",
+    "iaf:autumn_slate_pebble",
+    "iaf:basalt_pebble",
+    "iaf:blackstone_pebble",
+    "iaf:calcite_pebble",
+    "iaf:deepslate_pebble",
+    "iaf:diorite_pebble",
+    "iaf:granite_pebble",
+    "iaf:grey_granite_pebble",
+    "iaf:limestone_pebble",
+    "iaf:red_sandstone_pebble",
+    "iaf:red_slate_pebble",
+    "iaf:salt_sandstone_pebble",
+    "iaf:sandstone_pebble",
+    "iaf:stone_pebble",
+    "iaf:tuff_pebble"
+  ]
+}

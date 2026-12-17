@@ -17,6 +17,7 @@ public final class IafPermissions {
     public static final PermissionNode<Boolean> CONFIG_RELOAD = node("command.config.reload");
     public static final PermissionNode<Boolean> INTERACTION_RELOAD = node("command.interaction.reload");
     public static final PermissionNode<Boolean> SKILL = node("command.skill");
+    public static final PermissionNode<Boolean> GUIDE = node("command.guide");
 
     private IafPermissions() {
     }
@@ -27,7 +28,7 @@ public final class IafPermissions {
     }
 
     public static void register() {
-        NeoForge.EVENT_BUS.addListener((PermissionGatherEvent.Nodes event) -> event.addNodes(CONFIG_RELOAD, INTERACTION_RELOAD, SKILL));
+        NeoForge.EVENT_BUS.addListener((PermissionGatherEvent.Nodes event) -> event.addNodes(CONFIG_RELOAD, INTERACTION_RELOAD, SKILL, GUIDE));
     }
 
     /** for a command's requires(): a player by the node, anyone else (console, command block) by op level */

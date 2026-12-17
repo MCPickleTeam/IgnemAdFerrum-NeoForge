@@ -25,6 +25,8 @@ features:
   body_aim: true       # off = blows land on a random body part
   layer_rules: true    # off = mail and plate go on over anything
   map_fog: true        # off = the whole map is shown
+  guide: true          # quests for new players. each player can also skip them: settings or /iaf guide skip
+  start_kit: true      # clothes and bread on the first join. what is in it: loot table iaf:gameplay/start_kit
 ```
 
 Timing has its own file, `timing.yml` (see [TIMING.md](TIMING.md)); it's changed from the same Server tab.

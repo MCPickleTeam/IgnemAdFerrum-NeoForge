@@ -93,8 +93,10 @@ public final class Soiling {
         return !stack.isEmpty() && stack.getItem() instanceof EquipmentItem && set(stack, key, get(stack, key) + amount);
     }
 
-    // what a thing keeps warm and weighs as it is now: wet clothes warm less and weigh more
     public static EquipmentItem.Stats effective(ItemStack stack, EquipmentItem.Stats stats) {
+        if (EquipmentItem.broken(stack)) {
+            stats = new EquipmentItem.Stats(stats.warmth() * EquipmentItem.BROKEN_SHARE, stats.weight());
+        }
         double wet = get(stack, WET);
         if (wet <= 0) {
             return stats;

@@ -1,0 +1,1 @@
+{ "from": "minecraft:flint", "count": 3, "make": "iaf:flint_axe_head", "amount": 1, "order": 10, "sound": "minecraft:block.stone.hit" }

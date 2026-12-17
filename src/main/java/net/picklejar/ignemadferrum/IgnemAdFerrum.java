@@ -1,5 +1,6 @@
 package net.picklejar.ignemadferrum;
 
+import dev.theroer.datacraft.neoforge.registry.BlockFactories;
 import dev.ua.theroer.magicutils.Logger;
 import dev.ua.theroer.magicutils.bootstrap.NeoForgeBootstrap;
 import dev.ua.theroer.magicutils.commands.CommandRegistry;
@@ -34,6 +35,8 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import net.picklejar.ignemadferrum.smithing.AddonMetals;
+import net.picklejar.ignemadferrum.worldgen.GroundLitterBlock;
+import net.picklejar.ignemadferrum.worldgen.GroundLitterFeature;
 import net.picklejar.ignemadferrum.worldgen.TerrumbraWolves;
 import net.picklejar.ignemadferrum.combat.BandageItem;
 import net.picklejar.ignemadferrum.combat.Combat;
@@ -50,8 +53,11 @@ import net.picklejar.ignemadferrum.equipment.EquipmentItems;
 import net.picklejar.ignemadferrum.equipment.IafInventoryMenu;
 import net.picklejar.ignemadferrum.equipment.Layering;
 import net.picklejar.ignemadferrum.equipment.PlayerEquipment;
+import net.picklejar.ignemadferrum.equipment.StartKit;
 import net.picklejar.ignemadferrum.equipment.Soiling;
 import net.picklejar.ignemadferrum.equipment.WornSync;
+import net.picklejar.ignemadferrum.guide.Guide;
+import net.picklejar.ignemadferrum.handler.ServerState;
 import net.picklejar.ignemadferrum.item.ModCreativeModeTabs;
 import net.picklejar.ignemadferrum.map.LoreBookItem;
 import net.picklejar.ignemadferrum.map.MapDescriptorLoader;
@@ -111,14 +117,18 @@ public class IgnemAdFerrum {
         ModConfigs.init(bootstrap.configManager());
         ModConfigs.getStartupWarnings().forEach(w -> LOGGER.warn("[IAF config] " + w));
 
+        BlockFactories.register("iaf:ground_litter", (entry, properties) -> new GroundLitterBlock(properties));
+        GroundLitterBlock.register(modEventBus);
         ModCatalogContent.register(modEventBus);
         AddonMetals.register(modEventBus);  // metals from addon jars: their data and looks as a built-in pack
         ModCatalogContent.registerWorldgen(modEventBus);
         modEventBus.addListener(TerrumbraWorldgenRegistration::register);
+        modEventBus.addListener(GroundLitterFeature::registerMap);
         ModCreativeModeTabs.register(modEventBus);
         modEventBus.addListener(ModCatalogContent::populateCreativeTabs);
 
         modEventBus.register(new PacketRegistration());
+        ServerState.register();
 
         // map fog (explored cells per player)
         MapExploration.register(modEventBus);
@@ -141,6 +151,8 @@ public class IgnemAdFerrum {
         Layering.register();
         ModEntities.register(modEventBus);
         Combat.register(modEventBus);
+        Guide.register(modEventBus);
+        StartKit.register(modEventBus);
         // smithing
         Smithing.register(modEventBus);
         VanillaGearRemoval.register(modEventBus);
@@ -305,6 +317,7 @@ public class IgnemAdFerrum {
                 Carrying.preset.name(), Features.snapshot()));
         ConfigSyncS2C packet = buildConfigPacket();
         PacketDistributor.sendToPlayer(player, packet);
+        Guide.update(player);
         LoggerFactory.getLogger(IgnemAdFerrum.class).info(
                 "[Interaction] Sent ConfigSyncS2C to {} (enabled={}, globalMultiplier={})",
                 player.getScoreboardName(), packet.enabled(), packet.globalMultiplier());

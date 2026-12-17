@@ -108,7 +108,7 @@ duration = round(baseTicks × binding.multiplier × configClassMultiplier × con
 
 ## Конфігурація
 
-Файл: `config/iaf/timing.yml`
+Файл: `config/ignemadferrum/timing.yml`
 
 ```yaml
 enabled: true

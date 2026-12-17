@@ -1,14 +1,17 @@
 package net.picklejar.ignemadferrum.network;
 
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
 
 public class PacketRegistration {
 
     @SubscribeEvent
     public void registerPayloads(RegisterPayloadHandlersEvent event) {
-        var builder = event.registrar("iaf-timing");
+        var builder = event.registrar(ModList.get().getModContainerById(IgnemAdFerrum.MODID).orElseThrow()
+                .getModInfo().getVersion().toString());
 
         // C2S packets
         builder.playToServer(
@@ -110,6 +113,8 @@ public class PacketRegistration {
 
         builder.playToClient(SmithingDataS2C.TYPE, SmithingDataS2C.STREAM_CODEC, SmithingDataS2C::handle);
         builder.playToClient(FoeStaminaS2C.TYPE, FoeStaminaS2C.STREAM_CODEC, FoeStaminaS2C::handle);
+        builder.playToClient(GuideS2C.TYPE, GuideS2C.STREAM_CODEC, GuideS2C::handle);
+        builder.playToClient(HintsS2C.TYPE, HintsS2C.STREAM_CODEC, HintsS2C::handle);
         builder.playToClient(ThreatS2C.TYPE, ThreatS2C.STREAM_CODEC, ThreatS2C::handle);
 
         builder.playToClient(InventoryPresetS2C.TYPE, InventoryPresetS2C.STREAM_CODEC, InventoryPresetS2C::handle);

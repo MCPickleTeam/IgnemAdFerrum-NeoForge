@@ -16,6 +16,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.picklejar.ignemadferrum.guide.Guide;
 import net.picklejar.ignemadferrum.entity.ThrownSpear;
 import net.picklejar.ignemadferrum.skills.Perk;
 import net.picklejar.ignemadferrum.skills.Skills;
@@ -54,11 +55,13 @@ public final class Archery {
         if (!drawing) {
             return;
         }
+        if (player.getTicksUsingItem() == 5) {
+            Guide.did(player, "bow_drawn");
+        }
         boolean full = player.getTicksUsingItem() >= FULL_DRAW_TICKS && using.getItem() instanceof BowItem;
         Stamina.spend(player, (full ? HOLD_COST : DRAW_COST) * (Skills.has(player, Perk.Kind.BOW_ENDURANCE) ? 0.7 : 1.0));
         if (Stamina.winded(player)) {
             player.stopUsingItem();  // the arm gives out: the string is let down
-            Guard.tell(player, "combat.iaf.bow_let_down");
         }
     }
 
@@ -96,10 +99,6 @@ public final class Archery {
             if (target.level() instanceof ServerLevel level) {
                 level.playSound(null, target.getX(), target.getEyeY(), target.getZ(), SoundEvents.ANVIL_LAND,
                         SoundSource.PLAYERS, 0.25F, 1.9F);
-            }
-            Guard.tell(target, "combat.iaf.glanced");
-            if (shooter != null) {
-                Guard.tell(shooter, "combat.iaf.glanced");
             }
         } else {
             event.setAmount((float) hit.damage());

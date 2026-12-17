@@ -10,6 +10,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
+import net.picklejar.ignemadferrum.guide.Guide;
+import net.picklejar.ignemadferrum.handler.ServerState;
 import net.picklejar.ignemadferrum.network.ThreatS2C;
 
 /**
@@ -20,7 +22,7 @@ import net.picklejar.ignemadferrum.network.ThreatS2C;
 public final class Threat {
     private static final double NOTICE_RANGE = 48;
     private static final double ATTACK_RANGE = 5;
-    private static final Map<UUID, String> LAST = new HashMap<>();
+    private static final Map<UUID, String> LAST = ServerState.perServer(new HashMap<>());
 
     private Threat() {
     }
@@ -62,6 +64,9 @@ public final class Threat {
         String key = level + "/" + Math.min(foes, 9) + "/" + Math.round(bearing / 60);
         if (!key.equals(LAST.get(player.getUUID()))) {
             LAST.put(player.getUUID(), key);
+            if (level != ThreatS2C.NONE) {
+                Guide.did(player, "noticed");
+            }
             PacketDistributor.sendToPlayer(player, new ThreatS2C(level, foes, bearing));
         }
     }

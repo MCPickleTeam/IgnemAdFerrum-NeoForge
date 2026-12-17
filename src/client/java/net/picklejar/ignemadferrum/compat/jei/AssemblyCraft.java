@@ -12,11 +12,10 @@ import mezz.jei.api.recipe.IFocusGroup;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.ItemStack;
 import net.picklejar.ignemadferrum.smithing.ModularTools;
+import net.picklejar.ignemadferrum.smithing.ToolSlots;
 
 final class AssemblyCraft extends Craft<AssemblyCraft.Tool> {
-    // the tool pulled apart along its length
-    private static final Map<String, int[]> PLACES = Map.of("head", new int[] {66, 3}, "binding", new int[] {70, 32},
-            "guard", new int[] {44, 20}, "handle", new int[] {34, 44}, "wrap", new int[] {8, 66});
+    private static final int[][] FREE = {{8, 3}, {8, 23}, {8, 43}, {90, 66}, {90, 3}, {70, 66}};
 
     record Tool(Map<String, List<ItemStack>> parts, ItemStack result) {
     }
@@ -30,12 +29,19 @@ final class AssemblyCraft extends Craft<AssemblyCraft.Tool> {
         var heads = new ArrayList<>(ModularTools.modules("head"));
         heads.sort(Comparator.comparing(ModularTools.Module::kind).thenComparing(ModularTools.Module::item));
         for (ModularTools.Module head : heads) {
+            if (head.retired()) {
+                continue;
+            }
             boolean blade = ModularTools.isBlade(head.kind());
             String length = blade ? "short" : head.kind().equals("spear") || head.kind().equals("broad_axe") ? "long" : "normal";
             Map<String, List<ItemStack>> parts = new LinkedHashMap<>();
             ItemStack tool = ModularTools.asTool(stack(head.item(), 1));
             parts.put("head", List.of(stack(head.item(), 1)));
-            for (String slot : List.of("handle", "guard", "binding", "wrap")) {
+            for (ToolSlots.Slot rules : ToolSlots.all()) {
+                String slot = rules.id();
+                if (slot.equals("head")) {
+                    continue;
+                }
                 List<ItemStack> fitting = new ArrayList<>();
                 for (ModularTools.Module part : ModularTools.modules(slot)) {
                     ItemStack stack = stack(part.item(), 1);
@@ -43,7 +49,7 @@ final class AssemblyCraft extends Craft<AssemblyCraft.Tool> {
                         continue;
                     }
                     if (slot.equals("handle") ? part.length().equals(length) && part.material().isEmpty() && !part.item().startsWith("minecraft:")
-                            : part.material().equals(head.material())) {
+                            : part.material().equals(head.material()) || head.madeWith().contains(part.item())) {
                         fitting.addFirst(stack);
                     } else {
                         fitting.add(stack);
@@ -53,7 +59,7 @@ final class AssemblyCraft extends Craft<AssemblyCraft.Tool> {
                     continue;
                 }
                 parts.put(slot, fitting);
-                if (!slot.equals("wrap")) {
+                if (rules.required()) {
                     tool = ModularTools.install(tool, slot, fitting.getFirst(), old -> { });
                 }
             }
@@ -64,7 +70,16 @@ final class AssemblyCraft extends Craft<AssemblyCraft.Tool> {
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, Tool tool, IFocusGroup focuses) {
-        tool.parts().forEach((slot, stacks) -> in(builder, PLACES.get(slot)[0], PLACES.get(slot)[1], stacks));
+        int free = 0;
+        for (var part : tool.parts().entrySet()) {
+            ToolSlots.Slot slot = ToolSlots.of(part.getKey());
+            if (slot != null && slot.place() != null) {
+                in(builder, slot.place().get(0), slot.place().get(1), part.getValue());
+            } else if (free < FREE.length) {
+                in(builder, FREE[free][0], FREE[free][1], part.getValue());
+                free++;
+            }
+        }
         builder.addOutputSlot(114, 30).add(tool.result());
     }
 

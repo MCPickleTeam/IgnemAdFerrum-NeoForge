@@ -13,6 +13,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.picklejar.ignemadferrum.handler.ServerState;
 import net.picklejar.ignemadferrum.network.SwingS2C;
 
 /**
@@ -34,8 +35,8 @@ public final class MobSwing {
     // weapons longer than this let a foe strike from further than vanilla would
     private static final double LONG_REACH = 2.4;
 
-    private static final Map<Mob, Active> ACTIVE = new HashMap<>();
-    private static final Map<Mob, Long> LAST_END = new HashMap<>();
+    private static final Map<Mob, Active> ACTIVE = ServerState.perServer(new HashMap<>());
+    private static final Map<Mob, Long> LAST_END = ServerState.perServer(new HashMap<>());
     private static boolean striking;
 
     private record Active(Player target, AttackDirection direction, long start, int duration) {}

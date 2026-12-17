@@ -19,6 +19,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
+import net.picklejar.ignemadferrum.handler.ServerState;
 import net.picklejar.ignemadferrum.network.SwingS2C;
 import net.picklejar.ignemadferrum.smithing.RustyGear;
 
@@ -36,8 +37,8 @@ public final class MobGuard {
     private static final double DODGE_CHANCE = 0.06;
     private static final double BLOCKED_COST = 5.0;
 
-    private static final Map<Mob, State> STATES = new HashMap<>();
-    private static final Set<Mob> CIRCLING = new HashSet<>();
+    private static final Map<Mob, State> STATES = ServerState.perServer(new HashMap<>());
+    private static final Set<Mob> CIRCLING = ServerState.perServer(new HashSet<>());
 
     private static final class State {
         // how long this foe takes to read the player's weapon, and how often it catches a blow on its guard
@@ -199,7 +200,6 @@ public final class MobGuard {
                     * (1 + Stamina.armourCostIncrease(mob));
             if (!Stamina.spend(mob, cost * (Stamina.novice(mob) ? 1.5 : 1.0))) {
                 Guard.stagger(mob, 25);
-                Guard.tell(attacker, "combat.iaf.foe_guard_broken");
                 return false;
             }
             level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.SHIELD_BLOCK.value(),
@@ -207,7 +207,6 @@ public final class MobGuard {
             Swing.broadcast(mob, SwingS2C.BLOCK, state.guard, 10, Swing.style(mob.getMainHandItem()));
             Guard.sparks(mob, false);
             Stamina.spend(attacker, BLOCKED_COST);
-            Guard.tell(attacker, "combat.iaf.foe_blocked");
             if (mob.getRandom().nextDouble() < RIPOSTE_CHANCE) {
                 MobSwing.answer(mob, attacker);
             }
@@ -220,7 +219,6 @@ public final class MobGuard {
             mob.hurtMarked = true;
             level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE,
                     SoundSource.HOSTILE, 0.7F, 1.3F);
-            Guard.tell(attacker, "combat.iaf.foe_dodged");
             return true;
         }
         return false;

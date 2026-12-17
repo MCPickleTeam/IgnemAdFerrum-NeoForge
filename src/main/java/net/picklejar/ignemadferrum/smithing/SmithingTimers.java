@@ -19,9 +19,7 @@ import net.picklejar.ignemadferrum.timing.model.TimerClass;
  * less for a skilled smith. The same rules hold on the client (to show the ring) and on the server.
  */
 public final class SmithingTimers {
-    // how long each work at the bench takes, in tens of ticks: a head half fitted, a handle wedged in, a wrap wound, a module taken off
-    private static final Map<String, Double> WORKS = Map.ofEntries(Map.entry("head", 4.0), Map.entry("handle", 3.0), Map.entry("wrap", 5.0),
-            Map.entry("remove", 2.0), Map.entry("guard", 3.0), Map.entry("binding", 4.0), Map.entry("carve", 5.0),
+    private static final Map<String, Double> WORKS = Map.ofEntries(Map.entry("remove", 2.0), Map.entry("carve", 5.0),
             Map.entry("weave", 6.0), Map.entry("garment", 10.0), Map.entry("sew", 6.0), Map.entry("mend", 4.0), Map.entry("cut", 3.0),
             Map.entry("rivet", 5.0));
 
@@ -52,6 +50,14 @@ public final class SmithingTimers {
     public static void register() {
         for (double pace : new double[] {1.0, 0.75, 0.55}) {
             // the work picked in the book, by what it is
+            for (int i = 1; i <= 10; i++) {
+                int work = i;
+                TimerBindings.forBlock(TimerClass.SMITHING, work * pace, (state, ctx) -> {
+                    AssemblyBenchBlockEntity bench = benchAt(state, ctx);
+                    ToolSlots.Slot slot = bench == null || bench.planned() == null ? null : ToolSlots.of(bench.planned());
+                    return slot != null && slot.work() == work && pace(ctx) == pace && AssemblyBenchBlock.works(ctx.player(), bench);
+                });
+            }
             for (var work : WORKS.entrySet()) {
                 TimerBindings.forBlock(TimerClass.SMITHING, work.getValue() * pace, (state, ctx) -> {
                     AssemblyBenchBlockEntity bench = benchAt(state, ctx);

@@ -136,7 +136,7 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
         if (part.isEmpty()) {
             return ModularTools.in(ModularTools.asTool(piece()), slot) != null ? "remove" : null;
         }
-        return ModularTools.takes(slot);
+        return slot;
     }
 
     // the planned part, found among what the smith can reach (their things, the shelf, the crates near), or null

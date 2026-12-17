@@ -1,0 +1,1 @@
+{ "from": "#iaf:pebbles", "count": 4, "make": "iaf:stone_hammer_head", "amount": 1, "order": 53, "sound": "minecraft:block.stone.hit" }

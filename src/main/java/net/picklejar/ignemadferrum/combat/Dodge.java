@@ -8,7 +8,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
+import net.picklejar.ignemadferrum.guide.Guide;
 import net.picklejar.ignemadferrum.equipment.Soiling;
+import net.picklejar.ignemadferrum.handler.ServerState;
 import net.picklejar.ignemadferrum.skills.Skills;
 
 /**
@@ -19,8 +21,8 @@ public final class Dodge {
     public static final double COST = 15.0;
     private static final int EVADE_TICKS = 8;
     private static final int COOLDOWN_TICKS = 14;
-    private static final Map<UUID, Long> EVADING_UNTIL = new HashMap<>();
-    private static final Map<UUID, Long> LAST = new HashMap<>();
+    private static final Map<UUID, Long> EVADING_UNTIL = ServerState.perServer(new HashMap<>());
+    private static final Map<UUID, Long> LAST = ServerState.perServer(new HashMap<>());
 
     private Dodge() {
     }
@@ -37,6 +39,7 @@ public final class Dodge {
                 * Skills.dodgeCost(player)
                 * CombatData.shield(player.getOffhandItem()).dodgeStaminaCost()); // a heavy shield is a burden to throw aside
         EVADING_UNTIL.put(player.getUUID(), now + EVADE_TICKS);
+        Guide.did(player, "dodged");
         Soiling.add(Soiling.outer(player, Wounds.FEET),
                 Soiling.DIRT, 0.015);
         Soiling.add(Soiling.outer(player, Wounds.LEGS),

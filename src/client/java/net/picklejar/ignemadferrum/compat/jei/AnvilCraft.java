@@ -41,9 +41,6 @@ final class AnvilCraft extends Craft<AnvilWork.Work> {
         if (work.countMax() > work.count()) {
             centered(graphics, work.count() + "–" + work.countMax(), 132, 49);
         }
-        if (work.skill() > 0) {
-            text(graphics, "★" + work.skill(), 8, 6);
-        }
         Metals.Metal metal = Metals.of(stacks(work.input(), 1).getFirst());
         if (work.cold() || metal == null) {
             return;
@@ -75,8 +72,5 @@ final class AnvilCraft extends Craft<AnvilWork.Work> {
 
     @Override
     public void getTooltip(ITooltipBuilder tooltip, AnvilWork.Work work, IRecipeSlotsView slots, double mouseX, double mouseY) {
-        if (work.skill() > 0 && mouseX >= 8 && mouseX < 28 && mouseY >= 4 && mouseY < 16) {
-            tooltip.add(Component.translatable("smithing.iaf.need_skill", work.skill()));
-        }
     }
 }

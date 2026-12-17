@@ -22,6 +22,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.picklejar.ignemadferrum.guide.Guide;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.entity.Bandit;
 import net.picklejar.ignemadferrum.network.FoeStaminaS2C;
@@ -158,8 +159,9 @@ public final class Stamina {
         State state = player.getData(STATE.get());
         boolean enough = state.current >= amount;
         state.current = Math.max(0, state.current - amount);
-        if (state.current <= 0) {
+        if (state.current <= 0 && !state.winded) {
             state.winded = true;
+            Guide.did(player, "winded");
         }
         Vitals.work(player, amount);
         Skills.spent(player, amount);

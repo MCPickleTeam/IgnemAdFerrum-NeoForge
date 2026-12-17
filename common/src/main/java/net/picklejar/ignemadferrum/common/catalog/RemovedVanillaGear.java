@@ -14,8 +14,10 @@ public final class RemovedVanillaGear {
     private static final String[] ARMOUR_MATERIALS = {"leather", "chainmail", "copper", "iron", "golden", "diamond", "netherite"};
     private static final String[] ARMOUR_PIECES = {"helmet", "chestplate", "leggings", "boots"};
     private static final String[] WEAPON_MATERIALS = {"wooden", "stone", "copper", "iron", "golden", "diamond", "netherite"};
-    // the tools too: metal ones are forged now, stone ones are modular heads made in the crafting grid
     private static final String[] WEAPONS = {"sword", "spear", "axe", "pickaxe", "shovel", "hoe"};
+
+    private static final List<String> STONE_TOOLS = List.of("stone_axe", "stone_pickaxe", "stone_hoe");
+    private static final List<String> TRAINING = List.of("wooden_sword", "wooden_spear");
 
     private RemovedVanillaGear() {
     }
@@ -34,6 +36,8 @@ public final class RemovedVanillaGear {
         }
         items.add("mace");
         items.add("trident");
+        items.removeAll(STONE_TOOLS);
+        items.removeAll(TRAINING);
         return items;
     }
 
@@ -49,6 +53,8 @@ public final class RemovedVanillaGear {
                 recipes.add("minecraft:" + item + "_dyed");
             }
         }
+        STONE_TOOLS.forEach(tool -> recipes.add("minecraft:" + tool));
+        TRAINING.forEach(weapon -> recipes.add("minecraft:" + weapon));
         return recipes;
     }
 

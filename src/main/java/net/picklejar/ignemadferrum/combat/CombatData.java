@@ -119,7 +119,7 @@ public final class CombatData {
         // heads that fight their own way: a hammer as a war hammer, a broad axe as a heavy axe
         String head = ModularTools.isTool(stack)
                 ? ModularTools.in(stack, "head") : null;
-        var module = head == null ? null : ModularTools.byKey(head);
+        var module = head == null ? null : ModularTools.module(head);
         // what entry the head fights as, and what changes in it: from its kind's data (smithing/kinds/<kind>.json)
         var headKind = module == null ? null : HeadKinds.of(module.kind());
         String template = headKind == null ? null : headKind.combat();
@@ -132,6 +132,9 @@ public final class CombatData {
                     }
                     if (headKind.combatShort() != null && !ModularTools.isPole(stack)) {
                         headKind.combatShort().entrySet().forEach(e -> json.add(e.getKey(), e.getValue()));  // not on a haft
+                    }
+                    if (ModularTools.training(module) >= 0) {
+                        json.addProperty("training", ModularTools.training(module));
                     }
                     return polearm(stack, json);
                 }

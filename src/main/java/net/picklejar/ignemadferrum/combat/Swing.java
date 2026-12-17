@@ -20,6 +20,8 @@ import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
+import net.picklejar.ignemadferrum.guide.Guide;
+import net.picklejar.ignemadferrum.handler.ServerState;
 import net.picklejar.ignemadferrum.network.LockTargetS2C;
 import net.picklejar.ignemadferrum.network.SwingS2C;
 import net.picklejar.ignemadferrum.skills.Perk;
@@ -35,9 +37,9 @@ public final class Swing {
     private static final int BASE_TICKS = 15;
     public static final double HIT_AT = 0.42;
 
-    private static final Map<UUID, Active> ACTIVE = new HashMap<>();
+    private static final Map<UUID, Active> ACTIVE = ServerState.perServer(new HashMap<>());
     // until when (game time) a player who just parried perfectly can answer with a master strike
-    private static final Map<UUID, Long> MASTER_UNTIL = new HashMap<>();
+    private static final Map<UUID, Long> MASTER_UNTIL = ServerState.perServer(new HashMap<>());
     private static final int MASTER_WINDOW_TICKS = 24;
     private static final double MASTER_DAMAGE = 1.5;
     private static boolean striking;
@@ -145,7 +147,6 @@ public final class Swing {
             return;
         }
         if (Stamina.winded(player)) {
-            Guard.tell(player, "combat.iaf.winded");
             return;  // out of breath: no strength for a blow
         }
         if (CombatData.isWeapon(weapon) && Executions.tryStart(player)) {  // finishing blows and combos only with a weapon
@@ -157,14 +158,12 @@ public final class Swing {
         MASTER_UNTIL.remove(player.getUUID());
         double bonus = master ? MASTER_DAMAGE : 1.0;
         Combos.Combo combo = master || !CombatData.isWeapon(weapon) ? null : Combos.starting(player, direction);
-        if (master) {
-            Guard.tell(player, "combat.iaf.master_strike");
-        } else if (combo != null) {
+        if (combo != null) {
             // the third blow of a chain: a combo, harder and round the guard
             master = true;
             bonus = combo.damage();
             duration = (int) Math.round(combo.durationTicks() * Wounds.swingSlowdown(player));
-            Guard.tell(player, "combat.iaf.combo." + combo.id());
+            Guide.did(player, "combo");
         }
         ACTIVE.put(player.getUUID(), new Active(direction, now, (int) Math.round(duration * (combo != null ? 0.5 : HIT_AT)),
                 duration, master, bonus));
@@ -235,6 +234,7 @@ public final class Swing {
             player.attack(target);
             if (target.getHealth() < healthBefore) {
                 Combos.landed(player, direction);
+                Guide.did(player, "struck");
             } else {
                 Combos.broken(player);
             }

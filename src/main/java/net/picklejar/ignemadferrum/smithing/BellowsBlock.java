@@ -70,7 +70,6 @@ public class BellowsBlock extends HorizontalDirectionalBlock {
             return InteractionResult.SUCCESS;
         }
         if (!Stamina.spend(player, PUMP_COST * (1 - 0.5 * (Skills.level(player, Skill.SMITHING) - 1) / 19.0))) {
-            Smithing.tell(player, "smithing.iaf.out_of_breath");
             return InteractionResult.CONSUME;
         }
         level.setBlock(pos, state.setValue(PRESSED, true), 3);

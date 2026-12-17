@@ -19,6 +19,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.picklejar.ignemadferrum.handler.ServerState;
 import net.picklejar.ignemadferrum.network.SwingS2C;
 
 /**
@@ -39,8 +40,8 @@ public final class Executions {
 
     private record Finishing(ServerPlayer striker, long start) {}
 
-    private static final Map<LivingEntity, Finishing> FINISHING = new HashMap<>();
-    private static final Map<UUID, Long> BUSY_UNTIL = new HashMap<>();
+    private static final Map<LivingEntity, Finishing> FINISHING = ServerState.perServer(new HashMap<>());
+    private static final Map<UUID, Long> BUSY_UNTIL = ServerState.perServer(new HashMap<>());
 
     private Executions() {
     }
@@ -93,8 +94,6 @@ public final class Executions {
         hold(victim, FOE_TICKS);
         Swing.broadcast(player, SwingS2C.EXECUTION, AttackDirection.RIGHT, STRIKER_TICKS, 0);
         Swing.broadcast(victim, SwingS2C.EXECUTED, AttackDirection.RIGHT, FOE_TICKS, 0);
-        Guard.tell(player, "combat.iaf.execution");
-        Guard.tell(victim, "combat.iaf.being_executed");
         return true;
     }
 

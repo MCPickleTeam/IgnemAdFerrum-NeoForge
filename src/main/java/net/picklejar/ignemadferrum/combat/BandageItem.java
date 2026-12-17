@@ -20,6 +20,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
+import net.picklejar.ignemadferrum.handler.ServerState;
 
 /**
  * A linen bandage: two seconds of binding (held right click) lessen bleeding and close the worst cut a little. It is
@@ -45,7 +46,7 @@ public final class BandageItem extends Item {
     }
 
     // who each bandager is binding (another player), while the binding lasts
-    private static final Map<UUID, UUID> PATIENTS = new HashMap<>();
+    private static final Map<UUID, UUID> PATIENTS = ServerState.perServer(new HashMap<>());
     private static final double REACH = 3.5;
 
     // used on another player: their wounds are bound instead (the same two seconds, standing by them)
@@ -56,11 +57,9 @@ public final class BandageItem extends Item {
         }
         if (!player.level().isClientSide()) {
             if (!Wounds.needsBandage(patient)) {
-                Guard.tell(player, "combat.iaf.nothing_to_bandage_other");
                 return InteractionResult.FAIL;
             }
             PATIENTS.put(player.getUUID(), patient.getUUID());
-            Guard.tell(patient, "combat.iaf.being_bandaged", player.getDisplayName());
         }
         player.startUsingItem(hand);
         return InteractionResult.CONSUME;
@@ -70,7 +69,6 @@ public final class BandageItem extends Item {
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         PATIENTS.remove(player.getUUID());
         if (!level.isClientSide() && !Wounds.needsBandage(player)) {
-            Guard.tell(player, "combat.iaf.nothing_to_bandage");
             return InteractionResult.FAIL;
         }
         return super.use(level, player, hand);
@@ -83,13 +81,10 @@ public final class BandageItem extends Item {
             if (patientId != null) {
                 Player patient = player.level().getPlayerByUUID(patientId);
                 if (patient == null || patient.distanceTo(player) > REACH || !Wounds.bandage(patient)) {
-                    Guard.tell(player, "combat.iaf.bandage_failed");
                     return stack;  // they went away: the bandage is kept
                 }
-                Guard.tell(player, "combat.iaf.bandaged_other", patient.getDisplayName());
-                Guard.tell(patient, "combat.iaf.bandaged_by", player.getDisplayName());
-            } else if (Wounds.bandage(player)) {
-                Guard.tell(player, "combat.iaf.bandaged");
+            } else {
+                Wounds.bandage(player);
             }
         }
         return super.finishUsingItem(stack, level, entity);

@@ -1,11 +1,114 @@
-{ "parent": "minecraft:block/block",
-  "textures": { "particle": "minecraft:block/oak_planks", "top": "minecraft:block/oak_planks", "leg": "minecraft:block/oak_log", "leg_end": "minecraft:block/oak_log_top", "rail": "minecraft:block/stripped_oak_log" },
-  "elements": [
-    { "comment": "the top: thick boards", "from": [0, 13, 0], "to": [16, 16, 16], "faces": { "north": {"texture": "#top"}, "south": {"texture": "#top"}, "east": {"texture": "#top"}, "west": {"texture": "#top"}, "up": {"texture": "#top"}, "down": {"texture": "#top"} } },
-    { "comment": "aprons under the top", "from": [0, 11, 1], "to": [16, 13, 2], "faces": { "north": {"texture": "#rail"}, "south": {"texture": "#rail"}, "down": {"texture": "#rail"} } },
-    { "from": [0, 11, 14], "to": [16, 13, 15], "faces": { "north": {"texture": "#rail"}, "south": {"texture": "#rail"}, "down": {"texture": "#rail"} } },
-    { "comment": "legs", "from": [12, 0, 1], "to": [15, 13, 4], "faces": { "north": {"texture": "#leg"}, "south": {"texture": "#leg"}, "east": {"texture": "#leg"}, "west": {"texture": "#leg"}, "down": {"texture": "#leg_end"} } },
-    { "from": [12, 0, 12], "to": [15, 13, 15], "faces": { "north": {"texture": "#leg"}, "south": {"texture": "#leg"}, "east": {"texture": "#leg"}, "west": {"texture": "#leg"}, "down": {"texture": "#leg_end"} } },
-    { "comment": "the stretcher between the legs, under the shelf", "from": [12, 2, 4], "to": [15, 3, 12], "faces": { "north": {"texture": "#rail"}, "south": {"texture": "#rail"}, "east": {"texture": "#rail"}, "west": {"texture": "#rail"}, "up": {"texture": "#rail"}, "down": {"texture": "#rail"} } },
-    { "comment": "the shelf: a board along the bench, things laid on it", "from": [0, 3, 2], "to": [16, 4, 14], "faces": { "north": {"texture": "#top"}, "south": {"texture": "#top"}, "east": {"texture": "#top"}, "west": {"texture": "#top"}, "up": {"texture": "#top"}, "down": {"texture": "#top"} } }
-  ] }
+{
+	"format_version": "26.3",
+	"credit": "Made with Blockbench",
+	"parent": "minecraft:block/block",
+	"textures": {
+		"particle": "block/oak_planks",
+		"top": "block/oak_planks",
+		"leg": "block/oak_log",
+		"leg_end": "block/oak_log_top",
+		"workbemch": "block/crafting_table_top",
+		"rail": "block/stripped_oak_log"
+	},
+	"elements": [
+		{
+			"from": [0, 11.75433, -0.27689],
+			"to": [16, 14.75433, 15.72311],
+			"rotation": {"angle": -5, "axis": "x", "origin": [8, 13, 9]},
+			"faces": {
+				"north": {"uv": [0, 2, 16, 5], "texture": "#top"},
+				"east": {"uv": [0, 2, 16, 5], "texture": "#top"},
+				"south": {"uv": [0, 2, 16, 5], "texture": "#top"},
+				"west": {"uv": [0, 2, 16, 5], "texture": "#top"},
+				"up": {"uv": [0, 0, 16, 16], "texture": "#workbemch"},
+				"down": {"uv": [0, 0, 16, 16], "texture": "#top"}
+			}
+		},
+		{
+			"from": [0, 9, 1],
+			"to": [16, 11, 2],
+			"rotation": {"angle": 0, "axis": "y", "origin": [0, -2, 0]},
+			"faces": {
+				"north": {"uv": [0, 4, 16, 6], "texture": "#rail"},
+				"east": {"uv": [12, 3, 14, 16], "texture": "#rail"},
+				"south": {"uv": [0, 4, 16, 6], "texture": "#rail"},
+				"west": {"uv": [0, 14, 16, 15], "texture": "#rail"},
+				"up": {"uv": [0, 14, 16, 15], "texture": "#rail"},
+				"down": {"uv": [0, 14, 16, 15], "texture": "#rail"}
+			}
+		},
+		{
+			"from": [1, 11, 14.5],
+			"to": [16, 13, 15.5],
+			"rotation": {"x": 5, "y": 0, "z": -180, "origin": [8, 14, 13.5]},
+			"faces": {
+				"north": {"uv": [0, 3, 15, 5], "texture": "#rail"},
+				"east": {"uv": [12, 3, 14, 16], "texture": "#rail"},
+				"south": {"uv": [1, 3, 16, 5], "texture": "#rail"},
+				"west": {"uv": [0, 14, 16, 15], "texture": "#rail"},
+				"up": {"uv": [0, 14, 16, 15], "texture": "#rail"},
+				"down": {"uv": [1, 1, 16, 2], "texture": "#rail"}
+			}
+		},
+		{
+			"from": [0, 9, 14],
+			"to": [16, 12, 15],
+			"faces": {
+				"north": {"uv": [0, 4, 16, 7], "texture": "#rail"},
+				"east": {"uv": [12, 3, 14, 16], "texture": "#rail"},
+				"south": {"uv": [0, 4, 16, 7], "texture": "#rail"},
+				"west": {"uv": [0, 14, 16, 15], "texture": "#rail"},
+				"up": {"uv": [0, 14, 16, 15], "texture": "#rail"},
+				"down": {"uv": [0, 1, 16, 2], "texture": "#rail"}
+			}
+		},
+		{
+			"from": [12, 0, 2],
+			"to": [15, 13, 4],
+			"faces": {
+				"north": {"uv": [1, 3, 4, 16], "texture": "#leg"},
+				"east": {"uv": [12, 3, 14, 16], "texture": "#leg"},
+				"south": {"uv": [12, 3, 15, 16], "texture": "#leg"},
+				"west": {"uv": [2, 3, 4, 16], "texture": "#leg"},
+				"up": {"uv": [0, 14, 16, 15], "texture": "#leg_end"},
+				"down": {"uv": [12, 12, 15, 14], "texture": "#leg_end"}
+			}
+		},
+		{
+			"from": [12, 0, 12],
+			"to": [15, 13, 14],
+			"faces": {
+				"north": {"uv": [1, 3, 4, 16], "texture": "#leg"},
+				"east": {"uv": [2, 3, 4, 16], "texture": "#leg"},
+				"south": {"uv": [12, 3, 15, 16], "texture": "#leg"},
+				"west": {"uv": [12, 3, 14, 16], "texture": "#leg"},
+				"up": {"uv": [0, 14, 16, 15], "texture": "#leg_end"},
+				"down": {"uv": [12, 2, 15, 4], "texture": "#leg_end"}
+			}
+		},
+		{
+			"from": [12, 2, 4],
+			"to": [15, 3, 12],
+			"faces": {
+				"north": {"uv": [1, 13, 4, 14], "texture": "#rail"},
+				"east": {"uv": [4, 13, 12, 14], "texture": "#rail"},
+				"south": {"uv": [12, 13, 15, 14], "texture": "#rail"},
+				"west": {"uv": [4, 13, 12, 14], "texture": "#rail"},
+				"up": {"uv": [12, 4, 15, 12], "texture": "#workbemch"},
+				"down": {"uv": [12, 4, 15, 12], "texture": "#rail"}
+			}
+		},
+		{
+			"from": [0, 3, 3],
+			"to": [16, 4, 13],
+			"faces": {
+				"north": {"uv": [0, 12, 16, 13], "texture": "#top"},
+				"east": {"uv": [3, 12, 13, 13], "texture": "#top"},
+				"south": {"uv": [0, 12, 16, 13], "texture": "#top"},
+				"west": {"uv": [3, 12, 13, 13], "texture": "#top"},
+				"up": {"uv": [0, 3, 16, 13], "texture": "#top"},
+				"down": {"uv": [0, 3, 16, 13], "texture": "#top"}
+			}
+		}
+	]
+}

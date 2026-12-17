@@ -7,13 +7,14 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.picklejar.ignemadferrum.handler.ServerState;
 
 /**
  * Whether a player is in combat mode: locked on a foe or standing ready (R). The client knows it and tells the
  * server whenever it changes. Some things work otherwise out of a fight: a spear is thrown instead of held on guard.
  */
 public final class CombatMode {
-    private static final Set<UUID> IN_FIGHT = ConcurrentHashMap.newKeySet();
+    private static final Set<UUID> IN_FIGHT = ServerState.perServer(ConcurrentHashMap.newKeySet());
     // the player of this client, as the client sees it
     public static volatile boolean local;
 

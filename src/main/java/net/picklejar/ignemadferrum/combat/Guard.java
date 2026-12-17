@@ -27,7 +27,9 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent;
+import net.picklejar.ignemadferrum.guide.Guide;
 import net.picklejar.ignemadferrum.api.IafEvents;
+import net.picklejar.ignemadferrum.handler.ServerState;
 import net.picklejar.ignemadferrum.network.SwingS2C;
 import net.picklejar.ignemadferrum.settings.Features;
 import net.picklejar.ignemadferrum.skills.Perk;
@@ -48,8 +50,8 @@ public final class Guard {
     // our weapons (DataCraft) and axes until the new sets
     private static final List<String> GUARDING_WEAPONS = List.of("iaf:iron_messer", "iaf:steel_zwiehander",
             "iaf:rusty_hunting_sword", "iaf:rusty_short_sword", "iaf:rusty_mace", "iaf:rusty_longsword", "iaf:rusty_halberd",
-            "iaf:rusty_axe", "iaf:rusty_spear", "iaf:smith_hammer", "iaf:war_hammer",
-            "minecraft:wooden_axe", "minecraft:stone_axe", "minecraft:copper_axe", "minecraft:iron_axe",
+            "iaf:rusty_axe", "iaf:rusty_spear", "iaf:smith_hammer", "iaf:war_hammer", "iaf:stone_hammer",
+            "minecraft:wooden_sword", "minecraft:wooden_spear", "minecraft:wooden_axe", "minecraft:stone_axe", "minecraft:copper_axe", "minecraft:iron_axe",
             "minecraft:golden_axe", "minecraft:diamond_axe", "minecraft:netherite_axe");
 
     private Guard() {
@@ -92,7 +94,6 @@ public final class Guard {
         if (Swing.isMasterStrike()) {
             // master strike goes round the guard
             event.setBlocked(false);
-            tell(defender, "combat.iaf.master_struck");
             return;
         }
         double damage = event.getOriginalBlockedDamage();
@@ -125,10 +126,7 @@ public final class Guard {
                 stagger(attacker, 20);
             }
             sound(defender, true);
-            tell(defender, "combat.iaf.perfect_block");
-            if (attacker != null) {
-                tell(attacker, "combat.iaf.parried");
-            }
+            Guide.did(defender, "parried");
             return;
         }
         double cost = impact * (1.0 - guardMitigation * 0.5) * (1 + Stamina.armourCostIncrease(defender))
@@ -144,7 +142,6 @@ public final class Guard {
             }
             stagger(defender, 25);
             sound(defender, false);
-            tell(defender, "combat.iaf.guard_broken");
             return;
         }
         // wrong side still catches it, badly: half
@@ -155,9 +152,7 @@ public final class Guard {
             // hitting a guard tires the striker too
             Stamina.spend(attacker, 6.0 + impact * 0.15);
         }
-        if (!rightSide) {
-            tell(defender, "combat.iaf.wrong_side");
-        }
+        Guide.did(defender, "blocked");
         sound(defender, false);
         NeoForge.EVENT_BUS.post(new IafEvents.Guarded(defender, attacker, false, isShield));
     }
@@ -187,12 +182,11 @@ public final class Guard {
         Stamina.spend(target, impact * 0.2);
         if (impact >= STAGGER_IMPACT) {
             stagger(target, (int) Math.min(30, 6 + impact * 0.4));
-            tell(target, "combat.iaf.staggered");
         }
     }
 
     // off balance: slowed and next swing restarts
-    private static final Map<UUID, Long> STAGGERED_UNTIL = new HashMap<>();
+    private static final Map<UUID, Long> STAGGERED_UNTIL = ServerState.perServer(new HashMap<>());
 
     public static boolean staggered(LivingEntity entity) {
         return entity.level().getGameTime() < STAGGERED_UNTIL.getOrDefault(entity.getUUID(), Long.MIN_VALUE);
@@ -208,13 +202,6 @@ public final class Guard {
         }
         if (entity instanceof Player player) {
             player.resetAttackStrengthTicker();
-        }
-    }
-
-    // short line over the hotbar
-    static void tell(LivingEntity entity, String key, Object... args) {
-        if (entity instanceof Player player) {
-            player.sendOverlayMessage(Component.translatable(key, args));
         }
     }
 

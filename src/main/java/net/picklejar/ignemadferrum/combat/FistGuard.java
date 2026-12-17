@@ -13,6 +13,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.picklejar.ignemadferrum.handler.ServerState;
 import net.picklejar.ignemadferrum.network.SwingS2C;
 import net.picklejar.ignemadferrum.skills.Perk;
 import net.picklejar.ignemadferrum.skills.Skills;
@@ -25,13 +27,15 @@ import net.picklejar.ignemadferrum.skills.Skills;
  */
 public final class FistGuard {
     private static final double MITIGATION = 0.5;
-    private static final Map<UUID, Long> RAISED_SINCE = new HashMap<>();
+    private static final Map<UUID, Long> RAISED_SINCE = ServerState.perServer(new HashMap<>());
 
     private FistGuard() {
     }
 
     static void register() {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, FistGuard::onIncomingDamage);
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) ->
+                RAISED_SINCE.remove(event.getEntity().getUUID()));
     }
 
     public static void set(ServerPlayer player, boolean raised) {
@@ -71,8 +75,6 @@ public final class FistGuard {
             level.playSound(null, defender.getX(), defender.getY(), defender.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK,
                     SoundSource.PLAYERS, 0.8F, 1.3F);
             Swing.broadcast(defender, SwingS2C.BLOCK, AttackDirection.of(defender), 10, WeaponStats.FISTS);
-            Guard.tell(defender, "combat.iaf.perfect_block");
-            Guard.tell(attacker, "combat.iaf.parried");
             return;
         }
         if (!Stamina.spend(defender, impact * 0.8 * (1 + Stamina.armourCostIncrease(defender))
@@ -80,7 +82,6 @@ public final class FistGuard {
                 * (Skills.has(attacker, Perk.Kind.BRUTE) ? 1.25 : 1.0))) {
             RAISED_SINCE.remove(defender.getUUID());
             Guard.stagger(defender, 25);
-            Guard.tell(defender, "combat.iaf.guard_broken");
             return;
         }
         event.setAmount((float) (event.getAmount() * (1 - MITIGATION)));

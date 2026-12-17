@@ -1,0 +1,17 @@
+stone_pebble=minecraft:block/stone
+deepslate_pebble=minecraft:block/cobbled_deepslate
+granite_pebble=minecraft:block/granite
+diorite_pebble=minecraft:block/diorite
+andesite_pebble=minecraft:block/andesite
+tuff_pebble=minecraft:block/tuff
+calcite_pebble=minecraft:block/calcite
+sandstone_pebble=minecraft:block/sandstone_top
+red_sandstone_pebble=minecraft:block/red_sandstone_top
+basalt_pebble=minecraft:block/smooth_basalt
+blackstone_pebble=minecraft:block/blackstone
+red_slate_pebble=iaf:block/red_slate
+alabaster_pebble=iaf:block/alabaster_block
+grey_granite_pebble=iaf:block/grey_granite
+autumn_slate_pebble=iaf:block/autumn_slate
+limestone_pebble=iaf:block/limestone
+salt_sandstone_pebble=iaf:block/salt_sandstone

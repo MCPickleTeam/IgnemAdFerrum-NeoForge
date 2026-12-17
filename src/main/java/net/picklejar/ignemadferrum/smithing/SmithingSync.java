@@ -43,11 +43,13 @@ public final class SmithingSync {
         loaders.put(HeadKinds.Loader.ID, new HeadKinds.Loader());
         loaders.put(AnvilWork.Loader.ID, new AnvilWork.Loader());
         loaders.put(Crushing.Loader.ID, new Crushing.Loader());
+        loaders.put(Carving.Loader.ID, new Carving.Loader());
         loaders.put(BloomeryBlockEntity.Loader.ID, new BloomeryBlockEntity.Loader());
         loaders.put(Crucibles.MeltLoader.ID, new Crucibles.MeltLoader());
         loaders.put(Crucibles.CementLoader.ID, new Crucibles.CementLoader());
         loaders.put(Crucibles.AlloyLoader.ID, new Crucibles.AlloyLoader());
         loaders.put(Milling.Loader.ID, new Milling.Loader());
+        loaders.put(ToolSlots.Loader.ID, new ToolSlots.Loader());
         loaders.put(ModularTools.ModuleLoader.ID, new ModularTools.ModuleLoader());
         loaders.put(ModularTools.MaterialLoader.ID, new ModularTools.MaterialLoader());
         return loaders;

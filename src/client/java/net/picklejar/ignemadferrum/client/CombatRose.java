@@ -67,6 +67,11 @@ public final class CombatRose {
         swingY += pitchUp;
     }
 
+    public static void clear() {
+        ready = false;
+        reset();
+    }
+
     // back to the plain blow from the right (when the fight is over)
     public static void reset() {
         chosen = AttackDirection.RIGHT;
@@ -104,9 +109,6 @@ public final class CombatRose {
         }
         if (player.isUsingItem() || StaminaHud.winded()
                 || CombatAnimator.swinging(player.getId())) {
-            if (StaminaHud.winded()) {
-                ClientPacketDistributor.sendToServer(new AttackStartC2S(chosen.ordinal()));
-            }
             return;
         }
         ClientPacketDistributor.sendToServer(new AttackStartC2S(chosen.ordinal()));
@@ -131,13 +133,9 @@ public final class CombatRose {
         if (toggled && player != null) {
             if (LockOn.active()) {
                 // locked on: R moves to the next foe; with none left, it lets go
-                if (!LockOn.switchTarget()) {
-                    minecraft.gui.setOverlayMessage(Component.translatable("combat.iaf.lock_released"), false);
-                }
+                LockOn.switchTarget();
             } else {
                 ready = !ready;
-                minecraft.gui.setOverlayMessage(Component.translatable(
-                        ready ? "combat.iaf.ready_on" : "combat.iaf.ready_off"), false);
             }
         }
         if (player == null) {

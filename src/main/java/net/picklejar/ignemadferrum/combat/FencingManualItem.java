@@ -63,7 +63,7 @@ public final class FencingManualItem extends Item {
             return InteractionResult.FAIL;
         }
         if (!Combos.learn(serverPlayer, combo)) {
-            Guard.tell(player, "combat.iaf.manual.known");
+            player.sendOverlayMessage(Component.translatable("combat.iaf.manual.known"));
             return InteractionResult.FAIL;
         }
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BOOK_PAGE_TURN,

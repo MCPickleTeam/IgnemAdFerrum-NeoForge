@@ -1,0 +1,1 @@
+{ "order": 40, "needs": ["handle"], "work": 5, "sound": "minecraft:block.wool.place", "place": [8, 66] }

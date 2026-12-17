@@ -11,21 +11,16 @@ import net.picklejar.ignemadferrum.network.ThreatS2C;
  * comes from, and a word says it the moment it changes ("You have been noticed", "You are attacked").
  */
 public final class ThreatHud {
-    private static final long WORD_MS = 2500;
 
     private static int level;
     private static int foes;
     private static float bearing;
-    private static long changedAt;
 
     private ThreatHud() {
     }
 
     public static void install() {
         ThreatS2C.clientHandler = packet -> {
-            if (packet.level() > level) {
-                changedAt = System.currentTimeMillis();
-            }
             level = packet.level();
             foes = packet.foes();
             bearing = packet.bearing();
@@ -62,10 +57,6 @@ public final class ThreatHud {
         if (foes > 1) {
             String count = "×" + foes;
             graphics.text(minecraft.font, count, cx + 11, top + 4, colour, true);
-        }
-        if (now - changedAt < WORD_MS) {
-            Component word = Component.translatable(attacked ? "combat.iaf.threat_attacked" : "combat.iaf.threat_noticed");
-            graphics.text(minecraft.font, word, cx - minecraft.font.width(word) / 2, top + 19, colour, true);
         }
     }
 }

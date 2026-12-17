@@ -15,7 +15,7 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.smithing.AnvilBlockEntity;
 import net.picklejar.ignemadferrum.smithing.AssemblyBenchBlock;
 import net.picklejar.ignemadferrum.smithing.AssemblyBenchBlockEntity;
-import net.picklejar.ignemadferrum.smithing.ModularTools;
+import net.picklejar.ignemadferrum.smithing.ToolSlots;
 import net.picklejar.ignemadferrum.smithing.Smithing;
 
 
@@ -46,7 +46,7 @@ public record StationActionC2S(BlockPos station, String action, String value) im
             } else if (packet.action().equals("pick") && level.getBlockEntity(packet.station()) instanceof AssemblyBenchBlockEntity bench) {
                 // a slot and the part for it ("slot|item", the item empty to take the module off), or put away
                 String[] plan = packet.value().split("[|]", -1);
-                if (plan.length == 2 && (plan[0].equals("work") || ModularTools.SLOTS.contains(plan[0]))) {
+                if (plan.length == 2 && (plan[0].equals("work") || ToolSlots.of(plan[0]) != null)) {
                     bench.plan(plan[0], plan[1]);
                 }
                 level.playSound(null, packet.station(), SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 0.6F, 1.0F);

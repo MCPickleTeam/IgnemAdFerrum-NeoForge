@@ -1,0 +1,1 @@
+{ "item": "iaf:flint_hoe_head", "slot": "head", "kind": "hoe", "material": "flint", "sides": 1, "key": "hoe_flint", "style": "common", "made_with": ["iaf:tool_handle", "iaf:fiber_twine"] }

@@ -29,6 +29,9 @@ public final class CombatTooltips {
         List<Component> lines = event.getToolTip();
         if (CombatData.isWeapon(stack)) {
             WeaponStats weapon = CombatData.weapon(stack);
+            if (weapon.isTraining()) {
+                lines.add(Component.translatable("combat.iaf.tooltip.training").withStyle(ChatFormatting.GOLD));
+            }
             lines.add(Component.translatable("combat.iaf.tooltip.weapon").withStyle(ChatFormatting.GRAY));
             lines.add(profile(weapon.panel(), ChatFormatting.BLUE));
             lines.add(Component.translatable("combat.iaf.tooltip.impact", EquipmentItem.format(weapon.baseImpact()))

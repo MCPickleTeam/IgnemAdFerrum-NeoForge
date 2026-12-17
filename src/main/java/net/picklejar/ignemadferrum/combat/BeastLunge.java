@@ -21,6 +21,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
+import net.picklejar.ignemadferrum.handler.ServerState;
 import net.picklejar.ignemadferrum.network.SwingS2C;
 
 /**
@@ -41,8 +42,8 @@ public final class BeastLunge {
     private static final int COOLDOWN_TICKS = 24;
     private static final double LEAP_SPEED = 0.62;
 
-    private static final Map<Mob, Lunge> ACTIVE = new HashMap<>();
-    private static final Map<Mob, Long> LAST_END = new HashMap<>();
+    private static final Map<Mob, Lunge> ACTIVE = ServerState.perServer(new HashMap<>());
+    private static final Map<Mob, Long> LAST_END = ServerState.perServer(new HashMap<>());
     private static boolean biting;
 
     private static final class Lunge {

@@ -11,6 +11,7 @@ import org.slf4j.LoggerFactory;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import net.picklejar.ignemadferrum.handler.ServerState;
 
 import net.picklejar.ignemadferrum.timing.model.InteractionContext;
 import net.picklejar.ignemadferrum.timing.model.InteractionContextFactory;
@@ -34,7 +35,7 @@ public class MountMountHandler {
 
     // players currently bypassing EntityMountEvent (after timer completion).
     // Cleared after the event fires once
-    private static final Set<UUID> bypassPlayers = ConcurrentHashMap.newKeySet();
+    private static final Set<UUID> bypassPlayers = ServerState.perServer(ConcurrentHashMap.newKeySet());
 
     @SubscribeEvent
     public void onEntityMount(EntityMountEvent event) {

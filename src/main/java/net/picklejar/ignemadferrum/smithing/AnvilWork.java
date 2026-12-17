@@ -40,7 +40,7 @@ public final class AnvilWork {
 
     // what hammering makes of a piece: from inputCount of the input, count (to countMax) of the result
     public record Work(String input, String form, int inputCount, String result, int count, int countMax, float strikes, boolean cold,
-            String with, int withCount, int skill) {
+            String with, int withCount) {
         public ItemStack make() {
             return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(result)), count);
         }
@@ -81,7 +81,7 @@ public final class AnvilWork {
             return null;
         }
         int nuggets = suffix.equals("plate") || suffix.equals("rod") ? 2 : 3;
-        return new Work(id, "reforge", 1, id, 1, 1, Math.max(4, metal.strikes * 0.6F), false, metal.nugget(), nuggets, 0);
+        return new Work(id, "reforge", 1, id, 1, 1, Math.max(4, metal.strikes * 0.6F), false, metal.nugget(), nuggets);
     }
 
     private static List<Work> data(ItemStack stack) {
@@ -142,8 +142,7 @@ public final class AnvilWork {
                     Work work = new Work(json.get("input").getAsString(), json.has("form") ? json.get("form").getAsString() : result,
                             json.has("input_count") ? json.get("input_count").getAsInt() : 1, result, least(json), most(json),
                             json.get("strikes").getAsFloat(), json.has("cold") && json.get("cold").getAsBoolean(),
-                            json.has("with") ? json.get("with").getAsString() : null, json.has("with_count") ? json.get("with_count").getAsInt() : 1,
-                            json.has("skill") ? json.get("skill").getAsInt() : 0);
+                            json.has("with") ? json.get("with").getAsString() : null, json.has("with_count") ? json.get("with_count").getAsInt() : 1);
                     found.computeIfAbsent(work.input(), k -> new ArrayList<>()).add(work);
                 } catch (Exception exception) {
                     IgnemAdFerrum.LOGGER.warn("Bad anvil work " + file.getKey() + ": " + exception.getMessage());

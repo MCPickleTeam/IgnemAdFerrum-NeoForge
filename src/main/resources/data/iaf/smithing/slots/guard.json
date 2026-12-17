@@ -1,0 +1,1 @@
+{ "order": 20, "needs": ["head", "handle"], "blade": true, "handle_length": "short", "required": true, "work": 3, "rust": {}, "missing": { "durability": 0.85 }, "place": [44, 20] }

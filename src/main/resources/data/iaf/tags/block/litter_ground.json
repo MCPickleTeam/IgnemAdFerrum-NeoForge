@@ -1,0 +1,4 @@
+{ "replace": false, "values": [
+  "#minecraft:substrate_overworld", "#minecraft:sand", "#minecraft:terracotta", "#minecraft:base_stone_overworld",
+  "minecraft:gravel", "minecraft:snow_block", "minecraft:clay", "minecraft:calcite", "minecraft:sandstone", "minecraft:red_sandstone",
+  "iaf:red_slate", "iaf:alabaster_block", "iaf:grey_granite", "iaf:autumn_slate", "iaf:limestone", "iaf:salt_sand", "iaf:salt_sandstone" ] }

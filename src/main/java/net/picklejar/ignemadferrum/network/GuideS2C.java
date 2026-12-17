@@ -1,0 +1,47 @@
+package net.picklejar.ignemadferrum.network;
+
+import io.netty.buffer.ByteBuf;
+import java.util.List;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.Identifier;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.picklejar.ignemadferrum.IgnemAdFerrum;
+
+public record GuideS2C(boolean skipped, List<Quest> quests) implements CustomPacketPayload {
+    public record Step(String text, boolean done) {
+        static final StreamCodec<ByteBuf, Step> STREAM_CODEC =
+                StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Step::text, ByteBufCodecs.BOOL, Step::done, Step::new);
+    }
+
+    public record Quest(String title, List<Step> steps, String skill, float xp) {
+        static final StreamCodec<ByteBuf, Quest> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Quest::title,
+                Step.STREAM_CODEC.apply(ByteBufCodecs.list()), Quest::steps, ByteBufCodecs.STRING_UTF8, Quest::skill,
+                ByteBufCodecs.FLOAT, Quest::xp, Quest::new);
+
+        public boolean done() {
+            return steps.stream().allMatch(Step::done);
+        }
+    }
+
+    public static final GuideS2C NOTHING = new GuideS2C(false, List.of());
+    public static final Type<GuideS2C> TYPE = new Type<>(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "guide"));
+    public static final StreamCodec<ByteBuf, GuideS2C> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, GuideS2C::skipped,
+            Quest.STREAM_CODEC.apply(ByteBufCodecs.list()), GuideS2C::quests, GuideS2C::new);
+
+    public static volatile GuideS2C shown = NOTHING;
+
+    public Quest current() {
+        return quests.stream().filter(quest -> !quest.done()).findFirst().orElse(null);
+    }
+
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
+
+    public static void handle(GuideS2C packet, IPayloadContext context) {
+        context.enqueueWork(() -> shown = packet);
+    }
+}

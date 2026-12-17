@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": { "particle": "#t" },
+  "elements": [
+    { "from": [11, 0, 3], "to": [13.6, 1.2, 5], "rotation": { "origin": [12.3, 0, 4], "axis": "y", "angle": 22.5 }, "faces": { "north": { "uv": [11, 3, 13.6, 4.2], "texture": "#t" }, "south": { "uv": [11, 3, 13.6, 4.2], "texture": "#t" }, "east": { "uv": [11, 3, 13, 4.2], "texture": "#t" }, "west": { "uv": [11, 3, 13, 4.2], "texture": "#t" }, "up": { "uv": [11, 3, 13.6, 5], "texture": "#t" } } }
+  ]
+}

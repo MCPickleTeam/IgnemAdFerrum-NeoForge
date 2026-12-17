@@ -14,6 +14,8 @@
       "attack_speed_multiplier": 0.95, "base_impact": 30, "block_impact_mitigation": 0.5, "armor_break_multiplier": 0.9 },
     "iaf:smith_hammer": { "reach": 1.9, "damage_panel": { "thrust": 0.0, "strike": 1.2, "slash": 0.0 }, "style": "heavy",
       "attack_speed_multiplier": 0.95, "base_impact": 24, "block_impact_mitigation": 0.35, "armor_break_multiplier": 0.8 },
+    "iaf:stone_hammer": { "reach": 1.9, "damage_panel": { "thrust": 0.0, "strike": 1.0, "slash": 0.0 }, "style": "heavy",
+      "attack_speed_multiplier": 0.85, "base_impact": 20, "block_impact_mitigation": 0.3, "armor_break_multiplier": 0.6 },
     "iaf:war_hammer": { "reach": 2.2, "damage_panel": { "thrust": 0.6, "strike": 1.6, "slash": 0.0 }, "style": "heavy",
       "attack_speed_multiplier": 0.85, "base_impact": 34, "block_impact_mitigation": 0.5, "armor_break_multiplier": 1.4 },
     "iaf:rusty_longsword": { "reach": 2.65, "damage_panel": { "thrust": 1.0, "strike": 0.4, "slash": 1.3 },

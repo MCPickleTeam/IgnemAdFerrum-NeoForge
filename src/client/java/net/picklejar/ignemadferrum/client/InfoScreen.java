@@ -7,30 +7,65 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
+import net.picklejar.ignemadferrum.network.HintsS2C;
 
 /**
  * The "Information" book of the mod menu: how the fight works and what the skills do, chapter by chapter. Chapters on
  * the left, the chosen one on the right (scrolled with the wheel). The text lives in the language files
- * ({@code info.iaf.<chapter>.title} and {@code .text}, paragraphs split by line breaks).
  */
 public class InfoScreen extends Screen {
-    private static final String[] CHAPTERS = {"basics", "attacks", "guard", "dodge", "stamina", "armour", "wounds",
-            "combos", "bow", "foes", "skills", "learning", "perks", "death"};
+    private static final String HINTS = "hints";
+    private static final List<String> CHAPTERS = List.of("basics", "attacks", "guard", "dodge", "stamina", "armour", "wounds",
+            "combos", "bow", "foes", "skills", "learning", "perks", "death", "bench", "forge", HINTS);
     private static final int BOOK_WIDTH = 400;
-    private static final int BOOK_HEIGHT = 220;
-    private static final int ROW = 12;
+    private static final int BOOK_HEIGHT = 232;
+    private static final int ROW = 11;
     private static final int MARGIN = 16;
     private static final int LIST_WIDTH = 120;
 
+    private record Line(FormattedCharSequence text, int colour) {
+    }
+
     private final Screen parent;
+    private final List<String> chapters = new ArrayList<>(CHAPTERS);
     private int selected;
     private int scroll;
     private int left;
     private int top;
 
     public InfoScreen(Screen parent) {
+        this(parent, "basics");
+    }
+
+    public InfoScreen(Screen parent, String chapter) {
         super(Component.translatable("info.iaf.title"));
         this.parent = parent;
+        for (HintsS2C.Hint hint : HintNote.seen()) {
+            if (!hint.chapter().isEmpty() && !chapters.contains(hint.chapter())) {
+                chapters.add(hint.chapter());
+            }
+        }
+        selected = Math.max(0, chapters.indexOf(chapter));
+    }
+
+    private static String key(String chapter, String what) {
+        return "info." + (chapter.indexOf(':') < 0 ? "iaf." + chapter : chapter.replace(':', '.')) + "." + what;
+    }
+
+    private boolean onHints() {
+        return chapters.get(selected).equals(HINTS);
+    }
+
+    private int pageTop() {
+        return textTop() + (onHints() ? 16 : 0);
+    }
+
+    private Component hintSwitch() {
+        return Component.translatable("info.iaf.hints.show");
+    }
+
+    private boolean overSwitch(double x, double y) {
+        return onHints() && x >= pageLeft() && x < pageLeft() + 14 + font.width(hintSwitch()) && y >= textTop() - 2 && y < textTop() + 10;
     }
 
     @Override
@@ -56,21 +91,35 @@ public class InfoScreen extends Screen {
     }
 
     private int visibleLines() {
-        return (top + BOOK_HEIGHT - MARGIN - textTop()) / (font.lineHeight + 1);
+        return (top + BOOK_HEIGHT - MARGIN - pageTop()) / (font.lineHeight + 1);
     }
 
     // the chosen chapter laid out in lines (a blank line between paragraphs)
-    private List<FormattedCharSequence> lines() {
-        List<FormattedCharSequence> lines = new ArrayList<>();
-        String text = Component.translatable("info.iaf." + CHAPTERS[selected] + ".text").getString();
-        String[] paragraphs = text.split("\n");
+    private List<Line> lines() {
+        List<Line> lines = new ArrayList<>();
+        if (onHints()) {
+            if (HintNote.seen().isEmpty()) {
+                wrap(lines, Component.translatable("info.iaf.hints.none").getString(), PaperUi.faded(0xB0));
+            }
+            for (HintsS2C.Hint hint : HintNote.seen()) {
+                wrap(lines, Component.translatable(hint.key("title")).getString(), PaperUi.accent());
+                wrap(lines, KeyNames.fill(hint.key("text")), PaperUi.ink());
+                lines.add(new Line(FormattedCharSequence.EMPTY, 0));
+            }
+            return lines;
+        }
+        String[] paragraphs = KeyNames.fill(key(chapters.get(selected), "text")).split("\n");
         for (int i = 0; i < paragraphs.length; i++) {
             if (i > 0) {
-                lines.add(FormattedCharSequence.EMPTY);
+                lines.add(new Line(FormattedCharSequence.EMPTY, 0));
             }
-            lines.addAll(font.split(Component.literal(paragraphs[i]), pageRight() - pageLeft()));
+            wrap(lines, paragraphs[i], PaperUi.ink());
         }
         return lines;
+    }
+
+    private void wrap(List<Line> lines, String text, int colour) {
+        font.split(Component.literal(text), pageRight() - pageLeft()).forEach(line -> lines.add(new Line(line, colour)));
     }
 
     @Override
@@ -84,25 +133,30 @@ public class InfoScreen extends Screen {
         int listLeft = left + MARGIN;
         int listRight = fold - 8;
         PaperUi.heading(graphics, font, title.getString(), (listLeft + listRight) / 2, top + MARGIN, listLeft, listRight);
-        for (int i = 0; i < CHAPTERS.length; i++) {
+        for (int i = 0; i < chapters.size(); i++) {
             int y = textTop() + i * ROW;
             boolean hovered = mouseX >= listLeft && mouseX < listRight && mouseY >= y - 1 && mouseY < y + ROW - 1;
             int colour = i == selected || hovered ? PaperUi.accent() : PaperUi.ink();
-            String name = Component.translatable("info.iaf." + CHAPTERS[i] + ".title").getString();
+            String name = Component.translatable(key(chapters.get(i), "title")).getString();
             graphics.text(font, font.plainSubstrByWidth(name, listRight - listLeft - 10), listLeft + 8, y, colour, false);
             if (i == selected) {
                 PaperUi.diamond(graphics, listLeft + 2, y + 3, PaperUi.accent());
             }
         }
 
-        String chapter = Component.translatable("info.iaf." + CHAPTERS[selected] + ".title").getString();
+        String chapter = Component.translatable(key(chapters.get(selected), "title")).getString();
         PaperUi.heading(graphics, font, chapter, (pageLeft() + pageRight()) / 2, top + MARGIN, pageLeft(), pageRight());
-        List<FormattedCharSequence> lines = lines();
+        if (onHints()) {
+            int colour = overSwitch(mouseX, mouseY) ? PaperUi.accent() : PaperUi.ink();
+            GuideHud.box(graphics, pageLeft(), textTop(), ClientSettings.showHints, colour);
+            graphics.text(font, hintSwitch(), pageLeft() + 12, textTop(), colour, false);
+        }
+        List<Line> lines = lines();
         int shown = visibleLines();
         scroll = Math.clamp(scroll, 0, Math.max(0, lines.size() - shown));
-        int y = textTop();
+        int y = pageTop();
         for (int i = scroll; i < Math.min(lines.size(), scroll + shown); i++) {
-            graphics.text(font, lines.get(i), pageLeft(), y, PaperUi.ink(), false);
+            graphics.text(font, lines.get(i).text(), pageLeft(), y, lines.get(i).colour(), false);
             y += font.lineHeight + 1;
         }
         if (lines.size() > shown) {
@@ -114,10 +168,14 @@ public class InfoScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (event.button() == 0 && overSwitch(event.x(), event.y())) {
+            HintNote.turn(!ClientSettings.showHints);
+            return true;
+        }
         int listLeft = left + MARGIN;
         if (event.button() == 0 && event.x() >= listLeft && event.x() < fold() - 8 && event.y() >= textTop() - 1) {
             int index = (int) ((event.y() - textTop() + 1) / ROW);
-            if (index >= 0 && index < CHAPTERS.length) {
+            if (index >= 0 && index < chapters.size()) {
                 selected = index;
                 scroll = 0;
                 return true;

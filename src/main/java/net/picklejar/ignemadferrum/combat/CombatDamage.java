@@ -28,7 +28,9 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.picklejar.ignemadferrum.guide.Guide;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
+import net.picklejar.ignemadferrum.equipment.EquipmentItem;
 import net.picklejar.ignemadferrum.api.IafEvents;
 import net.picklejar.ignemadferrum.entity.Bandit;
 import net.picklejar.ignemadferrum.equipment.EquipmentSlotKind;
@@ -70,6 +72,12 @@ public final class CombatDamage {
             Archery.onProjectileHit(event, projectile);
             return;
         }
+        if (source.getEntity() instanceof LivingEntity sparring && source.getDirectEntity() == sparring && !source.is(DamageTypes.THORNS)
+                && CombatData.weapon(sparring.getMainHandItem()).isTraining()
+                && !(event.getEntity() instanceof Player dodger && Dodge.evading(dodger))) {
+            trainingBlow(event, sparring);
+            return;
+        }
         if (!(source.getEntity() instanceof LivingEntity attacker) || source.getDirectEntity() != attacker
                 || !(source.is(DamageTypes.PLAYER_ATTACK) || source.is(DamageTypes.MOB_ATTACK)
                         || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO))) {
@@ -83,7 +91,6 @@ public final class CombatDamage {
         if (event.getEntity() instanceof Player dodger && Dodge.evading(dodger)) {
             event.setCanceled(true);  // dodged
             Skills.dodged(dodger);
-            Guard.tell(dodger, "combat.iaf.dodged");
             return;
         }
         LivingEntity target = event.getEntity();
@@ -135,6 +142,29 @@ public final class CombatDamage {
         event.addReductionModifier(DamageContainer.Reduction.ARMOR, (container, reduction) -> 0.0F);
     }
 
+    private static void trainingBlow(LivingIncomingDamageEvent event, LivingEntity attacker) {
+        LivingEntity target = event.getEntity();
+        event.setAmount(0);
+        AttackDirection direction = AttackDirection.of(attacker);
+        Swing.broadcast(target, SwingS2C.HIT, direction, 7, 0);
+        if (attacker.getRandom().nextDouble() >= CombatData.weapon(attacker.getMainHandItem()).training()) {
+            return;
+        }
+        BodyPart part = attacker instanceof Player && Features.on(Features.Feature.BODY_AIM)
+                ? direction.part(aimedPart(attacker, target)) : randomPart(attacker.getRandom());
+        for (WornLayer layer : worn(target)) {
+            if (layer.stats().coverOf(part) != null) {
+                if (Wounds.wear(layer.stack(), 1)) {
+                    Guide.did(target, "clothes_broken");
+                }
+                if (target instanceof Player player) {
+                    PlayerEquipment.of(player).setChanged();
+                }
+                return;
+            }
+        }
+    }
+
     // after the layers: damage and soaked impact
     public record Hit(double damage, BodyPart part, double impactMitigation, int[] layers, int kind,
                       List<LayerHit> worn) {
@@ -166,6 +196,10 @@ public final class CombatDamage {
         public double condition() {
             return stack.isEmpty() || !stack.isDamageableItem() ? 1.0
                     : 1.0 - stack.getDamageValue() / (double) Math.max(1, stack.getMaxDamage());
+        }
+
+        public double holds() {
+            return EquipmentItem.broken(stack) ? EquipmentItem.BROKEN_SHARE : 0.35 + 0.65 * condition();
         }
     }
 
@@ -211,16 +245,16 @@ public final class CombatDamage {
                 continue;
             }
             double before = thrust + strike + slash;
-            double protection = cover.protection() * defenseScale * (0.35 + 0.65 * worn.condition());
+            double protection = cover.protection() * defenseScale * worn.holds();
             // let through even unpierced: cloth/padding any shock, mail/plate blunt shock, cuts/thrusts only when winded
             double most = 1 - passThrough(worn, winded);
             double mostBlunt = 1 - bluntPassThrough(worn, winded);
             thrust *= 1 - Math.min(most, reduction(penThrust, layer.defense().thrust() * protection));
             strike *= 1 - Math.min(mostBlunt, reduction(penStrike, layer.defense().strike() * protection));
             // even what gets through is softened by padding and plate curve, a mace too, by the layers impact soak
-            strike *= 1 - cover.impactMitigation() * BLUNT_SOAK * (0.35 + 0.65 * worn.condition()) * defenseScale;
+            strike *= 1 - cover.impactMitigation() * BLUNT_SOAK * worn.holds() * defenseScale;
             slash *= 1 - Math.min(most, reduction(penSlash, layer.defense().slash() * protection));
-            impact = Math.max(impact, cover.impactMitigation());
+            impact = Math.max(impact, cover.impactMitigation() * (EquipmentItem.broken(worn.stack()) ? EquipmentItem.BROKEN_SHARE : 1));
             double stopped = before <= 0 ? 1 : 1 - (thrust + strike + slash) / before;
             int result = stopped >= 0.9 ? BLOCKED : stopped >= 0.3 ? WORN : PIERCED;
             int column = Math.clamp(worn.column(), 0, 2);
@@ -244,7 +278,7 @@ public final class CombatDamage {
             for (WornLayer worn : layers) {
                 ArmorStats.Cover cover = worn.stats().coverOf(part);
                 if (cover != null) {
-                    double protection = cover.protection() * (0.35 + 0.65 * worn.condition());
+                    double protection = cover.protection() * worn.holds();
                     thrust += worn.stats().defense().thrust() * protection;
                     strike += worn.stats().defense().strike() * protection;
                     slash += worn.stats().defense().slash() * protection;

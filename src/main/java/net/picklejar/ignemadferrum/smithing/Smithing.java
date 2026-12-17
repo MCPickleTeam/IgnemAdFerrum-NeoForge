@@ -42,8 +42,10 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.picklejar.ignemadferrum.guide.Guide;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.equipment.EquipmentItem;
+import net.picklejar.ignemadferrum.handler.ServerState;
 
 /**
  * Smithing in the world, as in Kingdom Come (see docs/SMITHING.md): the forge and its bellows, tongs, the anvil and the
@@ -100,7 +102,9 @@ public final class Smithing {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> EDGING =
             COMPONENTS.registerComponentType("edging", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
 
-    // module keys (= model names)
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Assembly>> ASSEMBLY =
+            COMPONENTS.registerComponentType("assembly", b -> b.persistent(Assembly.CODEC).networkSynchronized(Assembly.STREAM_CODEC));
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> HEAD_LEFT =
             COMPONENTS.registerComponentType("head_left", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> HEAD_RIGHT =
@@ -112,7 +116,6 @@ public final class Smithing {
     // rust on blade/head/guard: looks it, wears faster, hits softer. reforge removes
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> RUSTED =
             COMPONENTS.registerComponentType("rusted", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
-    // which parts rusty (model reads these)
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> HEAD_RUST =
             COMPONENTS.registerComponentType("head_rust", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> GUARD_RUST =
@@ -125,7 +128,6 @@ public final class Smithing {
             COMPONENTS.registerComponentType("guard", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> BINDING =
             COMPONENTS.registerComponentType("binding", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
-    // part qualities by slot, kept on take off
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Map<String, Integer>>> PART_QUALITY =
             COMPONENTS.registerComponentType("part_quality", b -> b.persistent(Codec.unboundedMap(Codec.STRING, Codec.INT))
                     .networkSynchronized(ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.VAR_INT)));
@@ -203,13 +205,14 @@ public final class Smithing {
     }
 
     // station each player works at, by the clients word (StationC2S)
-    private static final Map<UUID, BlockPos> STATIONS = new ConcurrentHashMap<>();
+    private static final Map<UUID, BlockPos> STATIONS = ServerState.perServer(new ConcurrentHashMap<>());
 
     public static void setStation(Player player, BlockPos station) {
         if (station == null) {
             STATIONS.remove(player.getUUID());
         } else {
             STATIONS.put(player.getUUID(), station.immutable());
+            Guide.did(player, "at_" + BuiltInRegistries.BLOCK.getKey(player.level().getBlockState(station).getBlock()).getPath());
         }
     }
 
@@ -228,7 +231,6 @@ public final class Smithing {
             player.hurtServer(server, player.damageSources().hotFloor(), 2.0F);
         }
         player.level().playSound(null, player.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.5F, 1.4F);
-        tell(player, "smithing.iaf.burnt");
     }
 
     // hot metal without tongs burns and drops
@@ -250,7 +252,7 @@ public final class Smithing {
     }
 
     // last station click per player and side, the item use right after gets skipped
-    private static final Map<String, Long> STATION_CLICK = new ConcurrentHashMap<>();
+    private static final Map<String, Long> STATION_CLICK = ServerState.perServer(new ConcurrentHashMap<>());
 
     private static boolean station(Block block) {
         return block instanceof ForgeBlock || block instanceof AssemblyBenchBlock || block instanceof AnvilBlock
@@ -258,7 +260,11 @@ public final class Smithing {
     }
 
     private static String clickKey(Player player) {
-        return player.getUUID() + (player.level().isClientSide() ? "c" : "s");
+        return player.getUUID() + (player.level().isClientSide() ? ":c" : ":s");
+    }
+
+    public static void forgetClicks() {
+        STATION_CLICK.keySet().removeIf(key -> key.endsWith(":c"));
     }
 
     private static void onClickStation(PlayerInteractEvent.RightClickBlock event) {

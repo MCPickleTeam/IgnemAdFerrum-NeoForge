@@ -281,11 +281,6 @@ public final class LockOn {
                 graphics.fill(x, Math.min(yy, yy - sy * arm), x + 1, Math.max(yy, yy - sy * arm) + 1, colour);
             }
         }
-        if (finish) {
-            // ready to be finished: a mark over the foe's head
-            Component mark = Component.translatable("combat.iaf.finish_ready");
-            graphics.text(minecraft.font, mark, cx - minecraft.font.width(mark) / 2, cy - half - 11, colour, true);
-        }
     }
 
     // the breath of the foes this client has been told about: ratio, winded (1/0)

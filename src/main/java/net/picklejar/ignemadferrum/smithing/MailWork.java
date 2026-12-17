@@ -54,6 +54,10 @@ public final class MailWork {
 
     // a job for the piece: id, kind (time), name, needs
     public record Option(String id, String kind, Component label, List<Need> needs) {
+        public ItemStack result() {
+            Carving.Carve carve = Carving.byOption(id);
+            return carve == null ? ItemStack.EMPTY : carve.result();
+        }
     }
 
     private static String id(ItemStack stack) {
@@ -120,26 +124,10 @@ public final class MailWork {
         return metal != null && metal.kind.wire;
     }
 
-    // wood for handles and wedges: stick, planks, log
-    public static boolean isWood(ItemStack stack) {
-        return stack.is(Items.STICK) || stack.is(ItemTags.PLANKS)
-                || stack.is(ItemTags.LOGS);
-    }
-
     public static boolean workable(ItemStack stack) {
         return !stack.isEmpty() && (isRings(stack) || isSheet(stack) || isGarment(stack) || isPlate(stack) || isArmorPlate(stack)
-                || isPlateArmour(stack) || isShapedPart(stack) || isWood(stack)
+                || isPlateArmour(stack) || isShapedPart(stack) || !Carving.of(stack).isEmpty()
                 || Salvage.isPlate(stack) || Salvage.isMail(stack));
-    }
-
-    // stick -> short grip or 2 wedges, planks -> handle or 2 grips, log -> haft or 2 handles
-    private static final Map<String, String[][]> CARVE = Map.of(
-            "stick", new String[][] {{"short_handle", "iaf:short_handle", "1"}, {"wedge", "iaf:wedge", "2"}},
-            "planks", new String[][] {{"handle", "iaf:tool_handle", "1"}, {"short_handle", "iaf:short_handle", "2"}},
-            "log", new String[][] {{"haft", "iaf:haft", "1"}, {"handle", "iaf:tool_handle", "2"}});
-
-    private static String woodKind(ItemStack stack) {
-        return stack.is(Items.STICK) ? "stick" : stack.is(ItemTags.PLANKS) ? "planks" : "log";
     }
 
     // carver skill + a bit of luck (grain)
@@ -169,14 +157,9 @@ public final class MailWork {
     public static List<Option> options(ItemStack piece) {
         List<Option> options = new ArrayList<>();
         String metal = metal(piece);
-        if (isWood(piece)) {
-            // drawknife and chisel
-            for (String[] carve : CARVE.get(woodKind(piece))) {
-                ItemStack made = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(carve[1])), Integer.parseInt(carve[2]));
-                options.add(new Option("carve_" + carve[0], "carve", Component.translatable("smithing.iaf.carve",
-                        Component.literal(carve[2] + " × ").append(made.getHoverName())), List.of()));
-            }
-            return options;
+        for (Carving.Carve carve : Carving.of(piece)) {
+            options.add(new Option(carve.option(), "carve", carve.result().getHoverName(),
+                    carve.count() > 1 ? List.of(new Need(carve.from(), carve.count() - 1)) : List.of()));
         }
         // salvage: fittings off, mail unpicked to sheets
         if (Salvage.hasFittings(piece)) {
@@ -283,11 +266,9 @@ public final class MailWork {
     /** every job that makes a new thing at the bench, whole (a mail sheet as all its rows) */
     public static List<Job> jobs() {
         List<Job> jobs = new ArrayList<>();
-        Map.of("stick", "minecraft:stick", "planks", "#minecraft:planks", "log", "#minecraft:logs").forEach((wood, from) -> {
-            for (String[] carve : CARVE.get(wood)) {
-                jobs.add(new Job(new Need(from, 1), "carve", List.of(), new Need(carve[1], Integer.parseInt(carve[2])).icon()));
-            }
-        });
+        for (Carving.Carve carve : Carving.all()) {
+            jobs.add(new Job(new Need(carve.from(), carve.count()), "carve", List.of(), carve.result()));
+        }
         for (var item : BuiltInRegistries.ITEM) {
             ItemStack piece = new ItemStack(item);
             if (!id(piece).startsWith("iaf:") || !workable(piece) || Salvage.rusty(piece)) {
@@ -428,17 +409,16 @@ public final class MailWork {
             }
             return result;
         }
-        if (id.startsWith("carve_") && isWood(piece)) {
-            for (String[] carve : CARVE.get(woodKind(piece))) {
-                if (id.equals("carve_" + carve[0])) {
-                    result = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(carve[1])), Integer.parseInt(carve[2]));
-                    Quality.set(result, carvedQuality(player));
-                    Skills.gain(player, Skill.CRAFTSMANSHIP, 3.0);
-                    if (piece.getCount() > 1) {
-                        // one carved, rest back
-                        player.getInventory().placeItemBackInInventory(piece.copyWithCount(piece.getCount() - 1));
-                    }
-                }
+        Carving.Carve carve = Carving.byOption(id);
+        if (carve != null) {
+            result = carve.result();
+            Quality.set(result, carvedQuality(player));
+            Skills.gain(player, Skill.CRAFTSMANSHIP, 3.0);
+            if (piece.getCount() > 1) {
+                player.getInventory().placeItemBackInInventory(piece.copyWithCount(piece.getCount() - 1));
+            }
+            if (result.getCount() > 1) {
+                player.getInventory().placeItemBackInInventory(result.split(result.getCount() - 1));
             }
             return result;
         }

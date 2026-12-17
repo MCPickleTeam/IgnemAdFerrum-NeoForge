@@ -2,8 +2,10 @@ package net.picklejar.ignemadferrum.smithing;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -251,15 +253,17 @@ public class AssemblyBenchBlock extends BaseEntityBlock {
         if (works(player, bench)) {
             if (!level.isClientSide()) {
                 String kind = bench.planned();
+                Carving.Carve carve = Carving.byOption(bench.plannedPart());
                 if (bench.work(player)) {
-                    level.playSound(null, bench.getBlockPos(), switch (kind) {
-                        case "head" -> SoundEvents.ANVIL_LAND;
-                        case "wrap", "sew" -> SoundEvents.WOOL_PLACE;
+                    ToolSlots.Slot slot = ToolSlots.of(kind);
+                    level.playSound(null, bench.getBlockPos(), slot != null ? SoundEvent.createVariableRangeEvent(slot.sound())
+                            : carve != null ? SoundEvent.createVariableRangeEvent(Identifier.parse(carve.sound())) : switch (kind) {
+                        case "sew" -> SoundEvents.WOOL_PLACE;
                         case "weave", "garment", "mend" -> SoundEvents.CHAIN_PLACE;
                         case "cut" -> SoundEvents.SHEEP_SHEAR;
                         case "rivet" -> SoundEvents.ANVIL_HIT;
                         default -> SoundEvents.WOOD_HIT;
-                    }, SoundSource.BLOCKS, kind.equals("head") ? 0.3F : 0.8F, 1.1F);
+                    }, SoundSource.BLOCKS, slot != null ? slot.volume() : 0.8F, 1.1F);
                     if (ModularTools.isTool(bench.piece()) && ModularTools.finished(bench.piece())) {
                         level.playSound(null, bench.getBlockPos(), SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 0.6F, 1.0F);
                     }

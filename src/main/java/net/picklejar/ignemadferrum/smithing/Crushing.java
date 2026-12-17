@@ -23,6 +23,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
+import net.picklejar.ignemadferrum.handler.ServerState;
 import net.picklejar.ignemadferrum.skills.Skill;
 import net.picklejar.ignemadferrum.skills.Skills;
 
@@ -42,7 +43,7 @@ public final class Crushing {
     }
 
     // how far each block being broken has got (by place)
-    private static final Map<BlockPos, Float> PROGRESS = new HashMap<>();
+    private static final Map<BlockPos, Float> PROGRESS = ServerState.perServer(new HashMap<>());
 
     private Crushing() {
     }

@@ -13,6 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.permissions.Permissions;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.picklejar.ignemadferrum.equipment.Carrying;
+import net.picklejar.ignemadferrum.network.GuideS2C;
 import net.picklejar.ignemadferrum.network.SettingC2S;
 import net.picklejar.ignemadferrum.settings.Features;
 
@@ -63,7 +64,7 @@ public class IafSettingsScreen extends Screen {
         headings.clear();
         int rowCount = switch (page) {
             case 0 -> 6;
-            case 1 -> 6;
+            case 1 -> 8;
             default -> 2 + Features.Feature.values().length + 4;
         };
         int headingCount = page == 2 ? 3 : 2;
@@ -123,6 +124,11 @@ public class IafSettingsScreen extends Screen {
                 () -> ClientSettings.showHitStrip = !ClientSettings.showHitStrip);
         y = add(y, "settings.iaf.doll", true, () -> yesNo(ClientSettings.showDoll),
                 () -> ClientSettings.showDoll = !ClientSettings.showDoll);
+        y = add(y, "settings.iaf.hints", true, () -> yesNo(ClientSettings.showHints), () -> HintNote.turn(!ClientSettings.showHints));
+        if (minecraft.player != null && Features.on(Features.Feature.GUIDE)) {
+            y = add(y, "settings.iaf.guide", true, () -> yesNo(!GuideS2C.shown.skipped()),
+                    () -> minecraft.player.connection.sendCommand(GuideS2C.shown.skipped() ? "iaf guide resume" : "iaf guide skip"));
+        }
         headings.add(new Heading("settings.iaf.section.look", y));
         y += 16;
         y = add(y, "settings.iaf.station_lean", true, () -> yesNo(ClientSettings.stationLean),
@@ -188,6 +194,8 @@ public class IafSettingsScreen extends Screen {
         HARD(Carrying.Preset.HARD, Set.of(), true, true),
         CUSTOM(null, null, true, true);
 
+        private static final Set<Features.Feature> NOT_DIFFICULTY = Set.of(Features.Feature.GUIDE, Features.Feature.START_KIT);
+
         private final Carrying.Preset inventory;
         private final Set<Features.Feature> off;
         private final boolean timing;
@@ -206,7 +214,7 @@ public class IafSettingsScreen extends Screen {
                 boolean match = Carrying.preset == preset.inventory && InteractionProgressRenderer.isEnabled() == preset.timing
                         && ClientSettings.wornSoiling == preset.look;
                 for (Features.Feature feature : Features.Feature.values()) {
-                    match &= Features.on(feature) != preset.off.contains(feature);
+                    match &= NOT_DIFFICULTY.contains(feature) || Features.on(feature) != preset.off.contains(feature);
                 }
                 if (match) {
                     return preset;
@@ -232,7 +240,9 @@ public class IafSettingsScreen extends Screen {
             if (server) {
                 send("inventory", inventory.name());
                 for (Features.Feature feature : Features.Feature.values()) {
-                    send("feature." + feature.key(), Boolean.toString(!off.contains(feature)));
+                    if (!NOT_DIFFICULTY.contains(feature)) {
+                        send("feature." + feature.key(), Boolean.toString(!off.contains(feature)));
+                    }
                 }
                 send("timing.enabled", Boolean.toString(timing));
             }

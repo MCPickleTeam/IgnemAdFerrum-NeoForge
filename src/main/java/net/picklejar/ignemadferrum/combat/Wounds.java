@@ -31,12 +31,14 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.picklejar.ignemadferrum.guide.Guide;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.api.IafEvents;
 import net.picklejar.ignemadferrum.equipment.EquipmentItem;
 import net.picklejar.ignemadferrum.equipment.EquipmentSlotKind;
 import net.picklejar.ignemadferrum.equipment.PlayerEquipment;
 import net.picklejar.ignemadferrum.equipment.Soiling;
+import net.picklejar.ignemadferrum.handler.ServerState;
 import net.picklejar.ignemadferrum.network.StatusS2C;
 import net.picklejar.ignemadferrum.settings.Features;
 import net.picklejar.ignemadferrum.skills.Skills;
@@ -129,7 +131,7 @@ public final class Wounds {
     }
 
     // foes only bleed (0..3) and since when, nothing else
-    private static final Map<LivingEntity, long[]> MOB_BLEEDING = new WeakHashMap<>();
+    private static final Map<LivingEntity, long[]> MOB_BLEEDING = ServerState.perServer(new WeakHashMap<>());
 
     // ticks per hp lost by bleed level
     private static int bleedInterval(int level) {
@@ -190,11 +192,14 @@ public final class Wounds {
     static void afterHit(LivingEntity target, CombatDamage.Hit hit) {
         bleed(target, hit);
         for (CombatDamage.LayerHit layer : hit.worn()) {
-            wear(layer.stack(), switch (layer.result()) {
+            boolean broke = wear(layer.stack(), switch (layer.result()) {
                 case CombatDamage.BLOCKED -> 1;
                 case CombatDamage.WORN -> 2;
                 default -> 3;
             });
+            if (broke) {
+                Guide.did(target, "clothes_broken");
+            }
         }
         if (!(target instanceof Player player)) {
             // foe: deep cut bleeds
@@ -222,6 +227,7 @@ public final class Wounds {
                 new String[] {"head", "torso", "arms", "legs", "feet"}[Math.clamp(zone, 0, 4)])).isCanceled()) {
             return;  // other mod said no
         }
+        int bled = state.bleeding;
         switch (HitFlow.wound(hit)) {
             case HitFlow.BRUISE -> state.bruises[zone] = Math.min(MAX_LEVEL, state.bruises[zone] + 1);
             case HitFlow.CUT -> {
@@ -240,6 +246,11 @@ public final class Wounds {
             }
             default -> {
             }
+        }
+        if (state.bleeding > bled) {
+            Guide.did(player, "bleeding");
+        } else if (woundKind != null) {
+            Guide.did(player, "wounded");
         }
     }
 
@@ -266,12 +277,13 @@ public final class Wounds {
                 target.getY() + target.getBbHeight() * height, target.getZ(), 3, 0.25, 0.15, 0.25, 0.01);
     }
 
-    // wear by points, never breaks, stays worn through
-    private static void wear(ItemStack stack, int points) {
+    static boolean wear(ItemStack stack, int points) {
         if (stack.isEmpty() || !stack.isDamageableItem()) {
-            return;
+            return false;
         }
+        boolean before = EquipmentItem.broken(stack);
         stack.setDamageValue(Math.min(stack.getMaxDamage(), stack.getDamageValue() + points));
+        return !before && EquipmentItem.broken(stack);
     }
 
     // anything a bandage helps (bleed or cut)

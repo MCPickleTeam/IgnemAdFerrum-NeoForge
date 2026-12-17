@@ -29,6 +29,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.common.map.MapDescriptor;
+import net.picklejar.ignemadferrum.handler.ServerState;
 import net.picklejar.ignemadferrum.network.MapExploredS2C;
 import net.picklejar.ignemadferrum.worldgen.TerrumbraMapData;
 import net.picklejar.ignemadferrum.worldgen.TerrumbraMapRuntime;
@@ -48,7 +49,7 @@ public final class MapExploration {
     public static final Supplier<AttachmentType<Explored>> EXPLORED = ATTACHMENT_TYPES.register("map_exploration",
             () -> AttachmentType.builder(Explored::new).serialize(Explored.CODEC).copyOnDeath().build());
 
-    private static final Map<UUID, Integer> lastCell = new HashMap<>();
+    private static final Map<UUID, Integer> lastCell = ServerState.perServer(new HashMap<>());
     private static MapDescriptor descriptor;
     private static boolean descriptorFailed;
 
@@ -96,6 +97,10 @@ public final class MapExploration {
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerRespawnEvent event) -> sendAll(event.getEntity()));
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) ->
                 lastCell.remove(event.getEntity().getUUID()));
+        ServerState.onStop(() -> {
+            descriptor = null;
+            descriptorFailed = false;
+        });
     }
 
     private static void onPlayerTick(PlayerTickEvent.Post event) {

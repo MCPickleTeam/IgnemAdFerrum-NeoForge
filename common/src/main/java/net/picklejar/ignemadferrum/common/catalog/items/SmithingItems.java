@@ -37,13 +37,19 @@ public final class SmithingItems {
         // plant fiber: falls from grass now and then (green), dries on a rack on the wall, twisted into twine
         PLANT_FIBER("plant_fiber", "Plant Fiber", "Рослинне волокно"),
         DRIED_FIBER("dried_fiber", "Dried Fiber", "Сухе волокно"),
-        // stone heads for the start, before a forge: made in the crafting grid, put on a carved handle, lashed with twine
         STONE_PICK_HEAD("stone_pick_head", "Stone Pick Head", "Кам'яна головка кайла"),
-        STONE_AXE_HEAD("stone_axe_head", "Flint Axe Head", "Кременева головка сокири"),
+        STONE_AXE_HEAD("stone_axe_head", "Stone Axe Head", "Кам'яна головка сокири"),
         STONE_SHOVEL_HEAD("stone_shovel_head", "Stone Shovel Blade", "Кам'яне полотно лопати"),
         STONE_HOE_HEAD("stone_hoe_head", "Stone Hoe Head", "Кам'яна головка мотики"),
-        // a hammerstone on a handle: the first hammer, the one you forge the first iron with
         STONE_HAMMER_HEAD("stone_hammer_head", "Stone Hammer Head", "Кам'яна головка молота"),
+        FLINT_PICK_HEAD("flint_pick_head", "Flint Pick Head", "Кременева головка кайла"),
+        FLINT_AXE_HEAD("flint_axe_head", "Flint Axe Head", "Кременева головка сокири"),
+        FLINT_HOE_HEAD("flint_hoe_head", "Flint Hoe Head", "Кременева головка мотики"),
+        FLINT_HAMMER_HEAD("flint_hammer_head", "Flint Hammer Head", "Кременева головка молота"),
+        WOODEN_SHORT_SWORD_BLADE("wooden_short_sword_blade", "Wooden Sword Blade", "Дерев'яне лезо меча"),
+        WOODEN_LONG_SWORD_BLADE("wooden_long_sword_blade", "Wooden Long Sword Blade", "Дерев'яне лезо довгого меча"),
+        WOODEN_SPEAR_HEAD("wooden_spear_head", "Wooden Spear Tip", "Дерев'яне вістря списа"),
+        WOODEN_GUARD("wooden_guard", "Wooden Guard", "Дерев'яна гарда"),
         // old iron gone rusty: bakes back into a plain ingot in the forge, a bit worse for it
         RUSTY_IRON_INGOT("rusty_iron_ingot", "Rusty Iron Ingot", "Іржавий залізний злиток"),
         // what burnt coal leaves in the forge, dug out of its bed layer by layer
@@ -90,7 +96,10 @@ public final class SmithingItems {
 
         @Override
         public ItemEntry toItemEntry() {
-            ItemEntry.Builder builder = ItemEntry.builder(id).tab(tab()).name("en_us", english).name("uk_ua", ukrainian);
+            ItemEntry.Builder builder = ItemEntry.builder(id).name("en_us", english).name("uk_ua", ukrainian);
+            if (!id.equals("stone_shovel_head")) {
+                builder = builder.tab(tab());
+            }
             if (id.equals("modular_tool")) {
                 builder = builder.factory("iaf:modular_tool").stack(1).ownItemModel();
             }

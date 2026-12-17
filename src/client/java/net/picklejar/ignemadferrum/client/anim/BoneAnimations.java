@@ -16,18 +16,12 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * Keyframed body animations in the Bedrock/GeckoLib json format (the combat animations of Kingdom Come Combat, MIT):
- * every file in {@code assets/iaf/player_animations/} may hold several named animations, each moving bones
- * ({@code head}, {@code body}, {@code rightArm}, ...) by rotation (degrees) and position (pixels) keyframes, eased
- * Catmull-Rom between keys. Loaded on first use and again after a resource reload.
- */
+
 public final class BoneAnimations {
     private static final Logger LOGGER = LoggerFactory.getLogger("iaf/animations");
     private static Map<String, Animation> animations;
 
-    // a pose of one bone at a moment: rotation in degrees, position in pixels (either may be missing)
-    public record BonePose(float[] rotation, float[] position) {}
+     public record BonePose(float[] rotation, float[] position) {}
 
     public static final class Animation {
         public final float length;
@@ -39,8 +33,7 @@ public final class BoneAnimations {
             this.loop = loop;
         }
 
-        // the bone's pose at seconds into the animation, or null if the animation does not move it
-        public BonePose sample(String bone, float seconds) {
+         public BonePose sample(String bone, float seconds) {
             Channel[] channels = bones.get(bone);
             if (channels == null) {
                 return null;
@@ -51,7 +44,6 @@ public final class BoneAnimations {
         }
     }
 
-    // one animated value of a bone: keys sorted by time, each with the value it arrives at and leaves with
     static final class Channel {
         final float[] times;
         final float[][] pre;
@@ -112,8 +104,7 @@ public final class BoneAnimations {
 
     private static Map<String, Animation> load() {
         Map<String, Animation> loaded = new HashMap<>();
-        // players' and humanoids' clips, and the creatures' own (mob_animations: the bog cancer...)
-        Map<Identifier, Resource> files = new HashMap<>(Minecraft.getInstance().getResourceManager()
+         Map<Identifier, Resource> files = new HashMap<>(Minecraft.getInstance().getResourceManager()
                 .listResources("player_animations", id -> id.getPath().endsWith(".json")));
         files.putAll(Minecraft.getInstance().getResourceManager()
                 .listResources("mob_animations", id -> id.getPath().endsWith(".json")));
@@ -155,8 +146,7 @@ public final class BoneAnimations {
             return null;
         }
         if (json.isJsonArray() || json.isJsonObject() && json.getAsJsonObject().has("vector")) {
-            // a still channel: one value, as a bare vector or {"vector": [...]}
-            float[] value = vector(json);
+              float[] value = vector(json);
             return new Channel(new float[]{0}, new float[][]{value}, new float[][]{value});
         }
         List<Map.Entry<String, JsonElement>> keys = new ArrayList<>(json.getAsJsonObject().entrySet());

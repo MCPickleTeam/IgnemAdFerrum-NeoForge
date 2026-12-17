@@ -49,7 +49,6 @@ public final class Shields {
         if (!player.getInventory().add(offhand)) {
             player.drop(offhand, false);
         }
-        Guard.tell(player, "combat.iaf.shield_put_away");
     }
 
     // a weapon held in both hands

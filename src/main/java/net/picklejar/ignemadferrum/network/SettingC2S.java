@@ -30,6 +30,14 @@ public record SettingC2S(String key, String value) implements CustomPacketPayloa
         return server.isSingleplayerOwner(player.nameAndId()) || player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
     }
 
+    private static double number(String value) {
+        try {
+            return Double.parseDouble(value);
+        } catch (NumberFormatException exception) {
+            return Double.NaN;
+        }
+    }
+
     // FIXME тільки оп або власник. треба ноди пермішенів шоб лакперми могли роздавати по ролях
     public static void handle(SettingC2S packet, IPayloadContext context) {
         context.enqueueWork(() -> {
@@ -54,7 +62,13 @@ public record SettingC2S(String key, String value) implements CustomPacketPayloa
                     case "timing.enabled" -> timing.setEnabled(Boolean.parseBoolean(value));
                     case "timing.hold" -> timing.setHoldToUse(Boolean.parseBoolean(value));
                     case "timing.skip_creative" -> timing.setSkipInCreative(Boolean.parseBoolean(value));
-                    case "timing.multiplier" -> timing.setGlobalMultiplier(Double.parseDouble(value));
+                    case "timing.multiplier" -> {
+                        double multiplier = number(value);
+                        if (!ModConfigs.validMultiplier(multiplier)) {
+                            return;
+                        }
+                        timing.setGlobalMultiplier(multiplier);
+                    }
                     default -> {
                         return;
                     }

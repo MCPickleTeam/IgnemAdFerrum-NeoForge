@@ -38,7 +38,9 @@ public final class Features {
         // fog of war on the map (off: the whole map is shown)
         MAP_FOG,
         // blood on weapons that cut
-        WEAPON_BLOOD;
+        WEAPON_BLOOD,
+        GUIDE,
+        START_KIT;
 
         public String key() {
             return name().toLowerCase(Locale.ROOT);

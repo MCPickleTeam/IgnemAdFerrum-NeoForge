@@ -32,6 +32,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.picklejar.ignemadferrum.guide.Guide;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.api.IafEvents;
 import net.picklejar.ignemadferrum.combat.CombatData;
@@ -183,6 +184,7 @@ public final class Skills {
         state.dirty = true;
         int after = levelOf(state.xp[skill.ordinal()]);
         if (after > before) {
+            Guide.did(server, "skill_up");
             server.sendSystemMessage(Component.translatable("skills.iaf.level_up", name(skill), after)
                     .withStyle(ChatFormatting.GOLD));
             server.level().playSound(null, server.getX(), server.getY(), server.getZ(),

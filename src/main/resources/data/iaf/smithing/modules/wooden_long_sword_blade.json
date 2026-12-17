@@ -1,0 +1,1 @@
+{ "item": "iaf:wooden_long_sword_blade", "slot": "head", "kind": "long_sword", "material": "wood", "sides": 2, "key": "long_sword_wooden", "style": "common", "made_with": ["iaf:short_handle", "iaf:wooden_guard", "iaf:fiber_twine"] }

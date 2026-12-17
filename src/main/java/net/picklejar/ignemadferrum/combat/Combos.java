@@ -16,6 +16,7 @@ import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
+import net.picklejar.ignemadferrum.handler.ServerState;
 
 /**
  * Combos, as in Kingdom Come: two blows that land one after another in certain directions, followed by a third from the
@@ -45,7 +46,7 @@ public final class Combos {
 
     private record Landed(AttackDirection direction, long time) {}
 
-    private static final Map<UUID, Deque<Landed>> CHAINS = new HashMap<>();
+    private static final Map<UUID, Deque<Landed>> CHAINS = ServerState.perServer(new HashMap<>());
 
     // the combo every fighter knows; the rest are learned
     private static final String KNOWN_FROM_START = "cross_cut";

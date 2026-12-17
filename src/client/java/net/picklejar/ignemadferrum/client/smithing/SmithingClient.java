@@ -46,6 +46,7 @@ import net.picklejar.ignemadferrum.smithing.FiberRackBlock;
 import net.picklejar.ignemadferrum.smithing.FiberRackBlockEntity;
 import net.picklejar.ignemadferrum.smithing.ForgeBlock;
 import net.picklejar.ignemadferrum.smithing.ForgeBlockEntity;
+import net.picklejar.ignemadferrum.smithing.ModularTools;
 import net.picklejar.ignemadferrum.smithing.Hammers;
 import net.picklejar.ignemadferrum.smithing.Heat;
 import net.picklejar.ignemadferrum.smithing.MouldBlockEntity;
@@ -113,6 +114,9 @@ public final class SmithingClient {
     }
 
     public static void onTooltip(ItemTooltipEvent event) {
+        if (ModularTools.isPlain(event.getItemStack())) {
+            ModularTools.describeParts(event.getItemStack(), event.getToolTip()::add);
+        }
         if (!(event.getItemStack().getItem() instanceof TongsItem)) {
             Smithing.describe(event.getItemStack(), event.getToolTip()::add, event.getFlags().isAdvanced());
         }

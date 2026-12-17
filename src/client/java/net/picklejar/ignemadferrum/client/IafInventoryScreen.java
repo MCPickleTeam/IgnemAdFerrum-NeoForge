@@ -1,8 +1,5 @@
 package net.picklejar.ignemadferrum.client;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -17,21 +14,19 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
-import net.picklejar.ignemadferrum.combat.ArmorStats;
-import net.picklejar.ignemadferrum.combat.BodyPart;
 import net.picklejar.ignemadferrum.combat.CombatDamage;
-import net.picklejar.ignemadferrum.combat.CombatData;
 import net.picklejar.ignemadferrum.combat.DamageProfile;
+import net.picklejar.ignemadferrum.combat.Wounds;
 import net.picklejar.ignemadferrum.equipment.Carrying;
 import net.picklejar.ignemadferrum.equipment.EquipmentItem;
 import net.picklejar.ignemadferrum.equipment.EquipmentSlotKind;
 import net.picklejar.ignemadferrum.equipment.IafInventoryMenu;
 import net.picklejar.ignemadferrum.equipment.Layering;
+import net.picklejar.ignemadferrum.network.StatusS2C;
+import net.picklejar.ignemadferrum.skills.Skills;
 
 /**
  * The inventory with the layered equipment: the player in the middle niche; to the right what they wear, clothing,
- * under-armour and armour for each part of the body, and the accessories; to the left how well they are protected,
- * how warm and how laden; below, the backpack (turned page by page), the hotbar, the off hand and the way to the
  * crafting grid.
  */
 public class IafInventoryScreen extends AbstractContainerScreen<IafInventoryMenu> {
@@ -43,9 +38,8 @@ public class IafInventoryScreen extends AbstractContainerScreen<IafInventoryMenu
     private static final int TEXTURE = 256;
     private static final int TEXT = 0xFFE8D5B0;
     private static final int TEXT_DIM = 0xFF9A8670;
-    // stat rows: atlas you of the icon, translation key
-    private static final int[] STAT_ICON_U = {96, 0, 16, 32, 48, 64};
-    private static final String[] STAT_KEYS = {"defense", "slash", "pierce", "blunt", "weight", "warmth"};
+    private static final Identifier ZONES = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "textures/gui/condition_screen.png");
+    private static final Identifier HITFLOW = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "textures/gui/hud/hitflow.png");
     // the big boxes at the ends of the two rows: page back, page on, (off hand), crafting
     private static final int BOX_LEFT_X = 8;
     private static final int BOX_RIGHT_X = 212;
@@ -53,11 +47,6 @@ public class IafInventoryScreen extends AbstractContainerScreen<IafInventoryMenu
     private static final int BOX_HEIGHT = 17;
     private static final int BOX_MAIN_Y = 187;
     private static final int BOX_HOTBAR_Y = 209;
-    // weight at which the bar is full (only shown for now)
-    private static final double FULL_LOAD_KG = 40.0;
-    // the places in the order the combat rule applies them: armour, then under-armour, then clothing
-    private static final EquipmentSlotKind[] LAYER_ORDER = Arrays.stream(EquipmentSlotKind.values())
-            .sorted(Comparator.comparingInt((EquipmentSlotKind kind) -> -kind.layer)).toArray(EquipmentSlotKind[]::new);
 
     public IafInventoryScreen(IafInventoryMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, WIDTH, HEIGHT);
@@ -86,7 +75,7 @@ public class IafInventoryScreen extends AbstractContainerScreen<IafInventoryMenu
         // the player, in the niche
         InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, leftPos + 94, topPos + 24, leftPos + 170,
                 topPos + 160, 54, 0.0625F, mouseX, mouseY, minecraft.player);
-        extractStats(graphics);
+        extractBody(graphics, mouseX, mouseY);
         extractRows(graphics);
         extractBoxes(graphics, mouseX, mouseY);
     }
@@ -125,52 +114,81 @@ public class IafInventoryScreen extends AbstractContainerScreen<IafInventoryMenu
         graphics.text(font, title, titleLabelX, titleLabelY, TEXT, false);
     }
 
-    // protection, warmth and load, from what is worn
-    private void extractStats(GuiGraphicsExtractor graphics) {
-        // the layers worn, outermost first, as the combat rule sees them
-        EquipmentItem.Stats worn = EquipmentItem.Stats.NONE;
-        List<CombatDamage.WornLayer> layers = new ArrayList<>();
-        double armourWeight = 0;
-        for (EquipmentSlotKind kind : LAYER_ORDER) {
-            ItemStack stack = menu.slotOf(kind).getItem();
-            if (stack.getItem() instanceof EquipmentItem item) {
-                worn = worn.plus(item.stats());
+    private void extractBody(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        StatusS2C s = StatusHud.status();
+        List<CombatDamage.WornLayer> worn = CombatDamage.worn(minecraft.player);
+        for (int zone = 0; zone < Wounds.ZONES; zone++) {
+            int y = topPos + IafInventoryMenu.EQUIPMENT_Y + zone * IafInventoryMenu.EQUIPMENT_STEP_Y;
+            graphics.blit(RenderPipelines.GUI_TEXTURED, ZONES, leftPos + 9, y, 95, 27 + zone * 26, 16, 16, TEXTURE, TEXTURE);
+            DamageProfile defense = CombatDamage.defenseOf(worn, CombatDamage.partsOfZone(zone));
+            double[] values = {defense.slash(), defense.thrust(), defense.strike()};
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(leftPos + 30, y + 4);
+            graphics.pose().scale(2.0F / 3.0F, 2.0F / 3.0F);
+            for (int k = 0; k < 3; k++) {
+                graphics.blit(RenderPipelines.GUI_TEXTURED, HITFLOW, k * 29, 0, k * 12, 62, 11, 11, 160, 80);
+                graphics.text(font, String.valueOf(Math.round(values[k])), k * 29 + 12, 2, TEXT, false);
             }
-            ArmorStats stats = CombatData.armor(stack);
-            if (!stats.parts().isEmpty()) {
-                layers.add(new CombatDamage.WornLayer(stats, kind.layer, stack));
-                if (!(stack.getItem() instanceof EquipmentItem)) {
-                    armourWeight += stats.defense().total() / 30.0;  // vanilla pieces have no weight of their own
+            graphics.pose().popMatrix();
+            int state = s == null ? 0 : StatusHud.zoneState(s, zone);
+            if (state > 0) {
+                graphics.fill(leftPos + 9, y + 14, leftPos + 25, y + 16,
+                        state == 1 ? 0xFF8A5AA0 : state == 2 ? 0xFFC0473A : TEXT);
+            }
+            if (overRow(mouseX, mouseY, y)) {
+                Component text = Component.translatable("condition.iaf.zone." + zone);
+                if (s != null) {
+                    text = text.copy().append("\n").append(woundText(s, zone));
                 }
+                graphics.setTooltipForNextFrame(font, font.split(text.copy().append("\n").append(Component.translatable(
+                        "condition.iaf.defense", Math.round(defense.slash()), Math.round(defense.thrust()),
+                        Math.round(defense.strike()))), 200), mouseX, mouseY);
             }
         }
-        // defense against each kind, averaged over the body, worn things counting less as they wear
-        DamageProfile defense = CombatDamage
-                .defenseOf(layers, List.of(BodyPart.values()));
-        double thrust = defense.thrust();
-        double strike = defense.strike();
-        double slash = defense.slash();
-        double weight = worn.weight() + armourWeight;
-        double[] values = {Math.round((thrust + strike + slash) / 3), Math.round(slash), Math.round(thrust),
-                Math.round(strike), weight, worn.warmth()};
-        for (int row = 0; row < values.length; row++) {
-            int y = topPos + 28 + row * 22;
-            graphics.blit(RenderPipelines.GUI_TEXTURED, ATLAS, leftPos + 9, y, STAT_ICON_U[row], 0, 16, 16, 16, 16,
-                    TEXTURE, TEXTURE);
-            String label = Component.translatable("equipment.iaf.stat." + STAT_KEYS[row]).getString();
-            String value = row == 4 ? Component.translatable("equipment.iaf.kg", EquipmentItem.format(values[row])).getString()
-                    : EquipmentItem.format(values[row]);
-            graphics.text(font, font.plainSubstrByWidth(label, 34), leftPos + 31, y + 4, TEXT_DIM, false);
-            graphics.text(font, value, leftPos + 85 - font.width(value), y + 4, TEXT, false);
+        if (s == null) {
+            return;
         }
-        // load bar
-        double load = Math.min(1.0, values[4] / FULL_LOAD_KG);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, ATLAS, leftPos + 9, topPos + 161, 48, 0, 16, 16, 16, 16, TEXTURE, TEXTURE);
-        int barWidth = (int) Math.round(54 * load);
-        if (barWidth > 0) {
-            graphics.fill(leftPos + 31, topPos + 165, leftPos + 31 + barWidth, topPos + 173,
-                    load < 0.6 ? 0xFF8C7A4A : load < 0.85 ? 0xFFA8702E : 0xFFA33A2C);
+        double carry = Skills.carryFactor(minecraft.player);
+        int y = topPos + IafInventoryMenu.EQUIPMENT_Y + Wounds.ZONES * IafInventoryMenu.EQUIPMENT_STEP_Y;
+        StatusHud.icon(graphics, new StatusHud.Shown(StatusHud.Icon.BURDEN, s.has(StatusS2C.HEAVY_BURDEN)), leftPos + 9, y);
+        graphics.fill(leftPos + 31, y + 4, leftPos + 31 + (int) Math.round(25 * Math.min(1.0, s.weight() / (Wounds.HEAVY_BURDEN_AT * carry))),
+                y + 12, s.weight() > Wounds.HEAVY_BURDEN_AT * carry ? 0xFFC0473A : s.weight() > Wounds.BURDEN_AT * carry ? 0xFFC9A66B : 0xFFB8A27A);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, ATLAS, leftPos + 57, y, 64, 0, 16, 16, 16, 16, TEXTURE, TEXTURE);
+        graphics.text(font, String.valueOf(Math.round(s.warmth())), leftPos + 74, y + 4, TEXT, false);
+        if (overRow(mouseX, mouseY, y)) {
+            graphics.setTooltipForNextFrame(font, font.split(Component.translatable("condition.iaf.load",
+                    EquipmentItem.format(s.weight()), Math.round(Wounds.BURDEN_AT * carry), Math.round(s.warmth())), 200), mouseX, mouseY);
         }
+
+        List<StatusHud.Shown> statuses = StatusHud.statuses();
+        for (int i = 0; i < statuses.size(); i++) {
+            StatusHud.Shown shown = statuses.get(i);
+            int x = leftPos + (i < 5 ? 97 : 151);
+            y = topPos + 134 - (i < 5 ? i : i - 5) * 17;
+            StatusHud.icon(graphics, shown, x, y);
+            if (mouseX >= x && mouseX < x + 16 && mouseY >= y && mouseY < y + 16) {
+                String name = shown.icon() == StatusHud.Icon.BLEEDING ? "condition.iaf.bleeding." + Math.min(3, s.bleeding()) : shown.icon().key();
+                graphics.setTooltipForNextFrame(font, font.split(Component.translatable(name).append("\n")
+                        .append(Component.translatable(shown.icon().key() + ".desc")), 180), mouseX, mouseY);
+            }
+        }
+    }
+
+    private boolean overRow(int mouseX, int mouseY, int y) {
+        return mouseX >= leftPos + 9 && mouseX < leftPos + 88 && mouseY >= y && mouseY < y + 17;
+    }
+
+    private static Component woundText(StatusS2C s, int zone) {
+        if (s.fractures()[zone] > 0) {
+            return Component.translatable("condition.iaf.wound.broken");
+        }
+        if (s.cuts()[zone] > 0) {
+            return Component.translatable("condition.iaf.wound.cut", s.cuts()[zone]);
+        }
+        if (s.bruises()[zone] > 0) {
+            return Component.translatable("condition.iaf.wound.bruise", s.bruises()[zone]);
+        }
+        return Component.translatable("condition.iaf.wound.none");
     }
 
     // page arrows and page number, the crafting button

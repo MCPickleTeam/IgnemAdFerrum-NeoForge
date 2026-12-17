@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.world.entity.LivingEntity;
+import net.picklejar.ignemadferrum.handler.ServerState;
 import net.picklejar.ignemadferrum.settings.Features;
 
 /**
@@ -26,7 +27,7 @@ public enum AttackDirection {
     // the name of this direction in the animations ("attack_up", "stance_left", ...)
     public final String animationName;
 
-    private static final Map<UUID, AttackDirection> CHOSEN = new ConcurrentHashMap<>();
+    private static final Map<UUID, AttackDirection> CHOSEN = ServerState.perServer(new ConcurrentHashMap<>());
 
     AttackDirection(double thrustWeight, double strikeWeight, double slashWeight, double staminaCost,
             String animationName) {

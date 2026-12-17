@@ -16,12 +16,13 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.picklejar.ignemadferrum.combat.Wounds;
 import net.picklejar.ignemadferrum.entity.Bandit;
+import net.picklejar.ignemadferrum.handler.ServerState;
 import net.picklejar.ignemadferrum.network.WornS2C;
 import net.picklejar.ignemadferrum.smithing.Smithing;
 
 /** Tells everyone around what each player wears (when it changes, and to whoever starts seeing them). */
 public final class WornSync {
-    private static final Map<UUID, List<String>> LAST_SENT = new HashMap<>();
+    private static final Map<UUID, List<String>> LAST_SENT = ServerState.perServer(new HashMap<>());
 
     private WornSync() {
     }

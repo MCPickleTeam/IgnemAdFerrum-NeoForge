@@ -26,6 +26,7 @@ import net.picklejar.ignemadferrum.api.IafEvents;
 import net.picklejar.ignemadferrum.combat.AttackDirection;
 import net.picklejar.ignemadferrum.combat.Stamina;
 import net.picklejar.ignemadferrum.combat.Swing;
+import net.picklejar.ignemadferrum.handler.ServerState;
 import net.picklejar.ignemadferrum.network.SwingS2C;
 import net.picklejar.ignemadferrum.settings.Features;
 import net.picklejar.ignemadferrum.skills.Skill;
@@ -40,7 +41,7 @@ public final class Strikes {
     private static final int WINDUP = 9;
     // breath per blow for a beginner (master pays half)
     private static final double COST = 10.0;
-    private static final Map<UUID, Pending> PENDING = new HashMap<>();
+    private static final Map<UUID, Pending> PENDING = ServerState.perServer(new HashMap<>());
 
     private record Pending(BlockPos anvil, Vec3 hit, long landsAt) {
     }
@@ -84,7 +85,6 @@ public final class Strikes {
             return;
         }
         if (!Stamina.spend(player, COST * (1 - 0.5 * (Skills.level(player, Skill.SMITHING) - 1) / 19.0))) {
-            Smithing.tell(player, "smithing.iaf.out_of_breath");
             return;
         }
         hit = checked(player, anvil, hit);
@@ -194,15 +194,8 @@ public final class Strikes {
             }
             return;
         }
-        if (Skills.level(player, Skill.SMITHING) < work.skill()) {
-            // faction make (moremian blade), smith must know it
-            level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.3F, 1.5F);
-            player.sendOverlayMessage(Component.translatable("smithing.iaf.need_skill", work.skill()));
-            return;
-        }
         if (piece.getCount() < work.inputCount()) {
             level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.3F, 1.5F);
-            player.sendOverlayMessage(Component.translatable("smithing.iaf.need_more", work.inputCount() - piece.getCount(), piece.getHoverName()));
             return;
         }
         long now = level.getGameTime();
@@ -214,7 +207,6 @@ public final class Strikes {
             // cold iron, piece suffers
             Quality.add(piece, -2);
             level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.5F, 1.4F);
-            Smithing.tell(player, "smithing.iaf.too_cold");
             anvil.setPiece(piece);
             return;
         }
@@ -285,14 +277,10 @@ public final class Strikes {
             NeoForge.EVENT_BUS.post(new IafEvents.Forged(player, result, work.form()));
             anvil.setPiece(result);
             level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.4F, 1.1F);
-            player.sendOverlayMessage(Component.translatable("smithing.iaf.done", result.getHoverName(),
-                    Quality.name(Quality.of(result))));
             Skills.gain(player, Skill.SMITHING, 10.0);
         } else {
             piece.set(Smithing.WORK.get(), progress);
             anvil.setPiece(piece);
-            player.sendOverlayMessage(Component.translatable("smithing.iaf.progress",
-                    Math.min(99, Math.round(progress / (work.strikes() * (1.5F - 0.6F * skill)) * 100)), Quality.of(piece), Math.round(Heat.of(piece, now))));
         }
     }
 

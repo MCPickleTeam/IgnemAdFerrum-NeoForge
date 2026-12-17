@@ -1,1 +1,0 @@
-{ "type": "minecraft:crafting_shaped", "category": "equipment", "pattern": ["SS", "SS"], "key": { "S": "#minecraft:stone_tool_materials" }, "result": { "id": "iaf:stone_hammer_head", "count": 1 } }

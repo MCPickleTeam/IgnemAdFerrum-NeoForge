@@ -102,6 +102,7 @@ neoForge {
 
     // Give client source set access to Minecraft client classes
     addModdingDependenciesTo sourceSets.client
+    addModdingDependenciesTo sourceSets.test
 
     // Default run configurations.
     // These can be tweaked, removed, or duplicated as needed.
@@ -190,6 +191,9 @@ dependencies {
     // JEI is optional: compiled against, never shipped
     clientCompileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     clientCompileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+
+    testImplementation "org.junit.jupiter:junit-jupiter:5.10.2"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.
@@ -507,3 +511,7 @@ var syncDataCraft = tasks.register('syncDataCraft') {
     }
 }
 
+
+
+// a few tests for what would break worlds silently, the rest is tested in game
+tasks.named("test") { useJUnitPlatform() }

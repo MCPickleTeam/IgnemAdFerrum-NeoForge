@@ -60,6 +60,11 @@ public final class SpecialItems {
                         WeaponForm.HAMMER))
                 .tab(CatalogTabs.WEAPONS_IAF)
                 .name("en_us", "Smith's Hammer").name("uk_ua", "Ковальський молот")),
+        STONE_HAMMER(ItemEntry.builder("stone_hammer").handheld()
+                .weapon(new ItemEntry.WeaponSpec(ToolTier.STONE, 1.5F, -2.8F,
+                        WeaponForm.HAMMER))
+                .tab(CatalogTabs.WEAPONS_IAF)
+                .name("en_us", "Stone Hammer").name("uk_ua", "Кам'яний молот")),
         WAR_HAMMER(ItemEntry.builder("war_hammer").handheld().ownModel(false)
                 .weapon(new ItemEntry.WeaponSpec(ToolTier.IRON, 5.0F, -2.9F,
                         WeaponForm.HAMMER))

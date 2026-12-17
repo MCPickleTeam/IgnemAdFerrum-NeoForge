@@ -8,6 +8,7 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.network.handling.IPayloadHandler;
+import net.picklejar.ignemadferrum.handler.ServerState;
 
 /**
  * light vers of anticheat och antispam. I tried to do bigger one from forums. but that shi refuse to work
@@ -15,7 +16,7 @@ import net.neoforged.neoforge.network.handling.IPayloadHandler;
 public final class PacketLimiter {
     private static final int PER_TICK = 8;
     // there is tick-limit and counter in one. complicated thi
-    private static final Map<UUID, Map<CustomPacketPayload.Type<?>, long[]>> SEEN = new ConcurrentHashMap<>();
+    private static final Map<UUID, Map<CustomPacketPayload.Type<?>, long[]>> SEEN = ServerState.perServer(new ConcurrentHashMap<>());
     static {
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> SEEN.remove(event.getEntity().getUUID()));
     }

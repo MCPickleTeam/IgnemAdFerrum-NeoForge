@@ -1,1 +1,8 @@
-{ "parent": "minecraft:item/generated", "textures": { "layer0": "iaf:item/metal_base/hoe_head" } }
+{
+	"format_version": "26.3",
+	"credit": "Made with Blockbench",
+	"parent": "minecraft:item/generated",
+	"textures": {
+		"layer0": "iaf:item/metal_base/hoe_head"
+	}
+}

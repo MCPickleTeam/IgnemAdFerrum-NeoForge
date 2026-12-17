@@ -1,0 +1,1 @@
+{ "item": "iaf:wooden_spear_head", "slot": "head", "kind": "spear", "material": "wood", "sides": 2, "key": "spear_wooden", "style": "common", "becomes": "minecraft:wooden_spear", "made_with": ["iaf:haft", "iaf:fiber_twine"] }

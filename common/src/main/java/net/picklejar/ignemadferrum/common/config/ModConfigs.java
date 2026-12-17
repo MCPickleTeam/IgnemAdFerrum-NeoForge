@@ -51,6 +51,10 @@ public final class ModConfigs {
         return warnings;
     }
 
+    public static boolean validMultiplier(double multiplier) {
+        return multiplier >= 0 && multiplier <= 20;
+    }
+
     // values out of range back to their defaults
     private static java.util.List<String> validate() {
         java.util.List<String> warnings = new java.util.ArrayList<>();
@@ -61,7 +65,7 @@ public final class ModConfigs {
         }
         if (timing != null) {
             double m = timing.getGlobalMultiplier();
-            if (Double.isNaN(m) || m < 0 || m > 20) {
+            if (!validMultiplier(m)) {
                 warnings.add("timing.yml globalMultiplier: " + m + " is out of 0..20, using 1.0");
                 timing.setGlobalMultiplier(1.0);
             }

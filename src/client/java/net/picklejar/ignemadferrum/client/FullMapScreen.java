@@ -555,7 +555,7 @@ public class FullMapScreen extends Screen {
             String coordinates = Component.translatable("map.iaf.coordinates", cursor.pixelX(), cursor.pixelZ(),
                     cursor.worldX(), cursor.worldZ()).getString();
             String teleport = canTeleport() ? Component.translatable("map.iaf.teleport",
-                    IgnemAdFerrumClient.MAP_TELEPORT_KEY.getTranslatedKeyMessage()).getString() : null;
+                    KeyNames.of(IgnemAdFerrumClient.MAP_TELEPORT_KEY)).getString() : null;
             String pack = packNameAt(cursor.pixelX(), cursor.pixelZ());
             int textWidth = Math.max(font.width(coordinates), teleport == null ? 0 : font.width(teleport));
             if (pack != null) {

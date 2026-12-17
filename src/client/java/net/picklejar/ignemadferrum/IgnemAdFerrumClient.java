@@ -26,10 +26,11 @@ import net.picklejar.ignemadferrum.client.CombatFeedback;
 import net.picklejar.ignemadferrum.client.CombatModeSync;
 import net.picklejar.ignemadferrum.client.CombatRose;
 import net.picklejar.ignemadferrum.client.CombatTooltips;
-import net.picklejar.ignemadferrum.client.ConditionScreen;
+import net.picklejar.ignemadferrum.client.QuestScreen;
 import net.picklejar.ignemadferrum.client.DodgeInput;
 import net.picklejar.ignemadferrum.client.FistGuardInput;
 import net.picklejar.ignemadferrum.client.FullMapScreen;
+import net.picklejar.ignemadferrum.client.GuideHud;
 import net.picklejar.ignemadferrum.client.HandsHotbar;
 import net.picklejar.ignemadferrum.client.HitFlowHud;
 import net.picklejar.ignemadferrum.client.IafInventoryScreens;
@@ -48,6 +49,8 @@ import net.picklejar.ignemadferrum.client.SpearDraw;
 import net.picklejar.ignemadferrum.client.StaminaHud;
 import net.picklejar.ignemadferrum.client.StatusHud;
 import net.picklejar.ignemadferrum.client.SwingTrail;
+import net.picklejar.ignemadferrum.client.HintNote;
+import net.picklejar.ignemadferrum.client.InfoScreen;
 import net.picklejar.ignemadferrum.client.TerritoryToast;
 import net.picklejar.ignemadferrum.client.ThreatHud;
 import net.picklejar.ignemadferrum.client.ThrownSpearRenderer;
@@ -57,8 +60,10 @@ import net.picklejar.ignemadferrum.client.anim.CombatAnimator;
 import net.picklejar.ignemadferrum.client.anim.FirstPersonBody;
 import net.picklejar.ignemadferrum.client.smithing.SmithingClient;
 import net.picklejar.ignemadferrum.client.smithing.StationBook;
+import net.picklejar.ignemadferrum.client.smithing.PartProperty;
 import net.picklejar.ignemadferrum.client.smithing.StationView;
 import net.picklejar.ignemadferrum.map.LoreBookItem;
+import net.picklejar.ignemadferrum.network.GuideS2C;
 import net.picklejar.ignemadferrum.smithing.Smithing;
 import org.lwjgl.glfw.GLFW;
 
@@ -76,10 +81,12 @@ public class IgnemAdFerrumClient {
     public static final KeyMapping MAP_TELEPORT_KEY = new KeyMapping("key.iaf.map_teleport",
             net.neoforged.neoforge.client.settings.KeyConflictContext.GUI, com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_T, IgnemAdFerrumClient.KEYS);
-    public static final KeyMapping CONDITION_KEY = new KeyMapping(
-            "key.iaf.condition", GLFW.GLFW_KEY_K, IgnemAdFerrumClient.KEYS);
     public static final KeyMapping SKILLS_KEY = new KeyMapping(
-            "key.iaf.skills", GLFW.GLFW_KEY_J, IgnemAdFerrumClient.KEYS);
+            "key.iaf.skills_page", GLFW.GLFW_KEY_K, IgnemAdFerrumClient.KEYS);
+    public static final KeyMapping QUESTS_KEY = new KeyMapping(
+            "key.iaf.quests", GLFW.GLFW_KEY_J, IgnemAdFerrumClient.KEYS);
+    public static final KeyMapping SHOW_QUEST_KEY = new KeyMapping(
+            "key.iaf.show_quest", GLFW.GLFW_KEY_H, IgnemAdFerrumClient.KEYS);
 
     public IgnemAdFerrumClient(IEventBus modEventBus, ModContainer container) {
         // Register client-side interaction timing handler on the game event bus
@@ -90,9 +97,11 @@ public class IgnemAdFerrumClient {
         InteractionTimingClientHandler.install();
         LockOn.installFoeStamina();
         ThreatHud.install();
+        HintNote.install();
 
         modEventBus.addListener(this::onRegisterKeyMappings);
         modEventBus.addListener(this::onRegisterGuiLayers);
+        modEventBus.addListener(PartProperty::register);
         NeoForge.EVENT_BUS.addListener(this::onClientTick);
         NeoForge.EVENT_BUS.addListener(this::onScreenOpening);
         NeoForge.EVENT_BUS.addListener(IafMenuScreens::onScreenBackground);
@@ -136,7 +145,6 @@ public class IgnemAdFerrumClient {
         NeoForge.EVENT_BUS.addListener(LockOn::onClientTick);
         NeoForge.EVENT_BUS.addListener(DodgeInput::onClientTick);
         HitFlowHud.install();
-        // status icons, the paper doll and the condition screen
         StatusHud.install();
         // clothing and armour drawn on players
         WornLayer.install();
@@ -173,6 +181,11 @@ public class IgnemAdFerrumClient {
             BodyBlood.clear();
             ThreatHud.clear();
             BoneAnimations.clear();
+            CombatRose.clear();
+            GuideS2C.shown = GuideS2C.NOTHING;
+            GuideHud.clear();
+            HintNote.clear();
+            Smithing.forgetClicks();
         });
     }
 
@@ -181,8 +194,9 @@ public class IgnemAdFerrumClient {
         event.register(OPEN_MENU_KEY);
         event.register(OPEN_MAP_KEY);
         event.register(MAP_TELEPORT_KEY);
-        event.register(CONDITION_KEY);
         event.register(SKILLS_KEY);
+        event.register(QUESTS_KEY);
+        event.register(SHOW_QUEST_KEY);
         event.register(CombatRose.READY_KEY);
         event.register(LockOn.LOCK_KEY);
         event.register(DodgeInput.DODGE_KEY);
@@ -193,8 +207,9 @@ public class IgnemAdFerrumClient {
         Minecraft minecraft = Minecraft.getInstance();
         boolean openMenu = OPEN_MENU_KEY.consumeClick();
         boolean openMap = OPEN_MAP_KEY.consumeClick();
-        boolean openCondition = CONDITION_KEY.consumeClick();
+        boolean openQuests = QUESTS_KEY.consumeClick();
         boolean openSkills = SKILLS_KEY.consumeClick();
+        boolean showQuest = SHOW_QUEST_KEY.consumeClick();
         SwingTrail.tick();
         CombatFeedback.tick();
         BodyBlood.tick();
@@ -206,12 +221,16 @@ public class IgnemAdFerrumClient {
 
         if (openMap) {
             minecraft.setScreen(new FullMapScreen(null));
-        } else if (openCondition) {
-            minecraft.setScreen(new ConditionScreen());
+        } else if (openQuests) {
+            minecraft.setScreen(new QuestScreen());
         } else if (openSkills) {
             minecraft.setScreen(new SkillsScreen());
         } else if (openMenu) {
-            minecraft.setScreen(new IafMenuScreen(null));
+            String chapter = HintNote.takeChapter();
+            IafMenuScreen menu = new IafMenuScreen(null);
+            minecraft.setScreen(chapter == null ? menu : new InfoScreen(menu, chapter));
+        } else if (showQuest && !HintNote.dismiss()) {
+            GuideHud.toggle();
         }
     }
 
@@ -227,6 +246,8 @@ public class IgnemAdFerrumClient {
         // "new territory on the map" note at the side of the screen
         event.registerAboveAll(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "territory_toast"),
                 (gui, deltaTracker) -> TerritoryToast.render(gui));
+        event.registerAboveAll(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "hint"),
+                (gui, deltaTracker) -> HintNote.render(gui));
         event.registerAboveAll(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "stamina"),
                 (gui, deltaTracker) -> StaminaHud.render(gui));
         event.registerAboveAll(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "combat_rose"),
@@ -245,5 +266,7 @@ public class IgnemAdFerrumClient {
                 (gui, deltaTracker) -> StatusHud.render(gui));
         event.registerAboveAll(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "station_book"),
                 (gui, deltaTracker) -> StationBook.render(gui));
+        event.registerAboveAll(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "guide"),
+                (gui, deltaTracker) -> GuideHud.render(gui));
     }
 }

@@ -1,0 +1,27 @@
+{
+  "values": {
+    "minecraft:stone": "iaf:stone_pebble",
+    "minecraft:cobblestone": "iaf:stone_pebble",
+    "minecraft:mossy_cobblestone": "iaf:stone_pebble",
+    "minecraft:deepslate": "iaf:deepslate_pebble",
+    "minecraft:cobbled_deepslate": "iaf:deepslate_pebble",
+    "minecraft:granite": "iaf:granite_pebble",
+    "minecraft:diorite": "iaf:diorite_pebble",
+    "minecraft:andesite": "iaf:andesite_pebble",
+    "minecraft:tuff": "iaf:tuff_pebble",
+    "minecraft:calcite": "iaf:calcite_pebble",
+    "minecraft:sandstone": "iaf:sandstone_pebble",
+    "minecraft:smooth_sandstone": "iaf:sandstone_pebble",
+    "minecraft:red_sandstone": "iaf:red_sandstone_pebble",
+    "minecraft:smooth_red_sandstone": "iaf:red_sandstone_pebble",
+    "minecraft:basalt": "iaf:basalt_pebble",
+    "minecraft:smooth_basalt": "iaf:basalt_pebble",
+    "minecraft:blackstone": "iaf:blackstone_pebble",
+    "iaf:red_slate": "iaf:red_slate_pebble",
+    "iaf:alabaster_block": "iaf:alabaster_pebble",
+    "iaf:grey_granite": "iaf:grey_granite_pebble",
+    "iaf:autumn_slate": "iaf:autumn_slate_pebble",
+    "iaf:limestone": "iaf:limestone_pebble",
+    "iaf:salt_sandstone": "iaf:salt_sandstone_pebble"
+  }
+}

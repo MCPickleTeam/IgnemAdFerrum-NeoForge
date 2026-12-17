@@ -35,6 +35,11 @@ public final class TerrumbraWorldgenRegistration {
         event.register(Registries.FEATURE,
                 Identifier.fromNamespaceAndPath("iaf", "kurgan"),
                 () -> new KurganFeature(KurganConfiguration.CODEC));
+        event.register(Registries.FEATURE,
+                Identifier.fromNamespaceAndPath("iaf", "ground_litter"),
+                () -> new GroundLitterFeature(GroundLitterFeature.Config.CODEC));
+        event.register(Registries.PLACEMENT_MODIFIER_TYPE,
+                Identifier.fromNamespaceAndPath("iaf", "under_trees"), () -> UnderTreesFilter.TYPE);
         event.register(Registries.PLACEMENT_MODIFIER_TYPE,
                 Identifier.fromNamespaceAndPath("iaf", "tree_density"), () -> TreeDensityPlacementModifier.TYPE);
         event.register(Registries.PLACEMENT_MODIFIER_TYPE,

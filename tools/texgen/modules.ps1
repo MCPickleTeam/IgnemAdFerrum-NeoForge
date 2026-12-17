@@ -33,10 +33,12 @@ function Palette($src) {
   return @(0.04, 0.25, 0.5, 0.75, 0.96) | ForEach-Object { $sorted[[int]($_ * ($sorted.Count - 1))] }
 }
 $list = Get-Content "$PSScriptRoot\..\..\src\generated\texgen\metals.json" -Raw | ConvertFrom-Json
+# wood, for the training weapons: no metal, but a blade, a spear's head and a guard are cut of it too
+$list = @($list) + [pscustomobject]@{ id = "wooden"; kind = "wood"; ingot = "minecraft:block/oak_planks"; tint = $null; parts = @("short_sword_blade", "long_sword_blade", "spear_head", "guard") }
 . "$PSScriptRoot\tint.ps1"
 $metals = [ordered]@{}
 foreach ($metal in $list) {
-  if ($metal.parts -notcontains "pick_half") { continue }
+  if ($metal.parts -notcontains "pick_half" -and $metal.id -ne "wooden") { continue }
   $metals[$metal.id] = $(if ($metal.id -eq "iron") { $null } elseif ($metal.tint) { HexTone $metal.tint } else { MetalTone (Ingot $metal.ingot) })
 }
 function Recolour($c, $palette, $min, $max) {
@@ -119,11 +121,34 @@ $partOf = @{ war_hammer = "war_hammer_head"; pick = "pick_half"; axe = "axe_half
   hunting_sword = "hunting_sword_blade"; short_sword = "short_sword_blade"; long_sword = "long_sword_blade"; spear = "spear_head"
   dagger = "dagger_blade"; cudgel = "cudgel_head"; mace = "mace_head"
   hunting_sword_moremia = "moremian_tesak_blade"; long_sword_moremia = "moremian_long_sword_blade"; spear_moremia = "moremian_spear_head" }
+# wood is no metal of another colour: the stick's own four tones, no lit edge but grain along the piece
+$script:woodTones = $null
+function Wooden($pattern) {
+  if ($script:woodTones -eq $null) {
+    $s = Vanilla "item/stick"; $found = @{}
+    for ($y = 0; $y -lt 16; $y++) { for ($x = 0; $x -lt 16; $x++) { $c = $s.GetPixel($x, $y); if ($c.A -ge 128) { $found[$c.ToArgb()] = $c } } }
+    $script:woodTones = @($found.Values | Sort-Object { Lum $_ })
+  }
+  $tones = $script:woodTones; $top = $tones.Count - 1
+  $out = New-Object System.Drawing.Bitmap($pattern.Width, $pattern.Height, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+  for ($y = 0; $y -lt $pattern.Height; $y++) { for ($x = 0; $x -lt $pattern.Width; $x++) {
+    $c = $pattern.GetPixel($x, $y); if ($c.A -lt 128) { continue }
+    $l = Lum $c
+    $i = if ($l -lt 0.16) { 0 } elseif ($l -lt 0.5) { $top - 2 } elseif ($l -lt 0.7) { $top - 1 } else { $top }   # outline, shaded side, body, lit side
+    if ($i -eq $top -and ($x % 4) -eq 1) { $i-- } elseif ($i -eq ($top - 1) -and ($x % 5) -eq 3) { $i-- }            # the grain
+    $out.SetPixel($x, $y, $tones[[Math]::Max(0, $i)])
+  } }
+  return $out
+}
+function Made($pattern, $m, $tone) { if ($m -eq "wooden") { return Wooden $pattern }; return Tint $pattern $tone 0.95 }
+# whether this head is made of this (of wood only a few are)
+function Has($kind, $m) { return $m -ne "wooden" -or (($list | Where-Object { $_.id -eq "wooden" }).parts -contains $partOf[$kind]) }
 foreach ($kind in $kinds.Keys) {
   $ref = $kinds[$kind]
   if ($ref -eq "compose") { continue }                                # made of others below (the war hammer)
   $src = if ($ref -eq "grid") { BladeGrid $weaponSteps[$kind] } elseif ($ref.StartsWith("v:")) { Vanilla $ref.Substring(2) } else { Ingot $ref }
   foreach ($m in $metals.Keys) {
+    if (-not (Has $kind $m)) { continue }
     $left = New16; $right = New16
     for ($y = 0; $y -lt 16; $y++) { for ($x = 0; $x -lt 16; $x++) {
       $c = $src.GetPixel($x, $y)
@@ -141,7 +166,7 @@ foreach ($kind in $kinds.Keys) {
       if ($mirror) { $right.SetPixel(15 - $y, 15 - $x, $c) }                                         # mirrored across the handle's line
     } }
     $tone = if ($metals[$m] -ne $null) { $metals[$m] } elseif ($ref -eq "grid") { $ironTone } else { $null }   # the grid's greys made iron too
-    if ($tone -ne $null) { $left = Tint $left $tone 0.95; $right = Tint $right $tone 0.95 }
+    if ($tone -ne $null) { $left = Made $left $m $tone; $right = Made $right $m $tone }
     $sides = @("left", "right")
     $icon = New16
     if ($oneSided -contains $kind) {
@@ -171,6 +196,7 @@ foreach ($kind in $kinds.Keys) {
 
 # a war hammer (a horseman's hammer, Renaissance): the hammer's face one side, the pick's beak the other
 foreach ($m in $metals.Keys) {
+  if (-not (Has "war_hammer" $m)) { continue }
   $hammer = New-Object System.Drawing.Bitmap("$assets\textures\item\module\hammer_${m}_head.png")
   $pick = New-Object System.Drawing.Bitmap("$assets\textures\item\module\pick_${m}_head.png")
   $b = New16
@@ -200,6 +226,28 @@ foreach ($k in $stoneKinds.Keys) {
   Save $b "module/${k}_stone_head"; Save $b "stone_${k}_head"
   Set-Content -Path "$assets\models\item\module\${k}_stone_head.json" -Encoding ascii `
     -Value "{ `"parent`": `"minecraft:item/handheld`", `"textures`": { `"layer0`": `"iaf:item/module/${k}_stone_head`" } }"
+}
+
+# flint heads: the stone ones in vanilla flint's own tones, light by light (no tint, flint is no metal)
+$flintKinds = @("pick", "axe", "hoe", "hammer")
+$fl = Vanilla "item/flint"; $found = @{}
+for ($y = 0; $y -lt 16; $y++) { for ($x = 0; $x -lt 16; $x++) { $c = $fl.GetPixel($x, $y); if ($c.A -ge 128) { $found[$c.ToArgb()] = $c } } }
+$flintTones = @($found.Values | Sort-Object { Lum $_ })
+foreach ($k in $flintKinds) {
+  $src = New-Object System.Drawing.Bitmap("$assets\textures\item\module\${k}_stone_head.png")
+  $lo = 1.0; $hi = 0.0
+  for ($y = 0; $y -lt 16; $y++) { for ($x = 0; $x -lt 16; $x++) { $c = $src.GetPixel($x, $y); if ($c.A -ge 128) { $l = Lum $c; $lo = [Math]::Min($lo, $l); $hi = [Math]::Max($hi, $l) } } }
+  $b = New16
+  for ($y = 0; $y -lt 16; $y++) { for ($x = 0; $x -lt 16; $x++) { $c = $src.GetPixel($x, $y); if ($c.A -lt 128) { continue }
+    # a lone dark line (the handle's outline in the vanilla hoe) is no part of the head
+    if ((Lum $c) -lt 0.12) { $lit = $false; foreach ($d in @(@(1,0),@(-1,0),@(0,1),@(0,-1))) { $n = $src.GetPixel([Math]::Min(15,[Math]::Max(0,$x+$d[0])), [Math]::Min(15,[Math]::Max(0,$y+$d[1]))); if ($n.A -ge 128 -and (Lum $n) -ge 0.12) { $lit = $true } }; if (-not $lit) { continue } }
+    $r = if ($hi -gt $lo) { (( Lum $c) - $lo) / ($hi - $lo) } else { 0.5 }
+    $r = [Math]::Pow($r, 1.7)   # flint is mostly dark, the light only on the edges
+    $b.SetPixel($x, $y, $flintTones[[int][Math]::Round($r * ($flintTones.Count - 1))]) } }
+  $src.Dispose()
+  Save $b "module/${k}_flint_head"; Save $b "flint_${k}_head"
+  Set-Content -Path "$assets\models\item\module\${k}_flint_head.json" -Encoding ascii `
+    -Value "{ `"parent`": `"minecraft:item/handheld`", `"textures`": { `"layer0`": `"iaf:item/module/${k}_flint_head`" } }"
 }
 
 # handles, in two makes, by what is on them:
@@ -310,7 +358,15 @@ foreach ($k in $stoneKinds.Keys) {
   $src.Dispose()
   $p.Save("$assets\textures\item\module\pole\${k}_stone_head.png", [System.Drawing.Imaging.ImageFormat]::Png)
 }
+foreach ($k in $flintKinds) {
+  $src = New-Object System.Drawing.Bitmap("$assets\textures\item\module\${k}_flint_head.png")
+  $p = New-Object System.Drawing.Bitmap(32, 32, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+  for ($y = 0; $y -lt 16; $y++) { for ($x = 0; $x -lt 16; $x++) { $c = $src.GetPixel($x, $y); if ($c.A -ge 128) { $p.SetPixel($x + 16, $y, $c) } } }
+  $src.Dispose()
+  $p.Save("$assets\textures\item\module\pole\${k}_flint_head.png", [System.Drawing.Imaging.ImageFormat]::Png)
+}
 foreach ($k in $kinds.Keys) { foreach ($m in $metals.Keys) {
+  if (-not (Has $k $m)) { continue }
   $src = New-Object System.Drawing.Bitmap("$assets\textures\item\module\${k}_${m}_head.png")
   $p = New-Object System.Drawing.Bitmap(32, 32, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
   for ($y = 0; $y -lt 16; $y++) { for ($x = 0; $x -lt 16; $x++) { $c = $src.GetPixel($x, $y); if ($c.A -ge 128) { $p.SetPixel($x + 16, $y, $c) } } }
@@ -371,18 +427,19 @@ foreach ($k in $swords.Keys) {
   $spec = $swords[$k]
   # the blade, in every metal (the inventory head replaces the grid one; its part icon too unless overridden)
   foreach ($m in $metals.Keys) {
-    $small = Tint (BladeGrid (BladeSteps $spec.s $spec.style) 16) $bladeTone[$m] 0.95
+    if (-not (Has $k $m)) { continue }
+    $small = Made (BladeGrid (BladeSteps $spec.s $spec.style) 16) $m $bladeTone[$m]
     Save $small "module/${k}_${m}_head"; SaveModel "${k}_${m}_head"
     $part = $partOf[$k]
     if (-not (Test-Path (Join-Path $PSScriptRoot "overrides/item/${m}_$part.png"))) { Save $small "${m}_$part" }
-    SaveLarge (Tint (BladeGrid (BladeSteps $spec.l $spec.style) 32) $bladeTone[$m] 0.95) "${k}_${m}_head"
+    SaveLarge (Made (BladeGrid (BladeSteps $spec.l $spec.style) 32) $m $bladeTone[$m]) "${k}_${m}_head"
   }
   # the guard, where this blade has it
   foreach ($gm in $swordGuards) {
     $tone = if ($gm -eq "iron") { $ironTone } else { $bladeTone[$gm] }
     if ($tone -eq $null) { $tone = $ironTone }
-    Save (Tint (BladeGrid (GuardSteps $spec.s 16) 16) $tone 0.95) "module/guard_${gm}_$k"; SaveModel "guard_${gm}_$k"
-    SaveLarge (Tint (BladeGrid (GuardSteps $spec.l 32) 32) $tone 0.95) "guard_${gm}_$k"
+    Save (Made (BladeGrid (GuardSteps $spec.s 16) 16) $gm $tone) "module/guard_${gm}_$k"; SaveModel "guard_${gm}_$k"
+    SaveLarge (Made (BladeGrid (GuardSteps $spec.l 32) 32) $gm $tone) "guard_${gm}_$k"
   }
   # grips: a short grip ends in a pommel; a common handle is a longer, hand-and-a-half grip; wraps bands round it
   foreach ($h in $handles.Keys) { foreach ($w in $wraps.Keys) {
@@ -428,11 +485,11 @@ foreach ($k in $swords.Keys) {
 $guardMetals = @(); foreach ($metal in $list) { if ($metal.parts -contains "guard") { $guardMetals += $metal } }
 foreach ($metal in $guardMetals) {
   $tone = if ($metal.id -eq "iron") { $ironTone } elseif ($metal.tint) { HexTone $metal.tint } else { MetalTone (Ingot $metal.ingot) }
-  $g = Tint (BladeGrid @("crossw 5 -2 2 blllb")) $tone 0.95
+  $g = Made (BladeGrid @("crossw 5 -2 2 blllb")) $metal.id $tone
   Save $g "module/guard_$($metal.id)"; SaveModel "guard_$($metal.id)"
   $own = Join-Path $PSScriptRoot "overrides/item/$($metal.id)_guard.png"
   if (Test-Path $own) { Copy-Item $own (Join-Path $assets "textures/item/$($metal.id)_guard.png") -Force }
-  else { Save (Tint (BladeGrid @("crossw 7 -3 3 bllwllb")) $tone 0.95) "$($metal.id)_guard" }
+  else { Save (Made (BladeGrid @("crossw 7 -3 3 bllwllb")) $metal.id $tone) "$($metal.id)_guard" }
 }
 
 # bindings, where head and handle meet, in the two makes:
@@ -535,7 +592,7 @@ function Pick($component, $cases, $fallback = $empty) {
   return "{ `"type`": `"minecraft:select`", `"property`": `"minecraft:component`", `"component`": `"iaf:$component`", `"cases`": [ " + ($cases -join ", ") + " ], `"fallback`": $fallback }"
 }
 $bladeKinds = @("hunting_sword", "short_sword", "long_sword", "dagger", "hunting_sword_moremia", "long_sword_moremia")
-$bladeKeys = @(); foreach ($k in $bladeKinds) { foreach ($m in $metals.Keys) { $bladeKeys += "`"$($k -replace '_moremia$', '_moremia')_$m`"" } }
+$bladeKeys = @(); foreach ($k in $bladeKinds) { foreach ($m in $metals.Keys) { if (Has $k $m) { $bladeKeys += "`"$($k -replace '_moremia$', '_moremia')_$m`"" } } }
 # a model by the head: the blade make for blades, the tool make for the rest
 function ByHead($make) {
   return "{ `"type`": `"minecraft:select`", `"property`": `"minecraft:component`", `"component`": `"iaf:head_left`", `"cases`": [ { `"when`": [ " + ($bladeKeys -join ", ") + " ], `"model`": $(& $make '_blade') } ], `"fallback`": $(& $make '') }"
@@ -551,8 +608,9 @@ function ByWrap($make) {
   return "{ `"type`": `"minecraft:select`", `"property`": `"minecraft:component`", `"component`": `"iaf:wrap`", `"cases`": [ " + ($cases -join ", ") + " ], `"fallback`": $(& $make $null) }"
 }
 function Heads($prefix) {
-  $cases = @(); foreach ($k in $kinds.Keys) { foreach ($m in $metals.Keys) { $cases += "{ `"when`": `"${k}_$m`", `"model`": $(Model "$prefix${k}_${m}_head") }" } }
+  $cases = @(); foreach ($k in $kinds.Keys) { foreach ($m in $metals.Keys) { if (-not (Has $k $m)) { continue }; $cases += "{ `"when`": `"${k}_$m`", `"model`": $(Model "$prefix${k}_${m}_head") }" } }
   foreach ($k in $stoneKinds.Keys) { $cases += "{ `"when`": `"${k}_stone`", `"model`": $(Model "$prefix${k}_stone_head") }" }
+  foreach ($k in $flintKinds) { $cases += "{ `"when`": `"${k}_flint`", `"model`": $(Model "$prefix${k}_flint_head") }" }
   $rusty = @(); foreach ($k in $kinds.Keys) { foreach ($m in $rustMetals) { $rusty += "{ `"when`": `"${k}_$m`", `"model`": $(Model "$prefix${k}_${m}_head_rusty") }" } }
   # a rusty head (iaf:head_rust) its rusty look, else the clean one
   return "{ `"type`": `"minecraft:select`", `"property`": `"minecraft:component`", `"component`": `"iaf:head_rust`", `"cases`": [ { `"when`": true, `"model`": $(Pick "head_left" $rusty) } ], `"fallback`": $(Pick "head_left" $cases) }"
@@ -583,9 +641,14 @@ function SwordModel($k, $m, $prefix) {
 }
 $swordCases = @()
 foreach ($k in $swords.Keys) { foreach ($m in $metals.Keys) {
+  if (-not (Has $k $m)) { continue }
   $swordCases += "{ `"when`": `"${k}_$m`", `"model`": { `"type`": `"minecraft:select`", `"property`": `"minecraft:display_context`", `"cases`": [ { `"when`": [ `"gui`", `"ground`", `"fixed`" ], `"model`": $(SwordModel $k $m '') } ], `"fallback`": $(SwordModel $k $m 'large_') } }"
 } }
 $small = "{ `"type`": `"minecraft:select`", `"property`": `"minecraft:component`", `"component`": `"iaf:head_left`", `"cases`": [ " + ($swordCases -join ", ") + " ], `"fallback`": $small }"
 $tool = "{ `"model`": { `"type`": `"minecraft:select`", `"property`": `"minecraft:component`", `"component`": `"iaf:handle`", `"cases`": [ { `"when`": `"haft`", `"model`": $long } ], `"fallback`": $small } }"
+# the parts are read off the tool's one assembly component (client PartProperty), by slot
+$tool = $tool -replace '"property": "minecraft:component", "component": "iaf:(head|guard)_rust"', '"property": "iaf:part_rust", "slot": "$1"'
+$tool = $tool -replace '"property": "minecraft:component", "component": "iaf:head_left"', '"property": "iaf:part", "slot": "head"'
+$tool = $tool -replace '"property": "minecraft:component", "component": "iaf:(handle|wrap|binding|guard)"', '"property": "iaf:part", "slot": "$1"'
 Set-Content -Path "$assets\items\modular_tool.json" -Value $tool -Encoding ascii
 "modules done"

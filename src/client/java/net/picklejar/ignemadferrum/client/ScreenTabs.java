@@ -13,11 +13,10 @@ import org.lwjgl.glfw.GLFW;
 
 /**
  * The character's pages, turned with arrows beside the panel (or the left and right keys): the inventory, the
- * condition and the skills, in a ring.
  */
 public final class ScreenTabs {
     public enum Page {
-        INVENTORY, CONDITION, SKILLS;
+        INVENTORY, SKILLS, QUESTS;
 
         Page step(int by) {
             Page[] all = values();
@@ -56,8 +55,8 @@ public final class ScreenTabs {
         }
         switch (page) {
             case INVENTORY -> ClientPacketDistributor.sendToServer(OpenInventoryC2S.INSTANCE);
-            case CONDITION -> minecraft.setScreen(new ConditionScreen());
             case SKILLS -> minecraft.setScreen(new SkillsScreen());
+            case QUESTS -> minecraft.setScreen(new QuestScreen());
         }
     }
 

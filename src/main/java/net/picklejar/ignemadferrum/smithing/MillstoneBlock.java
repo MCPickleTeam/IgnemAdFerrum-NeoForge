@@ -87,7 +87,6 @@ public class MillstoneBlock extends BaseEntityBlock {
             }
             float skill = (Skills.level(player, Skill.SMITHING) - 1) / 19.0F;
             if (!Stamina.spend(player, TURN_COST * (1 - 0.5 * skill))) {
-                Smithing.tell(player, "smithing.iaf.out_of_breath");
                 return InteractionResult.SUCCESS;
             }
             ItemStack grinding = mill.input().copy();

@@ -23,6 +23,8 @@ public final class EquipmentItem extends Item {
         }
     }
 
+    public static final double BROKEN_SHARE = 0.1;
+
     private final EquipmentSlotKind kind;
     private final Stats stats;
 
@@ -40,10 +42,17 @@ public final class EquipmentItem extends Item {
         return stats;
     }
 
+    public static boolean broken(ItemStack stack) {
+        return stack.isDamageableItem() && stack.getDamageValue() >= stack.getMaxDamage();
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> tooltip, TooltipFlag flag) {
         tooltip.accept(Component.translatable("equipment.iaf.place." + kind.ghost()).withStyle(ChatFormatting.GRAY));
+        if (broken(stack)) {
+            tooltip.accept(Component.translatable("equipment.iaf.broken").withStyle(ChatFormatting.RED));
+        }
         line(tooltip, "warmth", stats.warmth);
         if (stats.weight > 0) {
             tooltip.accept(Component.translatable("equipment.iaf.stat.weight_value", format(stats.weight))

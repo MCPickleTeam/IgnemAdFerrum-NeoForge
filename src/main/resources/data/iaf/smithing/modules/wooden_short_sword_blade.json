@@ -1,0 +1,1 @@
+{ "item": "iaf:wooden_short_sword_blade", "slot": "head", "kind": "short_sword", "material": "wood", "sides": 2, "key": "short_sword_wooden", "style": "common", "becomes": "minecraft:wooden_sword", "made_with": ["iaf:short_handle", "iaf:wooden_guard", "iaf:fiber_twine"] }
