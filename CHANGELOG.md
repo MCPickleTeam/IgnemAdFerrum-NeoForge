@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.5.16] - 2026-12-18
+- rusty iron as metal
+- old rusty items removed
+- foes' weapons as data
+
 ## [0.5.15] - 2026-12-17
 - less text on screen
 - stone heads from pebbles, flint heads

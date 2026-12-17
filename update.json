@@ -1,10 +1,11 @@
 {
   "homepage": "https://github.com/MCPickleTeam/IgnemAdFerrum-NeoForge",
   "promos": {
-    "26.1.2-latest": "0.5.15",
-    "26.1.2-recommended": "0.5.15"
+    "26.1.2-latest": "0.5.16",
+    "26.1.2-recommended": "0.5.16"
   },
   "26.1.2": {
+    "0.5.16": "rusty iron metal, foes' weapons as data",
     "0.5.15": "less text, stone n flint heads, first steps",
     "0.5.14": "carving, wooden weapons, hints",
     "0.5.13": "flint tools, ground litter, training weapons",
