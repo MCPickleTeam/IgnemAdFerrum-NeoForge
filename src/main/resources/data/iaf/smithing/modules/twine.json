@@ -1,1 +1,1 @@
-{ "item": "iaf:fiber_twine", "slot": "binding", "key": "lashing", "holds": "any", "durability": 10, "speed": 1.0 }
+{ "item": "iaf:fiber_twine", "slot": "binding", "key": "lashing", "holds": "any", "durability": 10, "speed": 1.0, "knowledge": "iaf:part/lashing" }

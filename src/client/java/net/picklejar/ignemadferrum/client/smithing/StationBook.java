@@ -379,7 +379,7 @@ public final class StationBook {
                 continue;
             }
             Map<String, ItemStack> fitting = new LinkedHashMap<>();
-            for (ItemStack stack : Stock.of(player, bench).kinds(s -> ModularTools.fits(tool, slot, s))) {
+            for (ItemStack stack : Stock.of(player, bench).kinds(s -> ModularTools.fits(tool, slot, s) && ModularTools.knows(player, s))) {
                 fitting.putIfAbsent(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(), stack);
             }
             for (var option : fitting.entrySet()) {
@@ -432,7 +432,7 @@ public final class StationBook {
             MailWork.describe(piece, text -> entries.add(Entry.line(text)));
             entries.add(Entry.line(Component.empty()));
         }
-        var options = MailWork.options(piece);
+        var options = MailWork.options(piece, player);
         if (whole && options.stream().anyMatch(option -> !option.result().isEmpty())) {
             entries.add(Entry.line(Component.translatable("smithing.iaf.carve")));
         }

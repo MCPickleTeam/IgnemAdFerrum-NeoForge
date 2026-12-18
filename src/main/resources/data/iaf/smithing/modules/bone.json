@@ -1,1 +1,1 @@
-{ "item": "minecraft:bone", "slot": "handle", "key": "bone", "length": "short", "durability": 30, "speed": 1.05, "damage": -0.3 }
+{ "item": "minecraft:bone", "slot": "handle", "key": "bone", "length": "short", "durability": 30, "speed": 1.05, "damage": -0.3, "knowledge": "iaf:part/short_handle" }

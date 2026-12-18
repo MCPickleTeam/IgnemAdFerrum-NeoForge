@@ -1,1 +1,1 @@
-{ "speed": 1.0, "blow": 2.5, "swing": -1.8, "mines": "none", "holds": "tang", "blade": true, "combat": "iaf:hunting_sword", "combat_set": { "reach": 1.6, "attack_speed_multiplier": 1.2 } }
+{ "speed": 1.0, "blow": 2.5, "swing": -1.8, "mines": "none", "holds": "tang", "blade": true, "combat": "iaf:hunting_sword", "combat_set": { "reach": 1.6, "attack_speed_multiplier": 1.2 }, "knowledge": "iaf:standard/dagger" }

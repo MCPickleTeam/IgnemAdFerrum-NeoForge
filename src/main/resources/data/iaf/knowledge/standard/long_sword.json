@@ -1,0 +1,1 @@
+{ "implies": [ "iaf:part/handle", "iaf:part/short_handle", "iaf:part/guard", "iaf:part/lashing", "iaf:part/wrap" ] }

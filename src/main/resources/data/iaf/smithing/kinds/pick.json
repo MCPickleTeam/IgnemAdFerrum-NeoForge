@@ -1,1 +1,1 @@
-{ "speed": 1.0, "blow": 1.0, "swing": -2.8, "mines": "pickaxe", "holds": "eye" }
+{ "speed": 1.0, "blow": 1.0, "swing": -2.8, "mines": "pickaxe", "holds": "eye", "knowledge": "iaf:standard/pick" }

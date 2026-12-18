@@ -54,7 +54,7 @@ public final class ModularTools {
 
     public record Module(String item, String slot, String key, String kind, String material, int durability, float speed,
             String style, float damage, int sides, String length, String holds,
-            String becomes, List<String> madeWith, boolean retired) {
+            String becomes, List<String> madeWith, boolean retired, String knowledge) {
     }
 
     public record ToolMaterial(String material, String tier, float speed, int durability, float damage,
@@ -67,6 +67,23 @@ public final class ModularTools {
 
     public static List<Module> modules(String slot) {
         return MODULES.values().stream().filter(module -> module.slot().equals(slot)).toList();
+    }
+
+    public static String headKind(ItemStack stack) {
+        Module head = isTool(stack) ? moduleIn(stack, ToolSlots.HEAD) : of(stack);
+        return head == null || !head.slot().equals(ToolSlots.HEAD) ? null : head.kind();
+    }
+
+    public static String knowledge(Module module) {
+        if (!module.knowledge().isEmpty() || !module.slot().equals(ToolSlots.HEAD)) {
+            return module.knowledge();
+        }
+        return HeadKinds.of(module.kind()).knowledge();
+    }
+
+    public static boolean knows(net.minecraft.world.entity.player.Player player, ItemStack part) {
+        Module module = of(part);
+        return module == null || knowledge(module).isEmpty() || net.picklejar.ignemadferrum.knowledge.Knowledge.knows(player, knowledge(module));
     }
 
     public static Module of(ItemStack stack) {
@@ -704,7 +721,8 @@ public final class ModularTools {
                     json.has("sides") ? json.get("sides").getAsInt() : 1, json.has("length") ? json.get("length").getAsString() : "normal",
                     json.has("holds") ? json.get("holds").getAsString() : "any",
                     json.has("becomes") ? json.get("becomes").getAsString() : "", strings(json, "made_with"),
-                    json.has("retired") && json.get("retired").getAsBoolean());
+                    json.has("retired") && json.get("retired").getAsBoolean(),
+                    json.has("knowledge") ? Identifier.parse(json.get("knowledge").getAsString()).toString() : "");
         }
 
         private static List<String> strings(JsonObject json, String field) {

@@ -135,12 +135,14 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
         }
         Stock stock = Stock.of(player, this);
         if (mailPlan()) {
-            return MailWork.can(stock, piece(), part);
+            MailWork.Option option = MailWork.option(piece(), part);
+            return MailWork.can(stock, piece(), part) && (option == null || option.result().isEmpty() || ModularTools.knows(player, option.result()));
         }
         if (!part.isEmpty() && !ModularTools.open(ModularTools.asTool(piece()), slot)) {
             return false;
         }
-        return kind.equals("remove") || findPart(stock) != null;
+        ItemStack found = kind.equals("remove") ? ItemStack.EMPTY : findPart(stock);
+        return kind.equals("remove") || found != null && !found.isEmpty() && ModularTools.knows(player, found);
     }
 
     public boolean work(Player player) {

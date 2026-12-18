@@ -20,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.neoforge.event.entity.player.AdvancementEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.skills.Skill;
@@ -38,6 +39,7 @@ public final class KnowledgeSources {
     public static final String USE_ITEM = "iaf:use_item";
     public static final String BLUEPRINT = "iaf:blueprint";
     public static final String DISASSEMBLE = "iaf:disassemble";
+    public static final String CRAFT_ITEM = "iaf:craft_item";
 
     private static final Map<String, Type> TYPES = new ConcurrentHashMap<>();
     private static volatile Map<String, List<Source>> byType = Map.of();
@@ -55,10 +57,16 @@ public final class KnowledgeSources {
         type(USE_ITEM, (when, player, payload) -> payload instanceof ItemStack stack && item(when, stack));
         type(BLUEPRINT, (when, player, payload) -> payload instanceof ItemStack stack && item(when, stack));
         type(DISASSEMBLE, (when, player, payload) -> payload instanceof ItemStack stack && item(when, stack));
+        type(CRAFT_ITEM, (when, player, payload) -> payload instanceof ItemStack stack && item(when, stack));
         NeoForge.EVENT_BUS.addListener((AddServerReloadListenersEvent event) -> event.addListener(Loader.ID, new Loader()));
         NeoForge.EVENT_BUS.addListener((AdvancementEvent.AdvancementEarnEvent event) -> {
             if (event.getEntity() instanceof ServerPlayer player) {
                 fire(player, ADVANCEMENT, event.getAdvancement().id());
+            }
+        });
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.ItemCraftedEvent event) -> {
+            if (event.getEntity() instanceof ServerPlayer player) {
+                fire(player, CRAFT_ITEM, event.getCrafting());
             }
         });
         NeoForge.EVENT_BUS.addListener((PlayerInteractEvent.RightClickItem event) -> {
@@ -90,6 +98,10 @@ public final class KnowledgeSources {
     }
 
     public static boolean item(JsonObject when, ItemStack stack) {
+        if (when.has("kind")) {
+            String kind = net.picklejar.ignemadferrum.smithing.ModularTools.headKind(stack);
+            return when.get("kind").getAsString().equals(kind);
+        }
         if (!when.has("item")) {
             return false;
         }

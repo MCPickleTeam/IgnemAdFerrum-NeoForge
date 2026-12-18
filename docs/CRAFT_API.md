@@ -38,3 +38,13 @@
 | `iaf:disassemble` | `item` | розібрано річ (C4) |
 
 - свій тип: `IafKnowledge.sourceType("mymod:dissect", (when, player, payload) -> ...)`, викликати `IafKnowledge.fire(player, "mymod:dissect", payload)`
+| `iaf:craft_item` | `item` або `kind` | скрафтив річ у сітці (швидка сокира) |
+
+`when` для предметів: `item` (id або `#тег`) або `kind` (вид головки знаряддя: `axe`, `pick`...).
+
+## доступ до збірки
+
+- вид (`smithing/kinds/*.json`) і частина (`smithing/modules/*.json`) мають поле `knowledge`
+- без знання на станції не видно частин і тесання, зібрати не можна; перевіряє й сервер
+- головка без свого `knowledge` бере знання свого виду; без поля взагалі — доступно всім (чужі предмети)
+- стандарти: `iaf:standard/<вид>` тягне частини `iaf:part/<частина>` через `implies`

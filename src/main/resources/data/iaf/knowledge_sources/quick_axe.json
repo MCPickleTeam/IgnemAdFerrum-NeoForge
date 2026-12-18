@@ -1,0 +1,1 @@
+{ "type": "iaf:craft_item", "when": { "kind": "axe" }, "grants": [ "iaf:standard/axe" ] }

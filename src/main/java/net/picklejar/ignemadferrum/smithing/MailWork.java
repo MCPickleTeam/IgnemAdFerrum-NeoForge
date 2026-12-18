@@ -128,6 +128,10 @@ public final class MailWork {
         return "iaf:" + metal + "_mail_sheet";
     }
 
+    public static List<Option> options(ItemStack piece, net.minecraft.world.entity.player.Player player) {
+        return options(piece).stream().filter(option -> option.result().isEmpty() || ModularTools.knows(player, option.result())).toList();
+    }
+
     public static List<Option> options(ItemStack piece) {
         List<Option> options = new ArrayList<>();
         Patching.Patch patch = Patching.of(piece);
@@ -334,7 +338,7 @@ public final class MailWork {
 
     public static ItemStack perform(Player player, Stock stock, ItemStack piece, String id) {
         Option option = option(piece, id);
-        if (option == null || !can(stock, piece, id)) {
+        if (option == null || !can(stock, piece, id) || !option.result().isEmpty() && !ModularTools.knows(player, option.result())) {
             return piece;
         }
         String nails = null;

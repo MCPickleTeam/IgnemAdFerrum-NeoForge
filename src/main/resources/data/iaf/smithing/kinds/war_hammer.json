@@ -1,1 +1,1 @@
-{ "speed": 0.9, "blow": 4.5, "swing": -3.0, "mines": "none", "holds": "eye", "combat": "iaf:war_hammer" }
+{ "speed": 0.9, "blow": 4.5, "swing": -3.0, "mines": "none", "holds": "eye", "combat": "iaf:war_hammer", "knowledge": "iaf:standard/war_hammer" }

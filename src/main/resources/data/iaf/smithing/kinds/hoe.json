@@ -1,1 +1,1 @@
-{ "speed": 1.0, "blow": 0.5, "swing": -2.8, "mines": "hoe", "action": "hoe_till", "holds": "eye" }
+{ "speed": 1.0, "blow": 0.5, "swing": -2.8, "mines": "hoe", "action": "hoe_till", "holds": "eye", "knowledge": "iaf:standard/hoe" }

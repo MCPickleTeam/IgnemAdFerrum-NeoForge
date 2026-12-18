@@ -1,1 +1,1 @@
-{ "speed": 1.0, "blow": 4.0, "swing": -2.9, "mines": "none", "holds": "tang", "throws": true, "combat": "iaf:spear", "combat_short": { "style": "one_handed", "reach": 2.4 } }
+{ "speed": 1.0, "blow": 4.0, "swing": -2.9, "mines": "none", "holds": "tang", "throws": true, "combat": "iaf:spear", "combat_short": { "style": "one_handed", "reach": 2.4 }, "knowledge": "iaf:standard/spear" }

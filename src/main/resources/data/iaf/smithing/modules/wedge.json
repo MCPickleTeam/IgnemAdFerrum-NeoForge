@@ -1,1 +1,1 @@
-{ "item": "iaf:wedge", "slot": "binding", "key": "wedge", "holds": "eye", "durability": 45, "speed": 1.0 }
+{ "item": "iaf:wedge", "slot": "binding", "key": "wedge", "holds": "eye", "durability": 45, "speed": 1.0, "knowledge": "iaf:part/wedge" }

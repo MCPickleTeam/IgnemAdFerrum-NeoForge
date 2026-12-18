@@ -1,0 +1,1 @@
+{ "type": "iaf:disassemble", "when": { "kind": "broad_axe" }, "grants": [ "iaf:standard/broad_axe" ] }
