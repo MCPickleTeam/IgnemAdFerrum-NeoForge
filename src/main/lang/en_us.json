@@ -1,4 +1,6 @@
 {
+  "tooltip.iaf.cooked": "Cooked",
+  "tooltip.iaf.burnt": "Burnt",
   "block.iaf.hearth": "Hearth",
   "block.iaf.brushwood": "Brushwood",
   "block.iaf.ash_layer": "Ash",

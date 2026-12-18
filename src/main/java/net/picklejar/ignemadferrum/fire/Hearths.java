@@ -36,6 +36,11 @@ public final class Hearths {
         }
     }
 
+    private static final DeferredRegister.DataComponents COMPONENTS =
+            DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, IgnemAdFerrum.MODID);
+    public static final Supplier<net.minecraft.core.component.DataComponentType<Integer>> DONENESS =
+            COMPONENTS.registerComponentType("doneness", builder -> builder.persistent(com.mojang.serialization.Codec.INT)
+                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, IgnemAdFerrum.MODID);
     public static final Supplier<BlockEntityType<HearthBlockEntity>> HEARTH_ENTITY =
             ENTITIES.register("hearth", () -> new BlockEntityType<>(HearthBlockEntity::new, Set.of(block("brushwood"))));
@@ -60,6 +65,7 @@ public final class Hearths {
 
     public static void register(IEventBus modEventBus) {
         ENTITIES.register(modEventBus);
+        COMPONENTS.register(modEventBus);
         NeoForge.EVENT_BUS.addListener((AddServerReloadListenersEvent event) ->
                 event.addListener(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "hearth_fuel"), new Loader()));
     }

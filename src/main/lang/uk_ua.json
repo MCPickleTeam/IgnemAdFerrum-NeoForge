@@ -1,4 +1,6 @@
 {
+  "tooltip.iaf.cooked": "Приготоване",
+  "tooltip.iaf.burnt": "Згоріле",
   "block.iaf.hearth": "Вогнище",
   "block.iaf.brushwood": "Хмиз",
   "block.iaf.ash_layer": "Попіл",

@@ -2,6 +2,12 @@ package net.picklejar.ignemadferrum.fire;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.gameevent.GameEvent;
+import org.jspecify.annotations.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
@@ -111,14 +117,83 @@ public class HearthBlockEntity extends CampfireBlockEntity {
         return false;
     }
 
-    private double cookAhead;
+    private final int[] progress = new int[4];
+    private final int[] cookTime = new int[4];
+    private final boolean[] recipe = new boolean[4];
+
+    public boolean placeFood(ServerLevel level, @Nullable LivingEntity source, ItemStack stack,
+            RecipeManager.CachedCheck<SingleRecipeInput, CampfireCookingRecipe> check) {
+        if (Doneness.of(stack) == Doneness.BURNT) {
+            return false;
+        }
+        var config = ModConfigs.getGameplay();
+        Optional<RecipeHolder<CampfireCookingRecipe>> found = check.getRecipeFor(new SingleRecipeInput(stack), level);
+        if (found.isEmpty() && !stack.has(DataComponents.FOOD)) {
+            return false;
+        }
+        for (int slot = 0; slot < getItems().size(); slot++) {
+            if (getItems().get(slot).isEmpty()) {
+                int base = found.map(r -> r.value().cookingTime()).orElse(config.getHearthFoodSeconds() * 20);
+                cookTime[slot] = Math.max(1, (int) Math.round(base * config.getHearthCookingMultiplier()));
+                recipe[slot] = found.isPresent();
+                boolean done = found.isEmpty() && (Doneness.of(stack) == Doneness.COOKED || Doneness.cookedResult(level, stack));
+                progress[slot] = done ? cookTime[slot] : 0;
+                getItems().set(slot, stack.consumeAndReturn(1, source));
+                level.gameEvent(GameEvent.BLOCK_CHANGE, worldPosition, GameEvent.Context.of(source, getBlockState()));
+                changed();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public ItemStack takeFood() {
+        for (int slot = getItems().size() - 1; slot >= 0; slot--) {
+            ItemStack item = getItems().get(slot);
+            if (!item.isEmpty()) {
+                getItems().set(slot, ItemStack.EMPTY);
+                progress[slot] = 0;
+                changed();
+                return item;
+            }
+        }
+        return ItemStack.EMPTY;
+    }
 
     public void cook(ServerLevel level, BlockPos pos, BlockState state,
             RecipeManager.CachedCheck<SingleRecipeInput, CampfireCookingRecipe> check) {
-        cookAhead += 1.0 / Math.max(1.0, ModConfigs.getGameplay().getHearthCookingMultiplier());
-        while (cookAhead >= 1) {
-            cookAhead--;
-            CampfireBlockEntity.cookTick(level, pos, state, this, check);
+        boolean dirty = false;
+        double burnAfter = ModConfigs.getGameplay().getHearthBurnAfter();
+        for (int slot = 0; slot < getItems().size(); slot++) {
+            ItemStack item = getItems().get(slot);
+            if (item.isEmpty() || Doneness.of(item) == Doneness.BURNT) {
+                continue;
+            }
+            dirty = true;
+            int now = ++progress[slot];
+            if (now == cookTime[slot]) {
+                SingleRecipeInput input = new SingleRecipeInput(item);
+                ItemStack done = recipe[slot]
+                        ? check.getRecipeFor(input, level).map(r -> r.value().assemble(input)).orElse(item)
+                        : Doneness.cook(item);
+                getItems().set(slot, done);
+                changed();
+            } else if (now >= cookTime[slot] + Math.round(cookTime[slot] * burnAfter)) {
+                getItems().set(slot, Doneness.burn(item));
+                level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.3F, 1.8F);
+                changed();
+            }
+        }
+        if (dirty) {
+            setChanged();
+        }
+    }
+
+    public void cool() {
+        for (int slot = 0; slot < progress.length; slot++) {
+            if (progress[slot] > 0 && progress[slot] < cookTime[slot]) {
+                progress[slot] = Math.max(0, progress[slot] - 2);
+            }
         }
     }
 
@@ -163,6 +238,9 @@ public class HearthBlockEntity extends CampfireBlockEntity {
         brushwood = input.getIntOr("Brushwood", 1);
         burnLeft = input.getIntOr("BurnLeft", 0);
         smolder = input.getIntOr("Smolder", 0);
+        input.getIntArray("IafProgress").ifPresent(a -> System.arraycopy(a, 0, progress, 0, Math.min(4, a.length)));
+        input.getIntArray("IafCookTime").ifPresent(a -> System.arraycopy(a, 0, cookTime, 0, Math.min(4, a.length)));
+        input.getIntArray("IafRecipe").ifPresent(a -> { for (int i = 0; i < Math.min(4, a.length); i++) recipe[i] = a[i] != 0; });
         pieces.clear();
         input.read("Fuel", ItemStack.OPTIONAL_CODEC.listOf()).ifPresent(list -> list.stream().filter(s -> !s.isEmpty()).forEach(pieces::add));
     }
@@ -173,6 +251,9 @@ public class HearthBlockEntity extends CampfireBlockEntity {
         output.putInt("Brushwood", brushwood);
         output.putInt("BurnLeft", burnLeft);
         output.putInt("Smolder", smolder);
+        output.putIntArray("IafProgress", progress);
+        output.putIntArray("IafCookTime", cookTime);
+        output.putIntArray("IafRecipe", new int[] {recipe[0] ? 1 : 0, recipe[1] ? 1 : 0, recipe[2] ? 1 : 0, recipe[3] ? 1 : 0});
         output.store("Fuel", ItemStack.OPTIONAL_CODEC.listOf(), List.copyOf(pieces));
     }
 

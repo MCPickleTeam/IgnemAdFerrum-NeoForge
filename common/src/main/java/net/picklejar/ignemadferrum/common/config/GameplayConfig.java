@@ -54,6 +54,30 @@ public final class GameplayConfig {
     @Comment("How many times longer food cooks on a hearth than on a vanilla campfire.")
     private double hearthCookingMultiplier = 3.5;
 
+    @ConfigValue("hearth_food_seconds")
+    @Comment("Base cooking time for food that has no campfire recipe, before the cooking multiplier.")
+    private int hearthFoodSeconds = 30;
+
+    @ConfigValue("hearth_burn_after")
+    @Comment("After food is cooked it burns in this share of its cooking time.")
+    private double hearthBurnAfter = 0.5;
+
+    @ConfigValue("hearth_cooked_bonus")
+    @Comment("Extra saturation of food cooked on a hearth without a recipe.")
+    private double hearthCookedBonus = 0.075;
+
+    @ConfigValue("hearth_burnt_left")
+    @Comment("Share of nutrition and saturation left in burnt food.")
+    private double hearthBurntLeft = 0.1;
+
+    @ConfigValue("hearth_cooked_tint")
+    @Comment("Colour laid over cooked food, hex RRGGBB.")
+    private String hearthCookedTint = "E6CFA8";
+
+    @ConfigValue("hearth_burnt_tint")
+    @Comment("Colour laid over burnt food, hex RRGGBB.")
+    private String hearthBurntTint = "3E332B";
+
     @ConfigValue("hearth_brushwood_burn_seconds")
     @Comment("How long one brushwood burns once the hearth is lit.")
     private int hearthBrushwoodBurnSeconds = 30;

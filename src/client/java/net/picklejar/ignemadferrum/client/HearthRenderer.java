@@ -88,7 +88,7 @@ public final class HearthRenderer implements BlockEntityRenderer<HearthBlockEnti
         int light = state.lightCoords;
         for (int i = 0; i < state.brushwood.size(); i++) {
             pose.pushPose();
-            pose.translate(0.5F, 0.5F + i * 0.06F, 0.5F);
+            pose.translate(0.5F, 0.35F + i * 0.05F, 0.5F);
             pose.mulPose(Axis.YP.rotationDegrees(i * 97F + (state.seed & 31)));
             pose.translate(i == 0 ? 0 : 0.08F, 0, 0);
             pose.scale(0.7F, 0.7F, 0.7F);
@@ -104,7 +104,7 @@ public final class HearthRenderer implements BlockEntityRenderer<HearthBlockEnti
             if (state.sprite.get(i)) {
                 pose.translate(0, 0.3F, 0);
                 pose.scale(0.55F, 0.55F, 0.55F);
-                pose.mulPose(Axis.ZP.rotationDegrees(45));
+                pose.mulPose(Axis.ZP.rotationDegrees(-45));
             } else {
                 pose.translate(0, 0.28F, 0);
                 pose.scale(0.55F, 0.55F, 0.55F);

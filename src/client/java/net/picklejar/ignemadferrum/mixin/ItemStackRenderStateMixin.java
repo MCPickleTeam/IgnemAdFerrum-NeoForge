@@ -1,6 +1,10 @@
 package net.picklejar.ignemadferrum.mixin;
 
 import it.unimi.dsi.fastutil.ints.IntList;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.picklejar.ignemadferrum.client.smithing.HeatGlow;
 import org.spongepowered.asm.mixin.Mixin;
@@ -53,6 +57,48 @@ public abstract class ItemStackRenderStateMixin implements HeatGlow {
             }
         }
         iaf$glowing |= bright;
+    }
+
+    @Unique
+    private static final Map<BakedQuad, BakedQuad[]> IAF$TINTED = new IdentityHashMap<>();
+
+    @Override
+    public void iaf$tint(int colour) {
+        ((ItemStackRenderState) (Object) this).appendModelIdentityElement("iaf:doneness:" + colour);
+        for (int i = 0; i < activeLayerCount; i++) {
+            IntList tints = layers[i].tintLayers();
+            for (int t = 0; t < tints.size(); t++) {
+                tints.set(t, iaf$multiply(tints.getInt(t), colour));
+            }
+            int index = tints.size();
+            tints.add(colour);
+            List<BakedQuad> quads = layers[i].prepareQuadList();
+            for (int q = 0; q < quads.size(); q++) {
+                BakedQuad quad = quads.get(q);
+                if (!quad.materialInfo().isTinted()) {
+                    quads.set(q, iaf$tinted(quad, index));
+                }
+            }
+        }
+    }
+
+    @Unique
+    private static BakedQuad iaf$tinted(BakedQuad quad, int index) {
+        if (index >= 8) {
+            return quad;
+        }
+        if (IAF$TINTED.size() > 8192) {
+            IAF$TINTED.clear();
+        }
+        BakedQuad[] byIndex = IAF$TINTED.computeIfAbsent(quad, q -> new BakedQuad[8]);
+        if (byIndex[index] == null) {
+            BakedQuad.MaterialInfo m = quad.materialInfo();
+            byIndex[index] = new BakedQuad(quad.position0(), quad.position1(), quad.position2(), quad.position3(),
+                    quad.packedUV0(), quad.packedUV1(), quad.packedUV2(), quad.packedUV3(), quad.direction(),
+                    new BakedQuad.MaterialInfo(m.sprite(), m.layer(), m.itemRenderType(), index, m.shade(), m.lightEmission(), m.ambientOcclusion()),
+                    quad.bakedNormals(), quad.bakedColors());
+        }
+        return byIndex[index];
     }
 
     @Unique

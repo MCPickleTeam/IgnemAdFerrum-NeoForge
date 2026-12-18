@@ -21,6 +21,10 @@ public abstract class ItemModelResolverMixin {
     @Inject(method = "appendItemLayers", at = @At("TAIL"))
     private void iaf$heatGlow(ItemStackRenderState output, ItemStack item, ItemDisplayContext context, Level level,
             ItemOwner owner, int seed, CallbackInfo info) {
+        int doneness = item.getOrDefault(net.picklejar.ignemadferrum.fire.Hearths.DONENESS.get(), 0);
+        if (doneness > 0) {
+            ((HeatGlow) output).iaf$tint(net.picklejar.ignemadferrum.fire.Doneness.tint(doneness));
+        }
         if (item.has(Smithing.HEAT.get())) {
             int glow = Heat.glow(Heat.of(item, Smithing.clientNow));
             if (glow != -1) {

@@ -4,6 +4,9 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.stats.Stats;
+import net.minecraft.world.item.crafting.RecipePropertySet;
 import net.minecraft.world.item.crafting.CampfireCookingRecipe;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -83,8 +86,30 @@ public class HearthBlock extends CampfireBlock {
                 }
                 return InteractionResult.SUCCESS;
             }
+            if (stack.has(DataComponents.FOOD) || level.recipeAccess().propertySet(RecipePropertySet.CAMPFIRE_INPUT).test(stack)) {
+                if (level instanceof ServerLevel server && hearth.placeFood(server, player, stack, COOKING)) {
+                    player.awardStat(Stats.INTERACT_WITH_CAMPFIRE);
+                    return InteractionResult.SUCCESS_SERVER;
+                }
+                return InteractionResult.CONSUME;
+            }
         }
-        return super.useItemOn(stack, state, level, pos, player, hand, hit);
+        return InteractionResult.TRY_WITH_EMPTY_HAND;
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (level.getBlockEntity(pos) instanceof HearthBlockEntity hearth && hearth.getItems().stream().anyMatch(s -> !s.isEmpty())) {
+            if (!level.isClientSide()) {
+                ItemStack food = hearth.takeFood();
+                if (!player.getInventory().add(food)) {
+                    player.drop(food, false);
+                }
+                level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.3F, 1.2F);
+            }
+            return InteractionResult.SUCCESS;
+        }
+        return InteractionResult.PASS;
     }
 
     @Override
@@ -122,7 +147,7 @@ public class HearthBlock extends CampfireBlock {
                 if (s.getValue(LIT)) {
                     hearth.cook(serverLevel, p, s, COOKING);
                 } else {
-                    CampfireBlockEntity.cooldownTick(l, p, s, hearth);
+                    hearth.cool();
                 }
                 HearthBlockEntity.serverTick(serverLevel, p, s, hearth);
             };

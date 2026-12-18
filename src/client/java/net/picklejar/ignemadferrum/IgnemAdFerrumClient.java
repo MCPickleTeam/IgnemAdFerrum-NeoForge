@@ -157,6 +157,13 @@ public class IgnemAdFerrumClient {
         modEventBus.addListener(SpearDraw::registerProperties);
         modEventBus.addListener(SmithingClient::registerProperties);
         modEventBus.addListener(SmithingClient::registerRenderers);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.ItemTooltipEvent event) -> {
+            int doneness = event.getItemStack().getOrDefault(net.picklejar.ignemadferrum.fire.Hearths.DONENESS.get(), 0);
+            if (doneness > 0) {
+                event.getToolTip().add(1, net.minecraft.network.chat.Component.translatable(doneness >= 2 ? "tooltip.iaf.burnt" : "tooltip.iaf.cooked")
+                        .withStyle(doneness >= 2 ? net.minecraft.ChatFormatting.DARK_GRAY : net.minecraft.ChatFormatting.GOLD));
+            }
+        });
         modEventBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) -> event.registerBlockEntityRenderer(net.picklejar.ignemadferrum.fire.Hearths.HEARTH_ENTITY.get(), net.picklejar.ignemadferrum.client.HearthRenderer::new));
         modEventBus.addListener((EntityRenderersEvent.AddLayers event) -> WornLayer.addLayers(event));
         LockOn.install();
