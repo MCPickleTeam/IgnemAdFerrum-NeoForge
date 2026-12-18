@@ -1,5 +1,5 @@
 {
   "criteria": {
-    "have": { "trigger": "minecraft:inventory_changed", "conditions": { "items": [ { "items": "iaf:fiber_twine" } ] } }
+    "have": { "trigger": "minecraft:inventory_changed", "conditions": { "items": [ { "items": "iaf:fiber_twine", "count": { "min": 2 } } ] } }
   }
 }

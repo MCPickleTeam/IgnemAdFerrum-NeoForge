@@ -18,7 +18,10 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.skills.Skill;
 
 public record GuideQuest(Identifier id, int order, String title, List<Step> steps, Skill skill, double xp, String info) {
-    public record Step(Identifier advancement, String text) {
+    public record Part(String text, List<String> criteria) {
+    }
+
+    public record Step(Identifier advancement, String text, List<Part> parts) {
     }
 
     private static volatile List<GuideQuest> sorted = List.of();
@@ -40,7 +43,17 @@ public record GuideQuest(Identifier id, int order, String title, List<Step> step
             JsonObject step = element.getAsJsonObject();
             Identifier advancement = Identifier.parse(step.get("advancement").getAsString());
             String name = advancement.getPath().substring(advancement.getPath().lastIndexOf('/') + 1);
-            steps.add(new Step(advancement, step.has("text") ? step.get("text").getAsString() : title + "." + name));
+            String text = step.has("text") ? step.get("text").getAsString() : title + "." + name;
+            List<Part> parts = new ArrayList<>();
+            if (step.has("parts")) {
+                for (var p : step.getAsJsonArray("parts")) {
+                    JsonObject part = p.getAsJsonObject();
+                    List<String> criteria = new ArrayList<>();
+                    part.getAsJsonArray("criteria").forEach(c -> criteria.add(c.getAsString()));
+                    parts.add(new Part(part.has("text") ? part.get("text").getAsString() : text + "." + criteria.getFirst(), List.copyOf(criteria)));
+                }
+            }
+            steps.add(new Step(advancement, text, List.copyOf(parts)));
         }
         Skill skill = null;
         double xp = 0;

@@ -3,6 +3,7 @@
   "info": "iaf:roads",
   "reward": { "skill": "vitality", "xp": 20 },
   "steps": [
-    { "advancement": "iaf:guide/restless_feet/biomes" }
+    { "advancement": "iaf:guide/restless_feet/biomes", "parts": [
+      { "criteria": [ "first" ] }, { "criteria": [ "second" ] }, { "criteria": [ "third" ] } ] }
   ]
 }

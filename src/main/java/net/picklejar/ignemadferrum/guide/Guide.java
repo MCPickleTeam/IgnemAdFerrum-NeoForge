@@ -110,8 +110,17 @@ public final class Guide {
             for (GuideQuest.Step step : quest.steps()) {
                 AdvancementHolder advancement = advancement(player, step);
                 if (advancement != null) {
-                    boolean have = player.getAdvancements().getOrStartProgress(advancement).isDone();
-                    steps.add(new GuideS2C.Step(step.text(), have));
+                    var progress = player.getAdvancements().getOrStartProgress(advancement);
+                    boolean have = progress.isDone();
+                    List<GuideS2C.Part> parts = new ArrayList<>();
+                    for (GuideQuest.Part part : step.parts()) {
+                        boolean got = have || part.criteria().stream().anyMatch(name -> {
+                            var criterion = progress.getCriterion(name);
+                            return criterion != null && criterion.isDone();
+                        });
+                        parts.add(new GuideS2C.Part(part.text(), got));
+                    }
+                    steps.add(new GuideS2C.Step(step.text(), have, List.copyOf(parts)));
                     done &= have;
                 }
             }

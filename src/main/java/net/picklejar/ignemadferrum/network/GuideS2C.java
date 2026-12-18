@@ -10,9 +10,14 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
 public record GuideS2C(boolean skipped, List<Quest> quests) implements CustomPacketPayload {
-    public record Step(String text, boolean done) {
-        static final StreamCodec<ByteBuf, Step> STREAM_CODEC =
-                StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Step::text, ByteBufCodecs.BOOL, Step::done, Step::new);
+    public record Part(String text, boolean done) {
+        static final StreamCodec<ByteBuf, Part> STREAM_CODEC =
+                StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Part::text, ByteBufCodecs.BOOL, Part::done, Part::new);
+    }
+
+    public record Step(String text, boolean done, List<Part> parts) {
+        static final StreamCodec<ByteBuf, Step> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Step::text,
+                ByteBufCodecs.BOOL, Step::done, Part.STREAM_CODEC.apply(ByteBufCodecs.list()), Step::parts, Step::new);
     }
 
     public record Quest(String title, List<Step> steps, String skill, float xp, String info) {

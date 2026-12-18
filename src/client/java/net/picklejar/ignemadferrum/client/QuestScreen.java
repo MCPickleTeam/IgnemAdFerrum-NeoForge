@@ -151,6 +151,10 @@ public final class QuestScreen extends Screen {
             int colour = step.done() ? FADED : BONE;
             GuideHud.box(graphics, x, y, step.done(), colour);
             y = text(graphics, Component.translatable(step.text()), x + 11, y, PAGE_W - 11, colour) + 4;
+            for (GuideS2C.Part part : step.parts()) {
+                y = text(graphics, Component.literal("- ").append(Component.translatable(part.text())), x + 17, y - 2, PAGE_W - 17,
+                        part.done() ? FADED : BONE) + 3;
+            }
         }
         Skill skill = Skill.byId(quest.skill());
         if (skill != null) {
