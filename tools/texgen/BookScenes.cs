@@ -198,6 +198,161 @@ public static class BookScenes {
             s.Item(BookArt.Layer(BookArt.Tex("iaf:item/tool_handle"), BookArt.Tex("iaf:item/flint_axe_head")), 134, 34, 1.25f);
         });
 
+        d["stamina_0"] = Make(2, (s, f) => {
+            s.Ground();
+            Grass(s, 136, true);
+            float step = f == 0 ? 45 : -35;
+            s.Figure(60 + f * 4, G, -step, step, step, -step, 18);
+            for (int i = 0; i < 3; i++) s.Ink1(52 - i * 3 + f, 34 + i * 2);
+            Tree(s, 8, 1);
+        });
+
+        d["stamina_1"] = Make(2, (s, f) => {
+            s.Ground();
+            Tree(s, 32, 2);
+            s.Figure(52, G, 60, 50, 0, 0, f == 0 ? -10 : -14, true);
+            Grass(s, 110);
+            Grass(s, 132, true);
+            if (f == 1) { s.Ink1(70, 24); s.Ink1(73, 22); s.Ink1(76, 24); }
+        });
+
+        d["skills_0"] = Make(2, (s, f) => {
+            s.Ground();
+            float arm = f == 0 ? 60 : 170;
+            var hand = s.Figure(64, G, arm, arm, 0, 0, f == 0 ? 20 : 0);
+            s.Blocks("mc:block/oak_log", (int)hand.X - 6, (int)hand.Y - (f == 0 ? 0 : 12), 1, 1, 0.75f);
+            s.Blocks("mc:block/oak_log", 100, G - 12, 2, 1, 0.75f);
+            Grass(s, 16, true);
+        });
+
+        d["skills_1"] = Make(2, (s, f) => {
+            s.Ground();
+            Bench(s, 84);
+            var hand = s.Figure(60, G, f == 0 ? 140 : 90, 40, 0, 0, 10);
+            s.Item("mc:item/flint", hand.X + 2, hand.Y, 0.6f);
+            s.Item(f == 0 ? "mc:item/flint" : "iaf:item/flint_axe_head", 104, G - 22, 0.75f);
+            for (int i = 0; i <= f; i++) s.Plus(124 + i * 8, 20 - i * 4);
+        });
+
+        d["time_0"] = Make(4, (s, f) => {
+            s.Ground();
+            s.Blocks("mc:block/barrel_side", 88, G - 16, 1);
+            s.Figure(62, G, 80, 20);
+            int cx = 96, cy = 30, r = 7;
+            for (int a = 0; a < 360; a += 10) {
+                double rad = (a - 90) * Math.PI / 180;
+                int x = cx + (int)Math.Round(Math.Cos(rad) * r), y = cy + (int)Math.Round(Math.Sin(rad) * r);
+                if (a < (f + 1) * 90) s.Ink1(x, y);
+                else if (a % 30 == 0) s.Ink1(x, y);
+            }
+            if (f == 3) s.Blocks("mc:block/barrel_top", 88, G - 20, 1, 1, 1);
+        });
+
+        d["time_1"] = Make(2, (s, f) => {
+            s.Ground();
+            s.Blocks("mc:block/oak_log", 92, G - 16, 1);
+            var hand = s.Figure(66, G, f == 0 ? 150 : 60, 30, 0, 0, 12);
+            s.Item("mc:item/stone_axe", hand.X + 2, hand.Y - 2, 0.8f, f == 0 ? -30 : 40);
+            if (f == 1) { s.Ink1(110, G - 18); s.Ink1(112, G - 22); s.Ink1(108, G - 24); }
+            Tree(s, 128, 1);
+        });
+
+        d["clothes_0"] = Make(1, (s, f) => {
+            s.Ground();
+            s.Wear = BookArt.Skin("linen_trousers", "linen_shirt", "straw_sandals");
+            s.Figure(24, G, 10, -10);
+            s.Arrow(40, 40);
+            s.Wear = BookArt.Skin("linen_trousers", "linen_shirt", "straw_sandals", "gambeson", "padded_coif");
+            s.Figure(72, G, 10, -10);
+            s.Arrow(88, 40);
+            s.Wear = BookArt.Skin("linen_trousers", "linen_shirt", "straw_sandals", "gambeson", "padded_coif", "iron_mail_hauberk", "iron_mail_coif");
+            s.Figure(120, G, 10, -10);
+        });
+
+        d["clothes_1"] = Make(1, (s, f) => {
+            s.Ground();
+            s.Item("iaf:item/felt_hat", 24, 22);
+            s.Item("iaf:item/linen_shirt", 56, 22);
+            s.Item("iaf:item/gambeson", 88, 22);
+            s.Item("iaf:item/leather_gloves", 24, 48);
+            s.Item("iaf:item/iron_mail_hauberk", 56, 48);
+            s.Item("iaf:item/leather_shoes", 88, 48);
+            s.Wear = BookArt.Skin("linen_trousers", "linen_shirt", "leather_shoes", "gambeson", "felt_hat");
+            s.Figure(128, G, 10, -10);
+        });
+
+        d["clothes_2"] = Make(3, (s, f) => {
+            s.Ground();
+            s.Wear = BookArt.Skin("linen_trousers", "linen_shirt", "straw_sandals", "gambeson", "padded_coif", "iron_mail_hauberk");
+            s.Figure(104, G, 10, -10);
+            string[] w = { "mc:item/iron_sword", "mc:item/iron_spear", "mc:item/mace" };
+            float[] ang = { -45, 0, -60 };
+            s.Item(w[f], 56, 34, 1.25f, ang[f]);
+            s.Arrow(76, 34);
+        });
+
+        d["clothes_3"] = Make(2, (s, f) => {
+            s.Ground();
+            s.Item("iaf:item/linen_shirt", 52, 32, 1.5f);
+            s.Arrow(72, 32);
+            s.Item("iaf:item/linen_shirt", 104, 32, 1.5f, f == 0 ? 0 : 8);
+            if (f == 1) { s.Ink1(100, 28); s.Ink1(101, 29); s.Ink1(102, 30); s.Ink1(107, 35); s.Ink1(108, 36); s.Ink1(106, 26); }
+        });
+
+        d["place_0"] = Make(2, (s, f) => {
+            s.Ground();
+            s.Blocks("mc:block/stone_bricks", 0, G - 32, 3, 2);
+            Rack(s, 6, 16, "iaf:item/fiber_dried");
+            Bench(s, 64);
+            s.Item("iaf:item/flint_axe_head", 80, G - 22, 0.75f);
+            s.Item("mc:item/campfire", 128, G - 8, 1);
+            s.Item("mc:particle/flame", 128 + f, G - 12 - f * 2, 1f);
+        });
+
+        d["place_1"] = Make(2, (s, f) => {
+            s.Ground();
+            Bench(s, 80);
+            var hand = s.Figure(56, G, f == 0 ? 120 : 75, 40, 0, 0, 10);
+            if (f == 0) { s.Item("iaf:item/flint_axe_head", 92, G - 22, 0.75f); s.Item("iaf:item/tool_handle", 104, G - 22, 0.75f); }
+            else s.Item(BookArt.Layer(BookArt.Tex("iaf:item/tool_handle"), BookArt.Tex("iaf:item/flint_axe_head")), 98, G - 24, 1);
+        });
+
+        d["place_2"] = Make(2, (s, f) => {
+            s.Ground();
+            int g = s.NewId();
+            s.Put(BookArt.Tex("mc:block/bricks"), 16, G - 16, 1, 0, 0, 0, g);
+            s.Put(BookArt.Crop(BookArt.Tex("mc:block/deepslate_bricks"), 0, 0, 16, 3), 16, G - 19, 1, 0, 0, 0, g);
+            s.Put(BookArt.Crop(BookArt.Tex("iaf:block/forge_coals_2"), 0, 0, 12, 3), 18, G - 22);
+            s.Item("mc:particle/flame", 24 + f, G - 26 - f * 2, 1f);
+            int b = s.NewId();
+            var wood = BookArt.Tex("mc:block/dark_oak_planks");
+            s.Put(BookArt.Crop(wood, 0, 0, 12, 2), 0, G - (f == 0 ? 14 : 10), 1, 0, 0, 0, b);
+            s.Put(BookArt.Crop(BookArt.Tex("iaf:block/bellows_leather"), 0, 0, 10, f == 0 ? 10 : 6), 1, G - (f == 0 ? 12 : 8), 1, 0, 0, 0, b);
+            s.Put(BookArt.Crop(wood, 0, 0, 12, 2), 0, G - 2, 1, 0, 0, 0, b);
+            int a = s.NewId();
+            var anvil = BookArt.Tex("mc:block/anvil");
+            s.Put(BookArt.Crop(anvil, 0, 0, 16, 5), 96, G - 13, 1, 0, 0, 0, a);
+            s.Put(BookArt.Crop(anvil, 0, 6, 8, 4), 100, G - 8, 1, 0, 0, 0, a);
+            s.Put(BookArt.Crop(anvil, 0, 10, 12, 4), 98, G - 4, 1, 0, 0, 0, a);
+            s.Wear = BookArt.Skin("linen_trousers", "linen_shirt", "leather_shoes", "aketon");
+            var hand = s.Figure(76, G, f == 0 ? 160 : 70, 50, 0, 0, 8);
+            s.Item("iaf:item/flint_hammer_head", hand.X + 2, hand.Y - 2, 0.75f, f == 0 ? -20 : 60);
+            if (f == 1) { s.Ink1(108, G - 18); s.Ink1(112, G - 20); s.Ink1(104, G - 21); }
+        });
+
+        d["place_3"] = Make(2, (s, f) => {
+            s.Blocks("mc:block/grass_block_side", 0, G, 4);
+            s.Blocks("mc:block/dirt_path_side", 64, G, 6);
+            s.Blocks("mc:block/stone_bricks", 116, G - 32, 3, 2, 0.5f);
+            s.Blocks("mc:block/bricks", 124, G - 44, 1, 2, 0.5f);
+            s.Item("mc:particle/big_smoke_" + (f * 3), 130, G - 52 - f * 3, 0.5f);
+            s.Blocks("mc:block/oak_planks", 140, G - 32, 2, 2, 0.5f);
+            Tree(s, 8, 1);
+            float step = f == 0 ? 25 : -25;
+            var hand = s.Figure(56 + f * 3, G, -step, step, step, -step);
+            s.Item("mc:item/stick", hand.X + 2, hand.Y - 6, 1, -30);
+        });
+
         return d;
     }
 }

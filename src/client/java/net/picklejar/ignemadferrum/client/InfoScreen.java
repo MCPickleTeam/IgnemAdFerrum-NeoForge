@@ -28,7 +28,7 @@ public class InfoScreen extends Screen {
     private static final int MARGIN = 18;
     private static final int HALF = 164;
     private static final int ROW = 11;
-    private static final int CAP = 22;
+    private static final int CAP = 20;
     private static final int SLOT = 18;
 
     private final Screen parent;
@@ -105,12 +105,52 @@ public class InfoScreen extends Screen {
         return (bottom() - bodyTop()) / ROW;
     }
 
+    private record Sheet(InfoChapters.Page page, boolean first, boolean cap, int y, List<String> lines) {
+    }
+
     private List<InfoChapters.Page> pages() {
         return entries.isEmpty() ? List.of() : entries.get(selected).pages();
     }
 
+    private int pictureHeight(InfoChapters.Picture picture) {
+        if (picture == null) {
+            return 0;
+        }
+        int w = Math.min(picture.width(), HALF);
+        return picture.frameHeight() * w / picture.textureWidth() + 6;
+    }
+
+    private List<Sheet> sheets() {
+        List<Sheet> sheets = new ArrayList<>();
+        List<InfoChapters.Page> pages = pages();
+        int line = font.lineHeight + 1;
+        for (int i = 0; i < pages.size(); i++) {
+            InfoChapters.Page page = pages.get(i);
+            int y = top + MARGIN + (i == 0 ? 14 : 0) + pictureHeight(page.picture());
+            if (page.recipe() != null) {
+                y += recipeHeight(page.recipe());
+            }
+            String text = KeyNames.fill(page.text());
+            boolean cap = i == 0 && !text.isEmpty();
+            List<String> lines = wrap(cap ? text.substring(1) : text, HALF, cap ? 2 : 0, HALF - CAP - 2);
+            int fits = Math.max(0, (bottom() - y) / line);
+            if (cap) {
+                fits = Math.max(fits, 2);
+            }
+            sheets.add(new Sheet(page, true, cap, y, lines.subList(0, Math.min(fits, lines.size()))));
+            int from = Math.min(fits, lines.size());
+            int full = (bottom() - top - MARGIN) / line;
+            while (from < lines.size()) {
+                int to = Math.min(lines.size(), from + full);
+                sheets.add(new Sheet(page, false, false, top + MARGIN, lines.subList(from, to)));
+                from = to;
+            }
+        }
+        return sheets;
+    }
+
     private int lastView() {
-        return pages().size() / 2;
+        return sheets().size() / 2;
     }
 
     private void turn(int to) {
@@ -157,13 +197,14 @@ public class InfoScreen extends Screen {
         if (entries.isEmpty()) {
             return;
         }
+        List<Sheet> sheets = sheets();
         view = Math.clamp(view, 0, lastView());
         if (view == 0) {
             list(graphics, mouseX, mouseY);
-            page(graphics, 0, 1);
+            page(graphics, sheets, 0, 1);
         } else {
-            page(graphics, view * 2 - 1, 0);
-            page(graphics, view * 2, 1);
+            page(graphics, sheets, view * 2 - 1, 0);
+            page(graphics, sheets, view * 2, 1);
             graphics.text(font, "‹", halfLeft(0), bottom() + 2, overBack(mouseX, mouseY) ? PaperUi.accent() : PaperUi.ink(), false);
         }
         if (view < lastView()) {
@@ -187,44 +228,54 @@ public class InfoScreen extends Screen {
         }
     }
 
-    private void page(GuiGraphicsExtractor graphics, int index, int side) {
-        List<InfoChapters.Page> pages = pages();
-        if (index >= pages.size()) {
+    private void page(GuiGraphicsExtractor graphics, List<Sheet> sheets, int index, int side) {
+        if (index >= sheets.size()) {
             return;
         }
-        InfoChapters.Page page = pages.get(index);
+        Sheet sheet = sheets.get(index);
+        InfoChapters.Page page = sheet.page();
         int x0 = halfLeft(side);
         int y = top + MARGIN;
-        if (index == 0) {
-            String heading = Component.translatable(entries.get(selected).title()).getString();
-            PaperUi.heading(graphics, font, heading, x0 + HALF / 2, y, x0, x0 + HALF);
-            y += 14;
+        if (sheet.first()) {
+            if (index == 0) {
+                String heading = Component.translatable(entries.get(selected).title()).getString();
+                PaperUi.heading(graphics, font, heading, x0 + HALF / 2, y, x0, x0 + HALF);
+                y += 14;
+            }
+            InfoChapters.Picture picture = page.picture();
+            if (picture != null) {
+                int w = Math.min(picture.width(), HALF);
+                int h = picture.frameHeight() * w / picture.textureWidth();
+                int frame = picture.frames() <= 1 ? 0 : (int) (Util.getMillis() / 50 / Math.max(1, picture.frameTime()) % picture.frames());
+                graphics.blit(RenderPipelines.GUI_TEXTURED, picture.texture(), x0 + (HALF - w) / 2, y, 0, frame * picture.frameHeight(), w, h,
+                        picture.textureWidth(), picture.frameHeight(), picture.textureWidth(), picture.frameHeight() * picture.frames());
+                y += h + 6;
+            }
+            if (page.recipe() != null) {
+                recipe(graphics, page.recipe(), x0, y);
+            }
         }
-        InfoChapters.Picture picture = page.picture();
-        if (picture != null) {
-            int w = Math.min(picture.width(), HALF);
-            int h = picture.frameHeight() * w / picture.textureWidth();
-            int frame = picture.frames() <= 1 ? 0 : (int) (Util.getMillis() / 50 / Math.max(1, picture.frameTime()) % picture.frames());
-            graphics.blit(RenderPipelines.GUI_TEXTURED, picture.texture(), x0 + (HALF - w) / 2, y, 0, frame * picture.frameHeight(), w, h,
-                    picture.textureWidth(), picture.frameHeight(), picture.textureWidth(), picture.frameHeight() * picture.frames());
-            y += h + 6;
+        y = sheet.y();
+        if (sheet.cap()) {
+            PaperUi.initial(graphics, font, KeyNames.fill(page.text()).substring(0, 1), x0, y - 1, CAP);
         }
-        if (page.recipe() != null) {
-            y = recipe(graphics, page.recipe(), x0, y);
-        }
-        String text = KeyNames.fill(page.text());
-        boolean cap = index == 0 && !text.isEmpty();
-        List<String> lines = wrap(cap ? text.substring(1) : text, HALF, cap ? 2 : 0, HALF - CAP - 2);
-        if (cap) {
-            PaperUi.initial(graphics, font, text.substring(0, 1), x0, y - 1, CAP);
-        }
-        for (int i = 0; i < lines.size() && y + font.lineHeight <= bottom(); i++) {
-            int indent = cap && i < 2 ? CAP + 2 : 0;
-            graphics.text(font, lines.get(i), x0 + indent, y, PaperUi.ink(), false);
+        for (int i = 0; i < sheet.lines().size(); i++) {
+            int indent = sheet.cap() && i < 2 ? CAP + 2 : 0;
+            graphics.text(font, sheet.lines().get(i), x0 + indent, y, PaperUi.ink(), false);
             y += font.lineHeight + 1;
         }
         String number = String.valueOf(index + 1);
         graphics.text(font, number, x0 + (HALF - font.width(number)) / 2, bottom() + 2, PaperUi.faded(0x90), false);
+    }
+
+    private int recipeHeight(Identifier id) {
+        RecipeDisplay display = InfoRecipes.get(id);
+        if (display == null) {
+            return 0;
+        }
+        int count = display instanceof ShapedCraftingRecipeDisplay shaped ? shaped.height()
+                : display instanceof ShapelessCraftingRecipeDisplay shapeless ? (shapeless.ingredients().size() + 2) / 3 : 1;
+        return Math.max(1, count) * SLOT + 5;
     }
 
     private int recipe(GuiGraphicsExtractor graphics, Identifier id, int x0, int y) {

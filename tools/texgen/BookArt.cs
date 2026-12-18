@@ -63,15 +63,19 @@ public class BookArt {
     }
 
     static Bitmap skin;
+    public Bitmap Wear;
 
     public static Bitmap Skin() {
-        if (skin != null) return skin;
+        if (skin == null) skin = Skin("linen_trousers", "linen_shirt", "straw_sandals", "felt_hat");
+        return skin;
+    }
+
+    public static Bitmap Skin(params string[] layers) {
         var s = new Bitmap(Tex("iaf:entity/bandit"));
-        foreach (var layer in new[] { "linen_trousers", "linen_shirt", "straw_sandals", "felt_hat" }) {
+        foreach (var layer in layers) {
             var l = Tex("iaf:entity/worn/" + layer);
             for (int j = 0; j < l.Height; j++) for (int i = 0; i < l.Width; i++) { var p = l.GetPixel(i, j); if (p.A > 0) s.SetPixel(i, j, p); }
         }
-        skin = s;
         return s;
     }
 
@@ -122,7 +126,7 @@ public class BookArt {
     }
 
     public PointF Figure(float x, float y, float armFront = 0, float armBack = 0, float legFront = 0, float legBack = 0, float bend = 0, bool sit = false) {
-        var s = Skin();
+        var s = Wear ?? Skin();
         var head = Crop(s, 0, 8, 8, 8);
         var hat = Crop(s, 32, 8, 8, 8);
         var body = Crop(s, 16, 20, 4, 12);
