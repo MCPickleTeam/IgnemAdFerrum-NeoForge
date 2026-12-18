@@ -3,7 +3,7 @@
   "info.iaf.forestry.1": "Дивна річ: деякі нетутешні люблять бити дерева кулаками. Звідки в них такий звичай, автор не знає. Дерево від того падає хіба по довгій марній праці, а руки синіють.",
   "info.iaf.forestry.title": "Лісництво",
   "advancement.iaf.bare_hand": "Перший контакт",
-  "advancement.iaf.bare_hand.description": "Спробувати добути дерево чи камінь кулаком",
+  "advancement.iaf.bare_hand.description": "Власне, чого ти очікував?",
   "death.attack.iaf.bare_hand": "%1$s забив собі кулаки до смерті",
   "death.attack.iaf.bare_hand.player": "%1$s забив собі кулаки до смерті, тікаючи від %2$s",
   "settings.iaf.bare_hand": "Синці від ударів рукою",

@@ -4,6 +4,10 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -18,6 +22,7 @@ import net.picklejar.ignemadferrum.network.SwingS2C;
 import net.picklejar.ignemadferrum.network.TimerModulesS2C;
 
 public final class BreakingClient {
+    public static final TagKey<Item> SWINGS_SIDEWAYS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("iaf", "swings_sideways"));
     private static BlockPos target;
     private static BlockPos vanilla;
     private static long start;
@@ -82,6 +87,11 @@ public final class BreakingClient {
         }
     }
 
+    private static AttackDirection direction(Minecraft minecraft) {
+        return minecraft.hitResult instanceof BlockHitResult hit && hit.getDirection().getAxis().isHorizontal()
+                && minecraft.player.getMainHandItem().is(SWINGS_SIDEWAYS) ? AttackDirection.RIGHT : AttackDirection.TOP;
+    }
+
     private static void receive(BreakS2C packet) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || minecraft.level == null || target == null || !target.equals(packet.pos())) {
@@ -90,7 +100,7 @@ public final class BreakingClient {
         if (packet.ticks() > 0) {
             start = minecraft.level.getGameTime();
             ticks = packet.ticks();
-            CombatAnimator.start(minecraft.player.getId(), SwingS2C.WORK, AttackDirection.TOP, ticks / 20F / 0.85F,
+            CombatAnimator.start(minecraft.player.getId(), SwingS2C.WORK, direction(minecraft), ticks / 20F / 0.85F,
                     Swing.style(minecraft.player.getMainHandItem()));
             return;
         }

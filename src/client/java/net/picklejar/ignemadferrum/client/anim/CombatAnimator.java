@@ -296,8 +296,7 @@ public final class CombatAnimator {
     private static void applyAction(HumanoidModel<?> model, Action action, int entityId) {
         if (action != null) {
             String name = switch (action.kind()) {
-                case SwingS2C.WORK -> "work";
-                case SwingS2C.ATTACK -> "attack_" + action.direction().animationName + suffix(action.style());
+                case SwingS2C.ATTACK, SwingS2C.WORK -> "attack_" + action.direction().animationName + suffix(action.style());
                 case SwingS2C.BLOCK -> blockName(action.direction(), action.style());
                 case SwingS2C.COMBO -> Combos.ALL.get(
                         Math.clamp(action.style(), 0, Combos.ALL.size() - 1)).animation();
@@ -314,7 +313,9 @@ public final class CombatAnimator {
                 }
                 float progress = stop != null ? stop.progress() : action.progress();
                 boolean scaled = action.kind() == SwingS2C.ATTACK || action.kind() == SwingS2C.COMBO || action.kind() == SwingS2C.WORK;
-                float seconds = scaled ? progress * animation.length
+                float timeline = action.kind() == SwingS2C.WORK
+                        ? (progress < 0.8F ? progress / 0.8F * 0.42F : 0.42F + (progress - 0.8F) / 0.2F * 0.58F) : progress;
+                float seconds = scaled ? timeline * animation.length
                         : Math.min(animation.length, progress * action.seconds());
                 float fade = Math.min(1, Math.min(progress * action.seconds() / 0.06F,
                         (1 - progress) * action.seconds() / BLEND_SECONDS));

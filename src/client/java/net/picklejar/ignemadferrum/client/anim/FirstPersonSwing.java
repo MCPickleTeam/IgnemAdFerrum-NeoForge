@@ -69,15 +69,13 @@ public final class FirstPersonSwing {
             float p = action.progress();
             AttackDirection swing = action.direction();
             if (action.kind() == SwingS2C.WORK) {
-                Pose raised = new Pose(-6, 28, -12, 0.08F);
-                Pose struck = new Pose(2, -34, 4, -0.12F);
                 if (p < 0.8F) {
-                    return Pose.REST.lerp(raised, ease(p / 0.8F));
+                    return Pose.REST.lerp(windUp(swing), ease(p / 0.8F));
                 }
                 if (p < 0.9F) {
-                    return raised.lerp(struck, ease((p - 0.8F) / 0.1F));
+                    return windUp(swing).lerp(followThrough(swing), ease((p - 0.8F) / 0.1F));
                 }
-                return struck.lerp(Pose.REST, ease((p - 0.9F) / 0.1F));
+                return followThrough(swing).lerp(Pose.REST, ease((p - 0.9F) / 0.1F));
             }
             float up = 0.42F;
             float down = 0.6F;
