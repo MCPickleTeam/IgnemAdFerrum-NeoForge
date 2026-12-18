@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.5.19] - 2026-12-18
+- looks made of parts
+- 3000 textures less
+
 ## [0.5.18] - 2026-12-18
 - creative inventory crash fixed
 
