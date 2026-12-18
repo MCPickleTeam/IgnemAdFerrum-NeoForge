@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.5.55] - 2026-12-18
+- quick axe in inventory
+- stick is the handle
+- axe steps reworked
+- visit another region
+- quest links to book pages
+- station sheet smaller, bands
+- short control hints
+- old save code removed
+
 ## [0.5.54] - 2026-12-18
 - patching at bench
 - mend sandals step
