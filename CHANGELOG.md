@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.5.44] - 2026-12-18
+- seven guide quests
+- quests rewarded in order
+- fire and roads chapters
+- combat chapters back
+
 ## [0.5.43] - 2026-12-18
 - hearth light
 - rising smolder smoke
