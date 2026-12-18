@@ -1,0 +1,15 @@
+{
+  "parent": "iaf:guide/bare_hand",
+  "display": {
+    "icon": { "id": "minecraft:bone" },
+    "title": { "translate": "advancement.iaf.bare_hand_death" },
+    "description": { "translate": "advancement.iaf.bare_hand_death.description" },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "done": { "trigger": "iaf:action", "conditions": { "action": "iaf:bare_hand_death" } }
+  }
+}

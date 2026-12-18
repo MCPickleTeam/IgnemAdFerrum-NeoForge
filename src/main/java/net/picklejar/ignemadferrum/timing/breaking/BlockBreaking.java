@@ -30,6 +30,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -73,6 +74,11 @@ public final class BlockBreaking {
                 event.addListener(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "break_rules"), new Loader()));
         NeoForge.EVENT_BUS.addListener(BlockBreaking::onTick);
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> BLOWS.remove(event.getEntity().getUUID()));
+        NeoForge.EVENT_BUS.addListener((LivingDeathEvent event) -> {
+            if (event.getSource().is(BARE_HAND)) {
+                Guide.did(event.getEntity(), "bare_hand_death");
+            }
+        });
         NeoForge.EVENT_BUS.addListener((BlockEvent.EntityPlaceEvent event) -> {
             if (event.getEntity() instanceof ServerPlayer player && !player.isCreative() && !player.isSpectator()) {
                 if (tired(player)) {
