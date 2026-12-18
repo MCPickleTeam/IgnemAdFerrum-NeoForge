@@ -257,6 +257,27 @@ public static class BookScenes {
             Tree(s, 128, 1);
         });
 
+        d["forestry_0"] = Make(2, (s, f) => {
+            s.Ground();
+            Tree(s, 96, 3);
+            var hand = s.Figure(68, G, f == 0 ? 160 : 70, 30, 0, 0, f == 0 ? -6 : 14);
+            s.Item("mc:item/stone_axe", hand.X + 2, hand.Y - 2, 0.8f, f == 0 ? -40 : 30);
+            if (f == 1) { s.Ink1(92, G - 26); s.Ink1(90, G - 30); s.Ink1(94, G - 32); }
+            s.Blocks("mc:block/oak_log", 128, G - 12, 1, 1, 0.75f);
+            Grass(s, 20, true);
+        });
+
+        d["forestry_1"] = Make(2, (s, f) => {
+            s.Ground();
+            Tree(s, 92, 3);
+            s.Figure(70 + f * 2, G, f == 0 ? 90 : 75, 20, 0, 0, f == 0 ? 12 : 4);
+            if (f == 0) { s.Ink1(88, G - 24); s.Ink1(86, G - 22); s.Ink1(89, G - 20); }
+            for (int i = 0; i < 3; i++) s.Ink1(50, 22 + i);
+            s.Ink1(50, 27);
+            s.Ink1(130, 20); s.Ink1(131, 18); s.Ink1(133, 18); s.Ink1(134, 20); s.Ink1(133, 22); s.Ink1(132, 23); s.Ink1(132, 26);
+            Grass(s, 24);
+        });
+
         d["clothes_0"] = Make(1, (s, f) => {
             s.Ground();
             s.Wear = BookArt.Skin("linen_trousers", "linen_shirt", "straw_sandals");

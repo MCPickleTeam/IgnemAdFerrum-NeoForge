@@ -1,5 +1,8 @@
 {
-  "advancement.iaf.bare_hand": "With Bare Hands",
+  "info.iaf.forestry.title": "Forestry",
+  "info.iaf.forestry.0": "The forest gives firewood and timber for all that is carved and built. But no trunk falls to bare hands: you need an axe, if only a flint one, and patience for every stroke.",
+  "info.iaf.forestry.1": "A strange thing: some folk from afar like to beat trees with their fists. Where the custom comes from, the author cannot say. The tree falls only after long wasted toil, and the hands turn blue.",
+  "advancement.iaf.bare_hand": "First Contact",
   "advancement.iaf.bare_hand.description": "Try to get wood or stone with your fist",
   "death.attack.iaf.bare_hand": "%1$s punched themselves to death",
   "death.attack.iaf.bare_hand.player": "%1$s punched themselves to death fleeing %2$s",
