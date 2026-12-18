@@ -8,15 +8,16 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
-public record TimerModulesS2C(boolean breaking, boolean crafting, double breakingScale, double craftingScale) implements CustomPacketPayload {
+public record TimerModulesS2C(boolean breaking, boolean crafting, double breakingScale, double craftingScale, boolean bareHand) implements CustomPacketPayload {
     public static final Type<TimerModulesS2C> TYPE = new Type<>(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "timer_modules"));
     public static final StreamCodec<RegistryFriendlyByteBuf, TimerModulesS2C> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.BOOL, TimerModulesS2C::breaking, ByteBufCodecs.BOOL, TimerModulesS2C::crafting,
-            ByteBufCodecs.DOUBLE, TimerModulesS2C::breakingScale, ByteBufCodecs.DOUBLE, TimerModulesS2C::craftingScale, TimerModulesS2C::new);
+            ByteBufCodecs.DOUBLE, TimerModulesS2C::breakingScale, ByteBufCodecs.DOUBLE, TimerModulesS2C::craftingScale, ByteBufCodecs.BOOL, TimerModulesS2C::bareHand, TimerModulesS2C::new);
     public static volatile boolean breakingOn;
     public static volatile boolean craftingOn;
     public static volatile double breakingMultiplier = 1;
     public static volatile double craftingMultiplier = 1;
+    public static volatile boolean bareHandHurts = true;
 
     @Override
     public Type<? extends CustomPacketPayload> type() {
@@ -29,6 +30,7 @@ public record TimerModulesS2C(boolean breaking, boolean crafting, double breakin
             craftingOn = packet.crafting();
             breakingMultiplier = packet.breakingScale();
             craftingMultiplier = packet.craftingScale();
+            bareHandHurts = packet.bareHand();
         });
     }
 }

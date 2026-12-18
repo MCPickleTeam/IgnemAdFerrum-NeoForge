@@ -1,4 +1,9 @@
 {
+  "advancement.iaf.bare_hand": "Голими руками",
+  "advancement.iaf.bare_hand.description": "Спробувати добути дерево чи камінь кулаком",
+  "death.attack.iaf.bare_hand": "%1$s забив собі кулаки до смерті",
+  "death.attack.iaf.bare_hand.player": "%1$s забив собі кулаки до смерті, тікаючи від %2$s",
+  "settings.iaf.bare_hand": "Синці від ударів рукою",
   "advancement.iaf.first_steps": "Перші кроки",
   "advancement.iaf.first_steps.description": "Пройдено всі квести «Виживання простолюдина»",
   "block.iaf.bench_crate": "Ящик майстерні",

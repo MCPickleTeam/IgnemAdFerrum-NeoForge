@@ -254,6 +254,15 @@ public final class Wounds {
         }
     }
 
+    public static void bruise(Player player, int zone) {
+        if (player.isCreative() || !Features.on(Features.Feature.WOUNDS) || NeoForge.EVENT_BUS.post(new IafEvents.Wounded(player, "bruise",
+                new String[] {"head", "torso", "arms", "legs", "feet"}[Math.clamp(zone, 0, 4)])).isCanceled()) {
+            return;
+        }
+        State state = of(player);
+        state.bruises[zone] = Math.min(MAX_LEVEL, state.bruises[zone] + 1);
+    }
+
     // cut or stab that got through spills blood, hard one more
     private static void bleed(LivingEntity target, CombatDamage.Hit hit) {
         if (hit.damage() < 0.5 || hit.kind() == CombatDamage.STRIKE

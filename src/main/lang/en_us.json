@@ -1,4 +1,9 @@
 {
+  "advancement.iaf.bare_hand": "With Bare Hands",
+  "advancement.iaf.bare_hand.description": "Try to get wood or stone with your fist",
+  "death.attack.iaf.bare_hand": "%1$s punched themselves to death",
+  "death.attack.iaf.bare_hand.player": "%1$s punched themselves to death fleeing %2$s",
+  "settings.iaf.bare_hand": "Bruises from bare fists",
   "advancement.iaf.first_steps": "First Steps",
   "advancement.iaf.first_steps.description": "Finished every quest of Common Folk's Survival",
   "block.iaf.bench_crate": "Workshop Crate",

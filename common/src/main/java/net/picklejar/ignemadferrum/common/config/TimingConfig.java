@@ -60,6 +60,19 @@ public final class TimingConfig {
     @Comment("Stamina placing a block costs. Winded players can neither break nor place.")
     private double breakStaminaPerPlace = 2.0;
 
+    @ConfigValue("breakingBareHandHurts")
+    @Comment("Bare fists on wood or stone (block tag iaf:hurts_bare_hand) hurt the player a little.")
+    @Setter
+    private boolean breakingBareHandHurts = true;
+
+    @ConfigValue("breakingBareHandDamage")
+    @Comment("Damage of a full blow with a bare fist (cactus = 1.0).")
+    private double breakBareHandDamage = 0.5;
+
+    @ConfigValue("breakingBareHandBruiseChance")
+    @Comment("Chance a full blow with a bare fist bruises the arms (0..1).")
+    private double breakBareHandBruiseChance = 0.15;
+
     @ConfigValue("breakingSwingTicks")
     @Comment("Ticks of one blow before strength and tools.")
     private int breakSwingTicks = 16;

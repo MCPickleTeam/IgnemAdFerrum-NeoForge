@@ -185,6 +185,8 @@ public class IafSettingsScreen extends Screen {
                 () -> send("timing.breaking", Boolean.toString(!TimerModulesS2C.breakingOn)));
         y = add(y, "settings.iaf.breaking_duration", edit, () -> "×" + trim(TimerModulesS2C.breakingMultiplier),
                 () -> send("timing.breaking_multiplier", Double.toString(nextMultiplier(TimerModulesS2C.breakingMultiplier))));
+        y = add(y, "settings.iaf.bare_hand", edit, () -> yesNo(TimerModulesS2C.bareHandHurts),
+                () -> send("timing.bare_hand", Boolean.toString(!TimerModulesS2C.bareHandHurts)));
         y = add(y, "settings.iaf.crafting", edit, () -> yesNo(TimerModulesS2C.craftingOn),
                 () -> send("timing.crafting", Boolean.toString(!TimerModulesS2C.craftingOn)));
         y = add(y, "settings.iaf.crafting_duration", edit, () -> "×" + trim(TimerModulesS2C.craftingMultiplier),

@@ -64,6 +64,7 @@ public record SettingC2S(String key, String value) implements CustomPacketPayloa
                     case "timing.skip_creative" -> timing.setSkipInCreative(Boolean.parseBoolean(value));
                     case "timing.breaking" -> timing.setBreakingEnabled(Boolean.parseBoolean(value));
                     case "timing.crafting" -> timing.setCraftingEnabled(Boolean.parseBoolean(value));
+                    case "timing.bare_hand" -> timing.setBreakingBareHandHurts(Boolean.parseBoolean(value));
                     case "timing.breaking_multiplier", "timing.crafting_multiplier" -> {
                         double multiplier = number(value);
                         if (!ModConfigs.validMultiplier(multiplier)) {

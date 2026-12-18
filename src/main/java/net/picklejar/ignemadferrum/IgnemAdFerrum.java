@@ -253,7 +253,7 @@ public class IgnemAdFerrum {
     private static TimerModulesS2C modules() {
         var timing = ModConfigs.getTiming();
         return new TimerModulesS2C(timing.isEnabled() && timing.isBreakingEnabled(),
-                timing.isEnabled() && timing.isCraftingEnabled(), timing.getBreakingMultiplier(), timing.getCraftingMultiplier());
+                timing.isEnabled() && timing.isCraftingEnabled(), timing.getBreakingMultiplier(), timing.getCraftingMultiplier(), timing.isBreakingBareHandHurts());
     }
 
     private static ConfigSyncS2C buildConfigPacket() {
