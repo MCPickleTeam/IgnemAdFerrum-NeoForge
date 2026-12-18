@@ -1,1 +1,1 @@
-{ "type": "iaf:disassemble", "when": { "kind": "shovel" }, "grants": [ "iaf:standard/shovel" ] }
+{ "type": "iaf:disassemble", "when": { "kind": "shovel" }, "grants": [ "iaf:standard/shovel" ], "share": 0.6 }

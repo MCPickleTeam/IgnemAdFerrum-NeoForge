@@ -346,6 +346,19 @@ public final class StationBook {
         }
         ItemStack tool = ModularTools.asTool(bench.piece());
         entries.add(Entry.picture(List.of(bench.piece().copyWithCount(1)), bench.piece().getHoverName(), PaperUi.ink()));
+        if (!ModularTools.knowsKind(player, tool)) {
+            entries.add(Entry.line(Component.translatable("smithing.iaf.unknown_kind"), WARM));
+            if (ModularTools.takesApart(player, bench.piece())) {
+                boolean planned = AssemblyBenchBlockEntity.DISASSEMBLE.equals(bench.plannedSlot());
+                entries.add(new Entry(List.of(), Component.literal(planned ? "◆ " : "◇ ").append(Component.translatable("smithing.iaf.disassemble")),
+                        "pick", AssemblyBenchBlockEntity.DISASSEMBLE + "|", 0, 0));
+                if (planned) {
+                    entries.add(Entry.line(Component.empty()));
+                    entries.add(Entry.line(Component.translatable("smithing.iaf.bench_work"), GOOD));
+                }
+            }
+            return "smithing.iaf.bench_book";
+        }
         if (carved) {
             boolean open = "carve".equals(openSlot);
             entries.add(new Entry(List.of(), Component.literal(open ? "▼ " : "▶ ").append(Component.translatable("smithing.iaf.carve_group")), "open", "carve", 0, 0));
@@ -404,7 +417,7 @@ public final class StationBook {
             boolean can = bench.canWork(player);
             entries.add(Entry.line(Component.empty()));
             entries.add(Entry.line(Component.translatable(can ? "smithing.iaf.bench_work" : "smithing.iaf.bench_no_part"), can ? GOOD : BAD));
-        } else if (kind != null) {
+        } else if (kind != null && !kind.equals(AssemblyBenchBlockEntity.DISASSEMBLE)) {
             entries.add(Entry.line(Component.empty()));
             ItemStack after;
             if (kind.equals("remove")) {

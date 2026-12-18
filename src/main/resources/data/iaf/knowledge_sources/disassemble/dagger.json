@@ -1,1 +1,1 @@
-{ "type": "iaf:disassemble", "when": { "kind": "dagger" }, "grants": [ "iaf:standard/dagger" ] }
+{ "type": "iaf:disassemble", "when": { "kind": "dagger" }, "grants": [ "iaf:standard/dagger" ], "share": 0.6 }

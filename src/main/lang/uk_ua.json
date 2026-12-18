@@ -1,4 +1,6 @@
 {
+  "smithing.iaf.disassemble": "Розібрати",
+  "smithing.iaf.unknown_kind": "Не знаєш, як це зроблено",
   "knowledge.iaf.standard.axe": "Сокира",
   "knowledge.iaf.standard.broad_axe": "Широка сокира",
   "knowledge.iaf.standard.cudgel": "Кийок",

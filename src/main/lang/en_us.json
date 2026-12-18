@@ -1,4 +1,6 @@
 {
+  "smithing.iaf.disassemble": "Take apart",
+  "smithing.iaf.unknown_kind": "You do not know how this is made",
   "knowledge.iaf.standard.axe": "Axe",
   "knowledge.iaf.standard.broad_axe": "Broad Axe",
   "knowledge.iaf.standard.cudgel": "Cudgel",

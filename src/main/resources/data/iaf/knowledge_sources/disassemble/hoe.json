@@ -1,1 +1,1 @@
-{ "type": "iaf:disassemble", "when": { "kind": "hoe" }, "grants": [ "iaf:standard/hoe" ] }
+{ "type": "iaf:disassemble", "when": { "kind": "hoe" }, "grants": [ "iaf:standard/hoe" ], "share": 0.6 }

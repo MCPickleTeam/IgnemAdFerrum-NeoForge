@@ -1,1 +1,1 @@
-{ "type": "iaf:disassemble", "when": { "kind": "hatchet" }, "grants": [ "iaf:standard/hatchet" ] }
+{ "type": "iaf:disassemble", "when": { "kind": "hatchet" }, "grants": [ "iaf:standard/hatchet" ], "share": 0.6 }

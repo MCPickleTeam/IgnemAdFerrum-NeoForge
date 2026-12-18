@@ -1,1 +1,1 @@
-{ "type": "iaf:disassemble", "when": { "kind": "spear" }, "grants": [ "iaf:standard/spear" ] }
+{ "type": "iaf:disassemble", "when": { "kind": "spear" }, "grants": [ "iaf:standard/spear" ], "share": 0.6 }

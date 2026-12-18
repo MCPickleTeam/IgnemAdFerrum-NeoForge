@@ -44,7 +44,7 @@ public record StationActionC2S(BlockPos station, String action, String value) im
                 anvil.setPiece(piece);
             } else if (packet.action().equals("pick") && level.getBlockEntity(packet.station()) instanceof AssemblyBenchBlockEntity bench) {
                 String[] plan = packet.value().split("[|]", -1);
-                if (plan.length == 2 && (plan[0].equals("work") || ToolSlots.of(plan[0]) != null)) {
+                if (plan.length == 2 && (plan[0].equals("work") || plan[0].equals(AssemblyBenchBlockEntity.DISASSEMBLE) || ToolSlots.of(plan[0]) != null)) {
                     bench.plan(plan[0], plan[1]);
                 }
                 level.playSound(null, packet.station(), SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 0.6F, 1.0F);

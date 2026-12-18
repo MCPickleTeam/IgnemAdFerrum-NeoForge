@@ -35,14 +35,15 @@
 | `iaf:skill_level` | `skill`, `level` | навичка дійшла до рівня |
 | `iaf:use_item` | `item` (id або `#тег`) | ПКМ предметом |
 | `iaf:blueprint` | `item` | вивчено креслення (C6) |
-| `iaf:disassemble` | `item` | розібрано річ (C4) |
-
-- свій тип: `IafKnowledge.sourceType("mymod:dissect", (when, player, payload) -> ...)`, викликати `IafKnowledge.fire(player, "mymod:dissect", payload)`
+| `iaf:disassemble` | `item` або `kind`, `share` | розібрано річ на станції; `share` — частка частин, що повертаються (0.6) |
 | `iaf:craft_item` | `item` або `kind` | скрафтив річ у сітці (швидка сокира) |
 
+- свій тип: `IafKnowledge.sourceType("mymod:dissect", (when, player, payload) -> ...)`, викликати `IafKnowledge.fire(player, "mymod:dissect", payload)`
 `when` для предметів: `item` (id або `#тег`) або `kind` (вид головки знаряддя: `axe`, `pick`...).
 
 ## доступ до збірки
+
+- річ невідомого виду на станції можна лише «Розібрати»: гравець вчить вид, кожна частина повертається з імовірністю `share`
 
 - вид (`smithing/kinds/*.json`) і частина (`smithing/modules/*.json`) мають поле `knowledge`
 - без знання на станції не видно частин і тесання, зібрати не можна; перевіряє й сервер

@@ -1,1 +1,1 @@
-{ "type": "iaf:disassemble", "when": { "kind": "cudgel" }, "grants": [ "iaf:standard/cudgel" ] }
+{ "type": "iaf:disassemble", "when": { "kind": "cudgel" }, "grants": [ "iaf:standard/cudgel" ], "share": 0.6 }

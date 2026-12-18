@@ -31,7 +31,7 @@ public final class KnowledgeSources {
         boolean matches(JsonObject when, ServerPlayer player, Object payload);
     }
 
-    private record Source(String id, JsonObject when, List<String> grants) {
+    private record Source(String id, JsonObject when, List<String> grants, JsonObject extra) {
     }
 
     public static final String ADVANCEMENT = "iaf:advancement";
@@ -97,6 +97,24 @@ public final class KnowledgeSources {
         }
     }
 
+    public static double number(ServerPlayer player, String type, Object payload, String field, double other) {
+        List<Source> sources = byType.get(Identifier.parse(type).toString());
+        Type matcher = TYPES.get(Identifier.parse(type).toString());
+        if (sources == null || matcher == null) {
+            return other;
+        }
+        for (Source source : sources) {
+            try {
+                if (source.extra().has(field) && matcher.matches(source.when(), player, payload)) {
+                    return source.extra().get(field).getAsDouble();
+                }
+            } catch (RuntimeException exception) {
+                IgnemAdFerrum.LOGGER.warn("Bad knowledge source " + source.id() + ": " + exception.getMessage());
+            }
+        }
+        return other;
+    }
+
     public static boolean item(JsonObject when, ItemStack stack) {
         if (when.has("kind")) {
             String kind = net.picklejar.ignemadferrum.smithing.ModularTools.headKind(stack);
@@ -127,7 +145,7 @@ public final class KnowledgeSources {
                     List<String> grants = new ArrayList<>();
                     json.getAsJsonArray("grants").forEach(element -> grants.add(Identifier.parse(element.getAsString()).toString()));
                     JsonObject when = json.has("when") ? json.getAsJsonObject("when") : new JsonObject();
-                    found.computeIfAbsent(type, key -> new ArrayList<>()).add(new Source(id, when, List.copyOf(grants)));
+                    found.computeIfAbsent(type, key -> new ArrayList<>()).add(new Source(id, when, List.copyOf(grants), json));
                 } catch (Exception exception) {
                     IgnemAdFerrum.LOGGER.warn("Bad knowledge source " + file.getKey() + ": " + exception.getMessage());
                 }

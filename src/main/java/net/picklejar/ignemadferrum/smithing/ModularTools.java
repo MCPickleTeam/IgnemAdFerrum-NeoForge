@@ -74,6 +74,19 @@ public final class ModularTools {
         return head == null || !head.slot().equals(ToolSlots.HEAD) ? null : head.kind();
     }
 
+    public static boolean knowsKind(net.minecraft.world.entity.player.Player player, ItemStack tool) {
+        String kind = headKind(tool);
+        String knowledge = kind == null ? "" : HeadKinds.of(kind).knowledge();
+        return knowledge.isEmpty() || net.picklejar.ignemadferrum.knowledge.Knowledge.knows(player, knowledge);
+    }
+
+    public static boolean takesApart(net.minecraft.world.entity.player.Player player, ItemStack piece) {
+        if (!isTool(piece) || knowsKind(player, piece) || headKind(piece) == null) {
+            return false;
+        }
+        return assembly(piece).parts().size() > 1;
+    }
+
     public static String knowledge(Module module) {
         if (!module.knowledge().isEmpty() || !module.slot().equals(ToolSlots.HEAD)) {
             return module.knowledge();

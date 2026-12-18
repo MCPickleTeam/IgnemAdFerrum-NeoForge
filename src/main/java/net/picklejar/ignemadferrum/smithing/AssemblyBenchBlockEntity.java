@@ -76,6 +76,7 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
         return ItemStack.EMPTY;
     }
 
+    public static final String DISASSEMBLE = "disassemble";
     private String slot = "";
     private String part = "";
 
@@ -114,6 +115,9 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
             MailWork.Option option = MailWork.option(piece(), part);
             return option == null ? null : option.kind();
         }
+        if (slot.equals(DISASSEMBLE)) {
+            return ModularTools.isTool(piece()) ? DISASSEMBLE : null;
+        }
         if (!ModularTools.workable(piece()) || slot.equals("work")) {
             return null;
         }
@@ -133,6 +137,12 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
         if (kind == null) {
             return false;
         }
+        if (kind.equals(DISASSEMBLE)) {
+            return ModularTools.takesApart(player, piece());
+        }
+        if (!ModularTools.knowsKind(player, ModularTools.asTool(piece()))) {
+            return false;
+        }
         Stock stock = Stock.of(player, this);
         if (mailPlan()) {
             MailWork.Option option = MailWork.option(piece(), part);
@@ -148,6 +158,17 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
     public boolean work(Player player) {
         if (!canWork(player)) {
             return false;
+        }
+        if (slot.equals(DISASSEMBLE)) {
+            ItemStack piece = piece();
+            if (player instanceof net.minecraft.server.level.ServerPlayer server) {
+                Disassembly.takeApart(server, piece);
+            }
+            parts.set(0, ItemStack.EMPTY);
+            slot = "";
+            part = "";
+            changed();
+            return true;
         }
         Stock stock = Stock.of(player, this);
         if (mailPlan()) {
