@@ -12,6 +12,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Util;
+import net.minecraft.util.context.ContextMap;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
+import net.minecraft.world.item.crafting.display.ShapedCraftingRecipeDisplay;
+import net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
+import net.minecraft.world.item.crafting.display.SlotDisplayContext;
 import net.picklejar.ignemadferrum.network.GuideS2C;
 import org.lwjgl.glfw.GLFW;
 
@@ -22,6 +29,7 @@ public class InfoScreen extends Screen {
     private static final int HALF = 164;
     private static final int ROW = 11;
     private static final int CAP = 22;
+    private static final int SLOT = 18;
 
     private final Screen parent;
     private final List<InfoChapters.Chapter> entries = new ArrayList<>();
@@ -53,6 +61,15 @@ public class InfoScreen extends Screen {
                 selected = i;
             }
         }
+        List<Identifier> recipes = new ArrayList<>();
+        for (InfoChapters.Chapter chapter : entries) {
+            for (InfoChapters.Page page : chapter.pages()) {
+                if (page.recipe() != null) {
+                    recipes.add(page.recipe());
+                }
+            }
+        }
+        InfoRecipes.ask(recipes);
     }
 
     public static boolean open(String chapter) {
@@ -192,6 +209,9 @@ public class InfoScreen extends Screen {
                     picture.textureWidth(), picture.frameHeight(), picture.textureWidth(), picture.frameHeight() * picture.frames());
             y += h + 6;
         }
+        if (page.recipe() != null) {
+            y = recipe(graphics, page.recipe(), x0, y);
+        }
         String text = KeyNames.fill(page.text());
         boolean cap = index == 0 && !text.isEmpty();
         List<String> lines = wrap(cap ? text.substring(1) : text, HALF, cap ? 2 : 0, HALF - CAP - 2);
@@ -205,6 +225,50 @@ public class InfoScreen extends Screen {
         }
         String number = String.valueOf(index + 1);
         graphics.text(font, number, x0 + (HALF - font.width(number)) / 2, bottom() + 2, PaperUi.faded(0x90), false);
+    }
+
+    private int recipe(GuiGraphicsExtractor graphics, Identifier id, int x0, int y) {
+        RecipeDisplay display = InfoRecipes.get(id);
+        List<SlotDisplay> slots;
+        int columns;
+        SlotDisplay result;
+        if (display instanceof ShapedCraftingRecipeDisplay shaped) {
+            slots = shaped.ingredients();
+            columns = shaped.width();
+            result = shaped.result();
+        } else if (display instanceof ShapelessCraftingRecipeDisplay shapeless) {
+            slots = shapeless.ingredients();
+            columns = Math.min(3, slots.size());
+            result = shapeless.result();
+        } else if (display != null) {
+            slots = List.of();
+            columns = 0;
+            result = display.result();
+        } else {
+            return y;
+        }
+        ContextMap context = SlotDisplayContext.fromLevel(minecraft.level);
+        int rows = columns == 0 ? 1 : (slots.size() + columns - 1) / columns;
+        int width = columns * SLOT + 22 + SLOT;
+        int x = x0 + (HALF - width) / 2;
+        for (int i = 0; i < slots.size(); i++) {
+            slot(graphics, slots.get(i), context, x + i % columns * SLOT, y + i / columns * SLOT);
+        }
+        int arrowY = y + rows * SLOT / 2 - 4;
+        graphics.text(font, "→", x + columns * SLOT + 7, arrowY, PaperUi.ink(), false);
+        slot(graphics, result, context, x + columns * SLOT + 22, y + (rows - 1) * SLOT / 2);
+        return y + rows * SLOT + 5;
+    }
+
+    private void slot(GuiGraphicsExtractor graphics, SlotDisplay display, ContextMap context, int x, int y) {
+        graphics.outline(x, y, SLOT, SLOT, PaperUi.faded(0xA0));
+        graphics.fill(x + 1, y + 1, x + SLOT - 1, y + SLOT - 1, 0x18000000);
+        List<ItemStack> stacks = display.resolveForStacks(context);
+        if (!stacks.isEmpty()) {
+            ItemStack stack = stacks.get((int) (Util.getMillis() / 1000 % stacks.size()));
+            graphics.item(stack, x + 1, y + 1);
+            graphics.itemDecorations(font, stack, x + 1, y + 1);
+        }
     }
 
     @Override

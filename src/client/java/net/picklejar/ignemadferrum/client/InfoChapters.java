@@ -24,7 +24,7 @@ public final class InfoChapters {
         }
     }
 
-    public record Page(Picture picture, String text) {
+    public record Page(Picture picture, String text, Identifier recipe) {
     }
 
     public record Chapter(String id, String book, int order, String title, List<Page> pages) {
@@ -87,7 +87,8 @@ public final class InfoChapters {
                     IgnemAdFerrum.LOGGER.warn("No picture " + texture + " for info chapter " + id);
                 }
             }
-            pages.add(new Page(picture, page.has("text") ? page.get("text").getAsString() : key(id, String.valueOf(i))));
+            pages.add(new Page(picture, page.has("text") ? page.get("text").getAsString() : key(id, String.valueOf(i)),
+                    page.has("recipe") ? Identifier.parse(page.get("recipe").getAsString()) : null));
         }
         return new Chapter(id.toString(), json.has("book") ? Identifier.parse(json.get("book").getAsString()).toString() : DEFAULT_BOOK,
                 json.has("order") ? json.get("order").getAsInt() : 1000,

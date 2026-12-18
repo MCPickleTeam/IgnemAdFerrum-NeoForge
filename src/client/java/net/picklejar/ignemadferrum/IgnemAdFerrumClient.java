@@ -31,6 +31,7 @@ import net.picklejar.ignemadferrum.client.DodgeInput;
 import net.picklejar.ignemadferrum.client.FistGuardInput;
 import net.picklejar.ignemadferrum.client.FullMapScreen;
 import net.picklejar.ignemadferrum.client.GuideHud;
+import net.picklejar.ignemadferrum.client.InfoRecipes;
 import net.picklejar.ignemadferrum.client.HandsHotbar;
 import net.picklejar.ignemadferrum.client.HitFlowHud;
 import net.picklejar.ignemadferrum.client.IafInventoryScreens;
@@ -99,6 +100,7 @@ public class IgnemAdFerrumClient {
         LockOn.installFoeStamina();
         ThreatHud.install();
         HintNote.install();
+        InfoRecipes.init();
 
         modEventBus.addListener(this::onRegisterKeyMappings);
         modEventBus.addListener(this::onRegisterGuiLayers);
@@ -190,6 +192,7 @@ public class IgnemAdFerrumClient {
             GuideS2C.shown = GuideS2C.NOTHING;
             GuideHud.clear();
             HintNote.clear();
+            InfoRecipes.forget();
             Smithing.forgetClicks();
         });
     }

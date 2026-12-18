@@ -1,1 +1,1 @@
-{ "order": 30, "pages": [ { "picture": "iaf:book/gather_0", "frames": 2, "frame_time": 10 }, { "picture": "iaf:book/gather_1", "frames": 2, "frame_time": 8 }, { "picture": "iaf:book/gather_2", "frames": 2, "frame_time": 12 }, { "picture": "iaf:book/gather_3" } ] }
+{ "order": 30, "pages": [ { "picture": "iaf:book/gather_0", "frames": 2, "frame_time": 14 }, { "picture": "iaf:book/gather_1", "frames": 2, "frame_time": 14 }, { "picture": "iaf:book/gather_2", "frames": 2, "frame_time": 16 }, { "picture": "iaf:book/gather_3" } ] }

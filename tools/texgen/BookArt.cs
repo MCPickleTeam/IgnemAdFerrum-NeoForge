@@ -1,168 +1,214 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
+using System.IO;
 
-public static class BookArt {
-    public const int W = 320, H = 168;
-    static readonly Color Ink = Color.FromArgb(235, 43, 29, 18);
-    static readonly Color Faint = Color.FromArgb(150, 60, 42, 28);
-    public static readonly Color Ochre = Color.FromArgb(200, 112, 70);
-    public static readonly Color Straw = Color.FromArgb(214, 186, 112);
-    public static readonly Color Leaf = Color.FromArgb(118, 140, 78);
-    public static readonly Color Green = Color.FromArgb(96, 128, 64);
-    public static readonly Color Earth = Color.FromArgb(128, 98, 66);
-    public static readonly Color Stone = Color.FromArgb(140, 138, 128);
-    public static readonly Color Red = Color.FromArgb(160, 58, 40);
-    public static readonly Color Sky = Color.FromArgb(132, 152, 168);
-    public static readonly Color Wood = Color.FromArgb(150, 108, 66);
-    public static readonly Color Fire = Color.FromArgb(222, 140, 52);
-    public static readonly Color Linen = Color.FromArgb(214, 204, 176);
+public class BookArt {
+    public const int W = 160, H = 80, GROUND = 64;
+    static string vanilla, mod;
+    static readonly Dictionary<string, Bitmap> cache = new Dictionary<string, Bitmap>();
+    static readonly Color Ink = Color.FromArgb(255, 46, 30, 18);
+    static readonly Color Paper = Color.FromArgb(255, 232, 216, 178);
 
-    static Random rnd = new Random(1);
-    public static void Seed(int s) { rnd = new Random(s); }
-    static float J(float a) { return (float)(rnd.NextDouble() * 2 - 1) * a; }
+    public static void Roots(string vanillaRoot, string modRoot) { vanilla = vanillaRoot; mod = modRoot; }
 
-    public static Bitmap Canvas() {
-        var b = new Bitmap(W, H, PixelFormat.Format32bppArgb);
-        using (var g = Graphics.FromImage(b)) g.Clear(Color.Transparent);
+    public static Bitmap Tex(string name) {
+        Bitmap b;
+        if (cache.TryGetValue(name, out b)) return b;
+        string ns = name.Substring(0, name.IndexOf(':')), path = name.Substring(name.IndexOf(':') + 1);
+        string file = Path.Combine(ns == "mc" ? vanilla : mod, path.Replace('/', Path.DirectorySeparatorChar) + ".png");
+        using (var raw = new Bitmap(file)) b = new Bitmap(raw);
+        cache[name] = b;
         return b;
     }
 
-    public static Graphics G(Bitmap b) {
-        var g = Graphics.FromImage(b);
-        g.SmoothingMode = SmoothingMode.AntiAlias;
-        g.PixelOffsetMode = PixelOffsetMode.HighQuality;
-        return g;
+    public static Bitmap Frame(string name, int frame) {
+        var t = Tex(name);
+        int n = t.Height / t.Width;
+        return Crop(t, 0, (frame % n) * t.Width, t.Width, t.Width);
     }
 
-    static PointF[] Wobble(PointF[] p, float a) {
-        var o = new PointF[p.Length];
-        for (int i = 0; i < p.Length; i++) o[i] = new PointF(p[i].X + J(a), p[i].Y + J(a));
+    public static Bitmap Glow(Bitmap src) {
+        var o = new Bitmap(src.Width, src.Height, PixelFormat.Format32bppArgb);
+        for (int j = 0; j < src.Height; j++) for (int i = 0; i < src.Width; i++) {
+            var p = src.GetPixel(i, j);
+            o.SetPixel(i, j, p.R + p.G + p.B < 90 ? Color.Transparent : Color.FromArgb(255, p.R, p.G, p.B));
+        }
         return o;
     }
 
-    public static PointF[] P(params float[] xy) {
-        var o = new PointF[xy.Length / 2];
-        for (int i = 0; i < o.Length; i++) o[i] = new PointF(xy[i * 2], xy[i * 2 + 1]);
+    public static Bitmap Crop(Bitmap src, int x, int y, int w, int h) {
+        var o = new Bitmap(w, h, PixelFormat.Format32bppArgb);
+        for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) o.SetPixel(i, j, src.GetPixel(x + i, y + j));
         return o;
     }
 
-    public static void Line(Graphics g, float w, params float[] xy) { Line(g, w, Ink, xy); }
+    public static Bitmap Tint(Bitmap src, Color c) {
+        var o = new Bitmap(src.Width, src.Height, PixelFormat.Format32bppArgb);
+        for (int j = 0; j < src.Height; j++) for (int i = 0; i < src.Width; i++) {
+            var p = src.GetPixel(i, j);
+            o.SetPixel(i, j, Color.FromArgb(p.A, p.R * c.R / 255, p.G * c.G / 255, p.B * c.B / 255));
+        }
+        return o;
+    }
 
-    public static void Line(Graphics g, float w, Color c, params float[] xy) {
-        var p = Wobble(P(xy), 0.5f);
-        using (var pen = new Pen(c, w) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round }) {
-            if (p.Length == 2) g.DrawLine(pen, p[0], p[1]); else g.DrawCurve(pen, p, 0.45f);
+    public static Bitmap Layer(Bitmap under, Bitmap over) {
+        var o = new Bitmap(under);
+        for (int j = 0; j < o.Height; j++) for (int i = 0; i < o.Width; i++) {
+            var p = over.GetPixel(i, j);
+            if (p.A > 0) o.SetPixel(i, j, p);
+        }
+        return o;
+    }
+
+    static Bitmap skin;
+
+    public static Bitmap Skin() {
+        if (skin != null) return skin;
+        var s = new Bitmap(Tex("iaf:entity/bandit"));
+        foreach (var layer in new[] { "linen_trousers", "linen_shirt", "straw_sandals", "felt_hat" }) {
+            var l = Tex("iaf:entity/worn/" + layer);
+            for (int j = 0; j < l.Height; j++) for (int i = 0; i < l.Width; i++) { var p = l.GetPixel(i, j); if (p.A > 0) s.SetPixel(i, j, p); }
+        }
+        skin = s;
+        return s;
+    }
+
+    readonly Color[] px = new Color[W * H];
+    readonly int[] id = new int[W * H];
+    readonly List<Point> inkDots = new List<Point>();
+    int next = 1;
+    public bool Night;
+
+    public int NewId() { return next++; }
+
+    public void Put(Bitmap src, float x, float y, float scale = 1, float angle = 0, float pivotX = 0, float pivotY = 0, int group = 0, float shade = 1) {
+        int who = group == 0 ? next++ : group;
+        double a = angle * Math.PI / 180, cos = Math.Cos(a), sin = Math.Sin(a);
+        float cx = x + pivotX * scale, cy = y + pivotY * scale;
+        float reach = (src.Width + src.Height) * scale + 2;
+        for (int dy = (int)(cy - reach); dy <= cy + reach; dy++) for (int dx = (int)(cx - reach); dx <= cx + reach; dx++) {
+            if (dx < 0 || dy < 0 || dx >= W || dy >= H) continue;
+            double rx = dx + 0.5 - cx, ry = dy + 0.5 - cy;
+            double u = (rx * cos + ry * sin) / scale + pivotX, v = (-rx * sin + ry * cos) / scale + pivotY;
+            if (u < 0 || v < 0 || u >= src.Width || v >= src.Height) continue;
+            var p = src.GetPixel((int)u, (int)v);
+            if (p.A < 128) continue;
+            px[dy * W + dx] = shade == 1 ? p : Color.FromArgb(255, (int)(p.R * shade), (int)(p.G * shade), (int)(p.B * shade));
+            id[dy * W + dx] = who;
         }
     }
 
-    public static void Shape(Graphics g, Color wash, float w, params float[] xy) {
-        var p = Wobble(P(xy), 0.5f);
-        using (var b = new SolidBrush(Color.FromArgb(120, wash))) g.FillClosedCurve(b, p, FillMode.Alternate, 0.35f);
-        using (var pen = new Pen(Ink, w) { LineJoin = LineJoin.Round }) g.DrawClosedCurve(pen, p, 0.35f, FillMode.Alternate);
+    public void Blocks(string tex, int bx, int by, int count, int rows = 1, float scale = 1) {
+        int g = NewId();
+        var t = Tex(tex);
+        int size = (int)(16 * scale);
+        for (int r = 0; r < rows; r++) for (int i = 0; i < count; i++) Put(t, bx + i * size, by + r * size, scale, 0, 0, 0, g);
     }
 
-    public static void Poly(Graphics g, Color wash, float w, params float[] xy) {
-        var p = Wobble(P(xy), 0.4f);
-        using (var b = new SolidBrush(Color.FromArgb(120, wash))) g.FillPolygon(b, p);
-        using (var pen = new Pen(Ink, w) { LineJoin = LineJoin.Round }) g.DrawPolygon(pen, p);
+    public void Ground(string top = "mc:block/grass_block_side") { Blocks(top, 0, GROUND, 10); }
+
+    public void Item(string tex, float x, float y, float scale = 1, float angle = 0) {
+        Item(Tex(tex), x, y, scale, angle);
     }
 
-    public static void Hatch(Graphics g, float spacing, float angle, params float[] xy) {
-        var path = new GraphicsPath();
-        path.AddClosedCurve(P(xy), 0.35f);
-        var old = g.Clip;
-        g.SetClip(path, CombineMode.Intersect);
-        var r = path.GetBounds();
-        double a = angle * Math.PI / 180;
-        float dx = (float)Math.Cos(a), dy = (float)Math.Sin(a);
-        float len = r.Width + r.Height;
-        float cx = r.X + r.Width / 2, cy = r.Y + r.Height / 2;
-        using (var pen = new Pen(Faint, 0.9f)) {
-            for (float t = -len; t <= len; t += spacing) {
-                float ox = -dy * t, oy = dx * t;
-                g.DrawLine(pen, cx + ox - dx * len, cy + oy - dy * len, cx + ox + dx * len, cy + oy + dy * len);
+    public void Item(Bitmap t, float x, float y, float scale = 1, float angle = 0) {
+        Put(t, x - 8 * scale, y - 8 * scale, scale, angle, 8, 8);
+    }
+
+    public void Pebble(float x, float y, string tex = "mc:block/cobblestone") {
+        Put(Crop(Tex(tex), 3, 5, 5, 3), x, y - 3);
+    }
+
+    public PointF Figure(float x, float y, float armFront = 0, float armBack = 0, float legFront = 0, float legBack = 0, float bend = 0, bool sit = false) {
+        var s = Skin();
+        var head = Crop(s, 0, 8, 8, 8);
+        var hat = Crop(s, 32, 8, 8, 8);
+        var body = Crop(s, 16, 20, 4, 12);
+        var arm = Crop(s, 40, 20, 4, 12);
+        var leg = Crop(s, 0, 20, 4, 12);
+        int g = NewId();
+        float hipX = x + 2, hipY = sit ? y - 4 : y - 12;
+        float lf = sit ? -90 : -legFront, lb = sit ? -90 : -legBack;
+        Put(leg, hipX - 2, hipY, 1, lb, 2, 0, g, 0.7f);
+        double b = bend * Math.PI / 180;
+        float shX = hipX + (float)Math.Sin(b) * 10, shY = hipY - (float)Math.Cos(b) * 10;
+        Put(arm, shX - 2, shY - 2, 1, -armBack, 2, 2, g, 0.7f);
+        Put(leg, hipX - 2, hipY, 1, lf, 2, 0, g);
+        Put(body, hipX - 2, hipY - 12, 1, bend, 2, 12, g);
+        float neckX = hipX + (float)Math.Sin(b) * 12, neckY = hipY - (float)Math.Cos(b) * 12;
+        Put(head, neckX - 4, neckY - 8, 1, bend * 0.5f, 4, 8, g);
+        Put(hat, neckX - 4, neckY - 8, 1, bend * 0.5f, 4, 8, g);
+        Put(arm, shX - 2, shY - 2, 1, -armFront, 2, 2);
+        double a = armFront * Math.PI / 180;
+        return new PointF(shX + (float)(Math.Sin(a) * 10), shY + (float)(Math.Cos(a) * 10));
+    }
+
+    public void Ink1(int x, int y) {
+        if (x < 0 || y < 0 || x >= W || y >= H) return;
+        inkDots.Add(new Point(x, y));
+    }
+
+    public void Plus(int x, int y) { for (int i = -2; i <= 2; i++) { Ink1(x + i, y); Ink1(x, y + i); } }
+
+    public void Arrow(int x, int y) {
+        for (int i = 0; i < 9; i++) Ink1(x + i, y);
+        for (int i = 1; i <= 3; i++) { Ink1(x + 8 - i, y - i); Ink1(x + 8 - i, y + i); }
+    }
+
+    public Bitmap Render() {
+        var o = new Bitmap(W, H, PixelFormat.Format32bppArgb);
+        var dirs = new[] { 1, 0, -1, 0, 0, 1, 0, -1 };
+        for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) {
+            int i = y * W + x;
+            bool edge = false;
+            for (int k = 0; k < 8; k += 2) {
+                int nx = x + dirs[k], ny = y + dirs[k + 1];
+                if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+                int n = id[ny * W + nx];
+                if (n != 0 && n > id[i]) { edge = true; break; }
             }
+            if (edge) { o.SetPixel(x, y, Ink); continue; }
+            if (id[i] == 0) { o.SetPixel(x, y, Color.Transparent); continue; }
+            var p = px[i];
+            double l = (0.3 * p.R + 0.59 * p.G + 0.11 * p.B) / 255;
+            double keep = Night ? 0.3 : 0.5;
+            double r = l * 214 * (1 - keep) + p.R * keep, gg = l * 186 * (1 - keep) + p.G * keep, bb = l * 140 * (1 - keep) + p.B * keep;
+            double light = Night ? 0.6 : 0.85;
+            r = r * light + Paper.R * (1 - light) * (Night ? 0.35 : 1);
+            gg = gg * light + Paper.G * (1 - light) * (Night ? 0.4 : 1);
+            bb = bb * light + Paper.B * (1 - light) * (Night ? 0.6 : 1);
+            o.SetPixel(x, y, Color.FromArgb(255, Clamp(r), Clamp(gg), Clamp(bb)));
         }
-        g.Clip = old;
+        foreach (var p in inkDots) o.SetPixel(p.X, p.Y, Ink);
+        Border(o);
+        return o;
     }
 
-    public static void Ellipse(Graphics g, Color wash, float w, float x, float y, float rx, float ry) {
-        var pts = new List<float>();
-        for (int i = 0; i < 10; i++) { double a = i * Math.PI * 2 / 10; pts.Add(x + (float)Math.Cos(a) * rx); pts.Add(y + (float)Math.Sin(a) * ry); }
-        Shape(g, wash, w, pts.ToArray());
+    static int Clamp(double v) { return Math.Max(0, Math.Min(255, (int)v)); }
+
+    static void Border(Bitmap o) {
+        var faded = Color.FromArgb(150, 46, 30, 18);
+        for (int x = 0; x < W; x++) { o.SetPixel(x, 0, Ink); o.SetPixel(x, H - 1, Ink); }
+        for (int y = 0; y < H; y++) { o.SetPixel(0, y, Ink); o.SetPixel(W - 1, y, Ink); }
+        for (int x = 2; x < W - 2; x++) { Over(o, x, 2, faded); Over(o, x, H - 3, faded); }
+        for (int y = 2; y < H - 2; y++) { Over(o, 2, y, faded); Over(o, W - 3, y, faded); }
     }
 
-    public static void Dot(Graphics g, float x, float y, float r) {
-        using (var b = new SolidBrush(Ink)) g.FillEllipse(b, x - r, y - r, r * 2, r * 2);
+    static void Over(Bitmap o, int x, int y, Color c) {
+        var p = o.GetPixel(x, y);
+        if (p.A == 0) o.SetPixel(x, y, c);
+        else o.SetPixel(x, y, Color.FromArgb(255, (p.R + c.R) / 2, (p.G + c.G) / 2, (p.B + c.B) / 2));
     }
 
-    public static void Ground(Graphics g, float y) {
-        Line(g, 1.6f, 14, y, 80, y + 2, 160, y - 1, 240, y + 2, 306, y);
-        for (int i = 0; i < 26; i++) { float x = 18 + i * 11 + J(3); Line(g, 0.9f, Faint, x, y + 4 + J(1), x + 5, y + 4 + J(1)); }
-    }
-
-    public static void Tuft(Graphics g, float x, float y, float h) {
-        for (int i = -3; i <= 3; i++) Line(g, 1.1f, x + i * 2, y, x + i * 3.2f + J(1), y - h * (1 - Math.Abs(i) * 0.12f), x + i * 4.5f, y - h * 0.9f);
-        Hatch(g, 3, 70, x - 8, y, x, y - h, x + 8, y);
-    }
-
-    public static void Pebble(Graphics g, float x, float y, float s) { Ellipse(g, Stone, 1.3f, x, y, 6 * s, 4 * s); Line(g, 0.8f, Faint, x - 3 * s, y + 1, x + 2 * s, y + 2); }
-
-    public static void Flint(Graphics g, float x, float y) { Poly(g, Color.FromArgb(90, 92, 100), 1.3f, x - 7, y + 3, x - 2, y - 5, x + 6, y - 3, x + 7, y + 3); Line(g, 0.8f, Faint, x - 2, y - 2, x + 3, y + 2); }
-
-    public static void Stick(Graphics g, float x, float y, float len, float tilt) {
-        Line(g, 2.4f, Wood, x, y, x + len, y + tilt);
-        Line(g, 1.2f, x, y - 1.2f, x + len * 0.5f, y + tilt * 0.5f - 1.4f, x + len, y + tilt - 1.2f);
-        Line(g, 1.2f, x, y + 1.2f, x + len, y + tilt + 1.2f);
-        Line(g, 1f, x + len * 0.6f, y + tilt * 0.6f, x + len * 0.7f, y + tilt * 0.6f - 6);
-    }
-
-    public static void Peasant(Graphics g, float x, float y, float s, float armL, float armR, bool kneel, Color tunic) {
-        float hip = kneel ? y - 24 * s : y - 34 * s, sh = hip - 26 * s, head = sh - 9 * s;
-        if (kneel) {
-            Line(g, 1.6f, x - 4 * s, hip, x - 10 * s, y - 6 * s, x - 2 * s, y);
-            Line(g, 1.6f, x + 4 * s, hip, x + 14 * s, hip + 4 * s, x + 14 * s, y);
-            Line(g, 1.6f, x + 12 * s, y, x + 18 * s, y);
-        } else {
-            Line(g, 1.6f, x - 3 * s, hip, x - 6 * s, y);
-            Line(g, 1.6f, x + 3 * s, hip, x + 6 * s, y);
-            Line(g, 1.6f, x - 9 * s, y, x - 5 * s, y);
-            Line(g, 1.6f, x + 5 * s, y, x + 10 * s, y);
+    public static Bitmap Strip(params Bitmap[] frames) {
+        var b = new Bitmap(W, H * frames.Length, PixelFormat.Format32bppArgb);
+        using (var g = Graphics.FromImage(b)) {
+            g.Clear(Color.Transparent);
+            for (int i = 0; i < frames.Length; i++) g.DrawImageUnscaled(frames[i], 0, i * H);
         }
-        Shape(g, tunic, 1.5f, x - 7 * s, sh, x + 7 * s, sh, x + 10 * s, hip + 6 * s, x - 10 * s, hip + 6 * s);
-        Hatch(g, 4, 60, x - 7 * s, sh, x - 2 * s, sh, x - 5 * s, hip + 6 * s, x - 10 * s, hip + 6 * s);
-        Line(g, 1.3f, x - 8 * s, hip, x + 8 * s, hip);
-        Arm(g, x - 6 * s, sh + 2 * s, armL, s);
-        Arm(g, x + 6 * s, sh + 2 * s, armR, s);
-        Shape(g, Earth, 1.5f, x - 7 * s, sh + 2 * s, x - 6 * s, head - 4 * s, x, head - 10 * s, x + 6 * s, head - 4 * s, x + 7 * s, sh + 2 * s);
-        Ellipse(g, Linen, 1.2f, x + 1 * s, head, 4 * s, 5 * s);
-        Dot(g, x + 2.5f * s, head - 1 * s, 0.7f);
-    }
-
-    static void Arm(Graphics g, float x, float y, float deg, float s) {
-        double a = deg * Math.PI / 180;
-        float ex = x + (float)Math.Sin(a) * 11 * s, ey = y + (float)Math.Cos(a) * 11 * s;
-        float hx = x + (float)Math.Sin(a) * 21 * s, hy = y + (float)Math.Cos(a) * 21 * s;
-        Line(g, 1.6f, x, y, ex, ey, hx, hy);
-        Ellipse(g, Linen, 1f, hx, hy, 2.2f * s, 2.2f * s);
-    }
-
-    public static PointF Hand(float x, float y, float deg, float s) {
-        double a = deg * Math.PI / 180;
-        return new PointF(x + (float)Math.Sin(a) * 21 * s, y + (float)Math.Cos(a) * 21 * s);
-    }
-
-    public static void Frame(Bitmap b) {
-        using (var g = G(b)) {
-            Line(g, 1.4f, 3, 3, W - 3, 3);
-            Line(g, 1.4f, W - 3, 3, W - 3, H - 3);
-            Line(g, 1.4f, W - 3, H - 3, 3, H - 3);
-            Line(g, 1.4f, 3, H - 3, 3, 3);
-            using (var pen = new Pen(Faint, 0.8f)) g.DrawRectangle(pen, 6, 6, W - 12, H - 12);
-        }
+        return b;
     }
 
     public static Bitmap Leather() {
@@ -170,7 +216,7 @@ public static class BookArt {
         var b = new Bitmap(64, 64, PixelFormat.Format32bppArgb);
         for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++) {
             double n = r.NextDouble();
-            int v = (int)(70 + n * 22 + Math.Sin((x * 0.7 + y * 0.31)) * 4);
+            int v = (int)(70 + n * 22 + Math.Sin(x * 0.7 + y * 0.31) * 4);
             b.SetPixel(x, y, Color.FromArgb(255, v + 18, (int)(v * 0.62), (int)(v * 0.42)));
         }
         for (int i = 0; i < 40; i++) { int x = r.Next(64), y = r.Next(64); b.SetPixel(x, y, Color.FromArgb(255, 48, 28, 18)); }
@@ -186,15 +232,6 @@ public static class BookArt {
             b.SetPixel(x, y, Color.FromArgb(a, 70, 48, 24));
         }
         for (int i = 0; i < 14; i++) { int x = r.Next(64), y = r.Next(64), len = 3 + r.Next(5); for (int k = 0; k < len; k++) b.SetPixel((x + k) % 64, (y + k / 3) % 64, Color.FromArgb(26, 90, 62, 30)); }
-        return b;
-    }
-
-    public static Bitmap Strip(params Bitmap[] frames) {
-        var b = new Bitmap(W, H * frames.Length, PixelFormat.Format32bppArgb);
-        using (var g = Graphics.FromImage(b)) {
-            g.Clear(Color.Transparent);
-            for (int i = 0; i < frames.Length; i++) g.DrawImage(frames[i], 0, i * H, W, H);
-        }
         return b;
     }
 }
