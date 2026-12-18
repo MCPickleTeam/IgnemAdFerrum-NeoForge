@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.5.59] - 2026-12-18
+- take apart unknown tools
+- learn kind by taking apart
+
 ## [0.5.58] - 2026-12-18
 - tool kinds need knowledge
 - standards and parts knowledge
