@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.5.60] - 2026-12-19
+- info and guide swapped in menu
+- info: territories and knowledge
+- knowledge categories
+
 ## [0.5.59] - 2026-12-18
 - take apart unknown tools
 - learn kind by taking apart
