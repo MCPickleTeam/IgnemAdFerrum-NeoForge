@@ -1,6 +1,6 @@
 # Ignem Ad Ferrum
 
-**Version:** 0.5.23 | **License:** [Pickle License](LICENSE.md) — code by Pickle.jar, the World of Terrumbra by Lyhvyn Maryn
+**Version:** 0.5.24 | **License:** [Pickle License](LICENSE.md) — code by Pickle.jar, the World of Terrumbra by Lyhvyn Maryn
 
 A Renaissance-era survival mod for Minecraft (NeoForge 26.1.2). Think Kingdom Come: Deliverance-ish combat and smithing,
 done in the world instead of crafting windows. Almost everything can be turned off if it's too much for you.
@@ -74,7 +74,7 @@ Opening chests, working at stations etc takes a moment: hold right-click till th
 gradlew.bat build
 ```
 
-Output: `build/libs/iaf-0.5.23.jar`
+Output: `build/libs/iaf-0.5.24.jar`
 
 On a release: bump `mod_version` in `gradle.properties` and add the version to `update.json` (the launcher update check reads it from GitHub).
 
@@ -132,7 +132,7 @@ dependencies {
     // jarJar("dev.theroer:datacraft") { version { strictly "[0.1.6,0.2)"; prefer "0.1.6" } }
 
     // IAF itself (its API: timer bindings, events in net.picklejar.ignemadferrum.api)
-    compileOnly files('../IAF/build/libs/iaf-0.5.23.jar')
+    compileOnly files('../IAF/build/libs/iaf-0.5.24.jar')
 
     // MagicUtils comes nested inside IAF too (jarJar); compile against it only if you use it
     compileOnly 'dev.ua.theroer:magicutils-neoforge-bundle:1.27.4+java25'

@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.5.24] - 2026-12-18
+- info as book
+- pages turn
+- quest info link
+
 ## [0.5.23] - 2026-12-18
 - guards, tiers as data
 - quality as data
