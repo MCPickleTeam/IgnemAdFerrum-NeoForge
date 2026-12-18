@@ -1,1 +1,1 @@
-{ "order": 35, "pages": [ { "recipe": "iaf:straw_cloth" }, { "recipe": "iaf:straw_pouch" } ] }
+{ "order": 35, "pages": [ { "picture": "iaf:book/carrying_0", "frames": 2, "frame_time": 14 }, { "recipe": "iaf:straw_cloth" }, { "recipe": "iaf:straw_pouch" } ] }

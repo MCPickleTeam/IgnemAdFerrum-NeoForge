@@ -1,1 +1,1 @@
-{ "order": 55, "pages": [ { "recipe": "iaf:brushwood" }, { "recipe": "iaf:fire_drill" }, { }, { }, { }, { } ] }
+{ "order": 55, "pages": [ { "recipe": "iaf:brushwood" }, { "recipe": "iaf:fire_drill" }, { "picture": "iaf:book/fire_1", "frames": 3, "frame_time": 8 }, { "picture": "iaf:book/fire_0", "frames": 2, "frame_time": 16 }, { "picture": "iaf:book/fire_2", "frames": 3, "frame_time": 12 }, { } ] }

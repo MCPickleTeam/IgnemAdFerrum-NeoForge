@@ -117,6 +117,9 @@ public class FiberRackBlock extends BaseEntityBlock {
             ItemStack taken = rack.take();
             if (!taken.isEmpty()) {
                 player.getInventory().placeItemBackInInventory(taken);
+                if (!FiberRackBlockEntity.green(taken)) {
+                    net.picklejar.ignemadferrum.guide.Guide.did(player, "rack_dried");
+                }
                 level.playSound(null, pos, SoundEvents.GRASS_BREAK, SoundSource.BLOCKS, 0.6F, 1.3F);
             }
         }

@@ -1,10 +1,11 @@
 {
   "quest": "iaf:commoner_survival",
   "tutorial": true,
-  "order": 20,
+  "order": 55,
   "info": "iaf:carrying",
   "reward": { "skill": "agility", "xp": 20 },
   "steps": [
+    { "advancement": "iaf:guide/carrying/dried", "info": "iaf:working" },
     { "advancement": "iaf:guide/carrying/cloth", "parts": [ { "criteria": [ "have" ] } ] },
     { "advancement": "iaf:guide/carrying/pouch" }
   ]

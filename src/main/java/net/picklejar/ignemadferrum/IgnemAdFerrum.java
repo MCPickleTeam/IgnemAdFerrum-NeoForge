@@ -144,6 +144,7 @@ public class IgnemAdFerrum {
         TerrumbraWolves.register();
         net.picklejar.ignemadferrum.commands.IafPermissions.register();
         Carrying.register(modEventBus);
+        net.picklejar.ignemadferrum.equipment.Patching.register(modEventBus);
         Layering.register();
         ModEntities.register(modEventBus);
         Combat.register(modEventBus);

@@ -1,0 +1,5 @@
+{
+  "values": {
+    "iaf:straw_sandals": { "patch": "iaf:straw_cloth", "amount": 0.25 }
+  }
+}

@@ -374,6 +374,69 @@ public static class BookScenes {
             s.Item("mc:item/stick", hand.X + 2, hand.Y - 6, 1, -30);
         });
 
+        d["gather_4"] = Make(2, (s, f) => {
+            s.Ground();
+            Grass(s, 12, true);
+            s.Put(BookArt.Tex("mc:block/tall_dry_grass"), 96, G - 16);
+            s.Put(BookArt.Tex("mc:block/short_dry_grass"), 120, G - 16);
+            if (f == 0) s.Put(BookArt.Tex("mc:block/short_dry_grass"), 80, G - 16);
+            var hand = s.Figure(56, G, f == 0 ? 95 : 140, 20, 0, 0, f == 0 ? 25 : 10);
+            if (f == 1) s.Item("iaf:item/dried_fiber", hand.X + 2, hand.Y - 2, 0.75f);
+        });
+
+        d["fire_0"] = Make(2, (s, f) => {
+            s.Ground();
+            Tree(s, 136, 2);
+            for (int i = 0; i < 4; i++) s.Item("mc:item/stick", 84 + i * 3, G - 5, 1, 30 + i * 35);
+            var hand = s.Figure(56, G, f == 0 ? 120 : 150, 30, 0, 0, 30);
+            s.Item("mc:item/stick", hand.X + 2, hand.Y - 2, 0.75f, 40);
+        });
+
+        d["fire_1"] = Make(3, (s, f) => {
+            s.Ground();
+            for (int i = 0; i < 4; i++) s.Item("mc:item/stick", 84 + i * 3, G - 5, 1, 30 + i * 35);
+            var hand = s.Figure(60, G, 130 + f * 8, 120 - f * 8, 0, 0, 30);
+            s.Item("iaf:item/fire_drill", 88, G - 16, 1, f * 20 - 20);
+            if (f > 0) s.Item("mc:particle/big_smoke_" + (f * 2), 92 + f, G - 26 - f * 4, 0.35f);
+        });
+
+        d["fire_2"] = Make(3, (s, f) => {
+            s.Ground();
+            for (int i = 0; i < 4; i++) s.Item("mc:item/stick", 92 + i * 3, G - 5, 1, 30 + i * 35);
+            s.Item("mc:particle/flame", 96 + (f == 1 ? 1 : 0), G - 12 - f, 1.2f);
+            s.Item(f == 2 ? "mc:item/cooked_beef" : "mc:item/beef", 98, G - 18, 0.6f);
+            s.Item("mc:particle/big_smoke_" + (f * 3), 100 - f, G - 34 - f * 4, 0.4f);
+            s.Figure(60, G, 60, 40, 0, 0, 0, true);
+        });
+
+        d["roads_0"] = Make(2, (s, f) => {
+            s.Blocks("mc:block/grass_block_side", 0, G, 3);
+            s.Blocks("mc:block/dirt_path_side", 48, G, 4);
+            s.Blocks("mc:block/grass_block_side", 112, G, 3);
+            Tree(s, 136, 2);
+            var hand = s.Figure(64, G, f == 0 ? 70 : 85, 60);
+            s.Item("mc:item/filled_map", hand.X + 2, hand.Y - 6, 1);
+        });
+
+        d["carrying_0"] = Make(2, (s, f) => {
+            s.Ground();
+            Grass(s, 12, true);
+            float step = f == 0 ? 25 : -25;
+            s.Figure(72 + f * 3, G, -step, step, step, -step);
+            s.Item("iaf:item/straw_pouch", 77 + f * 3, G - 30, 0.6f);
+            s.Item("iaf:item/straw_cloth", 120, G - 8, 0.75f);
+            s.Item("iaf:item/straw_cloth", 128, G - 6, 0.75f, 20);
+        });
+
+        d["clothes_4"] = Make(1, (s, f) => {
+            s.Item("iaf:item/straw_sandals", 32, 32, 1.5f);
+            s.Plus(64, 40);
+            s.Item("iaf:item/straw_cloth", 80, 32, 1.5f);
+            s.Arrow(110, 40);
+            s.Item("iaf:item/straw_sandals", 132, 32, 1.5f);
+        });
+
+
         return d;
     }
 }
