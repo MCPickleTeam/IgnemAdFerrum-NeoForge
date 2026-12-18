@@ -49,7 +49,6 @@ public final class SmithingItems {
         CAST_IRON_CRUCIBLE("cast_iron_crucible", "Cast Iron Crucible", "Чавунний тигель"),
         CEMENTATION_CRUCIBLE("cementation_crucible", "Cementation Crucible", "Цементаційний тигель"),
         SHORT_HANDLE("short_handle", "Short Grip", "Коротке руків'я"),
-        TOOL_HANDLE("tool_handle", "Handle", "Руків'я"),
         WEDGE("wedge", "Wedge", "Клин"),
         HAFT("haft", "Haft", "Древко"),
         MODULAR_TOOL("modular_tool", "Tool", "Інструмент");

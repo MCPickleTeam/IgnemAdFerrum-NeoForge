@@ -1,0 +1,7 @@
+{
+  "type": "iaf:quick_tool",
+  "ingredients": [ "minecraft:flint", "minecraft:flint", "iaf:fiber_twine", "minecraft:stick" ],
+  "head": "iaf:flint_axe_head",
+  "parts": { "handle": "minecraft:stick", "binding": "iaf:fiber_twine" },
+  "quality": 15
+}

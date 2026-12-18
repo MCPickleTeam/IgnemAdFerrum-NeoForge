@@ -125,7 +125,7 @@ public final class IafJei implements IModPlugin {
             for (ModularTools.Module head : ModularTools.heads("hammer")) {
                 if (head.material().equals("iron")) {
                     hammer = ModularTools.install(ModularTools.asTool(Craft.stack(head.item(), 1)), "handle",
-                            Craft.stack("iaf:tool_handle", 1), old -> { });
+                            Craft.stack("minecraft:stick", 1), old -> { });
                 }
             }
         }

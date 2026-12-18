@@ -111,6 +111,16 @@ public class GroundLitterBlock extends Block implements SegmentableBlock {
     }
 
     @Override
+    protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+        for (var entry : BuiltInRegistries.ITEM.getDataMap(LAYS_DOWN).entrySet()) {
+            if (entry.getValue() == this) {
+                return new ItemStack(BuiltInRegistries.ITEM.getValue(entry.getKey()));
+            }
+        }
+        return super.getCloneItemStack(level, pos, state, includeData);
+    }
+
+    @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level instanceof ServerLevel server) {
             int amount = state.getValue(AMOUNT);

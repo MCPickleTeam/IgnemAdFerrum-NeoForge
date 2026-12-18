@@ -1,1 +1,1 @@
-{ "item": "iaf:stone_pick_head", "slot": "head", "kind": "pick", "material": "stone", "sides": 1, "key": "pick_stone", "style": "common", "becomes": "minecraft:stone_pickaxe", "made_with": ["iaf:tool_handle", "iaf:fiber_twine"] }
+{ "item": "iaf:stone_pick_head", "slot": "head", "kind": "pick", "material": "stone", "sides": 1, "key": "pick_stone", "style": "common", "becomes": "minecraft:stone_pickaxe", "made_with": ["minecraft:stick", "iaf:fiber_twine"] }

@@ -1,0 +1,7 @@
+{
+  "criteria": {
+    "crafted": { "trigger": "iaf:action", "conditions": { "action": "iaf:crafted_axe" } },
+    "assembled": { "trigger": "iaf:action", "conditions": { "action": "iaf:assembled_axe" } }
+  },
+  "requirements": [ [ "crafted", "assembled" ] ]
+}

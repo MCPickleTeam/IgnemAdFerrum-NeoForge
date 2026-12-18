@@ -1,5 +1,5 @@
 {
   "criteria": {
-    "have": { "trigger": "minecraft:inventory_changed", "conditions": { "items": [ { "items": "#iaf:axe_heads" } ] } }
+    "have": { "trigger": "minecraft:inventory_changed", "conditions": { "items": [ { "items": [ "iaf:flint_axe_head", "iaf:stone_axe_head" ] } ] } }
   }
 }

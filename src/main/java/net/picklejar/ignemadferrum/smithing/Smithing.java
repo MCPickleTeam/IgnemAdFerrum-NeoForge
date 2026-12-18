@@ -3,7 +3,6 @@ package net.picklejar.ignemadferrum.smithing;
 import com.mojang.serialization.Codec;
 import dev.theroer.datacraft.neoforge.registry.BlockFactories;
 import dev.theroer.datacraft.neoforge.registry.ItemFactories;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -91,30 +90,9 @@ public final class Smithing {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Assembly>> ASSEMBLY =
             COMPONENTS.registerComponentType("assembly", b -> b.persistent(Assembly.CODEC).networkSynchronized(Assembly.STREAM_CODEC));
 
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> HEAD_LEFT =
-            COMPONENTS.registerComponentType("head_left", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> HEAD_RIGHT =
-            COMPONENTS.registerComponentType("head_right", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> HANDLE =
-            COMPONENTS.registerComponentType("handle", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> WRAP =
-            COMPONENTS.registerComponentType("wrap", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> RUSTED =
-            COMPONENTS.registerComponentType("rusted", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> HEAD_RUST =
-            COMPONENTS.registerComponentType("head_rust", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> GUARD_RUST =
-            COMPONENTS.registerComponentType("guard_rust", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> STRIPPED =
             COMPONENTS.registerComponentType("stripped", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> GUARD =
-            COMPONENTS.registerComponentType("guard", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> BINDING =
-            COMPONENTS.registerComponentType("binding", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Map<String, Integer>>> PART_QUALITY =
-            COMPONENTS.registerComponentType("part_quality", b -> b.persistent(Codec.unboundedMap(Codec.STRING, Codec.INT))
-                    .networkSynchronized(ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.VAR_INT)));
 
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, IgnemAdFerrum.MODID);

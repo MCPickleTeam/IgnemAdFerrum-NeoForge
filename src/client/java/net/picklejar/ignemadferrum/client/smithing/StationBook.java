@@ -33,7 +33,8 @@ import net.picklejar.ignemadferrum.smithing.Stock;
 public final class StationBook {
     private static final int LEFT = 8;
     private static final int TOP = 20;
-    private static final int W = 196;
+    private static final int W = 260;
+    private static final float SCALE = 0.75F;
     private static final int GOOD = 0x3A6B2A;
     private static final int BAD = 0x8A2A20;
     private static final int WARM = 0x9A6A20;
@@ -69,6 +70,13 @@ public final class StationBook {
     }
 
     public static void render(GuiGraphicsExtractor graphics) {
+        graphics.pose().pushMatrix();
+        graphics.pose().scale(SCALE, SCALE);
+        draw(graphics);
+        graphics.pose().popMatrix();
+    }
+
+    private static void draw(GuiGraphicsExtractor graphics) {
         Minecraft mc = Minecraft.getInstance();
         ROWS.clear();
         if (!StationView.working() || mc.player == null || mc.options.hideGui || mc.screen instanceof BenchCraftingScreen) {
@@ -95,7 +103,7 @@ public final class StationBook {
             }
         }
         selected = rowCount == 0 ? 0 : (int) Math.min(selected, rowCount - 1);
-        int room = mc.getWindow().getGuiScaledHeight() - TOP - 8 - 42;
+        int room = (int) (mc.getWindow().getGuiScaledHeight() / SCALE) - TOP - 8 - 42 - 24;
         int fixed = 0;
         List<Integer> actionHeights = new ArrayList<>();
         for (Entry entry : entries) {
@@ -128,10 +136,11 @@ public final class StationBook {
             }
         }
         boolean windowed = from > 0 || to < actionHeights.size() - 1;
-        int height = 26 + 16 + fixed + used;
+        int height = 26 + 16 + fixed + used + 24;
         PaperUi.sheet(graphics, "info", LEFT, TOP, LEFT + W, TOP + height);
+        PaperUi.band(graphics, LEFT + 2, LEFT + W - 2, TOP + 22);
         PaperUi.heading(graphics, font, Component.translatable(title).getString(), LEFT + W / 2, TOP + 8, 14, W - 6);
-        int y = TOP + 26;
+        int y = TOP + 38;
         int index = -1;
         boolean dotted = false;
         for (Entry entry : entries) {
@@ -193,7 +202,8 @@ public final class StationBook {
                 }
             }
         }
-        graphics.text(font, footer, LEFT + 8, TOP + height - 14, PaperUi.faded(0x90), false);
+        PaperUi.band(graphics, LEFT + 2, LEFT + W - 2, TOP + height - 27);
+        graphics.text(font, fit(font, footer, W - 16), LEFT + 8, TOP + height - 14, PaperUi.ink(), false);
     }
 
     private static Component fit(Font font, Component text, int width) {
@@ -329,12 +339,20 @@ public final class StationBook {
             openSlot = null;
             return null;
         }
-        if (MailWork.workable(bench.piece())) {
-            mail(entries, bench, player);
+        boolean carved = MailWork.workable(bench.piece());
+        if (carved && !ModularTools.workable(bench.piece())) {
+            mail(entries, bench, player, true);
             return "smithing.iaf.bench_book";
         }
         ItemStack tool = ModularTools.asTool(bench.piece());
         entries.add(Entry.picture(List.of(bench.piece().copyWithCount(1)), bench.piece().getHoverName(), PaperUi.ink()));
+        if (carved) {
+            boolean open = "carve".equals(openSlot);
+            entries.add(new Entry(List.of(), Component.literal(open ? "▼ " : "▶ ").append(Component.translatable("smithing.iaf.carve_group")), "open", "carve", 0, 0));
+            if (open) {
+                mail(entries, bench, player, false);
+            }
+        }
         ModularTools.Stats now = ModularTools.stats(tool);
         boolean hasHead = ModularTools.in(tool, "head") != null;
         entries.add(Entry.line(now != null ? statsLine(now)
@@ -344,7 +362,7 @@ public final class StationBook {
             String there = ModularTools.in(tool, slot);
             boolean open = slot.equals(openSlot);
             boolean usable = ModularTools.open(tool, slot);
-            var text = Component.literal(open ? "▾ " : "▸ ").append(Component.translatable(rules.lang("slot"))).append(": ")
+            var text = Component.literal(open ? "▼ " : "▶ ").append(Component.translatable(rules.lang("slot"))).append(": ")
                     .append(moduleName(there));
             int quality = ModularTools.partQuality(tool, slot);
             if (there != null && quality >= 0 && rules.weight() > 0) {
@@ -382,7 +400,11 @@ public final class StationBook {
             }
         }
         String kind = bench.planned();
-        if (kind != null) {
+        if (kind != null && bench.plannedSlot().equals("work")) {
+            boolean can = bench.canWork(player);
+            entries.add(Entry.line(Component.empty()));
+            entries.add(Entry.line(Component.translatable(can ? "smithing.iaf.bench_work" : "smithing.iaf.bench_no_part"), can ? GOOD : BAD));
+        } else if (kind != null) {
             entries.add(Entry.line(Component.empty()));
             ItemStack after;
             if (kind.equals("remove")) {
@@ -399,20 +421,19 @@ public final class StationBook {
                     : Component.translatable("smithing.iaf.tool_unfinished"), 0));
             boolean can = bench.canWork(player);
             entries.add(Entry.line(Component.translatable(can ? "smithing.iaf.bench_work" : "smithing.iaf.bench_no_part"), can ? GOOD : BAD));
-        } else {
-            entries.add(Entry.line(Component.empty()));
-            entries.add(Entry.line(Component.translatable("smithing.iaf.bench_how")));
         }
         return "smithing.iaf.bench_book";
     }
 
-    private static void mail(List<Entry> entries, AssemblyBenchBlockEntity bench, Player player) {
+    private static void mail(List<Entry> entries, AssemblyBenchBlockEntity bench, Player player, boolean whole) {
         ItemStack piece = bench.piece();
-        entries.add(Entry.picture(List.of(piece.copyWithCount(1)), piece.getHoverName(), PaperUi.ink()));
-        MailWork.describe(piece, text -> entries.add(Entry.line(text)));
-        entries.add(Entry.line(Component.empty()));
+        if (whole) {
+            entries.add(Entry.picture(List.of(piece.copyWithCount(1)), piece.getHoverName(), PaperUi.ink()));
+            MailWork.describe(piece, text -> entries.add(Entry.line(text)));
+            entries.add(Entry.line(Component.empty()));
+        }
         var options = MailWork.options(piece);
-        if (options.stream().anyMatch(option -> !option.result().isEmpty())) {
+        if (whole && options.stream().anyMatch(option -> !option.result().isEmpty())) {
             entries.add(Entry.line(Component.translatable("smithing.iaf.carve")));
         }
         Stock stock = Stock.of(player, bench);
@@ -436,10 +457,14 @@ public final class StationBook {
         if (options.isEmpty()) {
             entries.add(Entry.line(Component.translatable("smithing.iaf.mail_nothing")));
         }
-        entries.add(Entry.line(Component.empty()));
-        boolean can = bench.planned() != null && bench.canWork(player);
-        entries.add(Entry.line(Component.translatable(bench.planned() == null ? "smithing.iaf.bench_how_mail"
-                : can ? "smithing.iaf.bench_work" : "smithing.iaf.bench_no_part"), bench.planned() == null ? 0 : can ? GOOD : BAD));
+        if (!whole) {
+            return;
+        }
+        if (bench.planned() != null) {
+            boolean can = bench.canWork(player);
+            entries.add(Entry.line(Component.empty()));
+            entries.add(Entry.line(Component.translatable(can ? "smithing.iaf.bench_work" : "smithing.iaf.bench_no_part"), can ? GOOD : BAD));
+        }
     }
 
     public static void scroll(int by) {

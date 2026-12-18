@@ -1,7 +1,0 @@
-{
-  "criteria": {
-    "first": { "trigger": "iaf:action", "conditions": { "action": "iaf:biomes_1" } },
-    "second": { "trigger": "iaf:action", "conditions": { "action": "iaf:biomes_2" } },
-    "third": { "trigger": "iaf:action", "conditions": { "action": "iaf:biomes_3" } }
-  }
-}

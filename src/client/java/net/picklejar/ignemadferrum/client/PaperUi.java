@@ -177,6 +177,22 @@ public final class PaperUi {
         return (r << 16) | (g << 8) | b;
     }
 
+    public static void band(GuiGraphicsExtractor graphics, int left, int right, int y) {
+        graphics.fill(left, y, right, y + 1, ink());
+        graphics.fill(left, y + 8, right, y + 9, ink());
+        graphics.fill(left + 1, y + 2, right - 1, y + 7, (0x40 << 24) | MapFog.theme().accent);
+        int count = Math.max(1, (right - left) / 14);
+        int step = (right - left) / count;
+        for (int i = 0; i < count; i++) {
+            int x = left + step / 2 + i * step;
+            diamond(graphics, x, y + 4, accent());
+            graphics.fill(x - 1, y + 3, x + 2, y + 6, accent());
+            if (i + 1 < count) {
+                graphics.fill(x + step / 2 - 1, y + 4, x + step / 2 + 1, y + 5, ink());
+            }
+        }
+    }
+
     public static void diamond(GuiGraphicsExtractor graphics, int x, int y, int colour) {
         graphics.fill(x, y - 2, x + 1, y + 3, colour);
         graphics.fill(x - 1, y - 1, x + 2, y + 2, colour);

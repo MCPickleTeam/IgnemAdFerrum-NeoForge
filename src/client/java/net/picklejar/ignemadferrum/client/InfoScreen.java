@@ -34,6 +34,7 @@ public class InfoScreen extends Screen {
     private final Screen parent;
     private final List<InfoChapters.Chapter> entries = new ArrayList<>();
     private int selected;
+    private int wantedPage = -1;
     private int view;
     private int listScroll;
     private int left;
@@ -56,6 +57,11 @@ public class InfoScreen extends Screen {
         if (wanted == null) {
             GuideS2C.Quest current = GuideS2C.shown.current();
             wanted = current == null ? "" : current.info();
+        }
+        int hash = wanted.indexOf('#');
+        if (hash >= 0) {
+            wantedPage = Integer.parseInt(wanted.substring(hash + 1));
+            wanted = wanted.substring(0, hash);
         }
         for (int i = 0; i < entries.size(); i++) {
             if (entries.get(i).id().equals(wanted)) {
@@ -81,6 +87,16 @@ public class InfoScreen extends Screen {
     protected void init() {
         left = (width - BOOK_WIDTH) / 2;
         top = (height - BOOK_HEIGHT) / 2;
+        if (wantedPage >= 0 && wantedPage < pages().size()) {
+            List<Sheet> sheets = sheets();
+            for (int i = 0; i < sheets.size(); i++) {
+                if (sheets.get(i).first() && sheets.get(i).page() == pages().get(wantedPage)) {
+                    view = (i + 1) / 2;
+                    break;
+                }
+            }
+        }
+        wantedPage = -1;
     }
 
     private int halfLeft(int side) {
@@ -199,10 +215,10 @@ public class InfoScreen extends Screen {
         } else {
             page(graphics, sheets, view * 2 - 1, 0);
             page(graphics, sheets, view * 2, 1);
-            graphics.text(font, "‹", halfLeft(0), bottom() + 2, overBack(mouseX, mouseY) ? PaperUi.accent() : PaperUi.ink(), false);
+            arrow(graphics, "◀", halfLeft(0) - 2, overBack(mouseX, mouseY));
         }
         if (view < lastView()) {
-            graphics.text(font, "›", halfLeft(1) + HALF - font.width("›"), bottom() + 2, overNext(mouseX, mouseY) ? PaperUi.accent() : PaperUi.ink(), false);
+            arrow(graphics, "▶", halfLeft(1) + HALF - font.width("▶") * 2 + 2, overNext(mouseX, mouseY));
         }
     }
 
@@ -262,6 +278,14 @@ public class InfoScreen extends Screen {
         graphics.text(font, number, x0 + (HALF - font.width(number)) / 2, bottom() + 2, PaperUi.faded(0x90), false);
     }
 
+    private void arrow(GuiGraphicsExtractor graphics, String glyph, int x, boolean over) {
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(x, bottom() - 2);
+        graphics.pose().scale(2, 2);
+        graphics.text(font, glyph, 0, 0, over ? PaperUi.ink() : PaperUi.accent(), false);
+        graphics.pose().popMatrix();
+    }
+
     private int recipeHeight(Identifier id) {
         RecipeDisplay display = InfoRecipes.get(id);
         if (display == null) {
@@ -305,7 +329,7 @@ public class InfoScreen extends Screen {
             slot(graphics, slots.get(i), context, x + i % columns * SLOT, y + i / columns * SLOT);
         }
         int arrowY = y + rows * SLOT / 2 - 4;
-        graphics.text(font, "→", x + columns * SLOT + 7, arrowY, PaperUi.ink(), false);
+        graphics.text(font, "▶", x + columns * SLOT + 7, arrowY, PaperUi.accent(), false);
         slot(graphics, result, context, x + columns * SLOT + 22, y + (rows - 1) * SLOT / 2);
         return y + rows * SLOT + 5;
     }

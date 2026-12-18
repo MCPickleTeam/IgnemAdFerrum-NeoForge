@@ -11,8 +11,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
-import java.util.function.Supplier;
-import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -81,7 +79,7 @@ public final class ModularTools {
             return assembly;
         }
         Module head = plain(tool);
-        return head != null ? standard(head) : legacy(tool);
+        return head != null ? standard(head) : Assembly.EMPTY;
     }
 
     private static Module plain(ItemStack stack) {
@@ -99,34 +97,6 @@ public final class ModularTools {
         return assembly;
     }
 
-    private static Assembly legacy(ItemStack tool) {
-        Map<String, String> keys = new HashMap<>();
-        LEGACY.forEach((slot, type) -> {
-            String key = tool.get(type.get());
-            if (key != null) {
-                keys.put(slot, key);
-            }
-        });
-        String second = tool.get(Smithing.HEAD_RIGHT.get());
-        if (keys.isEmpty() && second == null) {
-            return Assembly.EMPTY;
-        }
-        Set<String> rusty = new HashSet<>();
-        if (Boolean.TRUE.equals(tool.get(Smithing.HEAD_RUST.get()))) {
-            rusty.add("head");
-        }
-        if (Boolean.TRUE.equals(tool.get(Smithing.GUARD_RUST.get()))) {
-            rusty.add("guard");
-        }
-        return Assembly.fromLegacy(keys, second, tool.get(Smithing.PART_QUALITY.get()), rusty, Quality.of(tool), key -> {
-            Module module = byKey(key);
-            return module == null ? key : module.item();
-        });
-    }
-
-    private static final Map<String, Supplier<DataComponentType<String>>> LEGACY = Map.of("head", Smithing.HEAD_LEFT,
-            "handle", Smithing.HANDLE, "guard", Smithing.GUARD, "binding", Smithing.BINDING, "wrap", Smithing.WRAP);
-
     private static void migrate(ItemStack tool) {
         if (!tool.has(Smithing.ASSEMBLY.get())) {
             set(tool, assembly(tool));
@@ -134,21 +104,12 @@ public final class ModularTools {
     }
 
     private static void set(ItemStack tool, Assembly assembly) {
-        if (!tool.has(Smithing.ASSEMBLY.get())) {
-            if (!tool.has(Smithing.HEAD_LEFT.get())) {
-                tool.remove(Smithing.HEAD_RIGHT.get());
-            }
-            LEGACY.values().forEach(type -> tool.remove(type.get()));
-            tool.remove(Smithing.PART_QUALITY.get());
-            tool.remove(Smithing.HEAD_RUST.get());
-            tool.remove(Smithing.GUARD_RUST.get());
-        }
         tool.set(Smithing.ASSEMBLY.get(), assembly);
     }
 
     private static void put(ItemStack tool, String slot, ItemStack part) {
         ToolSlots.Slot kind = ToolSlots.of(slot);
-        set(tool, assembly(tool).with(slot, new Assembly.Part(of(Rust.migrate(part)).item(), Quality.of(part))));
+        set(tool, assembly(tool).with(slot, new Assembly.Part(of(part).item(), Quality.of(part))));
     }
 
     public static String in(ItemStack tool, String slot) {
@@ -378,13 +339,6 @@ public final class ModularTools {
         }
         old.accept(partOf(result, slot));
         set(result, assembly(result).with(slot, null));
-        if (slot.equals(ToolSlots.HEAD)) {
-            String legacy = result.get(Smithing.HEAD_RIGHT.get());
-            if (legacy != null && byKey(legacy) != null) {
-                old.accept(new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(byKey(legacy).item()))));
-            }
-            result.remove(Smithing.HEAD_RIGHT.get());
-        }
         dropLoose(result, old);
         rebuild(result);
         return settle(result);

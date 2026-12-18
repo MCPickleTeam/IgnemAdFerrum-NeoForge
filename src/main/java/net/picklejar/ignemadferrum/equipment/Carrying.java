@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -126,12 +125,6 @@ public final class Carrying {
     private static void onTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 5 != 0 || player.isSpectator()) {
             return;
-        }
-        Inventory inventory0 = player.getInventory();
-        for (int index = 0; index < inventory0.getContainerSize(); index++) {
-            if (Boolean.TRUE.equals(inventory0.getItem(index).get(net.picklejar.ignemadferrum.smithing.Smithing.RUSTED.get()))) {
-                inventory0.setItem(index, net.picklejar.ignemadferrum.smithing.Rust.migrate(inventory0.getItem(index)));
-            }
         }
         if (player.tickCount % 20 == 0 && bagPlaces(player) > 0) {
             net.picklejar.ignemadferrum.guide.Guide.did(player, "bag_worn");

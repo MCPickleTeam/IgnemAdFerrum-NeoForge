@@ -1,1 +1,1 @@
-{ "item": "iaf:stone_hoe_head", "slot": "head", "kind": "hoe", "material": "stone", "sides": 1, "key": "hoe_stone", "style": "common", "becomes": "minecraft:stone_hoe", "made_with": ["iaf:tool_handle", "iaf:fiber_twine"] }
+{ "item": "iaf:stone_hoe_head", "slot": "head", "kind": "hoe", "material": "stone", "sides": 1, "key": "hoe_stone", "style": "common", "becomes": "minecraft:stone_hoe", "made_with": ["minecraft:stick", "iaf:fiber_twine"] }

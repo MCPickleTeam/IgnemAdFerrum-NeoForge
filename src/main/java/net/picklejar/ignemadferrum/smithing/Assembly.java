@@ -5,7 +5,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.UnaryOperator;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -47,21 +46,4 @@ public record Assembly(Map<String, Part> parts) {
         return new Assembly(changed);
     }
 
-    static Assembly fromLegacy(Map<String, String> keys, String secondHalf, Map<String, Integer> qualities, Set<String> rusty,
-            int toolQuality, UnaryOperator<String> items) {
-        Map<String, String> found = new HashMap<>(keys);
-        if (secondHalf != null) {
-            found.putIfAbsent("head", secondHalf);
-        }
-        found.replace("handle", "stick", "handle");
-        if (found.remove("wrap", "twine")) {
-            found.putIfAbsent("binding", "lashing");
-        }
-        Map<String, Part> parts = new HashMap<>();
-        found.forEach((slot, key) -> {
-            int quality = qualities != null ? qualities.getOrDefault(slot, -1) : slot.equals("head") ? toolQuality : -1;
-            parts.put(slot, new Part(rusty.contains(slot) ? rusted.apply(items.apply(key)) : items.apply(key), quality));
-        });
-        return new Assembly(parts);
-    }
 }

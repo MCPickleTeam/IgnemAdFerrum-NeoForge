@@ -182,7 +182,9 @@ public final class QuestScreen extends Screen {
             y = text(graphics, Component.translatable("guide.iaf.reward", Math.round(quest.xp()), Skills.name(skill)), x, y + 4, PAGE_W,
                     quest.done() ? DIM : FADED);
         }
-        InfoChapters.Chapter chapter = quest.info().isEmpty() ? null : InfoChapters.get(quest.info());
+        String target = quest.info();
+        int hash = target.indexOf('#');
+        InfoChapters.Chapter chapter = target.isEmpty() ? null : InfoChapters.get(hash < 0 ? target : target.substring(0, hash));
         if (chapter != null) {
             Component text = Component.translatable("guide.iaf.info_link", Component.translatable(chapter.title()));
             linkX = x;
@@ -190,7 +192,7 @@ public final class QuestScreen extends Screen {
             linkWidth = Math.min(PAGE_W, font.width(text));
             boolean over = mouseX >= linkX && mouseX < linkX + linkWidth && mouseY >= linkY - 1 && mouseY < linkY + LINE;
             text(graphics, text.copy().withStyle(style -> style.withUnderlined(true)), x, linkY, PAGE_W, over ? GOLD : FADED);
-            link = chapter.id();
+            link = target;
             linkBook = chapter.book();
         }
     }

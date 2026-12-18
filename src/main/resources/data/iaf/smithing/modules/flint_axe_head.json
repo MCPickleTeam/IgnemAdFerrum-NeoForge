@@ -1,1 +1,1 @@
-{ "item": "iaf:flint_axe_head", "slot": "head", "kind": "axe", "material": "flint", "sides": 1, "key": "axe_flint", "style": "common", "made_with": ["iaf:tool_handle", "iaf:fiber_twine"] }
+{ "item": "iaf:flint_axe_head", "slot": "head", "kind": "axe", "material": "flint", "sides": 1, "key": "axe_flint", "style": "common", "made_with": ["minecraft:stick", "iaf:fiber_twine"] }

@@ -18,6 +18,11 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.skills.Skill;
 
 public record GuideQuest(Identifier id, int order, String title, List<Step> steps, Skill skill, double xp, String info, String chain, boolean tutorial) {
+    private static String info(String raw) {
+        int hash = raw.indexOf('#');
+        return hash < 0 ? Identifier.parse(raw).toString() : Identifier.parse(raw.substring(0, hash)) + raw.substring(hash);
+    }
+
     public record Part(String text, List<String> criteria) {
     }
 
@@ -59,7 +64,7 @@ public record GuideQuest(Identifier id, int order, String title, List<Step> step
                 }
             }
             steps.add(new Step(advancement, text, List.copyOf(parts),
-                    step.has("info") ? Identifier.parse(step.get("info").getAsString()).toString() : ""));
+                    step.has("info") ? info(step.get("info").getAsString()) : ""));
         }
         Skill skill = null;
         double xp = 0;

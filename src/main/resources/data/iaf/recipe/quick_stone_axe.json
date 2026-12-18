@@ -1,0 +1,7 @@
+{
+  "type": "iaf:quick_tool",
+  "ingredients": [ "#iaf:pebbles", "#iaf:pebbles", "iaf:fiber_twine", "minecraft:stick" ],
+  "head": "iaf:stone_axe_head",
+  "parts": { "handle": "minecraft:stick", "binding": "iaf:fiber_twine" },
+  "quality": 15
+}

@@ -145,6 +145,7 @@ public class IgnemAdFerrum {
         net.picklejar.ignemadferrum.commands.IafPermissions.register();
         Carrying.register(modEventBus);
         net.picklejar.ignemadferrum.equipment.Patching.register(modEventBus);
+        net.picklejar.ignemadferrum.smithing.QuickTool.register(modEventBus);
         Layering.register();
         ModEntities.register(modEventBus);
         Combat.register(modEventBus);

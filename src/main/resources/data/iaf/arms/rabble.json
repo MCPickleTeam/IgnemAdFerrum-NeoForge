@@ -8,7 +8,7 @@
   },
   "metals": { "rusty_iron": 1 },
   "parts": {
-    "handle": { "items": { "iaf:tool_handle": 1 } },
+    "handle": { "items": { "minecraft:stick": 1 } },
     "guard": { "items": { "iaf:rusty_iron_guard": 1 } },
     "binding": { "items": { "iaf:rusty_iron_nails": 1, "iaf:wedge": 1 } },
     "wrap": { "chance": 0.3, "items": { "minecraft:leather": 1 } }
