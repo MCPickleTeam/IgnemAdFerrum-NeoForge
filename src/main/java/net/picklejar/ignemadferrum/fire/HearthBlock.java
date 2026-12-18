@@ -39,7 +39,7 @@ import org.jspecify.annotations.Nullable;
 
 public class HearthBlock extends CampfireBlock {
     public static final MapCodec<HearthBlock> CODEC = simpleCodec(HearthBlock::new);
-    private static final VoxelShape SHAPE = Block.column(12.0, 0.0, 6.0);
+    private static final VoxelShape SHAPE = Block.column(14.0, 0.0, 9.0);
     private static final RecipeManager.CachedCheck<SingleRecipeInput, CampfireCookingRecipe> COOKING = RecipeManager.createCheck(RecipeType.CAMPFIRE_COOKING);
 
     public HearthBlock(Properties properties) {

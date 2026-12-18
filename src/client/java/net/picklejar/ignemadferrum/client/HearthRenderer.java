@@ -24,8 +24,8 @@ import net.picklejar.ignemadferrum.fire.Hearths;
 import org.jspecify.annotations.Nullable;
 
 public final class HearthRenderer implements BlockEntityRenderer<HearthBlockEntity, HearthRenderer.State> {
-    private static final float RADIUS = 0.3F;
-    private static final float LEAN = 24F;
+    private static final float RADIUS = 0.36F;
+    private static final float LEAN = 26F;
     private final ItemModelResolver resolver;
 
     public HearthRenderer(BlockEntityRendererProvider.Context context) {
@@ -88,10 +88,10 @@ public final class HearthRenderer implements BlockEntityRenderer<HearthBlockEnti
         int light = state.lightCoords;
         for (int i = 0; i < state.brushwood.size(); i++) {
             pose.pushPose();
-            pose.translate(0.5F, 0.35F + i * 0.05F, 0.5F);
+            pose.translate(0.5F, 0.575F + i * 0.07F, 0.5F);
             pose.mulPose(Axis.YP.rotationDegrees(i * 97F + (state.seed & 31)));
-            pose.translate(i == 0 ? 0 : 0.08F, 0, 0);
-            pose.scale(0.7F, 0.7F, 0.7F);
+            pose.translate(i == 0 ? 0 : 0.1F, 0, 0);
+            pose.scale(1.15F, 1.15F, 1.15F);
             state.brushwood.get(i).submit(pose, collector, light, OverlayTexture.NO_OVERLAY, 0);
             pose.popPose();
         }
@@ -102,12 +102,12 @@ public final class HearthRenderer implements BlockEntityRenderer<HearthBlockEnti
             pose.translate(0, 0, RADIUS);
             pose.mulPose(Axis.XP.rotationDegrees(-LEAN));
             if (state.sprite.get(i)) {
-                pose.translate(0, 0.3F, 0);
-                pose.scale(0.55F, 0.55F, 0.55F);
+                pose.translate(0, 0.42F, 0);
+                pose.scale(0.8F, 0.8F, 0.8F);
                 pose.mulPose(Axis.ZP.rotationDegrees(-45));
             } else {
-                pose.translate(0, 0.28F, 0);
-                pose.scale(0.55F, 0.55F, 0.55F);
+                pose.translate(0, 0.4F, 0);
+                pose.scale(0.8F, 0.8F, 0.8F);
             }
             state.pieces.get(i).submit(pose, collector, light, OverlayTexture.NO_OVERLAY, 0);
             pose.popPose();
