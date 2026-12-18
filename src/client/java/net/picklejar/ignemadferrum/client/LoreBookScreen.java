@@ -45,6 +45,7 @@ public class LoreBookScreen extends Screen {
     private static final int KNOWLEDGE = 3;
     private static final int NOTE = 4;
 
+    private static final java.util.Set<String> OPENED = new java.util.HashSet<>();
     private List<Row> rows = List.of();
     private int selected = -1;
     private int scroll;
@@ -71,13 +72,18 @@ public class LoreBookScreen extends Screen {
 
     private static List<Row> rows() {
         List<Row> found = new ArrayList<>();
-        found.add(new Row(HEADER, Component.translatable("lore.iaf.territories").getString(), null));
+        found.add(new Row(HEADER, Component.translatable("lore.iaf.territories").getString(), "territories"));
         List<String> territories = MapFog.discovered();
-        if (territories.isEmpty()) {
-            found.add(new Row(NOTE, Component.translatable("lore.iaf.empty").getString(), null));
+        if (OPENED.contains("territories")) {
+            if (territories.isEmpty()) {
+                found.add(new Row(NOTE, Component.translatable("lore.iaf.empty").getString(), null));
+            }
+            territories.forEach(name -> found.add(new Row(TERRITORY, name, name)));
         }
-        territories.forEach(name -> found.add(new Row(TERRITORY, name, name)));
-        found.add(new Row(HEADER, Component.translatable("lore.iaf.knowledge").getString(), null));
+        found.add(new Row(HEADER, Component.translatable("lore.iaf.knowledge").getString(), "knowledge"));
+        if (!OPENED.contains("knowledge")) {
+            return List.copyOf(found);
+        }
         var player = Minecraft.getInstance().player;
         Map<String, List<String>> groups = new TreeMap<>();
         if (player != null) {
@@ -87,7 +93,10 @@ public class LoreBookScreen extends Screen {
             found.add(new Row(NOTE, Component.translatable("lore.iaf.no_knowledge").getString(), null));
         }
         groups.forEach((group, ids) -> {
-            found.add(new Row(GROUP, Component.translatable(lang("knowledge_category", group)).getString(), null));
+            found.add(new Row(GROUP, Component.translatable(lang("knowledge_category", group)).getString(), "group:" + group));
+            if (!OPENED.contains("group:" + group)) {
+                return;
+            }
             ids.stream().map(id -> new Row(KNOWLEDGE, Component.translatable(lang("knowledge", id)).getString(), id))
                     .sorted(Comparator.comparing(Row::label)).forEach(found::add);
         });
@@ -122,13 +131,19 @@ public class LoreBookScreen extends Screen {
             int index = scroll + i;
             int y = listTop + i * ROW;
             Row row = rows.get(index);
+            boolean over = mouseX >= listLeft && mouseX < listRight && mouseY >= y - 1 && mouseY < y + ROW - 1;
+            String mark = OPENED.contains(row.id()) ? "▼ " : "▶ ";
             if (row.kind() == HEADER) {
-                graphics.text(font, font.plainSubstrByWidth(row.label(), listRight - listLeft), listLeft, y, PaperUi.accent(), false);
+                graphics.text(font, font.plainSubstrByWidth(mark + row.label(), listRight - listLeft), listLeft, y, over ? PaperUi.ink() : PaperUi.accent(), false);
                 graphics.fill(listLeft, y + 9, listRight, y + 10, PaperUi.faded(0x60));
                 continue;
             }
             int indent = row.kind() == GROUP ? 4 : 12;
-            if (row.kind() == GROUP || row.kind() == NOTE) {
+            if (row.kind() == GROUP) {
+                graphics.text(font, font.plainSubstrByWidth(mark + row.label(), listRight - listLeft - indent), listLeft + indent, y, over ? PaperUi.accent() : PaperUi.ink(), false);
+                continue;
+            }
+            if (row.kind() == NOTE) {
                 graphics.text(font, font.plainSubstrByWidth(row.label(), listRight - listLeft - indent), listLeft + indent, y, PaperUi.faded(0xB0), false);
                 continue;
             }
@@ -208,6 +223,16 @@ public class LoreBookScreen extends Screen {
         int listTop = top + PAGE_MARGIN + 18;
         if (event.button() == 0 && event.x() >= listLeft && event.x() < middle - PAGE_MARGIN && event.y() >= listTop - 1) {
             int index = scroll + (int) ((event.y() - listTop + 1) / ROW);
+            if (index >= scroll && index < Math.min(rows.size(), scroll + visibleRows()) && (rows.get(index).kind() == HEADER || rows.get(index).kind() == GROUP)) {
+                String key = rows.get(index).id();
+                Row was = selected >= 0 && selected < rows.size() ? rows.get(selected) : null;
+                if (!OPENED.remove(key)) {
+                    OPENED.add(key);
+                }
+                rows = rows();
+                selected = was == null ? -1 : rows.indexOf(was);
+                return true;
+            }
             if (index >= scroll && index < Math.min(rows.size(), scroll + visibleRows()) && rows.get(index).pickable()) {
                 selected = index;
                 return true;
