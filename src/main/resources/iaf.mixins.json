@@ -18,7 +18,8 @@
     "ItemInHandLayerMixin",
     "ItemModelResolverMixin",
     "ItemStackRenderStateMixin",
-    "CreativeInventoryMixin"
+    "CreativeInventoryMixin",
+    "ClientPacketListenerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
