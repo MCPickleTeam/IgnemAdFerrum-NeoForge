@@ -24,7 +24,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.picklejar.ignemadferrum.guide.Guide;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
-import net.picklejar.ignemadferrum.entity.Bandit;
+import net.picklejar.ignemadferrum.entity.Person;
 import net.picklejar.ignemadferrum.network.FoeStaminaS2C;
 import net.picklejar.ignemadferrum.network.StaminaS2C;
 import net.picklejar.ignemadferrum.settings.Features;
@@ -187,7 +187,7 @@ public final class Stamina {
     // unskilled (bandit = peasant with a rusty blade) pays more, recovers slower and doesn't save any, swings until winded.
     // trained ones (and later leaders, soldiers) fight in bouts
     public static boolean novice(LivingEntity entity) {
-        return entity instanceof Bandit;
+        return entity instanceof Person person && person.novice();
     }
 
     // extra cost from no skill

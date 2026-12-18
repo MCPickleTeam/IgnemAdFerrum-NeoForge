@@ -54,6 +54,13 @@ public final class NpcRecipes {
         return RECIPES.get(id);
     }
 
+    public static Map<Identifier, Recipe> all() {
+        return Map.copyOf(RECIPES);
+    }
+
+    public record Spawn(net.minecraft.tags.TagKey<net.minecraft.world.level.biome.Biome> biomes, boolean sky, int maxNearby, int radius, int weight) {
+    }
+
     // one choice for a place: a thing, how likely against the others, its colours, how worn
     record Option(String item, String arms, int weight, String palette, float wornMin, float wornMax) {
     }
@@ -65,7 +72,7 @@ public final class NpcRecipes {
     // a recipe: faces, height, colours, the outfit place by place, weapons, drops
     public record Recipe(List<Identifier> faces, float heightMin, float heightMax, Map<String, List<Integer>> palettes,
             List<Slot> outfit, List<Option> weapons, float offhandChance, List<Option> offhand, float[] layerDrops,
-            float weaponDrop) {
+            float weaponDrop, boolean hostile, boolean novice, double health, double speed, Spawn spawn) {
 
         // who comes out of it this time
         public Person roll(RandomSource random) {
@@ -191,7 +198,17 @@ public final class NpcRecipes {
             }
             weaponDrop = drops.has("weapon") ? drops.get("weapon").getAsFloat() : 0;
         }
-        return new Recipe(faces, height[0], height[1], palettes, outfit, weapons, offhandChance, offhand, layerDrops, weaponDrop);
+        Spawn spawn = null;
+        if (json.has("spawn")) {
+            JsonObject s = json.getAsJsonObject("spawn");
+            spawn = new Spawn(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BIOME, Identifier.parse(s.get("biomes").getAsString().replace("#", ""))),
+                    s.has("sky") && s.get("sky").getAsBoolean(), s.has("max_nearby") ? s.get("max_nearby").getAsInt() : 4,
+                    s.has("radius") ? s.get("radius").getAsInt() : 48, s.has("weight") ? s.get("weight").getAsInt() : 1);
+        }
+        return new Recipe(faces, height[0], height[1], palettes, outfit, weapons, offhandChance, offhand, layerDrops, weaponDrop,
+                !json.has("attitude") || json.get("attitude").getAsString().equals("hostile"),
+                json.has("skill") && json.get("skill").getAsString().equals("novice"),
+                json.has("health") ? json.get("health").getAsDouble() : 20.0, json.has("speed") ? json.get("speed").getAsDouble() : 0.3, spawn);
     }
 
     private static List<Option> options(JsonArray array) {

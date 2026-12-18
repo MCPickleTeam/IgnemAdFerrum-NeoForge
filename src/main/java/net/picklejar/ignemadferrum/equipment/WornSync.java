@@ -15,7 +15,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.picklejar.ignemadferrum.combat.Wounds;
-import net.picklejar.ignemadferrum.entity.Bandit;
+import net.picklejar.ignemadferrum.entity.Person;
 import net.picklejar.ignemadferrum.handler.ServerState;
 import net.picklejar.ignemadferrum.network.WornS2C;
 import net.picklejar.ignemadferrum.smithing.Smithing;
@@ -40,7 +40,7 @@ public final class WornSync {
         NeoForge.EVENT_BUS.addListener((PlayerEvent.StartTracking event) -> {
             if (event.getTarget() instanceof Player seen && event.getEntity() instanceof ServerPlayer watcher) {
                 PacketDistributor.sendToPlayer(watcher, new WornS2C(seen.getId(), worn(seen)));
-            } else if (event.getTarget() instanceof Bandit bandit
+            } else if (event.getTarget() instanceof Person bandit
                     && event.getEntity() instanceof ServerPlayer watcher) {
                 PacketDistributor.sendToPlayer(watcher, new WornS2C(bandit.getId(), entries(bandit.wornList())));
             }

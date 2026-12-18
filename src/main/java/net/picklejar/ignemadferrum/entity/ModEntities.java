@@ -20,13 +20,12 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
-/** the mods creatures: the bandit, the bog cancer (and their spawn eggs). */
 public final class ModEntities {
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, IgnemAdFerrum.MODID);
 
-    public static final DeferredHolder<EntityType<?>, EntityType<Bandit>> BANDIT = ENTITIES.register("bandit",
-            () -> EntityType.Builder.of(Bandit::new, MobCategory.MONSTER).sized(0.6F, 1.8F).clientTrackingRange(8)
-                    .build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "bandit"))));
+    public static final DeferredHolder<EntityType<?>, EntityType<Person>> PERSON = ENTITIES.register("person",
+            () -> EntityType.Builder.of(Person::new, MobCategory.MONSTER).sized(0.6F, 1.8F).clientTrackingRange(8)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "person"))));
 
     // the crab-beetle of the bogs (Cancer). a creature, not a monster: it leaves you be until you hit it
     public static final DeferredHolder<EntityType<?>, EntityType<Cancer>> CANCER = ENTITIES.register("cancer",
@@ -57,10 +56,17 @@ public final class ModEntities {
 
     public static void register(IEventBus modEventBus) {
         ENTITIES.register(modEventBus);
+        BuiltInRegistries.ENTITY_TYPE.addAlias(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "bandit"), Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "person"));
+        ItemFactories.register("iaf:npc_egg", (entry, properties) -> {
+            net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+            tag.putString("iaf_kind", (String) entry.extras().payload());
+            return new SpawnEggItem(properties.spawnEgg(PERSON.get()).component(net.minecraft.core.component.DataComponents.ENTITY_DATA,
+                    net.minecraft.world.item.component.TypedEntityData.of(PERSON.get(), tag)));
+        });
         ItemFactories.register("iaf:spawn_egg", (entry, properties) -> new SpawnEggItem(
                 properties.spawnEgg(BuiltInRegistries.ENTITY_TYPE.getValue(
                         Identifier.parse((String) entry.extras().payload())))));
-        modEventBus.addListener((EntityAttributeCreationEvent event) -> event.put(BANDIT.get(), Bandit.createAttributes().build()));
+        modEventBus.addListener((EntityAttributeCreationEvent event) -> event.put(PERSON.get(), Person.createAttributes().build()));
         modEventBus.addListener((EntityAttributeCreationEvent event) -> event.put(CANCER.get(), Cancer.createAttributes().build()));
         modEventBus.addListener((EntityAttributeCreationEvent event) -> event.put(BOLOTNYK.get(), Bolotnyk.createAttributes().build()));
         modEventBus.addListener((RegisterSpawnPlacementsEvent event) -> event.register(BOLOTNYK.get(), SpawnPlacementTypes.ON_GROUND,
@@ -70,9 +76,8 @@ public final class ModEntities {
         // what human-shaped folk are made of: the recipes in the data packs
         NeoForge.EVENT_BUS.addListener((AddServerReloadListenersEvent event) ->
                 event.addListener(NpcRecipes.Loader.ID, new NpcRecipes.Loader()));
-        // bandits roam the open land by day as by night, a few at a time
-        modEventBus.addListener((RegisterSpawnPlacementsEvent event) -> event.register(BANDIT.get(), SpawnPlacementTypes.ON_GROUND,
-                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Bandit::checkSpawnRules,
+        modEventBus.addListener((RegisterSpawnPlacementsEvent event) -> event.register(PERSON.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Person::checkSpawnRules,
                 RegisterSpawnPlacementsEvent.Operation.REPLACE));
     }
 }

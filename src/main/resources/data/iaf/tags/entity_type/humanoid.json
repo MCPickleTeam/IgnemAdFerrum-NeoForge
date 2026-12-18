@@ -6,6 +6,6 @@
     "minecraft:piglin", "minecraft:piglin_brute", "minecraft:zombified_piglin",
     "minecraft:villager", "minecraft:wandering_trader", "minecraft:witch",
     "minecraft:pillager", "minecraft:vindicator", "minecraft:evoker", "minecraft:illusioner",
-    "minecraft:armor_stand", "iaf:bandit"
+    "minecraft:armor_stand", "iaf:person"
   ]
 }

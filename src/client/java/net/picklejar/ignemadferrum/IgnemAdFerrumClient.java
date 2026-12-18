@@ -17,7 +17,7 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
-import net.picklejar.ignemadferrum.client.BanditRenderer;
+import net.picklejar.ignemadferrum.client.PersonRenderer;
 import net.picklejar.ignemadferrum.client.CancerRenderer;
 import net.picklejar.ignemadferrum.client.BodyBlood;
 import net.picklejar.ignemadferrum.client.BowAim;
@@ -149,8 +149,8 @@ public class IgnemAdFerrumClient {
         // clothing and armour drawn on players
         WornLayer.install();
         modEventBus.addListener(BodyBlood::addLayers);
-        modEventBus.addListener(BanditRenderer::registerLayers);
-        modEventBus.addListener(BanditRenderer::registerRenderers);
+        modEventBus.addListener(PersonRenderer::registerLayers);
+        modEventBus.addListener(PersonRenderer::registerRenderers);
         modEventBus.addListener(CancerRenderer::registerLayers);
         modEventBus.addListener(CancerRenderer::registerRenderers);
         modEventBus.addListener(ThrownSpearRenderer::registerRenderers);

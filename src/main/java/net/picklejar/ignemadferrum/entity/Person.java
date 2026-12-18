@@ -2,8 +2,10 @@ package net.picklejar.ignemadferrum.entity;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -16,6 +18,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -38,50 +41,60 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.combat.Shields;
 import net.picklejar.ignemadferrum.equipment.EquipmentSlotKind;
 
-/**
- * A bandit: a man of the roads, built like a player, who falls on travellers. Who he is comes from his recipe
- * ({@code data/iaf/npc/bandit.json}, see {@link NpcRecipes}): one of many faces, his own height, dressed in what he
- * could get in dull colours, often in rusty mail or plate taken from the dead (the only way to come by rusty armour),
- * a rusty weapon in hand. He fights by the same rules as the player, and when he falls some of what he wore and
- * carried falls with him, worn as it was. Other human-shaped folk can be made the same way, from other recipes.
- */
-public class Bandit extends Monster {
-    // the skin he wears (a face from his recipe), told to clients
-    private static final EntityDataAccessor<String> FACE = SynchedEntityData.defineId(Bandit.class, EntityDataSerializers.STRING);
+public class Person extends Monster {
+    private static final EntityDataAccessor<String> FACE = SynchedEntityData.defineId(Person.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> KIND = SynchedEntityData.defineId(Person.class, EntityDataSerializers.STRING);
     private static final String DEFAULT_FACE = IgnemAdFerrum.MODID + ":textures/entity/npc/face_00.png";
 
-    // what he wears in the places vanilla has no slot for (in the order of EquipmentSlotKind.KEPT)
     private final NonNullList<ItemStack> kept = NonNullList.withSize(EquipmentSlotKind.KEPT.length, ItemStack.EMPTY);
+    private boolean hunting;
+    private boolean rolled;
 
-    public Bandit(EntityType<? extends Bandit> type, Level level) {
+    public Person(EntityType<? extends Person> type, Level level) {
         super(type, level);
         for (EquipmentSlot slot : EquipmentSlot.values()) {
-            setDropChance(slot, 0.0F);  // his drops are his own (see dropCustomDeathLoot)
+            setDropChance(slot, 0.0F);
         }
     }
 
-    // the recipe he is made from
-    protected Identifier recipe() {
-        return Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "bandit");
+    public Identifier kind() {
+        String kind = entityData.get(KIND);
+        return kind.isEmpty() ? null : Identifier.tryParse(kind);
+    }
+
+    private NpcRecipes.Recipe recipe() {
+        Identifier kind = kind();
+        return kind == null ? null : NpcRecipes.get(kind);
+    }
+
+    public boolean novice() {
+        NpcRecipes.Recipe recipe = recipe();
+        return recipe != null && recipe.novice();
     }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(FACE, DEFAULT_FACE);
+        builder.define(KIND, "");
     }
 
-    // the skin he wears
     public Identifier face() {
         Identifier face = Identifier.tryParse(entityData.get(FACE));
         return face != null ? face : Identifier.parse(DEFAULT_FACE);
+    }
+
+    @Override
+    protected Component getTypeName() {
+        Identifier kind = kind();
+        return kind == null ? super.getTypeName() : Component.translatable("entity." + kind.getNamespace() + "." + kind.getPath());
     }
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
                 .add(Attributes.MAX_HEALTH, 20.0)
                 .add(Attributes.MOVEMENT_SPEED, 0.3)
-                .add(Attributes.ATTACK_DAMAGE, 1.0)  // a fist, as a player's: the weapon does the rest
+                .add(Attributes.ATTACK_DAMAGE, 1.0)
                 .add(Attributes.FOLLOW_RANGE, 32.0);
     }
 
@@ -93,11 +106,63 @@ public class Bandit extends Monster {
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
 
-    // where bandits may appear: on open ground under the sky (not in caves), by day or night, never in peace, and
-    // never more than a few in one stretch of land - a band, not a swarm
+    private void behave() {
+        NpcRecipes.Recipe recipe = recipe();
+        if (recipe == null) {
+            return;
+        }
+        AttributeInstance health = getAttribute(Attributes.MAX_HEALTH);
+        if (health != null && health.getBaseValue() != recipe.health()) {
+            health.setBaseValue(recipe.health());
+            setHealth(getMaxHealth());
+        }
+        AttributeInstance speed = getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed != null) {
+            speed.setBaseValue(recipe.speed());
+        }
+        if (recipe.hostile() && !hunting) {
+            hunting = true;
+            targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        }
+    }
+
+    private static boolean fits(NpcRecipes.Spawn spawn, LevelAccessor level, BlockPos pos, Identifier kind) {
+        if (!level.getBiome(pos).is(spawn.biomes())) {
+            return false;
+        }
+        if (spawn.sky() && !level.canSeeSky(pos)) {
+            return false;
+        }
+        String id = kind.toString();
+        return level.getEntitiesOfClass(Person.class, new AABB(pos).inflate(spawn.radius()), p -> id.equals(p.entityData.get(KIND))).size()
+                < spawn.maxNearby();
+    }
+
+    private static Identifier spawnKind(LevelAccessor level, BlockPos pos, RandomSource random) {
+        List<Map.Entry<Identifier, NpcRecipes.Recipe>> fitting = new ArrayList<>();
+        int total = 0;
+        for (Map.Entry<Identifier, NpcRecipes.Recipe> entry : NpcRecipes.all().entrySet()) {
+            NpcRecipes.Spawn spawn = entry.getValue().spawn();
+            if (spawn != null && fits(spawn, level, pos, entry.getKey())) {
+                fitting.add(entry);
+                total += spawn.weight();
+            }
+        }
+        if (total <= 0) {
+            return null;
+        }
+        int roll = random.nextInt(total);
+        for (Map.Entry<Identifier, NpcRecipes.Recipe> entry : fitting) {
+            roll -= entry.getValue().spawn().weight();
+            if (roll < 0) {
+                return entry.getKey();
+            }
+        }
+        return null;
+    }
+
     public static boolean checkSpawnRules(EntityType<? extends Monster> type, LevelAccessor level,
             EntitySpawnReason reason, BlockPos pos, RandomSource random) {
         if (!Monster.checkAnyLightMonsterSpawnRules(type, level, reason, pos, random)) {
@@ -106,11 +171,9 @@ public class Bandit extends Monster {
         if (reason != EntitySpawnReason.NATURAL && reason != EntitySpawnReason.CHUNK_GENERATION) {
             return true;
         }
-        return level.canSeeSky(pos)
-                && level.getEntitiesOfClass(Bandit.class, new AABB(pos).inflate(48)).size() < 4;
+        return spawnKind(level, pos, random) != null;
     }
 
-    // what he wears in a place
     public ItemStack worn(EquipmentSlotKind kind) {
         return kind.vanilla != null ? getItemBySlot(kind.vanilla) : kept.get(kind.keptIndex());
     }
@@ -123,61 +186,73 @@ public class Bandit extends Monster {
         }
     }
 
-    @Override
-    @SuppressWarnings("deprecation") // нео каже override-only а супер звідси кликать можна
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason,
-            SpawnGroupData data) {
-        SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, data);
-        NpcRecipes.Recipe recipe = NpcRecipes.get(recipe());
+    private void dress() {
+        NpcRecipes.Recipe recipe = recipe();
         if (recipe == null) {
-            IgnemAdFerrum.LOGGER.warn("No npc recipe " + recipe() + ": the bandit comes as he is");
-            return result;
+            IgnemAdFerrum.LOGGER.warn("No npc recipe " + entityData.get(KIND));
+            return;
+        }
+        for (EquipmentSlotKind kind : EquipmentSlotKind.values()) {
+            wear(kind, ItemStack.EMPTY);
         }
         NpcRecipes.Person person = recipe.roll(getRandom());
         if (person.face() != null) {
             entityData.set(FACE, person.face().toString());
         }
-        var scale = getAttribute(Attributes.SCALE);
+        AttributeInstance scale = getAttribute(Attributes.SCALE);
         if (scale != null) {
             scale.setBaseValue(person.height());
         }
         person.worn().forEach(this::wear);
         setItemSlot(EquipmentSlot.MAINHAND, person.weapon());
-        // a shield goes with a one-handed weapon only
-        if (!person.offhand().isEmpty() && !Shields.twoHanded(person.weapon())) {
-            setItemSlot(EquipmentSlot.OFFHAND, person.offhand());
+        setItemSlot(EquipmentSlot.OFFHAND, !person.offhand().isEmpty() && !Shields.twoHanded(person.weapon()) ? person.offhand() : ItemStack.EMPTY);
+        behave();
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason,
+            SpawnGroupData data) {
+        SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, data);
+        rolled = true;
+        if (kind() == null) {
+            Identifier kind = spawnKind(level, blockPosition(), getRandom());
+            if (kind == null) {
+                kind = NpcRecipes.all().entrySet().stream().filter(entry -> entry.getValue().spawn() != null).map(Map.Entry::getKey).findFirst().orElse(null);
+            }
+            if (kind == null) {
+                setSpawnCancelled(true);
+                return result;
+            }
+            entityData.set(KIND, kind.toString());
         }
+        dress();
         return result;
     }
 
     @Override
     protected void populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty) {
-        // dressed from the recipe in finalizeSpawn instead
     }
 
-    // when he falls, some of what he wore and carried falls with him, by the chances of his recipe
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean killedByPlayer) {
         super.dropCustomDeathLoot(level, source, killedByPlayer);
-        NpcRecipes.Recipe recipe = NpcRecipes.get(recipe());
-        float[] layers = recipe != null ? recipe.layerDrops() : new float[] {0.22F, 0.16F, 0.12F, 0.2F};
+        NpcRecipes.Recipe recipe = recipe();
+        float[] layers = recipe != null ? recipe.layerDrops() : new float[] {0, 0, 0, 0};
         for (EquipmentSlotKind kind : EquipmentSlotKind.values()) {
             ItemStack stack = worn(kind);
             if (!stack.isEmpty() && getRandom().nextFloat() < layers[Math.clamp(kind.layer, 0, 3)]) {
                 spawnAtLocation(level, stack.copy());
             }
         }
-        ItemStack weapon = getMainHandItem();
-        if (!weapon.isEmpty() && getRandom().nextFloat() < (recipe != null ? recipe.weaponDrop() : 0.3F)) {
-            spawnAtLocation(level, weapon.copy());
-        }
-        ItemStack shield = getOffhandItem();
-        if (!shield.isEmpty() && getRandom().nextFloat() < (recipe != null ? recipe.weaponDrop() : 0.3F)) {
-            spawnAtLocation(level, shield.copy());
+        float held = recipe != null ? recipe.weaponDrop() : 0;
+        for (ItemStack stack : List.of(getMainHandItem(), getOffhandItem())) {
+            if (!stack.isEmpty() && getRandom().nextFloat() < held) {
+                spawnAtLocation(level, stack.copy());
+            }
         }
     }
 
-    // what he wears, place by place, as sent to clients (like a player's)
     public List<ItemStack> wornList() {
         List<ItemStack> list = new ArrayList<>();
         for (EquipmentSlotKind kind : EquipmentSlotKind.values()) {
@@ -191,16 +266,25 @@ public class Bandit extends Monster {
         super.addAdditionalSaveData(output);
         output.store("iaf_worn", ItemStack.OPTIONAL_CODEC.listOf(), List.copyOf(kept));
         output.putString("iaf_face", entityData.get(FACE));
+        output.putString("iaf_kind", entityData.get(KIND));
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
+        String before = entityData.get(KIND);
         input.read("iaf_worn", ItemStack.OPTIONAL_CODEC.listOf()).ifPresent(list -> {
             for (int i = 0; i < Math.min(list.size(), kept.size()); i++) {
                 kept.set(i, list.get(i));
             }
         });
         input.getString("iaf_face").ifPresent(face -> entityData.set(FACE, face));
+        String kind = input.getStringOr("iaf_kind", "iaf:bandit");
+        entityData.set(KIND, kind);
+        if (rolled && !kind.equals(before) && !level().isClientSide()) {
+            dress();
+        } else {
+            behave();
+        }
     }
 }

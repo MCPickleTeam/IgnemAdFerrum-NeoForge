@@ -25,7 +25,7 @@ public final class SpecialItems {
         FENCING_MANUAL_SMASH(manual("smash", "Smash", "розмашний удар")),
         FENCING_MANUAL_FALSE_EDGE(manual("false_edge", "False Edge", "фальшиве лезо")),
         FENCING_MANUAL_STRONG_EDGE(manual("strong_edge", "Strong Edge", "сильне лезо")),
-        BANDIT_SPAWN_EGG(ItemEntry.builder("bandit_spawn_egg").factory("iaf:spawn_egg", "iaf:bandit").tab(CatalogTabs.CREATURES_IAF)
+        BANDIT_SPAWN_EGG(ItemEntry.builder("bandit_spawn_egg").factory("iaf:npc_egg", "iaf:bandit").tab(CatalogTabs.CREATURES_IAF)
                 .name("en_us", "Bandit Spawn Egg").name("uk_ua", "Яйце виклику бандита")),
         CANCER_SPAWN_EGG(ItemEntry.builder("cancer_spawn_egg").factory("iaf:spawn_egg", "iaf:cancer").tab(CatalogTabs.CREATURES_IAF)
                 .name("en_us", "Cancer Spawn Egg").name("uk_ua", "Яйце виклику жука-рака")),

@@ -32,7 +32,7 @@ import net.picklejar.ignemadferrum.guide.Guide;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.equipment.EquipmentItem;
 import net.picklejar.ignemadferrum.api.IafEvents;
-import net.picklejar.ignemadferrum.entity.Bandit;
+import net.picklejar.ignemadferrum.entity.Person;
 import net.picklejar.ignemadferrum.equipment.EquipmentSlotKind;
 import net.picklejar.ignemadferrum.equipment.PlayerEquipment;
 import net.picklejar.ignemadferrum.network.SwingS2C;
@@ -391,7 +391,7 @@ public final class CombatDamage {
         List<WornLayer> layers = new ArrayList<>();
         if (target instanceof Player player) {
             add(layers, PlayerEquipment.of(player).get(EquipmentSlotKind.TABARD), 3);  // surcoat over all
-        } else if (target instanceof Bandit bandit) {
+        } else if (target instanceof Person bandit) {
             add(layers, bandit.worn(EquipmentSlotKind.TABARD), 3);
         }
         for (EquipmentSlot slot : ARMOR_SLOTS) {
@@ -406,7 +406,7 @@ public final class CombatDamage {
                     }
                 }
             }
-        } else if (target instanceof Bandit bandit) {
+        } else if (target instanceof Person bandit) {
             // bandits wear the same layers
             for (int column = 2; column >= 0; column--) {
                 for (EquipmentSlotKind kind : EquipmentSlotKind.KEPT) {

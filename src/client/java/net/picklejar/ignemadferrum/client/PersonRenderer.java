@@ -12,12 +12,10 @@ import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
-import net.picklejar.ignemadferrum.entity.Bandit;
+import net.picklejar.ignemadferrum.entity.Person;
 import net.picklejar.ignemadferrum.entity.ModEntities;
 
-/** The bandit: a player-shaped body in his own skin (one of the faces of his recipe), wearing his clothes and armour as players do, bloodied as they are. */
-public final class BanditRenderer extends HumanoidMobRenderer<Bandit, BanditRenderer.State, HumanoidModel<BanditRenderer.State>> {
-    // what is drawn of a bandit: a human body, and the face (skin) he was rolled with
+public final class PersonRenderer extends HumanoidMobRenderer<Person, PersonRenderer.State, HumanoidModel<PersonRenderer.State>> {
     public static final class State extends HumanoidRenderState {
         public Identifier face = TEXTURE;
     }
@@ -26,7 +24,7 @@ public final class BanditRenderer extends HumanoidMobRenderer<Bandit, BanditRend
             new ModelLayerLocation(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "bandit"), "main");
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "textures/entity/bandit.png");
 
-    public BanditRenderer(EntityRendererProvider.Context context) {
+    public PersonRenderer(EntityRendererProvider.Context context) {
         super(context, new HumanoidModel<>(context.bakeLayer(LAYER)), 0.5F);
         addLayer(new BodyBlood.Layer<>(this));
         addLayer(new WornLayer<>(this));
@@ -38,12 +36,11 @@ public final class BanditRenderer extends HumanoidMobRenderer<Bandit, BanditRend
     }
 
     @Override
-    public void extractRenderState(Bandit bandit, State state, float partialTick) {
+    public void extractRenderState(Person bandit, State state, float partialTick) {
         super.extractRenderState(bandit, state, partialTick);
         state.face = bandit.face();
     }
 
-    // drawn at a player's size (the player model is shrunk so; his own height comes on top, from his scale)
     @Override
     protected void scale(State state, PoseStack poseStack) {
         poseStack.scale(0.9375F, 0.9375F, 0.9375F);
@@ -59,6 +56,6 @@ public final class BanditRenderer extends HumanoidMobRenderer<Bandit, BanditRend
     }
 
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(ModEntities.BANDIT.get(), BanditRenderer::new);
+        event.registerEntityRenderer(ModEntities.PERSON.get(), PersonRenderer::new);
     }
 }

@@ -1,5 +1,9 @@
 {
-  "comment": "A bandit: a man of the roads in what he could get, often in rusty mail or plate taken from the dead, a rusty weapon in hand.",
+  "attitude": "hostile",
+  "skill": "novice",
+  "health": 20,
+  "speed": 0.3,
+  "spawn": { "biomes": "#minecraft:is_overworld", "sky": true, "max_nearby": 4, "radius": 48, "weight": 1 },
   "faces": { "prefix": "iaf:textures/entity/npc/face_", "count": 16 },
   "height": [0.92, 1.04],
   "palettes": {
