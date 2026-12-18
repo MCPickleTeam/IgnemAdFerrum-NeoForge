@@ -35,6 +35,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import net.picklejar.ignemadferrum.guide.Guide;
 import net.picklejar.ignemadferrum.handler.ServerState;
 import net.picklejar.ignemadferrum.network.ConfirmCancelS2C;
 import net.picklejar.ignemadferrum.network.ConfirmCompleteS2C;
@@ -248,6 +249,7 @@ public class InteractionTimer {
 
         // tell client the server start tick so the ring matches
         PacketDistributor.sendToPlayer(player, new ConfirmStartS2C(duration, startTick));
+        Guide.did(player, "timed");
     }
 
     private static String describeTarget(InteractionContext ctx) {

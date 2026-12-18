@@ -140,6 +140,24 @@ public final class Guide {
         update(player);
     }
 
+    static boolean finish(ServerPlayer player, Identifier id) {
+        boolean any = false;
+        for (GuideQuest quest : GuideQuest.all()) {
+            if (id != null && !quest.id().equals(id)) {
+                continue;
+            }
+            for (GuideQuest.Step step : quest.steps()) {
+                AdvancementHolder advancement = advancement(player, step);
+                if (advancement != null) {
+                    advancement.value().criteria().keySet().forEach(name -> player.getAdvancements().award(advancement, name));
+                    any = true;
+                }
+            }
+        }
+        update(player);
+        return any;
+    }
+
     static void reset(ServerPlayer player) {
         for (GuideQuest quest : GuideQuest.all()) {
             for (GuideQuest.Step step : quest.steps()) {
