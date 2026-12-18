@@ -132,6 +132,30 @@ public final class IafEvents {
         }
     }
 
+    public static final class KnowledgeGranted extends Event {
+        private final Player player;
+        private final String id;
+        private final String source;
+
+        public KnowledgeGranted(Player player, String id, String source) {
+            this.player = player;
+            this.id = id;
+            this.source = source;
+        }
+
+        public Player player() {
+            return player;
+        }
+
+        public String id() {
+            return id;
+        }
+
+        public String source() {
+            return source;
+        }
+    }
+
     public static final class Forged extends Event {
         private final Player smith;
         private final ItemStack result;

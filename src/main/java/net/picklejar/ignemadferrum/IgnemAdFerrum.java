@@ -150,6 +150,7 @@ public class IgnemAdFerrum {
         ModEntities.register(modEventBus);
         Combat.register(modEventBus);
         Guide.register(modEventBus);
+        net.picklejar.ignemadferrum.knowledge.Knowledge.register(modEventBus);
         StartKit.register(modEventBus);
         Smithing.register(modEventBus);
         net.picklejar.ignemadferrum.fire.Hearths.registerFactories();

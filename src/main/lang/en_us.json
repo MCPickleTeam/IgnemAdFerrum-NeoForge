@@ -419,6 +419,7 @@
   "lore.iaf.empty": "No territory has been found yet. Travel, and its pages will fill.",
   "lore.iaf.unwritten": "Nothing has been written of this land yet.",
   "toast.iaf.territory": "New territory on the map",
+  "toast.iaf.knowledge": "Learned",
   "block.iaf.alabaster_block": "Alabaster Block",
   "block.iaf.alabaster_block_button": "Alabaster Block Button",
   "block.iaf.alabaster_block_pressure_plate": "Alabaster Block Pressure Plate",

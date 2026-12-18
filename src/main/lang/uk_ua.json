@@ -419,6 +419,7 @@
   "lore.iaf.empty": "Ще не відкрито жодної території. Мандруйте, і сторінки заповняться.",
   "lore.iaf.unwritten": "Про цей край ще нічого не записано.",
   "toast.iaf.territory": "Відкрито нову територію на мапі",
+  "toast.iaf.knowledge": "Вивчено",
   "block.iaf.alabaster_block": "Алебастр",
   "block.iaf.alabaster_block_button": "Кнопка з алебастру",
   "block.iaf.alabaster_block_poor_copper_ore": "Бідна мідна руда в алебастрі",

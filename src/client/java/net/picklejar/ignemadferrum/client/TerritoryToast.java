@@ -11,15 +11,22 @@ public final class TerritoryToast {
     private static final long SLIDE_MS = 350;
     private static final int TOP = 36;
 
-    private static final ArrayDeque<String> queue = new ArrayDeque<>();
-    private static String current;
+    private record Note(String heading, String text) {
+    }
+
+    private static final ArrayDeque<Note> queue = new ArrayDeque<>();
+    private static Note current;
     private static long shownAt;
 
     private TerritoryToast() {
     }
 
     public static void show(String territory) {
-        queue.add(territory);
+        show(Component.translatable("toast.iaf.territory").getString(), territory);
+    }
+
+    public static void show(String heading, String text) {
+        queue.add(new Note(heading, text));
     }
 
     static boolean showing() {
@@ -43,8 +50,9 @@ public final class TerritoryToast {
             return;
         }
         Font font = minecraft.font;
-        String heading = Component.translatable("toast.iaf.territory").getString();
-        int width = Math.max(font.width(heading), font.width(current)) + 20;
+        String heading = current.heading();
+        String text = current.text();
+        int width = Math.max(font.width(heading), font.width(text)) + 20;
         int height = 30;
         long age = now - shownAt;
         double slide = Math.min(1.0, Math.min(age, SHOW_MS - age) / (double) SLIDE_MS);
@@ -55,7 +63,7 @@ public final class TerritoryToast {
         PaperUi.note(graphics, x, y, x + width, y + height);
         graphics.fill(x + 3, y + 3, x + width - 3, y + 4, PaperUi.faded(0x50));
         graphics.text(font, heading, x + 10, y + 6, PaperUi.accent(), false);
-        graphics.text(font, current, x + 10, y + 17, PaperUi.ink(), false);
+        graphics.text(font, text, x + 10, y + 17, PaperUi.ink(), false);
         PaperUi.diamond(graphics, x + 5, y + 10, PaperUi.accent());
     }
 }
