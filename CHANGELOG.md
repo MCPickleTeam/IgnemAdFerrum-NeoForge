@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.51] - 2026-12-18
+- fight, bow, wounds, defence rewritten
+- death chapter removed
+- patching straw sandals
+- drying rack step
+- pouch after fire
+- book sketches
+
 ## [0.5.50] - 2026-12-18
 - starter quest reworked
 - one step at a time
