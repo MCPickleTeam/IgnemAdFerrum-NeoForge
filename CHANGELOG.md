@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.5.23] - 2026-12-18
+- guards, tiers as data
+- quality as data
+- iron short sword
+
 ## [0.5.22] - 2026-12-18
 - one person, kinds as data
 
