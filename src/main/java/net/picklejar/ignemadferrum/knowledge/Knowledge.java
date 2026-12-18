@@ -57,6 +57,7 @@ public final class Knowledge {
             }
         });
         NeoForge.EVENT_BUS.addListener(KnowledgeCommands::register);
+        KnowledgeSources.register();
     }
 
     public static Set<String> ids() {

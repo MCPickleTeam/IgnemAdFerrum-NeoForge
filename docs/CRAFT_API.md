@@ -19,3 +19,22 @@
 - подія `IafEvents.KnowledgeGranted(player, id, source)` на кожне нове знання
 - команди: `/iaf knowledge list|grant|revoke <гравець> [id]`, дозвіл `iaf.command.knowledge`
 - знання зберігаються після смерті
+
+## джерела знань
+
+- файл `data/<ns>/knowledge_sources/<id>.json`: `type`, `when`, `grants`
+- джерело тільки видає знання через `grant`, нічого свого не відкриває
+
+```json
+{ "type": "iaf:skill_level", "when": { "skill": "smithing", "level": 5 }, "grants": [ "iaf:axe_head" ] }
+```
+
+| type | when | коли спрацьовує |
+|---|---|---|
+| `iaf:advancement` | `advancement` | гравець отримав досягнення |
+| `iaf:skill_level` | `skill`, `level` | навичка дійшла до рівня |
+| `iaf:use_item` | `item` (id або `#тег`) | ПКМ предметом |
+| `iaf:blueprint` | `item` | вивчено креслення (C6) |
+| `iaf:disassemble` | `item` | розібрано річ (C4) |
+
+- свій тип: `IafKnowledge.sourceType("mymod:dissect", (when, player, payload) -> ...)`, викликати `IafKnowledge.fire(player, "mymod:dissect", payload)`

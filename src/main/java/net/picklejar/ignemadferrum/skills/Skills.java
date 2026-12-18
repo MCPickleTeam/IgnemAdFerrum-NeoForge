@@ -224,6 +224,7 @@ public final class Skills {
                 xp[i] = (float) state.xp[i];
             }
             PacketDistributor.sendToPlayer(player, new SkillsS2C(xp, state.perks.toArray(String[]::new)));
+            net.picklejar.ignemadferrum.knowledge.KnowledgeSources.fire(player, net.picklejar.ignemadferrum.knowledge.KnowledgeSources.SKILL_LEVEL, null);
         }
     }
 

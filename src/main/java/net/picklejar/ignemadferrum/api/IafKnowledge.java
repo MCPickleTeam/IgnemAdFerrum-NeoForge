@@ -6,6 +6,7 @@ import java.util.Set;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.picklejar.ignemadferrum.knowledge.Knowledge;
+import net.picklejar.ignemadferrum.knowledge.KnowledgeSources;
 
 public final class IafKnowledge {
     private IafKnowledge() {
@@ -25,5 +26,13 @@ public final class IafKnowledge {
 
     public static boolean revoke(ServerPlayer player, String id) {
         return Knowledge.revoke(player, id);
+    }
+
+    public static void sourceType(String type, KnowledgeSources.Type matcher) {
+        KnowledgeSources.type(type, matcher);
+    }
+
+    public static void fire(ServerPlayer player, String type, Object payload) {
+        KnowledgeSources.fire(player, type, payload);
     }
 }
