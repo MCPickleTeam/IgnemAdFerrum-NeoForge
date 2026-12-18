@@ -107,6 +107,7 @@ public class IgnemAdFerrumClient {
         modEventBus.addListener(this::onRegisterKeyMappings);
         modEventBus.addListener(this::onRegisterGuiLayers);
         modEventBus.addListener(PartProperty::register);
+        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.ItemTintSources event) -> event.register(net.minecraft.resources.Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "texture_average"), net.picklejar.ignemadferrum.client.TextureAverageTint.MAP_CODEC));
         NeoForge.EVENT_BUS.addListener(this::onClientTick);
         NeoForge.EVENT_BUS.addListener(this::onScreenOpening);
         NeoForge.EVENT_BUS.addListener(IafMenuScreens::onScreenBackground);

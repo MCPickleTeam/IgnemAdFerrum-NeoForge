@@ -84,13 +84,10 @@ public final class BreakingClient {
 
     private static void receive(BreakS2C packet) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || minecraft.level == null) {
+        if (minecraft.player == null || minecraft.level == null || target == null || !target.equals(packet.pos())) {
             return;
         }
         if (packet.ticks() > 0) {
-            if (target == null) {
-                return;
-            }
             start = minecraft.level.getGameTime();
             ticks = packet.ticks();
             CombatAnimator.start(minecraft.player.getId(), SwingS2C.WORK, AttackDirection.TOP, ticks / 20F / 0.85F,
@@ -99,7 +96,7 @@ public final class BreakingClient {
         }
         if (packet.ticks() < 0) {
             rest = minecraft.level.getGameTime() + 10;
-        } else if (!packet.struck() && target != null && ticks == 0) {
+        } else if (packet.refused()) {
             vanilla = target;
         }
         ticks = 0;

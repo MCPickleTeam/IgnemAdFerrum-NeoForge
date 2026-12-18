@@ -1,6 +1,7 @@
 package net.picklejar.ignemadferrum.network;
 
 import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -9,10 +10,11 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
-public record BreakS2C(int ticks, boolean struck) implements CustomPacketPayload {
+public record BreakS2C(BlockPos pos, int ticks, boolean struck, boolean refused) implements CustomPacketPayload {
     public static final Type<BreakS2C> TYPE = new Type<>(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "break_blow"));
     public static final StreamCodec<RegistryFriendlyByteBuf, BreakS2C> STREAM_CODEC =
-            StreamCodec.composite(ByteBufCodecs.VAR_INT, BreakS2C::ticks, ByteBufCodecs.BOOL, BreakS2C::struck, BreakS2C::new);
+            StreamCodec.composite(BlockPos.STREAM_CODEC, BreakS2C::pos, ByteBufCodecs.VAR_INT, BreakS2C::ticks,
+                    ByteBufCodecs.BOOL, BreakS2C::struck, ByteBufCodecs.BOOL, BreakS2C::refused, BreakS2C::new);
     public static volatile Consumer<BreakS2C> clientHandler;
 
     @Override

@@ -58,19 +58,19 @@ public final class TimingConfig {
 
     @ConfigValue("breakingStaminaPerPlace")
     @Comment("Stamina placing a block costs. Winded players can neither break nor place.")
-    private double breakStaminaPerPlace = 1.0;
+    private double breakStaminaPerPlace = 2.0;
 
     @ConfigValue("breakingSwingTicks")
     @Comment("Ticks of one blow before strength and tools.")
-    private int breakSwingTicks = 14;
+    private int breakSwingTicks = 16;
 
     @ConfigValue("breakingHealthPerHardness")
     @Comment("Block health = vanilla hardness x this. Datapacks can set health per block in data/<ns>/iaf_timers/break/*.json.")
-    private double breakHealthPerHardness = 8.0;
+    private double breakHealthPerHardness = 20.0;
 
     @ConfigValue("breakingPowerPerSpeed")
     @Comment("Damage of a full blow = tool mining speed (1 by hand) x this.")
-    private double breakPowerPerSpeed = 1.5;
+    private double breakPowerPerSpeed = 1.0;
 
     @ConfigValue("breakingWrongToolFactor")
     @Comment("Blow damage factor when the block needs another tool to drop.")
@@ -82,7 +82,7 @@ public final class TimingConfig {
 
     @ConfigValue("breakingStaminaPerBlow")
     @Comment("Stamina a full blow costs.")
-    private double breakStaminaPerBlow = 4.0;
+    private double breakStaminaPerBlow = 7.0;
 
     @ConfigValue("breakingHealSeconds")
     @Comment("A damaged block heals after this many seconds without blows. Damage lives only in memory, never in the save.")

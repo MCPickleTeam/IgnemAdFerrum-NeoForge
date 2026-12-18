@@ -68,8 +68,19 @@ public final class FirstPersonSwing {
         if (action != null && (action.kind() == SwingS2C.ATTACK || action.kind() == SwingS2C.WORK)) {
             float p = action.progress();
             AttackDirection swing = action.direction();
-            float up = action.kind() == SwingS2C.WORK ? 0.8F : 0.42F;
-            float down = action.kind() == SwingS2C.WORK ? 0.9F : 0.6F;
+            if (action.kind() == SwingS2C.WORK) {
+                Pose raised = new Pose(-6, 28, -12, 0.08F);
+                Pose struck = new Pose(2, -34, 4, -0.12F);
+                if (p < 0.8F) {
+                    return Pose.REST.lerp(raised, ease(p / 0.8F));
+                }
+                if (p < 0.9F) {
+                    return raised.lerp(struck, ease((p - 0.8F) / 0.1F));
+                }
+                return struck.lerp(Pose.REST, ease((p - 0.9F) / 0.1F));
+            }
+            float up = 0.42F;
+            float down = 0.6F;
             if (p < up) {
                 return stance(swing).lerp(windUp(swing), ease(p / up));
             }
@@ -103,7 +114,8 @@ public final class FirstPersonSwing {
         float frame = Math.min(0.1F, (now - lastMs) / 1000F);
         lastMs = now;
         Pose target = target(player);
-        boolean swinging = CombatAnimator.swinging(player.getId());
+        CombatAnimator.Action working = CombatAnimator.action(player.getId());
+        boolean swinging = CombatAnimator.swinging(player.getId()) || working != null && working.kind() == SwingS2C.WORK;
         // during a swing the pose follows exactly; otherwise it settles smoothly
         shown = swinging ? target : shown.lerp(target, Math.min(1, frame * 14));
         poseStack.translate(0, 0, shown.z);

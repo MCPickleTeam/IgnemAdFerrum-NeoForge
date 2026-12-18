@@ -132,23 +132,27 @@ public final class BlockBreaking {
     }
 
     public static void start(ServerPlayer player, BlockPos pos) {
-        if (!enabled() || player.isCreative() || player.isSpectator() || !player.isWithinBlockInteractionRange(pos, 1.0)
+        if (!enabled()) {
+            PacketDistributor.sendToPlayer(player, new BreakS2C(pos, 0, false, true));
+            return;
+        }
+        if (player.isCreative() || player.isSpectator() || !player.isWithinBlockInteractionRange(pos, 1.0)
                 || !player.level().mayInteract(player, pos)) {
-            PacketDistributor.sendToPlayer(player, new BreakS2C(0, false));
+            PacketDistributor.sendToPlayer(player, new BreakS2C(pos, 0, false, false));
             return;
         }
         BlockState state = player.level().getBlockState(pos);
         if (!timed(player.level(), pos, state)) {
-            PacketDistributor.sendToPlayer(player, new BreakS2C(0, false));
+            PacketDistributor.sendToPlayer(player, new BreakS2C(pos, 0, false, true));
             return;
         }
         if (tired(player)) {
-            PacketDistributor.sendToPlayer(player, new BreakS2C(-1, false));
+            PacketDistributor.sendToPlayer(player, new BreakS2C(pos, -1, false, false));
             return;
         }
         int ticks = ticks(player);
         BLOWS.put(player.getUUID(), new Blow(player.level().dimension(), pos.immutable(), state, player.level().getGameTime(), ticks));
-        PacketDistributor.sendToPlayer(player, new BreakS2C(ticks, false));
+        PacketDistributor.sendToPlayer(player, new BreakS2C(pos, ticks, false, false));
     }
 
     public static void stop(ServerPlayer player) {
@@ -160,7 +164,6 @@ public final class BlockBreaking {
         if (part >= ModConfigs.getTiming().getBreakMinPartial()) {
             strike(player, blow, Math.min(1, part));
         }
-        PacketDistributor.sendToPlayer(player, new BreakS2C(0, false));
     }
 
     private static int breakerId(BlockPos pos) {
@@ -205,7 +208,7 @@ public final class BlockBreaking {
                 if (player == null || player.level().dimension() != blow.level() || !player.isWithinBlockInteractionRange(blow.pos(), 1.5)) {
                     blows.remove();
                     if (player != null) {
-                        PacketDistributor.sendToPlayer(player, new BreakS2C(0, false));
+                        PacketDistributor.sendToPlayer(player, new BreakS2C(blow.pos(), 0, false, false));
                     }
                     continue;
                 }
@@ -213,12 +216,12 @@ public final class BlockBreaking {
                     boolean broken = strike(player, blow, 1);
                     blows.remove();
                     if (broken) {
-                        PacketDistributor.sendToPlayer(player, new BreakS2C(0, true));
+                        PacketDistributor.sendToPlayer(player, new BreakS2C(blow.pos(), 0, true, false));
                     } else if (tired(player)) {
-                        PacketDistributor.sendToPlayer(player, new BreakS2C(-1, true));
+                        PacketDistributor.sendToPlayer(player, new BreakS2C(blow.pos(), -1, true, false));
                     } else {
                         again.add(Map.entry(entry.getKey(), new Blow(blow.level(), blow.pos(), blow.state(), player.level().getGameTime(), ticks(player))));
-                        PacketDistributor.sendToPlayer(player, new BreakS2C(ticks(player), true));
+                        PacketDistributor.sendToPlayer(player, new BreakS2C(blow.pos(), ticks(player), true, false));
                     }
                 }
             }
