@@ -132,6 +132,7 @@ public class IgnemAdFerrum {
         MapExploration.register(modEventBus);
         MapScrollItem.register(modEventBus);
         LoreBookItem.register(modEventBus);
+        net.picklejar.ignemadferrum.guide.InfoBookItem.register();
 
         // layered gear and inventory
         PlayerEquipment.register(modEventBus);

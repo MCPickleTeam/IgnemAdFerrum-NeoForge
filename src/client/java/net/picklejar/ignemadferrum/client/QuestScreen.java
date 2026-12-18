@@ -35,6 +35,10 @@ public final class QuestScreen extends Screen {
     private String chosen;
     private int scroll;
     private int listHeight;
+    private String link;
+    private int linkX;
+    private int linkY;
+    private int linkWidth;
 
     public QuestScreen() {
         super(Component.translatable("screen.iaf.page.quests"));
@@ -71,7 +75,7 @@ public final class QuestScreen extends Screen {
             GuideS2C.Quest current = guide.current();
             graphics.fill(left + LIST_X + LIST_W + 4, top + BODY_TOP, left + LIST_X + LIST_W + 5, top + BODY_BOTTOM, FRAME);
             list(graphics, guide, current, mouseX, mouseY);
-            page(graphics, guide, picked(guide), current);
+            page(graphics, guide, picked(guide), current, mouseX, mouseY);
         }
         if (Features.on(Features.Feature.GUIDE)) {
             Component text = switchText();
@@ -133,7 +137,8 @@ public final class QuestScreen extends Screen {
         return null;
     }
 
-    private void page(GuiGraphicsExtractor graphics, GuideS2C guide, GuideS2C.Quest quest, GuideS2C.Quest current) {
+    private void page(GuiGraphicsExtractor graphics, GuideS2C guide, GuideS2C.Quest quest, GuideS2C.Quest current, int mouseX, int mouseY) {
+        link = null;
         int x = left + PAGE_X;
         int y = text(graphics, Component.translatable(quest.title()), x, top + BODY_TOP, PAGE_W, GOLD) + 4;
         boolean told = quest.done() || quest == current;
@@ -148,8 +153,18 @@ public final class QuestScreen extends Screen {
         }
         Skill skill = Skill.byId(quest.skill());
         if (skill != null) {
-            text(graphics, Component.translatable("guide.iaf.reward", Math.round(quest.xp()), Skills.name(skill)), x, y + 4, PAGE_W,
+            y = text(graphics, Component.translatable("guide.iaf.reward", Math.round(quest.xp()), Skills.name(skill)), x, y + 4, PAGE_W,
                     quest.done() ? DIM : FADED);
+        }
+        InfoChapters.Chapter chapter = quest.info().isEmpty() ? null : InfoChapters.get(quest.info());
+        if (chapter != null) {
+            Component text = Component.translatable("guide.iaf.info_link", Component.translatable(chapter.title()));
+            linkX = x;
+            linkY = y + 6;
+            linkWidth = Math.min(PAGE_W, font.width(text));
+            boolean over = mouseX >= linkX && mouseX < linkX + linkWidth && mouseY >= linkY - 1 && mouseY < linkY + LINE;
+            text(graphics, text.copy().withStyle(style -> style.withUnderlined(true)), x, linkY, PAGE_W, over ? GOLD : FADED);
+            link = chapter.id();
         }
     }
 
@@ -175,6 +190,10 @@ public final class QuestScreen extends Screen {
         if (event.button() == 0) {
             if (Features.on(Features.Feature.GUIDE) && overSwitch(event.x(), event.y())) {
                 minecraft.player.connection.sendCommand(GuideS2C.shown.skipped() ? "iaf guide resume" : "iaf guide skip");
+                return true;
+            }
+            if (link != null && event.x() >= linkX && event.x() < linkX + linkWidth && event.y() >= linkY - 1 && event.y() < linkY + LINE) {
+                minecraft.setScreen(new InfoScreen(this, link));
                 return true;
             }
             GuideS2C.Quest quest = questAt(event.x(), event.y());

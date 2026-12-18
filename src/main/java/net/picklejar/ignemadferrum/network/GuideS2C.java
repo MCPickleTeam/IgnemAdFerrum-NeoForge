@@ -15,10 +15,10 @@ public record GuideS2C(boolean skipped, List<Quest> quests) implements CustomPac
                 StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Step::text, ByteBufCodecs.BOOL, Step::done, Step::new);
     }
 
-    public record Quest(String title, List<Step> steps, String skill, float xp) {
+    public record Quest(String title, List<Step> steps, String skill, float xp, String info) {
         static final StreamCodec<ByteBuf, Quest> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Quest::title,
                 Step.STREAM_CODEC.apply(ByteBufCodecs.list()), Quest::steps, ByteBufCodecs.STRING_UTF8, Quest::skill,
-                ByteBufCodecs.FLOAT, Quest::xp, Quest::new);
+                ByteBufCodecs.FLOAT, Quest::xp, ByteBufCodecs.STRING_UTF8, Quest::info, Quest::new);
 
         public boolean done() {
             return steps.stream().allMatch(Step::done);

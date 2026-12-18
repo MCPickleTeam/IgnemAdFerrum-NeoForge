@@ -118,7 +118,7 @@ public final class Guide {
                 continue;
             }
             all &= done;
-            quests.add(new GuideS2C.Quest(quest.title(), steps, quest.skill() == null ? "" : quest.skill().id(), (float) quest.xp()));
+            quests.add(new GuideS2C.Quest(quest.title(), steps, quest.skill() == null ? "" : quest.skill().id(), (float) quest.xp(), quest.info()));
             if (done && !state.rewarded().contains(quest.id().toString())) {
                 Set<String> rewarded = new TreeSet<>(state.rewarded());
                 rewarded.add(quest.id().toString());

@@ -49,6 +49,9 @@ public final class SpecialItems {
         WOODEN_ROUND_SHIELD(ItemEntry.builder("wooden_round_shield").factory("iaf:shield").stack(1).durability(180).ownModel(false)
                 .tab(CatalogTabs.WEAPONS_IAF)
                 .name("en_us", "Wooden Round Shield").name("uk_ua", "Дерев'яний круглий щит")),
+        COMMONER_SURVIVAL(ItemEntry.builder("commoner_survival").factory("iaf:info_book").stack(1)
+                .tab(CatalogTabs.TRAVEL_IAF)
+                .name("en_us", "Commoner's Survival").name("uk_ua", "Виживання простолюдина")),
         LORE_BOOK(ItemEntry.builder("lore_book").factory("iaf:lore_book").stack(1)
                 .tab(CatalogTabs.TRAVEL_IAF)
                 .name("en_us", "Chronicle of Terrumbra").name("uk_ua", "Хроніки Терумбри")),

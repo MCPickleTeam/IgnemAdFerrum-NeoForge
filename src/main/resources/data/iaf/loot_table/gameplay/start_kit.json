@@ -2,6 +2,7 @@
   "type": "minecraft:gift",
   "pools": [
     { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "minecraft:bread" } ] },
+    { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "iaf:commoner_survival" } ] },
     { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "iaf:linen_shirt" } ] },
     { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "iaf:linen_trousers" } ] },
     { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "iaf:straw_sandals",

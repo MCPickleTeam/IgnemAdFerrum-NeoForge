@@ -65,10 +65,10 @@ public final class HintNote {
     }
 
     public static String takeChapter() {
-        if (current == null || current.chapter().isEmpty()) {
+        if (current == null) {
             return null;
         }
-        String chapter = current.chapter();
+        String chapter = current.page();
         current = null;
         pause = PAUSE_MS;
         return chapter;
@@ -97,8 +97,12 @@ public final class HintNote {
                 return;
             }
             current = WAITING.poll();
+            if (InfoChapters.get(current.page()) == null) {
+                current = null;
+                return;
+            }
             age = 0;
-            life = 6000 + 45L * KeyNames.fill(current.key("text")).length();
+            life = 6000 + 45L * InfoChapters.get(current.page()).firstParagraph().length();
             minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0F, 0.6F));
         }
         age += passed;
@@ -108,11 +112,10 @@ public final class HintNote {
             return;
         }
         Font font = minecraft.font;
-        List<FormattedCharSequence> title = font.split(Component.translatable(current.key("title")), WIDTH - 2 * PAD - 8);
-        List<FormattedCharSequence> text = font.split(Component.literal(KeyNames.fill(current.key("text"))), WIDTH - 2 * PAD);
+        List<FormattedCharSequence> title = font.split(Component.translatable(InfoChapters.get(current.page()).title()), WIDTH - 2 * PAD - 8);
+        List<FormattedCharSequence> text = font.split(Component.literal(InfoChapters.get(current.page()).firstParagraph()), WIDTH - 2 * PAD);
         Component hide = KeyNames.of(IgnemAdFerrumClient.SHOW_QUEST_KEY);
-        List<FormattedCharSequence> foot = font.split(current.chapter().isEmpty() ? Component.translatable("hint.iaf.hide", hide)
-                : Component.translatable("hint.iaf.more", KeyNames.of(IgnemAdFerrumClient.OPEN_MENU_KEY), hide), WIDTH - 2 * PAD);
+        List<FormattedCharSequence> foot = font.split(Component.translatable("hint.iaf.more", KeyNames.of(IgnemAdFerrumClient.OPEN_MENU_KEY), hide), WIDTH - 2 * PAD);
         int height = 2 * PAD - 2 + (title.size() + text.size() + foot.size()) * LINE + 9;
 
         int guiScale = Math.max(1, (int) minecraft.getWindow().getGuiScale());

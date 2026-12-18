@@ -169,6 +169,10 @@ public class IgnemAdFerrumClient {
         CombatAnimator.install();
         LoreBookItem.openOnClient = () -> Minecraft.getInstance()
                 .setScreen(new LoreBookScreen(null));
+        net.picklejar.ignemadferrum.guide.InfoBookItem.openOnClient = stack -> Minecraft.getInstance()
+                .setScreen(new net.picklejar.ignemadferrum.client.InfoScreen(null));
+        modEventBus.addListener((net.neoforged.neoforge.client.event.AddClientReloadListenersEvent event) ->
+                event.addListener(net.picklejar.ignemadferrum.client.InfoChapters.ID, new net.picklejar.ignemadferrum.client.InfoChapters.Loader()));
         // the mod's own settings, also from the mods list
         container.registerExtensionPoint(IConfigScreenFactory.class,
                 (mod, parent) -> new IafSettingsScreen(parent));

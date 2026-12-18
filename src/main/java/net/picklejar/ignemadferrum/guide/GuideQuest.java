@@ -17,7 +17,7 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.skills.Skill;
 
-public record GuideQuest(Identifier id, int order, String title, List<Step> steps, Skill skill, double xp) {
+public record GuideQuest(Identifier id, int order, String title, List<Step> steps, Skill skill, double xp, String info) {
     public record Step(Identifier advancement, String text) {
     }
 
@@ -52,7 +52,8 @@ public record GuideQuest(Identifier id, int order, String title, List<Step> step
                 throw new IllegalArgumentException("no skill " + reward.get("skill").getAsString());
             }
         }
-        return new GuideQuest(id, json.has("order") ? json.get("order").getAsInt() : 100, title, List.copyOf(steps), skill, xp);
+        return new GuideQuest(id, json.has("order") ? json.get("order").getAsInt() : 100, title, List.copyOf(steps), skill, xp,
+                json.has("info") ? Identifier.parse(json.get("info").getAsString()).toString() : "");
     }
 
     static final class Loader extends SimplePreparableReloadListener<Map<Identifier, GuideQuest>> {

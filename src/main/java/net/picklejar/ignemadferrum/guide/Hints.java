@@ -71,7 +71,7 @@ public final class Hints {
                     }
                     Identifier id = Identifier.fromNamespaceAndPath(file.getNamespace(), path.substring(FOLDER.length() + 1, path.length() - 5));
                     found.computeIfAbsent(Identifier.parse(json.get("action").getAsString()), action -> new ArrayList<>())
-                            .add(new HintsS2C.Hint(id, json.has("chapter") ? json.get("chapter").getAsString() : ""));
+                            .add(new HintsS2C.Hint(id, json.has("page") ? Identifier.parse(json.get("page").getAsString()).toString() : id.toString()));
                 } catch (Exception exception) {
                     IgnemAdFerrum.LOGGER.warn("Bad hint " + file + ": " + exception.getMessage());
                 }
