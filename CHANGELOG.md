@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.5.32] - 2026-12-18
+- stamina for blocks
+- separate timer scales
+- blow sound, one swing
+- items onto stations
+
 ## [0.5.31] - 2026-12-18
 - crafting takes time
 - arrow fills up
