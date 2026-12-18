@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.5.39] - 2026-12-18
+- comments cleanup
+
 ## [0.5.38] - 2026-12-18
 - hidden fist death advancement
 
