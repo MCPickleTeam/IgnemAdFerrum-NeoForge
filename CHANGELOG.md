@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.5.34] - 2026-12-18
+- bare fists bruise
+- bare hands advancement
+
 ## [0.5.33] - 2026-12-18
 - slower block breaking
 - no vanilla breaking
