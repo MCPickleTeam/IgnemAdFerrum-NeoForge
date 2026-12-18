@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.5.35] - 2026-12-18
+- forestry chapter
+- bare hand hint
+
 ## [0.5.34] - 2026-12-18
 - bare fists bruise
 - bare hands advancement
