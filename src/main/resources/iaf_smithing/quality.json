@@ -1,0 +1,15 @@
+{
+  "default": 50,
+  "grades": [
+    { "from": 0, "name": "terrible", "colour": "#8A3A30", "factor": 0.6 },
+    { "from": 10, "name": "poor", "colour": "#A0603A", "factor": 0.75 },
+    { "from": 25, "name": "crude", "colour": "#9A8A6A", "factor": 0.88 },
+    { "from": 40, "name": "common", "colour": "#B0B0B0", "factor": 1.0 },
+    { "from": 60, "name": "good", "colour": "#7AB06A", "factor": 1.12 },
+    { "from": 75, "name": "fine", "colour": "#5A9AD0", "factor": 1.25 },
+    { "from": 87, "name": "masterwork", "colour": "#B07AD0", "factor": 1.4 },
+    { "from": 96, "name": "legendary", "colour": "#E0B040", "factor": 1.6 }
+  ],
+  "roll": { "rise": 0.06, "rise_skill": 0.22, "rise_drop": 9.0, "fall": 0.2, "fall_skill": 0.18, "fall_min": 0.02 },
+  "effects": { "speed": 0.2, "damage": 0.15, "durability": 1.0 }
+}

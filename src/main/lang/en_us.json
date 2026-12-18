@@ -192,6 +192,8 @@
   "item.minecraft.raw_copper": "Cleaned Copper Ore",
   "block.minecraft.raw_iron_block": "Block of Cleaned Iron Ore",
   "item.minecraft.raw_iron": "Cleaned Iron Ore",
+  "item.minecraft.iron_sword": "Iron Short Sword",
+  "item.minecraft.wooden_sword": "Wooden Short Sword",
   "generator.iaf.terrumbra": "IAF Terrumbra",
   "key.iaf.open_menu": "Open IAF Menu",
   "key.iaf.open_map": "Open IAF World Map",

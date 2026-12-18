@@ -192,6 +192,8 @@
   "item.minecraft.raw_copper": "Очищена мідна руда",
   "block.minecraft.raw_iron_block": "Блок очищеної залізної руди",
   "item.minecraft.raw_iron": "Очищена залізна руда",
+  "item.minecraft.iron_sword": "Залізний короткий меч",
+  "item.minecraft.wooden_sword": "Дерев'яний короткий меч",
   "generator.iaf.terrumbra": "IAF Терумбра",
   "key.iaf.open_menu": "Відкрити меню IAF",
   "key.iaf.open_map": "Відкрити мапу світу IAF",

@@ -104,7 +104,7 @@ public final class MetalCatalog {
             alloy = String.join(",", parts);
         }
         JsonArray work = heat.has("work") ? heat.getAsJsonArray("work") : null;
-        return new MetalCatalog(id, kind,
+        MetalCatalog metal = new MetalCatalog(id, kind,
                 json.has("ingot") ? json.get("ingot").getAsString() : "iaf:" + id + "_ingot",
                 json.has("ingot_texture") ? json.get("ingot_texture").getAsString() : "iaf:item/" + id + "_ingot",
                 names.get("en_us").getAsString(), ukrainian, tool.get("tier").getAsString(), tool.get("speed").getAsFloat(),
@@ -114,6 +114,10 @@ public final class MetalCatalog {
                 work == null ? 0 : work.get(1).getAsInt(), heat.has("burns") ? heat.get("burns").getAsInt() : 0,
                 heat.has("hardness") ? heat.get("hardness").getAsFloat() : 0, addon,
                 json.has("rusted_from") ? json.get("rusted_from").getAsString() : null);
+        if (tool.has("becomes")) {
+            metal.becomes = tool.getAsJsonObject("becomes");
+        }
+        return metal;
     }
 
     public enum Kind {
@@ -172,6 +176,7 @@ public final class MetalCatalog {
     // brought by an addon jar (its data and looks are made at game start)
     public final boolean addon;
     public final String rustedFrom;
+    public JsonObject becomes = new JsonObject();
 
     private MetalCatalog(String id, Kind kind, String ingot, String ingotTexture, String english, String[] ukrainian, String tier,
             float speed, int durability, float damage, int strikes, float mail, String tint, String alloy, int melts, int workLow,

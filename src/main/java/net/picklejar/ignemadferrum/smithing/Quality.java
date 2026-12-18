@@ -1,24 +1,52 @@
 package net.picklejar.ignemadferrum.smithing;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
+import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
-/**
- * How well a piece was worked, 0 to 100 (50 if never worked), read as eight grades from Terrible to Legendary. Good
- * blows raise it, bad ones and burning lower it; at the end of a work the grade may rise or fall by the smith's skill
- * and luck ({@link #roll}). The grade sets the share of what the thing does (its life, speed, blow, protection).
- */
 public final class Quality {
-    public static final int DEFAULT = 50;
-    // the grades and where each begins
-    private static final int[] FROM = {0, 10, 25, 40, 60, 75, 87, 96};
-    private static final String[] NAMES = {"terrible", "poor", "crude", "common", "good", "fine", "masterwork", "legendary"};
-    private static final int[] COLOURS = {0x8A3A30, 0xA0603A, 0x9A8A6A, 0xB0B0B0, 0x7AB06A, 0x5A9AD0, 0xB07AD0, 0xE0B040};
-    // what each grade makes of the thing's worth
-    private static final float[] FACTOR = {0.6F, 0.75F, 0.88F, 1.0F, 1.12F, 1.25F, 1.4F, 1.6F};
+    private record Grade(int from, String name, int colour, float factor) {
+    }
+
+    private static final JsonObject DATA = load();
+    public static final int DEFAULT = DATA.get("default").getAsInt();
+    private static final List<Grade> GRADES = grades();
+    private static final JsonObject ROLL = DATA.getAsJsonObject("roll");
+    private static final JsonObject EFFECTS = DATA.getAsJsonObject("effects");
 
     private Quality() {
+    }
+
+    private static JsonObject load() {
+        JsonObject merged = new JsonObject();
+        try {
+            var found = Quality.class.getClassLoader().getResources("iaf_smithing/quality.json");
+            while (found.hasMoreElements()) {
+                try (var reader = new InputStreamReader(found.nextElement().openStream(), StandardCharsets.UTF_8)) {
+                    JsonParser.parseReader(reader).getAsJsonObject().entrySet().forEach(entry -> merged.add(entry.getKey(), entry.getValue()));
+                }
+            }
+        } catch (Exception exception) {
+            IgnemAdFerrum.LOGGER.warn("Bad iaf_smithing/quality.json: " + exception.getMessage());
+        }
+        return merged;
+    }
+
+    private static List<Grade> grades() {
+        List<Grade> grades = new ArrayList<>();
+        DATA.getAsJsonArray("grades").forEach(element -> {
+            JsonObject grade = element.getAsJsonObject();
+            grades.add(new Grade(grade.get("from").getAsInt(), grade.get("name").getAsString(),
+                    Integer.parseInt(grade.get("colour").getAsString().replace("#", ""), 16), grade.get("factor").getAsFloat()));
+        });
+        return grades;
     }
 
     public static int of(ItemStack stack) {
@@ -34,44 +62,44 @@ public final class Quality {
         set(stack, of(stack) + amount);
     }
 
-    // the grade (0 Terrible .. 7 Legendary) of a quality
     public static int grade(int quality) {
         int grade = 0;
-        for (int i = 0; i < FROM.length; i++) {
-            if (quality >= FROM[i]) {
+        for (int i = 0; i < GRADES.size(); i++) {
+            if (quality >= GRADES.get(i).from()) {
                 grade = i;
             }
         }
         return grade;
     }
 
-    // the share of its worth a thing of this quality has (0.6 for Terrible .. 1.6 for Legendary)
     public static float factor(int quality) {
-        return FACTOR[grade(quality)];
+        return GRADES.get(grade(quality)).factor();
     }
 
     public static float factor(ItemStack stack) {
         return factor(of(stack));
     }
 
-    // the grade's name, coloured
-    public static Component name(int quality) {
-        int grade = grade(quality);
-        return Component.translatable("smithing.iaf.quality." + NAMES[grade]).withColor(COLOURS[grade]);
+    public static float effect(String what, float factor) {
+        float share = EFFECTS.has(what) ? EFFECTS.get(what).getAsFloat() : 0;
+        return 1 - share + share * factor;
     }
 
-    // the end of a work: the grade may rise (a fine hand, a lucky blow) or fall (haste, a flaw in the metal). A skilled
-    // smith (skill 0..1) rises more often and falls seldom; the higher the grade already, the harder to rise
+    public static Component name(int quality) {
+        Grade grade = GRADES.get(grade(quality));
+        return Component.translatable("smithing.iaf.quality." + grade.name()).withColor(grade.colour());
+    }
+
     public static void roll(ItemStack stack, float skill, RandomSource random) {
         int quality = of(stack);
         int grade = grade(quality);
-        float rise = (0.06F + 0.22F * skill) * (1.0F - grade / 9.0F);
-        float fall = Math.max(0.02F, 0.2F - 0.18F * skill);
+        float rise = (ROLL.get("rise").getAsFloat() + ROLL.get("rise_skill").getAsFloat() * skill) * (1.0F - grade / ROLL.get("rise_drop").getAsFloat());
+        float fall = Math.max(ROLL.get("fall_min").getAsFloat(), ROLL.get("fall").getAsFloat() - ROLL.get("fall_skill").getAsFloat() * skill);
         float r = random.nextFloat();
-        if (r < rise && grade < FROM.length - 1) {
-            set(stack, FROM[grade + 1] + random.nextInt(3));
+        if (r < rise && grade < GRADES.size() - 1) {
+            set(stack, GRADES.get(grade + 1).from() + random.nextInt(3));
         } else if (r > 1 - fall && grade > 0) {
-            set(stack, FROM[grade] - 1 - random.nextInt(3));
+            set(stack, GRADES.get(grade).from() - 1 - random.nextInt(3));
         }
     }
 }

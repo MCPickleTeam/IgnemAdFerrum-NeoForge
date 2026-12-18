@@ -68,28 +68,24 @@ public final class CombatData {
         return TagKey.create(Registries.ITEM, Identifier.parse(id));
     }
 
-    // common weapon tags other mods put their stuff in, and the template each fights as (swords pick by how hard they hit)
-    private static final List<Map.Entry<TagKey<Item>, String>> TAG_KINDS = List.of(
-            Map.entry(itemTag("c:tools/spear"), "iaf:spear"),
-            Map.entry(itemTag("minecraft:spears"), "iaf:spear"),
-            Map.entry(itemTag("c:tools/mace"), "iaf:mace"),
-            Map.entry(itemTag("c:tools/dagger"), "iaf:hunting_sword"),
-            Map.entry(itemTag("minecraft:swords"), "sword"),
-            Map.entry(itemTag("c:tools/melee_weapon"), "sword"));
-
     // a weapon from another mod we know nothing about: if it's tagged as a sword, a spear, a mace etc (the vanilla and
     // common tags), it fights as ours of that kind - so a Simply Swords blade doesn't hit like a bare fist. how hard
     // it hits still comes from its own attack damage; only the kind of blow and the reach come from the template
     private static JsonObject byTag(ItemStack stack) {
-        for (var kind : TAG_KINDS) {
-            if (!stack.is(kind.getKey())) {
+        for (Entry alias : weapons) {
+            if (!alias.json().has("as") || !alias.key().startsWith("#")) {
                 continue;
             }
-            String template = kind.getValue();
-            if (template.equals("sword")) {
-                double damage = stack.getAttributeModifiers().compute(Attributes.ATTACK_DAMAGE, 1.0,
-                        EquipmentSlot.MAINHAND);
-                template = damage >= 7 ? "iaf:long_sword" : "iaf:short_sword";
+            Identifier tag = Identifier.tryParse(alias.key().substring(1));
+            if (tag == null || !stack.is(TagKey.create(Registries.ITEM, tag))) {
+                continue;
+            }
+            String template = alias.json().get("as").getAsString();
+            if (alias.json().has("heavy")) {
+                double damage = stack.getAttributeModifiers().compute(Attributes.ATTACK_DAMAGE, 1.0, EquipmentSlot.MAINHAND);
+                if (damage >= alias.json().get("heavy_from").getAsDouble()) {
+                    template = alias.json().get("heavy").getAsString();
+                }
             }
             for (Entry entry : weapons) {
                 if (entry.key().equals(template)) {
@@ -255,6 +251,9 @@ public final class CombatData {
         String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
         JsonObject byTag = null;
         for (Entry entry : entries) {
+            if (entry.json().has("as")) {
+                continue;
+            }
             if (entry.key().equals(id)) {
                 return entry.json();
             }

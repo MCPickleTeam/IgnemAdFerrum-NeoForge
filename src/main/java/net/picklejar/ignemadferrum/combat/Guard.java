@@ -47,10 +47,6 @@ public final class Guard {
     private static final double PERFECT_COST = 4.0;
     // impact through armour that staggers
     private static final double STAGGER_IMPACT = 15.0;
-    // our weapons (DataCraft) and axes until the new sets
-    private static final List<String> GUARDING_WEAPONS = List.of("iaf:stone_hammer",
-            "minecraft:wooden_sword", "minecraft:wooden_spear", "minecraft:wooden_axe", "minecraft:stone_axe", "minecraft:copper_axe", "minecraft:iron_axe",
-            "minecraft:golden_axe", "minecraft:diamond_axe", "minecraft:netherite_axe");
 
     private Guard() {
     }
@@ -60,12 +56,27 @@ public final class Guard {
         NeoForge.EVENT_BUS.addListener(Guard::onBlock);
     }
 
+    private static List<String> guarding() {
+        List<String> ids = new java.util.ArrayList<>();
+        try {
+            var found = Guard.class.getClassLoader().getResources("iaf_combat/guarding.json");
+            while (found.hasMoreElements()) {
+                try (var reader = new java.io.InputStreamReader(found.nextElement().openStream(), java.nio.charset.StandardCharsets.UTF_8)) {
+                    com.google.gson.JsonParser.parseReader(reader).getAsJsonObject().getAsJsonArray("items").forEach(item -> ids.add(item.getAsString()));
+                }
+            }
+        } catch (java.io.IOException | RuntimeException exception) {
+            net.picklejar.ignemadferrum.IgnemAdFerrum.LOGGER.warn("Bad iaf_combat/guarding.json: " + exception.getMessage());
+        }
+        return ids;
+    }
+
     // guard: instant, front, damage to onBlock
     private static void addGuard(ModifyDefaultComponentsEvent event) {
         BlocksAttacks guard = new BlocksAttacks(0.0F, 1.0F,
                 List.of(new BlocksAttacks.DamageReduction(100.0F, Optional.empty(), 0.0F, 1.0F)),
                 BlocksAttacks.ItemDamageFunction.DEFAULT, Optional.empty(), Optional.empty(), Optional.empty());
-        for (String id : GUARDING_WEAPONS) {
+        for (String id : guarding()) {
             Item item = BuiltInRegistries.ITEM.getValue(Identifier.parse(id));
             if (BuiltInRegistries.ITEM.containsKey(Identifier.parse(id))) {
                 event.modify(item, (builder, lookup, target) -> builder.set(DataComponents.BLOCKS_ATTACKS, guard));

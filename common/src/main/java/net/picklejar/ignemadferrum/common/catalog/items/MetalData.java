@@ -24,6 +24,14 @@ public final class MetalData {
 
     private static boolean noForging;
 
+    private static String becomes(MetalCatalog metal, String key) {
+        if (!metal.becomes.has(key)) {
+            return "";
+        }
+        var made = metal.becomes.getAsJsonObject(key);
+        return ", \"becomes\": " + made.get("item") + (made.has("made_with") ? ", \"made_with\": " + made.get("made_with") : "");
+    }
+
     private static void write(Path file, String json) throws IOException {
         if (noForging && file.getParent().getFileName().toString().equals("anvil")) {
             return;
@@ -112,7 +120,7 @@ public final class MetalData {
                     String key = head.style().equals("common") ? head.kind() + "_" + metal.id : head.kind() + "_" + head.style() + "_" + metal.id;
                     write(smithing.resolve("modules/" + metal.id + "_" + suffix + ".json"), String.format(
                             "{ \"item\": \"%s\", \"slot\": \"head\", \"kind\": \"%s\", \"material\": \"%s\", \"sides\": %d, \"key\": \"%s\", \"style\": \"%s\"%s }",
-                            item, head.kind(), metal.id, head.sides(), key, head.style(), head.bonus().isEmpty() ? "" : ", " + head.bonus()));
+                            item, head.kind(), metal.id, head.sides(), key, head.style(), (head.bonus().isEmpty() ? "" : ", " + head.bonus()) + becomes(metal, head.style().equals("common") ? head.kind() : "")));
                     // forged from its plate (or plates), a rod (a long blade) or the ingot (a massive head); a plate welded on as it
                     // is finished where it takes one (taken from the smith's things)
                     String from = switch (head.from()) {

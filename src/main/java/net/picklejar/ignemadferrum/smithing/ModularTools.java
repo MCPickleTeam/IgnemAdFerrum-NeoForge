@@ -534,10 +534,9 @@ public final class ModularTools {
         if (head == null || handle == null) {
             return null;
         }
-        float qualityFactor = Quality.factor(Quality.of(tool));  // 0.6 terrible .. 1.6 legendary
+        float qualityFactor = Quality.factor(Quality.of(tool));
         ToolMaterial metal = material(head);
-        float speed = metal.speed() * head.speed() * kindSpeed(head.kind()) * handle.speed()
-                * (0.8F + 0.2F * qualityFactor);
+        float speed = metal.speed() * head.speed() * kindSpeed(head.kind()) * handle.speed() * Quality.effect("speed", qualityFactor);
         float durability = metal.durability() + head.durability() + handle.durability();
         float damage = metal.damage() + head.damage() + kindBlow(head.kind()) + handle.damage();
         for (ToolSlots.Slot slot : ToolSlots.all()) {
@@ -556,21 +555,14 @@ public final class ModularTools {
                 speed *= factors.speed();
             }
         }
-        durability *= qualityFactor;
-        damage *= 0.85F + 0.15F * qualityFactor;  // better edge cuts deeper
+        durability *= Quality.effect("durability", qualityFactor);
+        damage *= Quality.effect("damage", qualityFactor);
         return new Stats(Math.max(1, Math.round(durability)), speed, metal.training() >= 0 ? 0 : Math.max(0.5F, damage));
     }
 
     private static TagKey<Block> incorrectFor(String tier) {
-        return switch (tier) {
-            case "wood" -> BlockTags.INCORRECT_FOR_WOODEN_TOOL;
-            case "stone" -> BlockTags.INCORRECT_FOR_STONE_TOOL;
-            case "copper" -> BlockTags.INCORRECT_FOR_COPPER_TOOL;
-            case "gold" -> BlockTags.INCORRECT_FOR_GOLD_TOOL;
-            case "diamond" -> BlockTags.INCORRECT_FOR_DIAMOND_TOOL;
-            case "netherite" -> BlockTags.INCORRECT_FOR_NETHERITE_TOOL;
-            default -> BlockTags.INCORRECT_FOR_IRON_TOOL;
-        };
+        Identifier tag = tier.contains(":") ? Identifier.parse(tier.replace("#", "")) : Identifier.withDefaultNamespace("incorrect_for_" + tier + "_tool");
+        return TagKey.create(net.minecraft.core.registries.Registries.BLOCK, tag);
     }
 
     // sets everything from modules: quality, what it mines and up to what tier, speed, life (wear kept proportional), damage.
@@ -593,12 +585,9 @@ public final class ModularTools {
         float worn = tool.has(DataComponents.MAX_DAMAGE) ? (float) tool.getDamageValue() / tool.getMaxDamage() : 0;
         List<Tool.Rule> rules = new ArrayList<>();
         if (!isWeapon(head.kind())) {
-            TagKey<Block> mines = switch (HeadKinds.of(head.kind()).mines()) {
-                case "axe" -> BlockTags.MINEABLE_WITH_AXE;
-                case "shovel" -> BlockTags.MINEABLE_WITH_SHOVEL;
-                case "hoe" -> BlockTags.MINEABLE_WITH_HOE;
-                default -> BlockTags.MINEABLE_WITH_PICKAXE;
-            };
+            String kind = HeadKinds.of(head.kind()).mines();
+            TagKey<Block> mines = TagKey.create(net.minecraft.core.registries.Registries.BLOCK, kind.contains(":")
+                    ? Identifier.parse(kind.replace("#", "")) : Identifier.withDefaultNamespace("mineable/" + kind));
             rules.add(Tool.Rule.deniesDrops(BuiltInRegistries.BLOCK.getOrThrow(incorrectFor(material(head).tier()))));
             rules.add(Tool.Rule.minesAndDrops(BuiltInRegistries.BLOCK.getOrThrow(mines), stats.speed()));
         }

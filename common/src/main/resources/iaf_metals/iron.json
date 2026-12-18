@@ -15,7 +15,8 @@
     "tier": "iron",
     "speed": 6.0,
     "durability": 250,
-    "damage": 2.0
+    "damage": 2.0,
+    "becomes": { "short_sword": { "item": "minecraft:iron_sword", "made_with": ["iaf:short_handle", "iaf:iron_guard", "minecraft:leather"] } }
   },
   "blows": 10,
   "mail": 1.0

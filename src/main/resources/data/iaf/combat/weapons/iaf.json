@@ -31,6 +31,12 @@
       "attack_speed_multiplier": 0.85, "base_impact": 24, "block_impact_mitigation": 0.55, "armor_break_multiplier": 0.6 },
     "iaf:halberd": { "reach": 3.7, "damage_panel": { "thrust": 1.1, "strike": 0.8, "slash": 1.4 },
       "style": "polearm", "attack_speed_multiplier": 0.7, "base_impact": 36, "block_impact_mitigation": 0.7,
-      "armor_break_multiplier": 0.6 }
+      "armor_break_multiplier": 0.6 },
+    "#c:tools/spear": { "as": "iaf:spear" },
+    "#minecraft:spears": { "as": "iaf:spear" },
+    "#c:tools/mace": { "as": "iaf:mace" },
+    "#c:tools/dagger": { "as": "iaf:hunting_sword" },
+    "#minecraft:swords": { "as": "iaf:short_sword", "heavy": "iaf:long_sword", "heavy_from": 7 },
+    "#c:tools/melee_weapon": { "as": "iaf:short_sword", "heavy": "iaf:long_sword", "heavy_from": 7 }
   }
 }
