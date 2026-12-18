@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.5.58] - 2026-12-18
+- tool kinds need knowledge
+- standards and parts knowledge
+- quick axe teaches axe
+
 ## [0.5.57] - 2026-12-18
 - knowledge sources
 - advancement, skill, item sources
