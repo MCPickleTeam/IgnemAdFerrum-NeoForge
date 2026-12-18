@@ -4,6 +4,7 @@ import dev.theroer.datacraft.common.catalog.blocks.BlockRegistry;
 import dev.theroer.datacraft.common.catalog.items.ItemRegistry;
 import net.picklejar.ignemadferrum.common.catalog.blocks.BuildingBlocks;
 import net.picklejar.ignemadferrum.common.catalog.blocks.LitterBlocks;
+import net.picklejar.ignemadferrum.common.catalog.blocks.FireBlocks;
 import net.picklejar.ignemadferrum.common.catalog.blocks.OreBlocks;
 import net.picklejar.ignemadferrum.common.catalog.blocks.SmithingBlocks;
 import net.picklejar.ignemadferrum.common.catalog.blocks.StonyOreBlocks;
@@ -31,6 +32,7 @@ public final class IgnemAdFerrumCatalogs {
         BlockRegistry.registerCatalog(namespace, SmithingBlocks.Entry.values());
         BlockRegistry.registerCatalog(namespace, StonyOreBlocks.Entry.values());
         BlockRegistry.registerCatalog(namespace, LitterBlocks.Entry.values());
+        BlockRegistry.registerCatalog(namespace, FireBlocks.Entry.values());
         ItemRegistry.registerCatalog(namespace, RawOreItems.Entry.values());
         ItemRegistry.registerCatalog(namespace, CoreItems.Entry.values());
         ItemRegistry.registerCatalog(namespace, GearItems.Entry.values());

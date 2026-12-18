@@ -38,4 +38,31 @@ public final class GameplayConfig {
             """)
     @Setter
     private Map<String, Boolean> features = new LinkedHashMap<>();
+    @ConfigValue("hearth_capacity")
+    @Comment("How much fuel a hearth holds: a stick takes 1, a split log 2 (fuel sizes are data: data/<ns>/iaf_hearth/fuel).")
+    private int hearthCapacity = 16;
+
+    @ConfigValue("hearth_smolder_seconds")
+    @Comment("How long a freshly lit hearth smoulders before it catches or goes out.")
+    private int hearthSmolderSeconds = 20;
+
+    @ConfigValue("hearth_go_out_chance")
+    @Comment("Chance a smouldering hearth goes out, by how much brushwood it has (1, 2, 3, 4).")
+    private java.util.List<Double> hearthGoOutChance = new java.util.ArrayList<>(java.util.List.of(0.75, 0.5, 0.25, 0.0));
+
+    @ConfigValue("hearth_cooking_multiplier")
+    @Comment("How many times longer food cooks on a hearth than on a vanilla campfire.")
+    private double hearthCookingMultiplier = 3.5;
+
+    @ConfigValue("hearth_brushwood_burn_seconds")
+    @Comment("How long one brushwood burns once the hearth is lit.")
+    private int hearthBrushwoodBurnSeconds = 30;
+
+    @ConfigValue("fire_drill_chance")
+    @Comment("Chance each rub of a fire drill (every half second, after the first second) gets a flame.")
+    private double fireDrillChance = 0.12;
+
+    @ConfigValue("fire_drill_stamina")
+    @Comment("Stamina each rub of a fire drill costs.")
+    private double fireDrillStamina = 2.0;
 }

@@ -1,0 +1,1 @@
+{ "parent": "minecraft:block/snow_height2", "textures": { "particle": "iaf:block/ash_layer", "texture": "iaf:block/ash_layer" } }

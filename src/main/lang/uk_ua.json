@@ -1,4 +1,7 @@
 {
+  "block.iaf.hearth": "Вогнище",
+  "block.iaf.brushwood": "Хмиз",
+  "block.iaf.ash_layer": "Попіл",
   "advancement.iaf.bare_hand_death": "Природний відбір",
   "advancement.iaf.bare_hand_death.description": "Сила волі — це добре. Але не настільки.",
   "info.iaf.forestry.0": "Ліс дає дрова й дерево на все, що тешуть і будують. Та стовбур голіруч не звалиш: потрібна сокира, хоч би й кременева, і терпіння на кожен удар.",

@@ -1,0 +1,198 @@
+package net.picklejar.ignemadferrum.fire;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.Containers;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CampfireCookingRecipe;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.CampfireBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.picklejar.ignemadferrum.common.config.ModConfigs;
+
+public class HearthBlockEntity extends CampfireBlockEntity {
+    public static final int MAX_BRUSHWOOD = 4;
+
+    private int brushwood = 1;
+    private final List<ItemStack> pieces = new ArrayList<>();
+    private int burnLeft;
+    private int smolder;
+
+    public HearthBlockEntity(BlockPos pos, BlockState state) {
+        super(pos, state);
+    }
+
+    @Override
+    public BlockEntityType<?> getType() {
+        return Hearths.HEARTH_ENTITY.get();
+    }
+
+    public int brushwood() {
+        return brushwood;
+    }
+
+    public List<ItemStack> pieces() {
+        return pieces;
+    }
+
+    public boolean smouldering() {
+        return smolder > 0;
+    }
+
+    public int used() {
+        int used = 0;
+        for (ItemStack piece : pieces) {
+            Hearths.Fuel fuel = Hearths.fuel(piece);
+            used += fuel == null ? 1 : fuel.size();
+        }
+        return used;
+    }
+
+    public boolean addBrushwood() {
+        if (brushwood >= MAX_BRUSHWOOD) {
+            return false;
+        }
+        brushwood++;
+        changed();
+        return true;
+    }
+
+    public boolean add(ItemStack stack) {
+        Hearths.Fuel fuel = Hearths.fuel(stack);
+        if (fuel == null || used() + fuel.size() > ModConfigs.getGameplay().getHearthCapacity()) {
+            return false;
+        }
+        pieces.add(stack.copyWithCount(1));
+        changed();
+        return true;
+    }
+
+    public boolean kindle() {
+        if (getBlockState().getValue(CampfireBlock.LIT) || smolder > 0 || getBlockState().getValue(CampfireBlock.WATERLOGGED)) {
+            return false;
+        }
+        smolder = Math.max(1, ModConfigs.getGameplay().getHearthSmolderSeconds() * 20);
+        changed();
+        return true;
+    }
+
+    private void changed() {
+        setChanged();
+        if (level != null) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
+    }
+
+    private boolean nextFuel() {
+        if (brushwood > 0) {
+            brushwood--;
+            burnLeft = ModConfigs.getGameplay().getHearthBrushwoodBurnSeconds() * 20;
+            return true;
+        }
+        if (!pieces.isEmpty()) {
+            Hearths.Fuel fuel = Hearths.fuel(pieces.removeFirst());
+            burnLeft = fuel == null ? 600 : fuel.burnTicks();
+            return true;
+        }
+        return false;
+    }
+
+    private double cookAhead;
+
+    public void cook(ServerLevel level, BlockPos pos, BlockState state,
+            RecipeManager.CachedCheck<SingleRecipeInput, CampfireCookingRecipe> check) {
+        cookAhead += 1.0 / Math.max(1.0, ModConfigs.getGameplay().getHearthCookingMultiplier());
+        while (cookAhead >= 1) {
+            cookAhead--;
+            CampfireBlockEntity.cookTick(level, pos, state, this, check);
+        }
+    }
+
+    public static void serverTick(ServerLevel level, BlockPos pos, BlockState state, HearthBlockEntity hearth) {
+        if (hearth.smolder > 0) {
+            if (state.getValue(CampfireBlock.LIT) || state.getValue(CampfireBlock.WATERLOGGED)) {
+                hearth.smolder = 0;
+                hearth.changed();
+                return;
+            }
+            if (--hearth.smolder == 0) {
+                List<Double> chances = ModConfigs.getGameplay().getHearthGoOutChance();
+                double goOut = chances.isEmpty() ? 0 : chances.get(Math.clamp(hearth.brushwood - 1, 0, chances.size() - 1));
+                if (level.getRandom().nextDouble() >= goOut && hearth.nextFuel()) {
+                    level.setBlock(pos, state.setValue(CampfireBlock.LIT, true), 11);
+                    level.playSound(null, pos, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.6F, 1.2F);
+                } else {
+                    level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.4F, 1.6F);
+                }
+                hearth.changed();
+            } else if (level.getGameTime() % 5 == 0) {
+                level.sendParticles(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 0.2, pos.getZ() + 0.5, 2, 0.1, 0.05, 0.1, 0.01);
+            }
+            return;
+        }
+        if (!state.getValue(CampfireBlock.LIT)) {
+            return;
+        }
+        if (--hearth.burnLeft <= 0 && !hearth.nextFuel()) {
+            hearth.burnLeft = 0;
+            level.setBlock(pos, Hearths.block("ash_layer").defaultBlockState(), 3);
+            return;
+        }
+        if (level.getGameTime() % 100 == 0) {
+            hearth.setChanged();
+        }
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        brushwood = input.getIntOr("Brushwood", 1);
+        burnLeft = input.getIntOr("BurnLeft", 0);
+        smolder = input.getIntOr("Smolder", 0);
+        pieces.clear();
+        input.read("Fuel", ItemStack.OPTIONAL_CODEC.listOf()).ifPresent(list -> list.stream().filter(s -> !s.isEmpty()).forEach(pieces::add));
+    }
+
+    @Override
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.putInt("Brushwood", brushwood);
+        output.putInt("BurnLeft", burnLeft);
+        output.putInt("Smolder", smolder);
+        output.store("Fuel", ItemStack.OPTIONAL_CODEC.listOf(), List.copyOf(pieces));
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
+        saveAdditional(output);
+        return output.buildResult();
+    }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (level != null && !state.getValue(CampfireBlock.LIT)) {
+            for (int i = 0; i < brushwood; i++) {
+                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), new ItemStack(Hearths.item("brushwood")));
+            }
+            for (ItemStack piece : pieces) {
+                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), piece.copy());
+            }
+        }
+    }
+}

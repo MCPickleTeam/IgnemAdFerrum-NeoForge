@@ -1,4 +1,7 @@
 {
+  "block.iaf.hearth": "Hearth",
+  "block.iaf.brushwood": "Brushwood",
+  "block.iaf.ash_layer": "Ash",
   "advancement.iaf.bare_hand_death": "Natural Selection",
   "advancement.iaf.bare_hand_death.description": "Willpower is great. Maybe not that great.",
   "info.iaf.forestry.title": "Forestry",

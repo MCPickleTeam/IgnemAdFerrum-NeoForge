@@ -24,6 +24,7 @@ public final class ModConfigs {
         timing = configManager.register(TimingConfig.class);
         configManager.save(timing);
         gameplay = configManager.register(GameplayConfig.class);
+        configManager.save(gameplay);
         startupWarnings = validate();
     }
 

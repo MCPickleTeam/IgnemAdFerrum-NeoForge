@@ -150,6 +150,8 @@ public class IgnemAdFerrum {
         Guide.register(modEventBus);
         StartKit.register(modEventBus);
         Smithing.register(modEventBus);
+        net.picklejar.ignemadferrum.fire.Hearths.registerFactories();
+        net.picklejar.ignemadferrum.fire.Hearths.register(modEventBus);
         VanillaGearRemoval.register(modEventBus);
 
         ModCatalogContent.registerRuntimeData(NeoForge.EVENT_BUS);

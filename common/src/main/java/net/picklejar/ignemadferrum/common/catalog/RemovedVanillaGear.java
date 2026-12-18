@@ -31,6 +31,7 @@ public final class RemovedVanillaGear {
         }
         items.add("mace");
         items.add("trident");
+        items.add("campfire");
         items.removeAll(STONE_TOOLS);
         items.removeAll(TRAINING);
         return items;

@@ -157,6 +157,7 @@ public class IgnemAdFerrumClient {
         modEventBus.addListener(SpearDraw::registerProperties);
         modEventBus.addListener(SmithingClient::registerProperties);
         modEventBus.addListener(SmithingClient::registerRenderers);
+        modEventBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) -> event.registerBlockEntityRenderer(net.picklejar.ignemadferrum.fire.Hearths.HEARTH_ENTITY.get(), net.picklejar.ignemadferrum.client.HearthRenderer::new));
         modEventBus.addListener((EntityRenderersEvent.AddLayers event) -> WornLayer.addLayers(event));
         LockOn.install();
         NeoForge.EVENT_BUS.addListener(LockOn::onCameraAngles);

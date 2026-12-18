@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [ "#iaf:brushwood_material", "#iaf:brushwood_material", "#iaf:brushwood_material", "#iaf:brushwood_material" ],
+  "result": { "id": "iaf:brushwood", "count": 1 }
+}
