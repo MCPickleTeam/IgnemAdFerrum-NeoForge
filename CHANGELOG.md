@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.5.53] - 2026-12-18
+- shapeless straw pouch
+- pouch sketch fixed
+
 ## [0.5.52] - 2026-12-18
 - biomes after pouch
 
