@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.5.52] - 2026-12-18
+- biomes after pouch
+
 ## [0.5.51] - 2026-12-18
 - fight, bow, wounds, defence rewritten
 - death chapter removed
