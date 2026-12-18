@@ -423,7 +423,7 @@ public static class BookScenes {
             Grass(s, 12, true);
             float step = f == 0 ? 25 : -25;
             s.Figure(72 + f * 3, G, -step, step, step, -step);
-            s.Item("iaf:item/straw_pouch", 77 + f * 3, G - 30, 0.6f);
+            s.Item("iaf:item/straw_pouch", 81 + f * 3, G - 12, 0.4f);
             s.Item("iaf:item/straw_cloth", 120, G - 8, 0.75f);
             s.Item("iaf:item/straw_cloth", 128, G - 6, 0.75f, 20);
         });
