@@ -62,7 +62,45 @@ public final class VanillaGearRemoval {
         modEventBus.addListener((BuildCreativeModeTabContentsEvent event) -> { if (active()) event.removeIf(
                 stack -> stack.is(REMOVED), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS); });
         NeoForge.EVENT_BUS.addListener(VanillaGearRemoval::onJoin);
+        NeoForge.EVENT_BUS.addListener(VanillaGearRemoval::onRecipes);
         NeoForge.EVENT_BUS.addListener(VanillaGearRemoval::onInteract);
+    }
+
+    private static void onRecipes(net.neoforged.neoforge.event.ModifyRecipeJsonsEvent event) {
+        if (!active()) {
+            return;
+        }
+        java.util.Map<String, String> swaps = new java.util.HashMap<>();
+        for (String line : ModConfigs.getGameplay().getVanillaSubstitutes()) {
+            String[] parts = line.split("=", 2);
+            if (parts.length == 2 && !parts[0].isBlank() && !parts[1].isBlank()) {
+                swaps.put(parts[0].trim(), parts[1].trim());
+            }
+        }
+        if (swaps.isEmpty()) {
+            return;
+        }
+        event.getRecipeJsons().replaceAll((id, json) -> swap(json, swaps));
+    }
+
+    private static com.google.gson.JsonElement swap(com.google.gson.JsonElement json, java.util.Map<String, String> swaps) {
+        if (json.isJsonPrimitive() && json.getAsJsonPrimitive().isString()) {
+            String to = swaps.get(json.getAsString());
+            return to == null ? json : new com.google.gson.JsonPrimitive(to);
+        }
+        if (json.isJsonArray()) {
+            com.google.gson.JsonArray array = json.getAsJsonArray();
+            for (int i = 0; i < array.size(); i++) {
+                array.set(i, swap(array.get(i), swaps));
+            }
+        } else if (json.isJsonObject()) {
+            for (var entry : json.getAsJsonObject().entrySet()) {
+                if (!entry.getKey().equals("type")) {
+                    entry.setValue(swap(entry.getValue(), swaps));
+                }
+            }
+        }
+        return json;
     }
 
     private static final double PLAYER_HEALTH = 20.0;

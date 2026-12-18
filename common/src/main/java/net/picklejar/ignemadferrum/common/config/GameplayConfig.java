@@ -31,6 +31,10 @@ public final class GameplayConfig {
     @Setter
     private boolean vanillaChanges = true;
 
+    @ConfigValue("vanilla_substitutes")
+    @Comment("While vanilla_changes is on, other mods' recipes take these items instead of removed vanilla ones: from=to.")
+    private java.util.List<String> vanillaSubstitutes = new java.util.ArrayList<>(java.util.List.of("minecraft:campfire=iaf:brushwood"));
+
     @ConfigValue("features")
     @Comment("""
             The mod's systems, each on (true) or off (false):
@@ -77,6 +81,10 @@ public final class GameplayConfig {
     @ConfigValue("hearth_burnt_tint")
     @Comment("Colour laid over burnt food, hex RRGGBB.")
     private String hearthBurntTint = "3E332B";
+
+    @ConfigValue("hearth_light")
+    @Comment("Light level of a burning hearth, 0-15.")
+    private int hearthLight = 15;
 
     @ConfigValue("hearth_brushwood_burn_seconds")
     @Comment("How long one brushwood burns once the hearth is lit.")

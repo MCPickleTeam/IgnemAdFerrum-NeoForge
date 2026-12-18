@@ -214,8 +214,9 @@ public class HearthBlockEntity extends CampfireBlockEntity {
                     level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.4F, 1.6F);
                 }
                 hearth.changed();
-            } else if (level.getGameTime() % 5 == 0) {
-                level.sendParticles(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 0.2, pos.getZ() + 0.5, 2, 0.1, 0.05, 0.1, 0.01);
+            } else if (level.getGameTime() % 8 == 0) {
+                level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, pos.getX() + 0.5 + level.getRandom().nextGaussian() * 0.08, pos.getY() + 0.3,
+                        pos.getZ() + 0.5 + level.getRandom().nextGaussian() * 0.08, 0, 0, 0.05, 0, 1.0);
             }
             return;
         }

@@ -26,6 +26,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
+import net.picklejar.ignemadferrum.common.config.ModConfigs;
 
 public final class Hearths {
     public record Fuel(String what, int size, int burnTicks) {
@@ -58,7 +59,7 @@ public final class Hearths {
     }
 
     public static void registerFactories() {
-        BlockFactories.register("iaf:hearth", (entry, properties) -> new HearthBlock(properties.noOcclusion()));
+        BlockFactories.register("iaf:hearth", (entry, properties) -> new HearthBlock(properties.noOcclusion().lightLevel(state -> state.getValue(HearthBlock.LIT) ? ModConfigs.getGameplay().getHearthLight() : 0)));
         BlockFactories.register("iaf:ash_layer", (entry, properties) -> new AshLayerBlock(properties.noOcclusion()));
         ItemFactories.register("iaf:fire_drill", (entry, properties) -> new FireDrillItem(properties));
     }
