@@ -88,4 +88,16 @@ public final class TimingConfig {
     @Setter
     private boolean craftingEnabled = true;
 
+    @ConfigValue("craftingBaseTicks")
+    @Comment("Ticks of a craft before ingredients and skill.")
+    private int craftBaseTicks = 10;
+
+    @ConfigValue("craftingTicksPerIngredient")
+    @Comment("Ticks each filled grid slot adds. Datapacks can set ticks per item in data/<ns>/iaf_timers/craft/*.json.")
+    private int craftTicksPerIngredient = 4;
+
+    @ConfigValue("craftingSkillPerLevel")
+    @Comment("Each craftsmanship level takes this part from craft time.")
+    private double craftSkillPerLevel = 0.02;
+
 }

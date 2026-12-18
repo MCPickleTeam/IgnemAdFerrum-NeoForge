@@ -35,6 +35,7 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import net.picklejar.ignemadferrum.timing.breaking.BlockBreaking;
+import net.picklejar.ignemadferrum.timing.crafting.TimedCrafting;
 import net.picklejar.ignemadferrum.network.TimerModulesS2C;
 import net.picklejar.ignemadferrum.smithing.AddonMetals;
 import net.picklejar.ignemadferrum.worldgen.GroundLitterBlock;
@@ -141,6 +142,7 @@ public class IgnemAdFerrum {
         EquipmentItems.register(modEventBus);
         IafInventoryMenu.register(modEventBus);
         BlockBreaking.register();
+        TimedCrafting.register();
 
         // kcd style combat
         BandageItem.register(modEventBus);

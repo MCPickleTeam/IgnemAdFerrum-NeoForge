@@ -19,6 +19,7 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 import net.picklejar.ignemadferrum.client.PersonRenderer;
 import net.picklejar.ignemadferrum.client.BreakingClient;
+import net.picklejar.ignemadferrum.client.CraftingClient;
 import net.picklejar.ignemadferrum.client.CancerRenderer;
 import net.picklejar.ignemadferrum.client.BodyBlood;
 import net.picklejar.ignemadferrum.client.BowAim;
@@ -146,6 +147,11 @@ public class IgnemAdFerrumClient {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, BreakingClient::onInteraction);
         NeoForge.EVENT_BUS.addListener(BreakingClient::onClientTick);
         BreakingClient.install();
+        CraftingClient.install();
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, CraftingClient::onClick);
+        NeoForge.EVENT_BUS.addListener(CraftingClient::onKey);
+        NeoForge.EVENT_BUS.addListener(CraftingClient::onClose);
+        NeoForge.EVENT_BUS.addListener(CraftingClient::onRender);
         NeoForge.EVENT_BUS.addListener(CombatRose::onInteraction);
         // arms holding the weapon in first person; locking onto a foe
         NeoForge.EVENT_BUS.addListener(FirstPersonBody::onRenderHand);
