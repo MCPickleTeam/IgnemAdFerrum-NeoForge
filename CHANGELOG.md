@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.5.29] - 2026-12-18
+- first-time hints
+- hint, quest commands
+- broken text fixed
+
 ## [0.5.28] - 2026-12-18
 - stamina, skills chapters
 - clothes, workplace chapters
