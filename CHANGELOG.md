@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.5.42] - 2026-12-18
+- any food cooks
+- cooked and burnt food
+- brushwood dupe fixed
+- hearth model fixes
+
 ## [0.5.41] - 2026-12-18
 - brushwood hearth
 - fire drill
