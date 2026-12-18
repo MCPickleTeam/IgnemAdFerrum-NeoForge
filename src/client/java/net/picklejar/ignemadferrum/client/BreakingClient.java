@@ -13,6 +13,7 @@ import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.common.ItemAbilities;
 import net.picklejar.ignemadferrum.client.anim.CombatAnimator;
 import net.picklejar.ignemadferrum.combat.AttackDirection;
 import net.picklejar.ignemadferrum.combat.Swing;
@@ -28,6 +29,9 @@ public final class BreakingClient {
     private static long start;
     private static int ticks;
     private static long rest;
+    private static BlockPos pending;
+    private static int held;
+    private static final int BUFFER = 3;
 
     private BreakingClient() {
     }
@@ -61,14 +65,23 @@ public final class BreakingClient {
         if (StaminaHud.winded() || minecraft.level.getGameTime() < rest) {
             return;
         }
-        if (target == null || !target.equals(pos)) {
-            if (target != null) {
-                ClientPacketDistributor.sendToServer(new BreakC2S(target, false));
-            }
-            target = pos.immutable();
-            ticks = 0;
-            ClientPacketDistributor.sendToServer(new BreakC2S(target, true));
+        if (target != null && target.equals(pos)) {
+            return;
         }
+        if (target != null) {
+            stop(minecraft);
+        }
+        if (!pos.equals(pending)) {
+            pending = pos.immutable();
+            held = 0;
+        }
+        if (++held < BUFFER) {
+            return;
+        }
+        pending = null;
+        target = pos.immutable();
+        ticks = 0;
+        ClientPacketDistributor.sendToServer(new BreakC2S(target, true));
     }
 
     public static void onClientTick(ClientTickEvent.Post event) {
@@ -76,20 +89,37 @@ public final class BreakingClient {
         if (vanilla != null && !vanilla.equals(aimed(minecraft))) {
             vanilla = null;
         }
+        if (pending != null && (!minecraft.options.keyAttack.isDown() || !pending.equals(aimed(minecraft)))) {
+            pending = null;
+            held = 0;
+        }
         if (target == null) {
             return;
         }
         boolean holding = minecraft.options.keyAttack.isDown() && minecraft.screen == null && target.equals(aimed(minecraft));
         if (!holding || !applies(minecraft)) {
-            ClientPacketDistributor.sendToServer(new BreakC2S(target, false));
-            target = null;
-            ticks = 0;
+            stop(minecraft);
         }
+    }
+
+    private static void stop(Minecraft minecraft) {
+        ClientPacketDistributor.sendToServer(new BreakC2S(target, false));
+        if (minecraft.player != null && minecraft.level != null) {
+            float done = ticks > 0 ? (minecraft.level.getGameTime() - start) / (float) ticks : 0;
+            if (done >= TimerModulesS2C.breakingMinPartial) {
+                CombatAnimator.strikeNow(minecraft.player.getId());
+            } else {
+                CombatAnimator.cancel(minecraft.player.getId());
+            }
+        }
+        target = null;
+        ticks = 0;
     }
 
     private static AttackDirection direction(Minecraft minecraft) {
         return minecraft.hitResult instanceof BlockHitResult hit && hit.getDirection().getAxis().isHorizontal()
-                && minecraft.player.getMainHandItem().is(SWINGS_SIDEWAYS) ? AttackDirection.RIGHT : AttackDirection.TOP;
+                && (minecraft.player.getMainHandItem().is(SWINGS_SIDEWAYS)
+                || minecraft.player.getMainHandItem().canPerformAction(ItemAbilities.AXE_STRIP)) ? AttackDirection.RIGHT : AttackDirection.TOP;
     }
 
     private static void receive(BreakS2C packet) {

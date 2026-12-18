@@ -63,8 +63,11 @@ public final class FirstPersonSwing {
             float p = action.progress();
             AttackDirection swing = action.direction();
             if (action.kind() == SwingS2C.WORK) {
+                if (p < CombatAnimator.WORK_REST) {
+                    return Pose.REST;
+                }
                 if (p < 0.8F) {
-                    return Pose.REST.lerp(windUp(swing), ease(p / 0.8F));
+                    return Pose.REST.lerp(windUp(swing), ease((p - CombatAnimator.WORK_REST) / (0.8F - CombatAnimator.WORK_REST)));
                 }
                 if (p < 0.9F) {
                     return windUp(swing).lerp(followThrough(swing), ease((p - 0.8F) / 0.1F));

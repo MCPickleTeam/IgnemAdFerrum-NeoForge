@@ -91,7 +91,7 @@ public final class TimingConfig {
 
     @ConfigValue("breakingMinPartial")
     @Comment("A blow let go before this part of the ring does no damage.")
-    private double breakMinPartial = 0.2;
+    private double breakMinPartial = 0.5;
 
     @ConfigValue("breakingStaminaPerBlow")
     @Comment("Stamina a full blow costs.")

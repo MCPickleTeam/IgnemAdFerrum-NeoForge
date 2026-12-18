@@ -62,6 +62,22 @@ public final class CombatAnimator {
         SwingS2C.clientHandler = CombatAnimator::onPacket;
     }
 
+    public static final float WORK_REST = 0.13F;
+
+    public static void cancel(int entityId) {
+        Action action = ACTIONS.get(entityId);
+        if (action != null && action.kind() == SwingS2C.WORK) {
+            ACTIONS.remove(entityId);
+        }
+    }
+
+    public static void strikeNow(int entityId) {
+        Action action = ACTIONS.get(entityId);
+        if (action != null && action.kind() == SwingS2C.WORK && action.progress() < 0.8F) {
+            ACTIONS.put(entityId, new Action(SwingS2C.WORK, action.direction(), System.currentTimeMillis() - 1000, 1.25F, action.style()));
+        }
+    }
+
     public static void clear() {
         ACTIONS.clear();
         REACTS.clear();
@@ -300,11 +316,15 @@ public final class CombatAnimator {
                 float progress = stop != null ? stop.progress() : action.progress();
                 boolean scaled = action.kind() == SwingS2C.ATTACK || action.kind() == SwingS2C.COMBO || action.kind() == SwingS2C.WORK;
                 float timeline = action.kind() == SwingS2C.WORK
-                        ? (progress < 0.8F ? progress / 0.8F * 0.42F : 0.42F + (progress - 0.8F) / 0.2F * 0.58F) : progress;
+                        ? (progress < WORK_REST ? 0 : progress < 0.8F ? (progress - WORK_REST) / (0.8F - WORK_REST) * 0.42F
+                        : 0.42F + (progress - 0.8F) / 0.2F * 0.58F) : progress;
                 float seconds = scaled ? timeline * animation.length
                         : Math.min(animation.length, progress * action.seconds());
                 float fade = Math.min(1, Math.min(progress * action.seconds() / 0.06F,
                         (1 - progress) * action.seconds() / BLEND_SECONDS));
+                if (action.kind() == SwingS2C.WORK) {
+                    fade = Math.min(fade, (progress - WORK_REST) / 0.1F);
+                }
                 layer(model, animation, seconds, Math.clamp(fade, 0F, 1F));
             }
         }
