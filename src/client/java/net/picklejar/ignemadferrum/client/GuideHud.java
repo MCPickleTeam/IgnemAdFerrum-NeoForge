@@ -94,7 +94,7 @@ public final class GuideHud {
         }
         GuideS2C.Quest current = packet.current();
         GuideS2C.Quest same = quest == null ? null : packet.quests().stream()
-                .filter(each -> each.title().equals(quest.title()) && each.steps().size() == quest.steps().size())
+                .filter(each -> each.title().equals(quest.title()) && each.stage().equals(quest.stage()) && each.steps().size() == quest.steps().size())
                 .findFirst().orElse(null);
         if (same == null || same != current && !same.done()) {
             enter(current, now);
@@ -147,14 +147,14 @@ public final class GuideHud {
 
         Font font = minecraft.font;
         List<Row> rows = new ArrayList<>();
-        int y = wrap(rows, font, Component.translatable(quest.title()), TEXT, 6, TITLE, -1);
+        int y = wrap(rows, font, quest.heading(), TEXT, 6, TITLE, -1);
         int rule = y + 1;
         y += 6;
         for (int i = 0; i < quest.steps().size(); i++) {
             GuideS2C.Step step = quest.steps().get(i);
             y = wrap(rows, font, Component.translatable(step.text()), STEP, y, step.done() ? DONE : TODO, i) + 2;
             for (GuideS2C.Part part : step.parts()) {
-                y = wrap(rows, font, Component.literal("- ").append(Component.translatable(part.text())), STEP + 6, y, part.done() ? DONE : TODO, -1) + 1;
+                y = wrap(rows, font, Component.literal("- " + KeyNames.fill(part.text())), STEP + 6, y, part.done() ? DONE : TODO, -1) + 1;
             }
         }
         if (!finished) {

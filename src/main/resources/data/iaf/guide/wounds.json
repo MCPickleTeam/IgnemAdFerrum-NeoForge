@@ -1,9 +1,11 @@
 {
+  "quest": "iaf:commoner_survival",
+  "tutorial": true,
   "order": 50,
   "info": "iaf:wounds",
   "reward": { "skill": "vitality", "xp": 20 },
   "steps": [
-    { "advancement": "iaf:guide/wounds/wounded" },
-    { "advancement": "iaf:guide/wounds/bandaged" }
+    { "advancement": "iaf:guide/wounds/wounded", "parts": [ { "text": "guide.iaf.wounds.wounded.how1" } ] },
+    { "advancement": "iaf:guide/wounds/bandaged", "parts": [ { "text": "guide.iaf.wounds.bandaged.how1" }, { "text": "guide.iaf.wounds.bandaged.how2" } ] }
   ]
 }

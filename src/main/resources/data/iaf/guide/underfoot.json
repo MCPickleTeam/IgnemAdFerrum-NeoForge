@@ -1,12 +1,18 @@
 {
+  "quest": "iaf:commoner_survival",
+  "tutorial": true,
   "order": 10,
   "info": "iaf:gathering",
   "reward": { "skill": "vitality", "xp": 20 },
   "steps": [
     { "advancement": "iaf:guide/underfoot/gather", "parts": [
-      { "criteria": [ "stick" ] }, { "criteria": [ "pebble", "flint" ] }, { "criteria": [ "fiber" ] } ] },
-    { "advancement": "iaf:guide/underfoot/rack" },
-    { "advancement": "iaf:guide/underfoot/dried", "parts": [ { "criteria": [ "have" ] } ] },
-    { "advancement": "iaf:guide/underfoot/twine", "parts": [ { "criteria": [ "have" ] } ] }
+      { "criteria": [ "stick" ] }, { "criteria": [ "pebble", "flint" ] }, { "criteria": [ "fiber" ] },
+      { "text": "guide.iaf.underfoot.gather.how1" }, { "text": "guide.iaf.underfoot.gather.how2" } ] },
+    { "advancement": "iaf:guide/underfoot/rack", "parts": [
+      { "text": "guide.iaf.underfoot.rack.how1" }, { "text": "guide.iaf.underfoot.rack.how2" } ] },
+    { "advancement": "iaf:guide/underfoot/dried", "parts": [
+      { "criteria": [ "have" ] }, { "text": "guide.iaf.underfoot.dried.how1" }, { "text": "guide.iaf.underfoot.dried.how2" } ] },
+    { "advancement": "iaf:guide/underfoot/twine", "parts": [
+      { "criteria": [ "have" ] }, { "text": "guide.iaf.underfoot.twine.how1" } ] }
   ]
 }

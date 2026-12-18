@@ -1,8 +1,10 @@
 {
+  "quest": "iaf:commoner_survival",
+  "tutorial": true,
   "order": 60,
   "info": "iaf:roads",
   "reward": { "skill": "agility", "xp": 20 },
   "steps": [
-    { "advancement": "iaf:guide/roads/map" }
+    { "advancement": "iaf:guide/roads/map", "parts": [ { "text": "guide.iaf.roads.map.how1" } ] }
   ]
 }

@@ -1,10 +1,12 @@
 {
+  "quest": "iaf:commoner_survival",
+  "tutorial": true,
   "order": 20,
   "info": "iaf:workplace",
   "reward": { "skill": "craftsmanship", "xp": 20 },
   "steps": [
-    { "advancement": "iaf:guide/first_tools/bench" },
-    { "advancement": "iaf:guide/first_tools/axe_head" },
-    { "advancement": "iaf:guide/first_tools/axe" }
+    { "advancement": "iaf:guide/first_tools/bench", "parts": [ { "text": "guide.iaf.first_tools.bench.how1" }, { "text": "guide.iaf.first_tools.bench.how2" } ] },
+    { "advancement": "iaf:guide/first_tools/axe_head", "parts": [ { "text": "guide.iaf.first_tools.axe_head.how1" }, { "text": "guide.iaf.first_tools.axe_head.how2" } ] },
+    { "advancement": "iaf:guide/first_tools/axe", "parts": [ { "text": "guide.iaf.first_tools.axe.how1" }, { "text": "guide.iaf.first_tools.axe.how2" } ] }
   ]
 }

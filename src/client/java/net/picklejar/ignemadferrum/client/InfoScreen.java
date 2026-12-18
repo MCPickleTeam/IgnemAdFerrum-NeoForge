@@ -73,14 +73,7 @@ public class InfoScreen extends Screen {
     }
 
     public static boolean open(String chapter) {
-        GuideS2C guide = GuideS2C.shown;
-        GuideS2C.Quest current = guide.current();
-        for (GuideS2C.Quest quest : guide.quests()) {
-            if (quest.info().equals(chapter) && !quest.done() && quest != current) {
-                return false;
-            }
-        }
-        return true;
+        return !GuideS2C.shown.hidden().contains(chapter);
     }
 
     @Override

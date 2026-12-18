@@ -1,11 +1,13 @@
 {
+  "quest": "iaf:commoner_survival",
+  "tutorial": true,
   "order": 40,
   "info": "iaf:fight",
   "reward": { "skill": "warfare", "xp": 20 },
   "steps": [
-    { "advancement": "iaf:guide/arms/struck" },
-    { "advancement": "iaf:guide/arms/blocked" },
-    { "advancement": "iaf:guide/arms/parried" },
-    { "advancement": "iaf:guide/arms/dodged" }
+    { "advancement": "iaf:guide/arms/struck", "parts": [ { "text": "guide.iaf.arms.struck.how1" } ] },
+    { "advancement": "iaf:guide/arms/blocked", "parts": [ { "text": "guide.iaf.arms.blocked.how1" } ] },
+    { "advancement": "iaf:guide/arms/parried", "parts": [ { "text": "guide.iaf.arms.parried.how1" } ] },
+    { "advancement": "iaf:guide/arms/dodged", "parts": [ { "text": "guide.iaf.arms.dodged.how1" } ] }
   ]
 }

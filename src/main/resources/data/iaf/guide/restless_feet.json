@@ -1,4 +1,6 @@
 {
+  "quest": "iaf:commoner_survival",
+  "tutorial": true,
   "order": 70,
   "info": "iaf:roads",
   "reward": { "skill": "vitality", "xp": 20 },

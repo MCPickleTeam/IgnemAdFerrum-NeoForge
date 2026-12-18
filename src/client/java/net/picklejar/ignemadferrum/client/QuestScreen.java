@@ -104,7 +104,13 @@ public final class QuestScreen extends Screen {
         GuideS2C.Quest hovered = questAt(mouseX, mouseY);
         graphics.enableScissor(left + LIST_X - 2, top + BODY_TOP - 2, left + LIST_X + LIST_W + 2, top + BODY_BOTTOM);
         int y = top + BODY_TOP - scroll;
-        for (GuideS2C.Quest quest : guide.quests()) {
+        for (GuideS2C.Quest quest : ordered(guide)) {
+            if (quest == null) {
+                graphics.text(font, Component.translatable("guide.iaf.finished"), left + LIST_X, y + 2, DIM, false);
+                graphics.fill(left + LIST_X, y + LINE + 2, left + LIST_X + LIST_W, y + LINE + 3, FRAME);
+                y += LINE + 8;
+                continue;
+            }
             List<FormattedCharSequence> lines = name(quest);
             int bottom = y + lines.size() * LINE + 2;
             if (quest == picked || quest == hovered) {
@@ -122,13 +128,28 @@ public final class QuestScreen extends Screen {
         graphics.disableScissor();
     }
 
+    private static List<GuideS2C.Quest> ordered(GuideS2C guide) {
+        List<GuideS2C.Quest> list = new java.util.ArrayList<>();
+        guide.quests().stream().filter(quest -> !quest.done()).forEach(list::add);
+        List<GuideS2C.Quest> finished = guide.quests().stream().filter(GuideS2C.Quest::done).toList();
+        if (!finished.isEmpty()) {
+            list.add(null);
+            list.addAll(finished);
+        }
+        return list;
+    }
+
     private GuideS2C.Quest questAt(double mouseX, double mouseY) {
         if (mouseX < left + LIST_X - 2 || mouseX >= left + LIST_X + LIST_W + 2 || mouseY < top + BODY_TOP - 2
                 || mouseY >= top + BODY_BOTTOM) {
             return null;
         }
         int y = top + BODY_TOP - scroll;
-        for (GuideS2C.Quest quest : GuideS2C.shown.quests()) {
+        for (GuideS2C.Quest quest : ordered(GuideS2C.shown)) {
+            if (quest == null) {
+                y += LINE + 8;
+                continue;
+            }
             int next = y + name(quest).size() * LINE + 5;
             if (mouseY >= y - 2 && mouseY < next - 2) {
                 return quest;
@@ -141,18 +162,13 @@ public final class QuestScreen extends Screen {
     private void page(GuiGraphicsExtractor graphics, GuideS2C guide, GuideS2C.Quest quest, GuideS2C.Quest current, int mouseX, int mouseY) {
         link = null;
         int x = left + PAGE_X;
-        int y = text(graphics, Component.translatable(quest.title()), x, top + BODY_TOP, PAGE_W, GOLD) + 4;
-        boolean told = quest.done() || quest == current;
-        if (!told) {
-            text(graphics, Component.translatable("guide.iaf.later"), x, y, PAGE_W, DIM);
-            return;
-        }
+        int y = text(graphics, quest.heading(), x, top + BODY_TOP, PAGE_W, GOLD) + 4;
         for (GuideS2C.Step step : quest.steps()) {
             int colour = step.done() ? FADED : BONE;
             GuideHud.box(graphics, x, y, step.done(), colour);
             y = text(graphics, Component.translatable(step.text()), x + 11, y, PAGE_W - 11, colour) + 4;
             for (GuideS2C.Part part : step.parts()) {
-                y = text(graphics, Component.literal("- ").append(Component.translatable(part.text())), x + 17, y - 2, PAGE_W - 17,
+                y = text(graphics, Component.literal("- " + KeyNames.fill(part.text())), x + 17, y - 2, PAGE_W - 17,
                         part.done() ? FADED : BONE) + 3;
             }
         }

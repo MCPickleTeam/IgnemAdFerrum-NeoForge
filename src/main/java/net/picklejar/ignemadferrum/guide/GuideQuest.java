@@ -17,7 +17,7 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.skills.Skill;
 
-public record GuideQuest(Identifier id, int order, String title, List<Step> steps, Skill skill, double xp, String info) {
+public record GuideQuest(Identifier id, int order, String title, List<Step> steps, Skill skill, double xp, String info, String chain, boolean tutorial) {
     public record Part(String text, List<String> criteria) {
     }
 
@@ -49,8 +49,13 @@ public record GuideQuest(Identifier id, int order, String title, List<Step> step
                 for (var p : step.getAsJsonArray("parts")) {
                     JsonObject part = p.getAsJsonObject();
                     List<String> criteria = new ArrayList<>();
-                    part.getAsJsonArray("criteria").forEach(c -> criteria.add(c.getAsString()));
-                    parts.add(new Part(part.has("text") ? part.get("text").getAsString() : text + "." + criteria.getFirst(), List.copyOf(criteria)));
+                    if (part.has("criteria")) {
+                        part.getAsJsonArray("criteria").forEach(c -> criteria.add(c.getAsString()));
+                    }
+                    String partText = part.has("text") ? part.get("text").getAsString() : criteria.isEmpty() ? null : text + "." + criteria.getFirst();
+                    if (partText != null) {
+                        parts.add(new Part(partText, List.copyOf(criteria)));
+                    }
                 }
             }
             steps.add(new Step(advancement, text, List.copyOf(parts)));
@@ -66,7 +71,9 @@ public record GuideQuest(Identifier id, int order, String title, List<Step> step
             }
         }
         return new GuideQuest(id, json.has("order") ? json.get("order").getAsInt() : 100, title, List.copyOf(steps), skill, xp,
-                json.has("info") ? Identifier.parse(json.get("info").getAsString()).toString() : "");
+                json.has("info") ? Identifier.parse(json.get("info").getAsString()).toString() : "",
+                json.has("quest") ? Identifier.parse(json.get("quest").getAsString()).toString() : "",
+                json.has("tutorial") && json.get("tutorial").getAsBoolean());
     }
 
     static final class Loader extends SimplePreparableReloadListener<Map<Identifier, GuideQuest>> {

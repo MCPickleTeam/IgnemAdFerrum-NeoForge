@@ -1,11 +1,13 @@
 {
+  "quest": "iaf:commoner_survival",
+  "tutorial": true,
   "order": 30,
   "info": "iaf:fire",
   "reward": { "skill": "vitality", "xp": 20 },
   "steps": [
-    { "advancement": "iaf:guide/fire/brushwood" },
-    { "advancement": "iaf:guide/fire/drill" },
-    { "advancement": "iaf:guide/fire/lit" },
-    { "advancement": "iaf:guide/fire/cooked" }
+    { "advancement": "iaf:guide/fire/brushwood", "parts": [ { "text": "guide.iaf.fire.brushwood.how1" }, { "text": "guide.iaf.fire.brushwood.how2" } ] },
+    { "advancement": "iaf:guide/fire/drill", "parts": [ { "text": "guide.iaf.fire.drill.how1" } ] },
+    { "advancement": "iaf:guide/fire/lit", "parts": [ { "text": "guide.iaf.fire.lit.how1" }, { "text": "guide.iaf.fire.lit.how2" } ] },
+    { "advancement": "iaf:guide/fire/cooked", "parts": [ { "text": "guide.iaf.fire.cooked.how1" }, { "text": "guide.iaf.fire.cooked.how2" } ] }
   ]
 }

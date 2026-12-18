@@ -4,7 +4,10 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Supplier;
@@ -92,19 +95,21 @@ public final class Guide {
         return player.level().getServer().getAdvancements().get(step.advancement());
     }
 
+    private record Built(GuideQuest quest, GuideS2C.Quest sent, boolean done) {
+    }
+
     public static void update(ServerPlayer player) {
         if (player.connection == null) {
             return;
         }
         Hints.update(player);
         State state = player.getData(STATE.get());
-        if (!Features.on(Features.Feature.GUIDE) || state.skipped()) {
-            PacketDistributor.sendToPlayer(player, new GuideS2C(state.skipped(), List.of()));
-            return;
-        }
-        List<GuideS2C.Quest> quests = new ArrayList<>();
-        boolean all = true;
+        boolean tutorialOff = !Features.on(Features.Feature.GUIDE) || state.skipped();
+        Map<String, List<Built>> chains = new LinkedHashMap<>();
         for (GuideQuest quest : GuideQuest.all()) {
+            if (quest.tutorial() && tutorialOff) {
+                continue;
+            }
             List<GuideS2C.Step> steps = new ArrayList<>();
             boolean done = true;
             for (GuideQuest.Step step : quest.steps()) {
@@ -114,7 +119,7 @@ public final class Guide {
                     boolean have = progress.isDone();
                     List<GuideS2C.Part> parts = new ArrayList<>();
                     for (GuideQuest.Part part : step.parts()) {
-                        boolean got = have || part.criteria().stream().anyMatch(name -> {
+                        boolean got = have || !part.criteria().isEmpty() && part.criteria().stream().anyMatch(name -> {
                             var criterion = progress.getCriterion(name);
                             return criterion != null && criterion.isDone();
                         });
@@ -127,23 +132,64 @@ public final class Guide {
             if (steps.isEmpty()) {
                 continue;
             }
-            boolean earlierDone = all;
-            all &= done;
-            quests.add(new GuideS2C.Quest(quest.title(), steps, quest.skill() == null ? "" : quest.skill().id(), (float) quest.xp(), quest.info()));
-            if (done && earlierDone && !state.rewarded().contains(quest.id().toString())) {
-                Set<String> rewarded = new TreeSet<>(state.rewarded());
-                rewarded.add(quest.id().toString());
-                state = new State(false, Set.copyOf(rewarded));
-                player.setData(STATE.get(), state);
-                if (quest.skill() != null) {
-                    Skills.gain(player, quest.skill(), quest.xp());
-                }
-            }
+            boolean chained = !quest.chain().isEmpty();
+            String title = chained ? chainTitle(quest.chain()) : quest.title();
+            GuideS2C.Quest sent = new GuideS2C.Quest(title, chained ? quest.title() : "", steps,
+                    quest.skill() == null ? "" : quest.skill().id(), (float) quest.xp(), quest.info());
+            chains.computeIfAbsent(chained ? quest.chain() : quest.id().toString(), key -> new ArrayList<>()).add(new Built(quest, sent, done));
         }
-        PacketDistributor.sendToPlayer(player, new GuideS2C(false, quests));
-        if (all && !quests.isEmpty()) {
+        List<GuideS2C.Quest> quests = new ArrayList<>();
+        Set<String> hidden = new LinkedHashSet<>();
+        boolean anyTutorial = false;
+        boolean tutorialDone = true;
+        for (List<Built> stages : chains.values()) {
+            boolean earlier = true;
+            Built current = null;
+            Set<String> seen = new LinkedHashSet<>();
+            for (Built stage : stages) {
+                if (stage.quest().tutorial()) {
+                    anyTutorial = true;
+                    tutorialDone &= stage.done();
+                }
+                if (current != null) {
+                    hidden.add(stage.quest().info());
+                    continue;
+                }
+                seen.add(stage.quest().info());
+                if (stage.done() && earlier) {
+                    state = reward(player, state, stage.quest());
+                } else {
+                    current = stage;
+                }
+                earlier &= stage.done();
+            }
+            hidden.removeAll(seen);
+            quests.add((current != null ? current : stages.getLast()).sent());
+        }
+        hidden.remove("");
+        PacketDistributor.sendToPlayer(player, new GuideS2C(state.skipped(), quests, List.copyOf(hidden)));
+        if (anyTutorial && tutorialDone) {
             did(player, "guide_finished");
         }
+    }
+
+    private static String chainTitle(String chain) {
+        Identifier id = Identifier.parse(chain);
+        return "guide." + id.getNamespace() + "." + id.getPath().replace('/', '.');
+    }
+
+    private static State reward(ServerPlayer player, State state, GuideQuest quest) {
+        if (state.rewarded().contains(quest.id().toString())) {
+            return state;
+        }
+        Set<String> rewarded = new TreeSet<>(state.rewarded());
+        rewarded.add(quest.id().toString());
+        State now = new State(state.skipped(), Set.copyOf(rewarded));
+        player.setData(STATE.get(), now);
+        if (quest.skill() != null) {
+            Skills.gain(player, quest.skill(), quest.xp());
+        }
+        return now;
     }
 
     static void skip(ServerPlayer player, boolean skipped) {
