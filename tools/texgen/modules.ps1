@@ -3,7 +3,7 @@ param([string]$jar = (Get-ChildItem "$PSScriptRoot\..\..\build\moddev\artifacts\
 Add-Type -AssemblyName System.Drawing
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $assets = (Resolve-Path "$PSScriptRoot\..\..\src\main\resources\assets\iaf").Path
-New-Item -ItemType Directory -Force "$assets\textures\item\part\tool", "$assets\textures\item\part\blade", "$assets\textures\item\part\large", "$assets\textures\item\part\pole", "$assets\models\item\part\tool", "$assets\models\item\part\blade", "$assets\models\item\part\large", "$assets\models\item\part\pole", "$assets\items" | Out-Null
+New-Item -ItemType Directory -Force "$assets\textures\item\part\tool", "$assets\textures\item\part\large", "$assets\textures\item\part\pole", "$assets\models\item\part\tool", "$assets\models\item\part\large", "$assets\models\item\part\pole", "$assets\items" | Out-Null
 function C($h) { [System.Drawing.ColorTranslator]::FromHtml($h) }
 function Lum($c) { return (0.3 * $c.R + 0.59 * $c.G + 0.11 * $c.B) / 255.0 }
 $zip = [System.IO.Compression.ZipFile]::OpenRead($jar)
@@ -314,8 +314,8 @@ $poleBase = @'
 Set-Content -Path "$assets\models\item\part\large_base.json" -Value $largeBase -Encoding ascii
 Set-Content -Path "$assets\models\item\part\pole_base.json" -Value $poleBase -Encoding ascii
 $ov = Join-Path $PSScriptRoot "overrides\item\part"
-$parents = @{ tool = "minecraft:item/handheld"; blade = "minecraft:item/handheld"; large = "iaf:item/part/large_base"; pole = "iaf:item/part/pole_base" }
-$made = @{ tool = @{}; blade = @{}; large = @{}; pole = @{} }
+$parents = @{ tool = "minecraft:item/handheld"; large = "iaf:item/part/large_base"; pole = "iaf:item/part/pole_base" }
+$made = @{ tool = @{}; large = @{}; pole = @{} }
 function Model($place, $name, $texture) {
   Set-Content -Path "$assets\models\item\part\$place\$name.json" -Encoding ascii -Value "{ `"parent`": `"$($parents[$place])`", `"textures`": { `"layer0`": `"$texture`" } }"
   $made[$place][$name] = 1
@@ -388,7 +388,6 @@ foreach ($h in ($mods | Where-Object { $_.slot -eq "handle" })) {
   $spec = $handles[$h.key]
   if ($spec -eq $null) { continue }
   Out (StickHandle $spec) "tool" $h.name
-  Out (Grip $spec 16) "blade" $h.name
   Out (Grip $spec 32) "large" $h.name
 }
 Copy-Item "$assets\textures\item\part\tool\tool_handle.png" "$assets\textures\item\tool_handle.png" -Force
@@ -400,12 +399,9 @@ foreach ($w in ($mods | Where-Object { $_.slot -eq "wrap" })) {
   $b = New16
   foreach ($p in $stickPx) { $u = $p[1] - $p[0]; if ($u -ge 1 -and $u -le 4) { $b.SetPixel($p[0], $p[1], (Col $c[(($p[0] + $p[1]) % 2)])) } }
   Out $b "tool" $w.name
-  foreach ($n in 16, 32) {
-    $b = Sheet $n
-    $range = if ($n -eq 16) { 2..3 } else { 4..8 }
-    foreach ($t in $range) { $b.SetPixel($t, $n - 1 - $t, (Col $c[1 - ($t % 2)])); $b.SetPixel($t, $n - $t, (Col $c[0])) }
-    Out $b $(if ($n -eq 16) { "blade" } else { "large" }) $w.name
-  }
+  $b = Sheet 32
+  foreach ($t in 4..8) { $b.SetPixel($t, 31 - $t, (Col $c[1 - ($t % 2)])); $b.SetPixel($t, 32 - $t, (Col $c[0])) }
+  Out $b "large" $w.name
   $b = Sheet 32
   for ($x = 5; $x -le 11; $x++) { $y = 31 - $x; $band = Col $c[$x % 2]; $b.SetPixel($x, $y - 1, $band); $b.SetPixel($x, $y, $band); $b.SetPixel($x + 1, $y, (Col $c[0])) }
   Out $b "pole" $w.name
@@ -427,7 +423,6 @@ foreach ($bd in ($mods | Where-Object { $_.slot -eq "binding" })) {
   if ($bd.key -eq "lashing") {
     $b = New16; foreach ($p in $stickPx) { $u = $p[1] - $p[0]; if ($u -ge -2 -and $u -le -1) { $b.SetPixel($p[0], $p[1], $twine[(($p[0] + $p[1]) % 3)]) } }
     Out $b "tool" $bd.name
-    Out (Lash 16 @(($G - 1), ($G - 2))) "blade" $bd.name
     Out (Lash 32 @(($GL - 1), ($GL - 2))) "large" $bd.name
   } elseif ($bd.key -eq "wedge") {
     $b = New16; $top = $stickPx | Sort-Object { $_[1] - $_[0] } | Select-Object -First 2
@@ -438,7 +433,6 @@ foreach ($bd in ($mods | Where-Object { $_.slot -eq "binding" })) {
     $head = Hsl2Rgb $tone.hue ($tone.sat * 0.8) ([Math]::Min(0.95, $tone.light * 1.25)) 255
     $b = New16; foreach ($p in $stickPx) { $u = $p[1] - $p[0]; if (($u -eq -4 -or $u -eq -6) -and ($p[0] + $p[1]) -eq 15) { $b.SetPixel($p[0], $p[1], $head) } }
     Out $b "tool" $bd.name
-    $b = New16; $b.SetPixel($G - 2, 15 - ($G - 2), $head); Out $b "blade" $bd.name
     $b = Sheet 32; foreach ($t in ($GL - 2), ($GL - 5)) { $b.SetPixel($t, 31 - $t, $head) }; Out $b "large" $bd.name
   }
 }
@@ -447,7 +441,6 @@ foreach ($gd in ($mods | Where-Object { $_.slot -eq "guard" })) {
   $m = MetalOf $gd
   $tone = MetalTone2 $m
   Out (Made (BladeGrid @("crossw 5 -2 2 blllb")) $m $tone) "tool" $gd.name
-  Out (Made (BladeGrid (GuardSteps @(0, $G) 16) 16) $m $tone) "blade" $gd.name
   Out (Made (BladeGrid (GuardSteps @(0, $GL) 32) 32) $m $tone) "large" $gd.name
   $own = Join-Path $PSScriptRoot "overrides/item/$($gd.name).png"
   if (Test-Path $own) { Copy-Item $own "$assets\textures\item\$($gd.name).png" -Force }
@@ -469,12 +462,11 @@ function Layers($handle, $head, $rest) {
   return "{ `"type`": `"minecraft:composite`", `"models`": [ $(Sel 'handle' $handle), $(Sel 'wrap' $rest), $(Sel 'head' $head), $(Sel 'binding' $rest), $(Sel 'guard' $rest) ] }"
 }
 $toolLook = Layers "tool" "tool" "tool"
-$bladeLook = Layers "blade" "tool" "blade"
 $largeLook = Layers "large" "large" "large"
 $poleHead = "{ `"type`": `"minecraft:composite`", `"models`": [ $(Sel 'head' 'pole') ], `"transformation`": { `"translation`": [0.5, 0.5, 0.25], `"left_rotation`": [0, 0, 0, 1], `"scale`": [0.5, 0.5, 0.5], `"right_rotation`": [0, 0, 0, 1] } }"
 $poleLook = "{ `"type`": `"minecraft:composite`", `"models`": [ $(Sel 'handle' 'pole'), $(Sel 'wrap' 'pole'), $poleHead ] }"
 $bladeKeys = @($mods | Where-Object { $_.slot -eq "head" -and $swords.Contains((KindOf $_)) } | ForEach-Object { "`"$($_.key)`"" })
-$byHead = "{ `"type`": `"minecraft:select`", `"property`": `"iaf:part`", `"slot`": `"head`", `"cases`": [ { `"when`": [ $($bladeKeys -join ', ') ], `"model`": { `"type`": `"minecraft:select`", `"property`": `"minecraft:display_context`", `"cases`": [ { `"when`": [ `"gui`", `"ground`", `"fixed`" ], `"model`": $bladeLook } ], `"fallback`": $largeLook } } ], `"fallback`": $toolLook }"
+$byHead = "{ `"type`": `"minecraft:select`", `"property`": `"iaf:part`", `"slot`": `"head`", `"cases`": [ { `"when`": [ $($bladeKeys -join ', ') ], `"model`": $largeLook } ], `"fallback`": $toolLook }"
 $tool = "{ `"model`": { `"type`": `"minecraft:select`", `"property`": `"iaf:part`", `"slot`": `"handle`", `"cases`": [ { `"when`": `"haft`", `"model`": $poleLook } ], `"fallback`": $byHead } }"
 Set-Content -Path "$assets\items\modular_tool.json" -Value $tool -Encoding ascii
 "parts done"
