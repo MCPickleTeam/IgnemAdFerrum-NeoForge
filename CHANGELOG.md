@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.5.25] - 2026-12-18
+- real book chapters
+- book look
+- hints read the book
+
 ## [0.5.24] - 2026-12-18
 - info as book
 - pages turn
