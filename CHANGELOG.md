@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.48] - 2026-12-18
+- one starter quest, stages
+- only current stage shown
+- how-to lines in steps
+- finished quests section
+- quest menu works without guide
+
 ## [0.5.47] - 2026-12-18
 - bigger hearth
 
