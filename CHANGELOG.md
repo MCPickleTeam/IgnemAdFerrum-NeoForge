@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.5.22] - 2026-12-18
+- one person, kinds as data
+
 ## [0.5.21] - 2026-12-18
 - blades same in inventory
 
