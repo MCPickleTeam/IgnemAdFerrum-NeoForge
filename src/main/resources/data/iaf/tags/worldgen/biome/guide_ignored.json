@@ -1,0 +1,2 @@
+{ "values": [ "#minecraft:is_river", "#minecraft:is_beach",
+  { "id": "iaf:garnnoir_lan_shores", "required": false }, { "id": "iaf:rovenolth_shores", "required": false } ] }

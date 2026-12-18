@@ -246,6 +246,7 @@ public class AssemblyBenchBlock extends BaseEntityBlock {
                         default -> SoundEvents.WOOD_HIT;
                     }, SoundSource.BLOCKS, slot != null ? slot.volume() : 0.8F, 1.1F);
                     if (ModularTools.isTool(bench.piece()) && ModularTools.finished(bench.piece())) {
+                        net.picklejar.ignemadferrum.guide.Guide.did(player, ModularTools.axeHead(bench.piece()) ? "assembled_axe" : "assembled_tool");
                         level.playSound(null, bench.getBlockPos(), SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 0.6F, 1.0F);
                     }
                     Skills.gain(player, Skill.SMITHING, 3.0);

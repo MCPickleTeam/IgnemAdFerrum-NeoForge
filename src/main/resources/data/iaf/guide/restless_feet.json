@@ -1,0 +1,8 @@
+{
+  "order": 70,
+  "info": "iaf:roads",
+  "reward": { "skill": "vitality", "xp": 20 },
+  "steps": [
+    { "advancement": "iaf:guide/restless_feet/biomes" }
+  ]
+}

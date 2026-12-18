@@ -1,0 +1,11 @@
+{
+  "order": 30,
+  "info": "iaf:fire",
+  "reward": { "skill": "vitality", "xp": 20 },
+  "steps": [
+    { "advancement": "iaf:guide/fire/brushwood" },
+    { "advancement": "iaf:guide/fire/drill" },
+    { "advancement": "iaf:guide/fire/lit" },
+    { "advancement": "iaf:guide/fire/cooked" }
+  ]
+}

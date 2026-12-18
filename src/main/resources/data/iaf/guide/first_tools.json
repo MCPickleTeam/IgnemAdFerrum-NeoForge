@@ -1,0 +1,10 @@
+{
+  "order": 20,
+  "info": "iaf:workplace",
+  "reward": { "skill": "craftsmanship", "xp": 20 },
+  "steps": [
+    { "advancement": "iaf:guide/first_tools/bench" },
+    { "advancement": "iaf:guide/first_tools/axe_head" },
+    { "advancement": "iaf:guide/first_tools/axe" }
+  ]
+}

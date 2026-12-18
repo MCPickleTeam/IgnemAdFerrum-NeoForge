@@ -1,0 +1,8 @@
+{
+  "order": 60,
+  "info": "iaf:roads",
+  "reward": { "skill": "agility", "xp": 20 },
+  "steps": [
+    { "advancement": "iaf:guide/roads/map" }
+  ]
+}

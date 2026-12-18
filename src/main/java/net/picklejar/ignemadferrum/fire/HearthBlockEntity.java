@@ -87,11 +87,14 @@ public class HearthBlockEntity extends CampfireBlockEntity {
         return true;
     }
 
-    public boolean kindle() {
+    private java.util.@Nullable UUID kindler;
+
+    public boolean kindle(net.minecraft.world.entity.@Nullable Entity who) {
         if (getBlockState().getValue(CampfireBlock.LIT) || smolder > 0 || getBlockState().getValue(CampfireBlock.WATERLOGGED)) {
             return false;
         }
         smolder = Math.max(1, ModConfigs.getGameplay().getHearthSmolderSeconds() * 20);
+        kindler = who == null ? null : who.getUUID();
         changed();
         return true;
     }
@@ -147,10 +150,13 @@ public class HearthBlockEntity extends CampfireBlockEntity {
         return false;
     }
 
-    public ItemStack takeFood() {
+    public ItemStack takeFood(net.minecraft.world.entity.player.Player player) {
         for (int slot = getItems().size() - 1; slot >= 0; slot--) {
             ItemStack item = getItems().get(slot);
             if (!item.isEmpty()) {
+                if (progress[slot] >= cookTime[slot] && cookTime[slot] > 0 && Doneness.of(item) != Doneness.BURNT) {
+                    net.picklejar.ignemadferrum.guide.Guide.did(player, "cooked");
+                }
                 getItems().set(slot, ItemStack.EMPTY);
                 progress[slot] = 0;
                 changed();
@@ -209,6 +215,9 @@ public class HearthBlockEntity extends CampfireBlockEntity {
                 double goOut = chances.isEmpty() ? 0 : chances.get(Math.clamp(hearth.brushwood - 1, 0, chances.size() - 1));
                 if (level.getRandom().nextDouble() >= goOut && hearth.nextFuel()) {
                     level.setBlock(pos, state.setValue(CampfireBlock.LIT, true), 11);
+                    if (hearth.kindler != null && level.getPlayerByUUID(hearth.kindler) instanceof net.minecraft.server.level.ServerPlayer player) {
+                        net.picklejar.ignemadferrum.guide.Guide.did(player, "hearth_lit");
+                    }
                     level.playSound(null, pos, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.6F, 1.2F);
                 } else {
                     level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.4F, 1.6F);

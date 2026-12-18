@@ -51,6 +51,7 @@ public final class Guide {
 
     public static void register(IEventBus modEventBus) {
         Hints.register(ATTACHMENT_TYPES);
+        Travels.register(ATTACHMENT_TYPES);
         ATTACHMENT_TYPES.register(modEventBus);
         TRIGGERS.register(modEventBus);
         NeoForge.EVENT_BUS.addListener((AddServerReloadListenersEvent event) -> {
@@ -117,9 +118,10 @@ public final class Guide {
             if (steps.isEmpty()) {
                 continue;
             }
+            boolean earlierDone = all;
             all &= done;
             quests.add(new GuideS2C.Quest(quest.title(), steps, quest.skill() == null ? "" : quest.skill().id(), (float) quest.xp(), quest.info()));
-            if (done && !state.rewarded().contains(quest.id().toString())) {
+            if (done && earlierDone && !state.rewarded().contains(quest.id().toString())) {
                 Set<String> rewarded = new TreeSet<>(state.rewarded());
                 rewarded.add(quest.id().toString());
                 state = new State(false, Set.copyOf(rewarded));

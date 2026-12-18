@@ -1,0 +1,5 @@
+{
+  "criteria": {
+    "done": { "trigger": "iaf:action", "conditions": { "action": "iaf:assembled_axe" } }
+  }
+}

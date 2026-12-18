@@ -129,6 +129,7 @@ public class FullMapScreen extends Screen {
     public FullMapScreen(Screen parent) {
         super(Component.translatable("map.iaf.title"));
         this.parent = parent;
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(net.picklejar.ignemadferrum.network.MapOpenedC2S.INSTANCE);
     }
 
     @Override

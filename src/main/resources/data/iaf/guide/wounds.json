@@ -1,0 +1,9 @@
+{
+  "order": 50,
+  "info": "iaf:wounds",
+  "reward": { "skill": "vitality", "xp": 20 },
+  "steps": [
+    { "advancement": "iaf:guide/wounds/wounded" },
+    { "advancement": "iaf:guide/wounds/bandaged" }
+  ]
+}

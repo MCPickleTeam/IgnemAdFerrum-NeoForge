@@ -1,0 +1,11 @@
+{
+  "order": 10,
+  "info": "iaf:gathering",
+  "reward": { "skill": "vitality", "xp": 20 },
+  "steps": [
+    { "advancement": "iaf:guide/underfoot/gather" },
+    { "advancement": "iaf:guide/underfoot/rack" },
+    { "advancement": "iaf:guide/underfoot/dried" },
+    { "advancement": "iaf:guide/underfoot/twine" }
+  ]
+}

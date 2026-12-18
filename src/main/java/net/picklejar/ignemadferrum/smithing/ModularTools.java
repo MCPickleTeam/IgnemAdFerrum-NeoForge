@@ -353,6 +353,12 @@ public final class ModularTools {
         return head == null ? -2.8 : HeadKinds.of(head.kind()).swing();
     }
 
+    public static boolean axeHead(ItemStack stack) {
+        String item = in(asTool(stack), "head");
+        Module head = item == null ? null : module(item);
+        return head != null && axeLike(head.kind());
+    }
+
     public static boolean axeLike(String kind) {
         return HeadKinds.of(kind).mines().equals("axe");
     }

@@ -14,6 +14,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.picklejar.ignemadferrum.guide.Guide;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.level.Level;
@@ -76,8 +77,9 @@ public final class BandageItem extends Item {
                 if (patient == null || patient.distanceTo(player) > REACH || !Wounds.bandage(patient)) {
                     return stack;
                 }
-            } else {
-                Wounds.bandage(player);
+                Guide.did(player, "bandaged");
+            } else if (Wounds.bandage(player)) {
+                Guide.did(player, "bandaged");
             }
         }
         return super.finishUsingItem(stack, level, entity);

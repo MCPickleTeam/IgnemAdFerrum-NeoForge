@@ -101,7 +101,7 @@ public class HearthBlock extends CampfireBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.getBlockEntity(pos) instanceof HearthBlockEntity hearth && hearth.getItems().stream().anyMatch(s -> !s.isEmpty())) {
             if (!level.isClientSide()) {
-                ItemStack food = hearth.takeFood();
+                ItemStack food = hearth.takeFood(player);
                 if (!player.getInventory().add(food)) {
                     player.drop(food, false);
                 }
@@ -118,7 +118,7 @@ public class HearthBlock extends CampfireBlock {
             return null;
         }
         if (!simulate && context.getLevel().getBlockEntity(context.getClickedPos()) instanceof HearthBlockEntity hearth) {
-            hearth.kindle();
+            hearth.kindle(context.getPlayer());
         }
         return state;
     }
@@ -127,7 +127,7 @@ public class HearthBlock extends CampfireBlock {
     protected void onProjectileHit(Level level, BlockState state, BlockHitResult hit, Projectile projectile) {
         if (level instanceof ServerLevel && projectile.isOnFire() && projectile.mayInteract((ServerLevel) level, hit.getBlockPos())
                 && level.getBlockEntity(hit.getBlockPos()) instanceof HearthBlockEntity hearth) {
-            hearth.kindle();
+            hearth.kindle(projectile.getOwner());
         }
     }
 
