@@ -1,1 +1,0 @@
-{ "parent": "minecraft:item/handheld", "textures": { "layer0": "iaf:item/module/handle_steel_rod_gold_wire_short_sword" } }
