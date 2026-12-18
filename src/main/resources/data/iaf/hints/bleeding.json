@@ -1,1 +1,1 @@
-{ "action": "iaf:bleeding" }
+{ "action": "iaf:bleeding", "page": "iaf:wounds", "paragraph": 1 }

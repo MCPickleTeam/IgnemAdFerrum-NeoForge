@@ -36,6 +36,7 @@ public final class QuestScreen extends Screen {
     private int scroll;
     private int listHeight;
     private String link;
+    private String linkBook;
     private int linkX;
     private int linkY;
     private int linkWidth;
@@ -165,6 +166,7 @@ public final class QuestScreen extends Screen {
             boolean over = mouseX >= linkX && mouseX < linkX + linkWidth && mouseY >= linkY - 1 && mouseY < linkY + LINE;
             text(graphics, text.copy().withStyle(style -> style.withUnderlined(true)), x, linkY, PAGE_W, over ? GOLD : FADED);
             link = chapter.id();
+            linkBook = chapter.book();
         }
     }
 
@@ -193,7 +195,7 @@ public final class QuestScreen extends Screen {
                 return true;
             }
             if (link != null && event.x() >= linkX && event.x() < linkX + linkWidth && event.y() >= linkY - 1 && event.y() < linkY + LINE) {
-                minecraft.setScreen(new InfoScreen(this, link));
+                minecraft.setScreen(new InfoScreen(this, linkBook, link));
                 return true;
             }
             GuideS2C.Quest quest = questAt(event.x(), event.y());

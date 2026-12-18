@@ -42,14 +42,14 @@ public class InfoScreen extends Screen {
     private int top;
 
     public InfoScreen(Screen parent) {
-        this(parent, null);
+        this(parent, InfoChapters.DEFAULT_BOOK, null);
     }
 
-    public InfoScreen(Screen parent, String entry) {
-        super(Component.translatable("item.iaf.commoner_survival"));
+    public InfoScreen(Screen parent, String book, String entry) {
+        super(Component.translatable(net.minecraft.util.Util.makeDescriptionId("item", net.minecraft.resources.Identifier.parse(book))));
         this.parent = parent;
         for (InfoChapters.Chapter chapter : InfoChapters.all()) {
-            if (open(chapter.id()) && (!chapter.afterHint() || HintNote.seen().stream().anyMatch(hint -> hint.page().equals(chapter.id())))) {
+            if (chapter.book().equals(book) && open(chapter.id())) {
                 entries.add(new Entry(chapter.id(), chapter.title(), chapter.text(), chapter));
             }
         }
@@ -189,10 +189,7 @@ public class InfoScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-        PaperUi.sheet(graphics, "info", left, top, left + BOOK_WIDTH, top + BOOK_HEIGHT);
-        int fold = fold();
-        graphics.fill(fold - 1, top + 8, fold, top + BOOK_HEIGHT - 8, PaperUi.faded(0x40));
-        graphics.fill(fold, top + 8, fold + 1, top + BOOK_HEIGHT - 8, PaperUi.faded(0x90));
+        PaperUi.book(graphics, left, top, left + BOOK_WIDTH, top + BOOK_HEIGHT);
 
         if (entries.isEmpty()) {
             return;

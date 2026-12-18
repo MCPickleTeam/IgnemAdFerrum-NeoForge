@@ -15,15 +15,17 @@ import net.minecraft.world.item.ItemStack;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
 public final class InfoChapters {
+    public static final String DEFAULT_BOOK = IgnemAdFerrum.MODID + ":commoner_survival";
     public static final Identifier ID = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "info_chapters");
     private static final String FOLDER = "iaf_info";
 
     public record Picture(Identifier texture, int width, int height, int frames, int frameTime, int scale) {
     }
 
-    public record Chapter(String id, int order, String title, String text, List<Picture> pictures, List<Identifier> itemIds, boolean afterHint) {
-        public String firstParagraph() {
-            return net.picklejar.ignemadferrum.client.KeyNames.fill(text).split("\n")[0];
+    public record Chapter(String id, String book, int order, String title, String text, List<Picture> pictures, List<Identifier> itemIds) {
+        public String paragraph(int index) {
+            String[] paragraphs = KeyNames.fill(text).split("\n");
+            return paragraphs[Math.clamp(index, 0, paragraphs.length - 1)];
         }
 
         public List<ItemStack> items() {
@@ -75,10 +77,9 @@ public final class InfoChapters {
         if (json.has("items")) {
             json.getAsJsonArray("items").forEach(element -> items.add(Identifier.parse(element.getAsString())));
         }
-        return new Chapter(id, json.has("order") ? json.get("order").getAsInt() : 1000,
+        return new Chapter(id, json.has("book") ? Identifier.parse(json.get("book").getAsString()).toString() : DEFAULT_BOOK, json.has("order") ? json.get("order").getAsInt() : 1000,
                 json.has("title") ? json.get("title").getAsString() : key(id, "title"),
-                json.has("text") ? json.get("text").getAsString() : key(id, "text"), List.copyOf(pictures), List.copyOf(items),
-                json.has("after_hint") && json.get("after_hint").getAsBoolean());
+                json.has("text") ? json.get("text").getAsString() : key(id, "text"), List.copyOf(pictures), List.copyOf(items));
     }
 
     public static final class Loader extends SimplePreparableReloadListener<List<Chapter>> {

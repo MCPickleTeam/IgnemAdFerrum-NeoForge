@@ -118,6 +118,32 @@ public final class PaperUi {
         graphics.outline(left, top, right - left, bottom - top, ink());
     }
 
+    public static void book(GuiGraphicsExtractor graphics, int left, int top, int right, int bottom) {
+        MapFog.Theme style = MapFog.theme();
+        int cover = 0xFF000000 | darken(style.accent, 0.55);
+        graphics.fill(left - 7, top - 6, right + 7, bottom + 8, 0x60000000);
+        graphics.fill(left - 8, top - 8, right + 8, bottom + 7, cover);
+        graphics.outline(left - 8, top - 8, right - left + 16, bottom - top + 15, 0xFF000000 | darken(style.accent, 0.75));
+        int edge = 0xFF000000 | darken(style.paper, 0.18);
+        graphics.fill(left - 2, top - 1, right + 2, bottom + 3, edge);
+        graphics.fill(left - 1, top - 1, right + 1, bottom + 2, 0xFF000000 | lighten(style.paper, 0.1));
+        graphics.fill(left, top, right, bottom, 0xFF000000 | style.paper);
+        int middle = (left + right) / 2;
+        for (int i = 0; i < 10; i++) {
+            int alpha = (10 - i) * 7 << 24;
+            graphics.fill(middle - i - 1, top, middle - i, bottom, alpha);
+            graphics.fill(middle + i, top, middle + i + 1, bottom, alpha);
+        }
+        graphics.fill(middle - 1, top - 1, middle + 1, bottom + 3, 0xFF000000 | darken(style.paper, 0.45));
+    }
+
+    public static int darken(int rgb, double t) {
+        int r = (int) (((rgb >> 16) & 0xFF) * (1 - t));
+        int g = (int) (((rgb >> 8) & 0xFF) * (1 - t));
+        int b = (int) ((rgb & 0xFF) * (1 - t));
+        return (r << 16) | (g << 8) | b;
+    }
+
     // a small ink diamond centred on (x, y)
     public static void diamond(GuiGraphicsExtractor graphics, int x, int y, int colour) {
         graphics.fill(x, y - 2, x + 1, y + 3, colour);

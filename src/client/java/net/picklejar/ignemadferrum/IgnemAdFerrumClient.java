@@ -50,6 +50,7 @@ import net.picklejar.ignemadferrum.client.StaminaHud;
 import net.picklejar.ignemadferrum.client.StatusHud;
 import net.picklejar.ignemadferrum.client.SwingTrail;
 import net.picklejar.ignemadferrum.client.HintNote;
+import net.picklejar.ignemadferrum.client.InfoChapters;
 import net.picklejar.ignemadferrum.client.InfoScreen;
 import net.picklejar.ignemadferrum.client.TerritoryToast;
 import net.picklejar.ignemadferrum.client.ThreatHud;
@@ -169,8 +170,8 @@ public class IgnemAdFerrumClient {
         CombatAnimator.install();
         LoreBookItem.openOnClient = () -> Minecraft.getInstance()
                 .setScreen(new LoreBookScreen(null));
-        net.picklejar.ignemadferrum.guide.InfoBookItem.openOnClient = stack -> Minecraft.getInstance()
-                .setScreen(new net.picklejar.ignemadferrum.client.InfoScreen(null));
+        net.picklejar.ignemadferrum.guide.InfoBookItem.openOnClient = book -> Minecraft.getInstance()
+                .setScreen(new net.picklejar.ignemadferrum.client.InfoScreen(null, book, null));
         modEventBus.addListener((net.neoforged.neoforge.client.event.AddClientReloadListenersEvent event) ->
                 event.addListener(net.picklejar.ignemadferrum.client.InfoChapters.ID, new net.picklejar.ignemadferrum.client.InfoChapters.Loader()));
         // the mod's own settings, also from the mods list
@@ -232,7 +233,7 @@ public class IgnemAdFerrumClient {
         } else if (openMenu) {
             String chapter = HintNote.takeChapter();
             IafMenuScreen menu = new IafMenuScreen(null);
-            minecraft.setScreen(chapter == null ? menu : new InfoScreen(menu, chapter));
+            minecraft.setScreen(chapter == null ? menu : new InfoScreen(menu, InfoChapters.get(chapter) == null ? InfoChapters.DEFAULT_BOOK : InfoChapters.get(chapter).book(), chapter));
         } else if (showQuest && !HintNote.dismiss()) {
             GuideHud.toggle();
         }
