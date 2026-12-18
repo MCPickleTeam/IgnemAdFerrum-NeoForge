@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.5.18] - 2026-12-18
+- creative inventory crash fixed
+
 ## [0.5.17] - 2026-12-18
 - empty bench clean
 - every spear thrown
