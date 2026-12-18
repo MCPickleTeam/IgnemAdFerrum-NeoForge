@@ -1,1 +1,0 @@
-{ "type": "minecraft:crafting_shaped", "category": "building", "pattern": ["PPP", "PPP", "PPP"], "key": { "P": "iaf:grey_granite_pebble" }, "result": { "id": "iaf:grey_granite", "count": 1 } }

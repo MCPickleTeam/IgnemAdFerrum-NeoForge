@@ -9,23 +9,7 @@ public final class LitterBlocks {
     }
 
     public enum Entry implements BlockDefinition {
-        STONE_PEBBLE("stone_pebble", "minecraft:cobblestone"),
-        DEEPSLATE_PEBBLE("deepslate_pebble", "minecraft:cobbled_deepslate"),
-        GRANITE_PEBBLE("granite_pebble", "minecraft:granite"),
-        DIORITE_PEBBLE("diorite_pebble", "minecraft:diorite"),
-        ANDESITE_PEBBLE("andesite_pebble", "minecraft:andesite"),
-        TUFF_PEBBLE("tuff_pebble", "minecraft:tuff"),
-        CALCITE_PEBBLE("calcite_pebble", "minecraft:calcite"),
-        SANDSTONE_PEBBLE("sandstone_pebble", "minecraft:sandstone"),
-        RED_SANDSTONE_PEBBLE("red_sandstone_pebble", "minecraft:red_sandstone"),
-        BASALT_PEBBLE("basalt_pebble", "minecraft:basalt"),
-        BLACKSTONE_PEBBLE("blackstone_pebble", "minecraft:blackstone"),
-        RED_SLATE_PEBBLE("red_slate_pebble", "iaf:red_slate"),
-        ALABASTER_PEBBLE("alabaster_pebble", "iaf:alabaster_block"),
-        GREY_GRANITE_PEBBLE("grey_granite_pebble", "iaf:grey_granite"),
-        AUTUMN_SLATE_PEBBLE("autumn_slate_pebble", "iaf:autumn_slate"),
-        LIMESTONE_PEBBLE("limestone_pebble", "iaf:limestone"),
-        SALT_SANDSTONE_PEBBLE("salt_sandstone_pebble", "iaf:salt_sandstone"),
+        PEBBLE("pebble", null),
         LOOSE_FLINT("loose_flint", "minecraft:stone"),
         LOOSE_STICKS("loose_sticks", "minecraft:oak_planks");
 
@@ -44,6 +28,10 @@ public final class LitterBlocks {
 
         @Override
         public BlockEntry toEntry() {
+            if (base == null) {
+                return BlockEntry.builder(id).factory("iaf:ground_litter").onStones().template("iaf:pebble").itemTag("iaf:pebbles")
+                        .strength(0, 0).creativeTab(CatalogTabs.MATERIALS_IAF).build();
+            }
             return BlockEntry.builder(id).factory("iaf:ground_litter").ownModel().baseBlock(base)
                     .strength(0, 0).dropSelf().creativeTab(CatalogTabs.MATERIALS_IAF).build();
         }

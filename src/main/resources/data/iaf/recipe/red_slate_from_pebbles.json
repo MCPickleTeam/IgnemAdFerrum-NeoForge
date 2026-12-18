@@ -1,1 +1,0 @@
-{ "type": "minecraft:crafting_shaped", "category": "building", "pattern": ["PPP", "PPP", "PPP"], "key": { "P": "iaf:red_slate_pebble" }, "result": { "id": "iaf:red_slate", "count": 1 } }

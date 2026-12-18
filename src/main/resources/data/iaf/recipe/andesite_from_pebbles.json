@@ -1,1 +1,0 @@
-{ "type": "minecraft:crafting_shaped", "category": "building", "pattern": ["PPP", "PPP", "PPP"], "key": { "P": "iaf:andesite_pebble" }, "result": { "id": "minecraft:andesite", "count": 1 } }

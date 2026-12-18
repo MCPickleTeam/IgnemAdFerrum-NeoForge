@@ -1,1 +1,0 @@
-{ "type": "minecraft:crafting_shaped", "category": "building", "pattern": ["PPP", "PPP", "PPP"], "key": { "P": "iaf:basalt_pebble" }, "result": { "id": "minecraft:basalt", "count": 1 } }

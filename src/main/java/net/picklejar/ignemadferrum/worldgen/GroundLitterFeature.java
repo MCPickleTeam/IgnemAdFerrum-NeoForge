@@ -2,10 +2,10 @@ package net.picklejar.ignemadferrum.worldgen;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.theroer.datacraft.common.data.StoneVariants;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
@@ -14,25 +14,17 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
-import net.neoforged.neoforge.registries.datamaps.DataMapType;
-import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 
 public final class GroundLitterFeature extends Feature<GroundLitterFeature.Config> {
-    public static final DataMapType<Block, Block> PEBBLES = DataMapType.builder(
-            Identifier.fromNamespaceAndPath("iaf", "pebble"), Registries.BLOCK, BuiltInRegistries.BLOCK.byNameCodec()).build();
-
-    public record Config(Optional<Block> block, int depth) implements FeatureConfiguration {
+    public record Config(Optional<Block> block, Optional<String> onStone, int depth) implements FeatureConfiguration {
         public static final Codec<Config> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 BuiltInRegistries.BLOCK.byNameCodec().optionalFieldOf("block").forGetter(Config::block),
+                Codec.STRING.optionalFieldOf("on_stone").forGetter(Config::onStone),
                 Codec.intRange(1, 64).optionalFieldOf("depth", 12).forGetter(Config::depth)).apply(instance, Config::new));
     }
 
     public GroundLitterFeature(Codec<Config> codec) {
         super(codec);
-    }
-
-    public static void registerMap(RegisterDataMapTypesEvent event) {
-        event.register(PEBBLES);
     }
 
     @Override
@@ -59,9 +51,9 @@ public final class GroundLitterFeature extends Feature<GroundLitterFeature.Confi
             if (!ground.getFluidState().isEmpty()) {
                 return null;
             }
-            Block pebble = ground.typeHolder().getData(PEBBLES);
-            if (pebble != null) {
-                return pebble;
+            String variant = StoneVariants.of(context.config().onStone().orElse(""), BuiltInRegistries.BLOCK.getKey(ground.getBlock()).toString());
+            if (variant != null) {
+                return BuiltInRegistries.BLOCK.getValue(Identifier.parse(variant));
             }
         }
         return null;

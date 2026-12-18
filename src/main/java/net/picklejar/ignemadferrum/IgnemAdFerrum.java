@@ -36,7 +36,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import net.picklejar.ignemadferrum.smithing.AddonMetals;
 import net.picklejar.ignemadferrum.worldgen.GroundLitterBlock;
-import net.picklejar.ignemadferrum.worldgen.GroundLitterFeature;
 import net.picklejar.ignemadferrum.worldgen.TerrumbraWolves;
 import net.picklejar.ignemadferrum.combat.BandageItem;
 import net.picklejar.ignemadferrum.combat.Combat;
@@ -123,7 +122,6 @@ public class IgnemAdFerrum {
         AddonMetals.register(modEventBus);  // metals from addon jars: their data and looks as a built-in pack
         ModCatalogContent.registerWorldgen(modEventBus);
         modEventBus.addListener(TerrumbraWorldgenRegistration::register);
-        modEventBus.addListener(GroundLitterFeature::registerMap);
         ModCreativeModeTabs.register(modEventBus);
         modEventBus.addListener(ModCatalogContent::populateCreativeTabs);
 

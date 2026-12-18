@@ -1,1 +1,1 @@
-{ "type": "iaf:ground_litter", "config": { "depth": 12 } }
+{ "type": "iaf:ground_litter", "config": { "on_stone": "iaf:pebble", "depth": 12 } }

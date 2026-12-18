@@ -1,1 +1,0 @@
-{ "type": "minecraft:crafting_shaped", "category": "building", "pattern": ["PPP", "PPP", "PPP"], "key": { "P": "iaf:sandstone_pebble" }, "result": { "id": "minecraft:sandstone", "count": 1 } }
