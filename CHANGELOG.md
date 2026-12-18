@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.5.57] - 2026-12-18
+- knowledge sources
+- advancement, skill, item sources
+
 ## [0.5.56] - 2026-12-18
 - knowledge core
 - knowledge commands
