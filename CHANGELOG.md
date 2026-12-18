@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.5.37] - 2026-12-18
+- advancement name
+
 ## [0.5.36] - 2026-12-18
 - combat swings for work
 - axes swing sideways
