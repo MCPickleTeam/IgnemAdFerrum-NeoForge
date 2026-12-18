@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.5.31] - 2026-12-18
+- crafting takes time
+- arrow fills up
+
 ## [0.5.30] - 2026-12-18
 - blocks broken by blows
 - timer modules switchable

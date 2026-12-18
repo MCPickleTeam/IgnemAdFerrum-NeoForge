@@ -25,6 +25,7 @@ public final class ModConfigs {
         manager = configManager;
         ores = configManager.register(OreConfig.class);
         timing = configManager.register(TimingConfig.class);
+        configManager.save(timing);
         gameplay = configManager.register(GameplayConfig.class);
         startupWarnings = validate();
     }
