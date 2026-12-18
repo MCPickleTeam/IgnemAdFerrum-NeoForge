@@ -1,10 +1,11 @@
 {
   "homepage": "https://github.com/MCPickleTeam/IgnemAdFerrum-NeoForge",
   "promos": {
-    "26.1.2-latest": "0.5.29",
-    "26.1.2-recommended": "0.5.29"
+    "26.1.2-latest": "0.5.30",
+    "26.1.2-recommended": "0.5.30"
   },
   "26.1.2": {
+    "0.5.30": "blocks broken by blows",
     "0.5.29": "first-time hints, test commands",
     "0.5.28": "more book chapters",
     "0.5.27": "recipes in book, new pictures",

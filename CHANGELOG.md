@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.5.30] - 2026-12-18
+- blocks broken by blows
+- timer modules switchable
+
 ## [0.5.29] - 2026-12-18
 - first-time hints
 - hint, quest commands
