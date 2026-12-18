@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.5.33] - 2026-12-18
+- slower block breaking
+- no vanilla breaking
+- visible work swing
+- pebble icons back
+
 ## [0.5.32] - 2026-12-18
 - stamina for blocks
 - separate timer scales
