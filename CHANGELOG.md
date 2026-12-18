@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.5.45] - 2026-12-18
+- dry grass everywhere warm
+- dry grass gives dried fiber
+- duplicate fiber items removed
+
 ## [0.5.44] - 2026-12-18
 - seven guide quests
 - quests rewarded in order

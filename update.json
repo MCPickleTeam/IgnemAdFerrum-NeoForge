@@ -1,10 +1,11 @@
 {
   "homepage": "https://github.com/MCPickleTeam/IgnemAdFerrum-NeoForge",
   "promos": {
-    "26.1.2-latest": "0.5.44",
-    "26.1.2-recommended": "0.5.44"
+    "26.1.2-latest": "0.5.45",
+    "26.1.2-recommended": "0.5.45"
   },
   "26.1.2": {
+    "0.5.45": "dry grass",
     "0.5.44": "guide quests",
     "0.5.43": "hearth light, campfire swap",
     "0.5.42": "hearth cooking, dupe fix",
