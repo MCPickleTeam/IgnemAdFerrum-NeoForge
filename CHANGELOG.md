@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.5.43] - 2026-12-18
+- hearth light
+- rising smolder smoke
+- campfire swapped in recipes
+
 ## [0.5.42] - 2026-12-18
 - any food cooks
 - cooked and burnt food
