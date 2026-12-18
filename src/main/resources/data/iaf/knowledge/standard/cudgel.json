@@ -1,1 +1,1 @@
-{ "implies": [ "iaf:part/handle", "iaf:part/lashing", "iaf:part/wrap" ] }
+{ "category": "iaf:arms_and_tools", "implies": [ "iaf:part/handle", "iaf:part/lashing", "iaf:part/wrap" ] }

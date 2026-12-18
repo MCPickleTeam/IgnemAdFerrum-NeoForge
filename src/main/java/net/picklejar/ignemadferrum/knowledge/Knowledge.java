@@ -39,6 +39,9 @@ public final class Knowledge {
 
     private static volatile Map<String, KnowledgeGraph.Entry> entries = Map.of();
     private static volatile Set<String> clientKnown = Set.of();
+    private static volatile Map<String, String> categories = Map.of();
+    private static volatile Map<String, String> clientCategories = Map.of();
+    public static final String OTHER = "iaf:other";
 
     private Knowledge() {
     }
@@ -101,26 +104,43 @@ public final class Knowledge {
     }
 
     private static void sync(ServerPlayer player, List<String> fresh) {
-        PacketDistributor.sendToPlayer(player, new KnowledgeS2C(player.getData(KNOWN.get()), fresh));
+        List<String> known = player.getData(KNOWN.get());
+        PacketDistributor.sendToPlayer(player, new KnowledgeS2C(known, known.stream().map(Knowledge::category).toList(), fresh));
     }
 
-    public static void receive(List<String> known) {
+    public static String category(String id) {
+        return categories.getOrDefault(id, OTHER);
+    }
+
+    public static String clientCategory(String id) {
+        return clientCategories.getOrDefault(id, OTHER);
+    }
+
+    public static void receive(List<String> known, List<String> kinds) {
         clientKnown = Set.copyOf(known);
+        Map<String, String> found = new HashMap<>();
+        for (int i = 0; i < Math.min(known.size(), kinds.size()); i++) {
+            found.put(known.get(i), kinds.get(i));
+        }
+        clientCategories = Map.copyOf(found);
     }
 
     static final class Loader extends SimplePreparableReloadListener<Map<String, KnowledgeGraph.Entry>> {
         static final Identifier ID = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "knowledge");
         private static final String FOLDER = "knowledge";
+        private final Map<String, String> kinds = new HashMap<>();
 
         @Override
         protected Map<String, KnowledgeGraph.Entry> prepare(ResourceManager resources, ProfilerFiller profiler) {
             Map<String, KnowledgeGraph.Entry> found = new HashMap<>();
+            kinds.clear();
             for (var file : resources.listResources(FOLDER, path -> path.getPath().endsWith(".json")).entrySet()) {
                 String path = file.getKey().getPath();
                 String id = file.getKey().getNamespace() + ":" + path.substring(FOLDER.length() + 1, path.length() - 5);
                 try (Reader reader = file.getValue().openAsReader()) {
                     JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
                     found.put(id, new KnowledgeGraph.Entry(list(json, "requires"), list(json, "implies")));
+                    kinds.put(id, json.has("category") ? Identifier.parse(json.get("category").getAsString()).toString() : OTHER);
                 } catch (Exception exception) {
                     IgnemAdFerrum.LOGGER.warn("Bad knowledge " + file.getKey() + ": " + exception.getMessage());
                 }
@@ -140,6 +160,7 @@ public final class Knowledge {
         @Override
         protected void apply(Map<String, KnowledgeGraph.Entry> loaded, ResourceManager resources, ProfilerFiller profiler) {
             entries = Map.copyOf(loaded);
+            categories = Map.copyOf(kinds);
         }
     }
 }

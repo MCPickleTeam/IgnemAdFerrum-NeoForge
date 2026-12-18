@@ -1,5 +1,9 @@
 package net.picklejar.ignemadferrum.client;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.TreeMap;
+import net.picklejar.ignemadferrum.knowledge.Knowledge;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.InputStreamReader;
@@ -9,6 +13,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -28,8 +33,20 @@ public class LoreBookScreen extends Screen {
     private static String loreLanguage;
 
     private final Screen parent;
-    private List<String> territories = List.of();
-    private int selected;
+    private record Row(int kind, String label, String id) {
+        boolean pickable() {
+            return kind == TERRITORY || kind == KNOWLEDGE;
+        }
+    }
+
+    private static final int HEADER = 0;
+    private static final int GROUP = 1;
+    private static final int TERRITORY = 2;
+    private static final int KNOWLEDGE = 3;
+    private static final int NOTE = 4;
+
+    private List<Row> rows = List.of();
+    private int selected = -1;
     private int scroll;
     private int left;
     private int top;
@@ -41,10 +58,44 @@ public class LoreBookScreen extends Screen {
 
     @Override
     protected void init() {
-        territories = MapFog.discovered();
+        rows = rows();
         left = (width - BOOK_WIDTH) / 2;
         top = (height - BOOK_HEIGHT) / 2;
-        selected = Math.clamp(selected, 0, Math.max(0, territories.size() - 1));
+        if (selected < 0 || selected >= rows.size() || !rows.get(selected).pickable()) {
+            selected = -1;
+            for (int i = 0; i < rows.size() && selected < 0; i++) {
+                selected = rows.get(i).pickable() ? i : -1;
+            }
+        }
+    }
+
+    private static List<Row> rows() {
+        List<Row> found = new ArrayList<>();
+        found.add(new Row(HEADER, Component.translatable("lore.iaf.territories").getString(), null));
+        List<String> territories = MapFog.discovered();
+        if (territories.isEmpty()) {
+            found.add(new Row(NOTE, Component.translatable("lore.iaf.empty").getString(), null));
+        }
+        territories.forEach(name -> found.add(new Row(TERRITORY, name, name)));
+        found.add(new Row(HEADER, Component.translatable("lore.iaf.knowledge").getString(), null));
+        var player = Minecraft.getInstance().player;
+        Map<String, List<String>> groups = new TreeMap<>();
+        if (player != null) {
+            Knowledge.known(player).forEach(id -> groups.computeIfAbsent(Knowledge.clientCategory(id), key -> new ArrayList<>()).add(id));
+        }
+        if (groups.isEmpty()) {
+            found.add(new Row(NOTE, Component.translatable("lore.iaf.no_knowledge").getString(), null));
+        }
+        groups.forEach((group, ids) -> {
+            found.add(new Row(GROUP, Component.translatable(lang("knowledge_category", group)).getString(), null));
+            ids.stream().map(id -> new Row(KNOWLEDGE, Component.translatable(lang("knowledge", id)).getString(), id))
+                    .sorted(Comparator.comparing(Row::label)).forEach(found::add);
+        });
+        return List.copyOf(found);
+    }
+
+    private static String lang(String prefix, String id) {
+        return prefix + "." + id.replace(':', '.').replace('/', '.');
     }
 
     private int visibleRows() {
@@ -65,36 +116,47 @@ public class LoreBookScreen extends Screen {
         PaperUi.heading(graphics, font, title.getString(), (listLeft + listRight) / 2, top + PAGE_MARGIN,
                 listLeft, listRight);
         int listTop = top + PAGE_MARGIN + 18;
-        if (territories.isEmpty()) {
-            for (FormattedCharSequence line : font.split(Component.translatable("lore.iaf.empty"), listRight - listLeft)) {
-                graphics.text(font, line, listLeft, listTop, PaperUi.faded(0xA0), false);
-                listTop += ROW;
-            }
-            return;
-        }
-        int rows = visibleRows();
-        scroll = Math.clamp(scroll, 0, Math.max(0, territories.size() - rows));
-        for (int i = 0; i < rows && scroll + i < territories.size(); i++) {
+        int visible = visibleRows();
+        scroll = Math.clamp(scroll, 0, Math.max(0, rows.size() - visible));
+        for (int i = 0; i < visible && scroll + i < rows.size(); i++) {
             int index = scroll + i;
             int y = listTop + i * ROW;
+            Row row = rows.get(index);
+            if (row.kind() == HEADER) {
+                graphics.text(font, font.plainSubstrByWidth(row.label(), listRight - listLeft), listLeft, y, PaperUi.accent(), false);
+                graphics.fill(listLeft, y + 9, listRight, y + 10, PaperUi.faded(0x60));
+                continue;
+            }
+            int indent = row.kind() == GROUP ? 4 : 12;
+            if (row.kind() == GROUP || row.kind() == NOTE) {
+                graphics.text(font, font.plainSubstrByWidth(row.label(), listRight - listLeft - indent), listLeft + indent, y, PaperUi.faded(0xB0), false);
+                continue;
+            }
             boolean hovered = mouseX >= listLeft && mouseX < listRight && mouseY >= y - 1 && mouseY < y + ROW - 1;
             boolean chosen = index == selected;
-            String name = territories.get(index);
             int colour = chosen || hovered ? PaperUi.accent() : PaperUi.ink();
-            graphics.text(font, font.plainSubstrByWidth(name, listRight - listLeft - 10), listLeft + 8, y, colour, false);
+            graphics.text(font, font.plainSubstrByWidth(row.label(), listRight - listLeft - indent - 2), listLeft + indent + 2, y, colour, false);
             if (chosen) {
-                PaperUi.diamond(graphics, listLeft + 2, y + 3, PaperUi.accent());
+                PaperUi.diamond(graphics, listLeft + indent - 6, y + 3, PaperUi.accent());
             }
         }
-        if (territories.size() > rows) {
-            String more = (scroll + 1) + "-" + Math.min(territories.size(), scroll + rows) + " / " + territories.size();
+        if (rows.size() > visible) {
+            String more = (scroll + 1) + "-" + Math.min(rows.size(), scroll + visible) + " / " + rows.size();
             graphics.text(font, more, listRight - font.width(more), top + BOOK_HEIGHT - PAGE_MARGIN - 6,
                     PaperUi.faded(0x90), false);
         }
 
-        String territory = territories.get(selected);
+        if (selected < 0) {
+            return;
+        }
+        Row picked = rows.get(selected);
         int pageLeft = middle + PAGE_MARGIN;
         int pageRight = left + BOOK_WIDTH - PAGE_MARGIN;
+        if (picked.kind() == KNOWLEDGE) {
+            knowledgePage(graphics, picked, pageLeft, pageRight);
+            return;
+        }
+        String territory = picked.id();
         PaperUi.heading(graphics, font, territory, (pageLeft + pageRight) / 2, top + PAGE_MARGIN, pageLeft, pageRight);
         int y = top + PAGE_MARGIN + 18;
         MapPackInfo.Pack info = MapPackInfo.get(territory);
@@ -120,6 +182,25 @@ public class LoreBookScreen extends Screen {
         }
     }
 
+    private void knowledgePage(GuiGraphicsExtractor graphics, Row row, int pageLeft, int pageRight) {
+        PaperUi.heading(graphics, font, row.label(), (pageLeft + pageRight) / 2, top + PAGE_MARGIN, pageLeft, pageRight);
+        int y = top + PAGE_MARGIN + 18;
+        String group = Component.translatable(lang("knowledge_category", Knowledge.clientCategory(row.id()))).getString();
+        graphics.text(font, font.plainSubstrByWidth(group, pageRight - pageLeft), pageLeft, y, PaperUi.faded(0xB0), false);
+        y += ROW + 4;
+        String key = lang("knowledge", row.id()) + ".desc";
+        if (!I18n.exists(key)) {
+            return;
+        }
+        for (FormattedCharSequence line : font.split(Component.translatable(key), pageRight - pageLeft)) {
+            if (y > top + BOOK_HEIGHT - PAGE_MARGIN - 8) {
+                break;
+            }
+            graphics.text(font, line, pageLeft, y, PaperUi.ink(), false);
+            y += font.lineHeight + 1;
+        }
+    }
+
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         int middle = left + BOOK_WIDTH / 2;
@@ -127,7 +208,7 @@ public class LoreBookScreen extends Screen {
         int listTop = top + PAGE_MARGIN + 18;
         if (event.button() == 0 && event.x() >= listLeft && event.x() < middle - PAGE_MARGIN && event.y() >= listTop - 1) {
             int index = scroll + (int) ((event.y() - listTop + 1) / ROW);
-            if (index >= scroll && index < Math.min(territories.size(), scroll + visibleRows())) {
+            if (index >= scroll && index < Math.min(rows.size(), scroll + visibleRows()) && rows.get(index).pickable()) {
                 selected = index;
                 return true;
             }

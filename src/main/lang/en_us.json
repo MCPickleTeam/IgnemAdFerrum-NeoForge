@@ -1,4 +1,9 @@
 {
+  "lore.iaf.territories": "Territories",
+  "lore.iaf.knowledge": "Knowledge",
+  "knowledge_category.iaf.arms_and_tools": "Arms and tools",
+  "knowledge_category.iaf.other": "Other",
+  "lore.iaf.no_knowledge": "Nothing learned yet.",
   "smithing.iaf.disassemble": "Take apart",
   "smithing.iaf.unknown_kind": "You do not know how this is made",
   "knowledge.iaf.standard.axe": "Axe",

@@ -1,4 +1,9 @@
 {
+  "lore.iaf.territories": "Території",
+  "lore.iaf.knowledge": "Знання",
+  "knowledge_category.iaf.arms_and_tools": "Зброя та знаряддя",
+  "knowledge_category.iaf.other": "Інше",
+  "lore.iaf.no_knowledge": "Ще нічого не вивчено.",
   "smithing.iaf.disassemble": "Розібрати",
   "smithing.iaf.unknown_kind": "Не знаєш, як це зроблено",
   "knowledge.iaf.standard.axe": "Сокира",

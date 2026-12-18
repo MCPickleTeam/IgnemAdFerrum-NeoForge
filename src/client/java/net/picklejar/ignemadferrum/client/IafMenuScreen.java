@@ -51,13 +51,13 @@ public class IafMenuScreen extends Screen {
         sheetTop = (height - gridHeight) / 2 - MARGIN_TOP;
         sheetBottom = sheetTop + gridHeight + MARGIN_TOP + MARGIN_BOTTOM;
 
-        addEntry(0, "menu.iaf.info", 0, 0, true, () -> minecraft.setScreen(new InfoScreen(this)));
+        addEntry(6, "menu.iaf.guide", 0, 0, true, () -> minecraft.setScreen(new InfoScreen(this)));
         addEntry(1, "menu.iaf.settings", 1, 0, true, () -> minecraft.setScreen(new IafSettingsScreen(this)));
         addEntry(2, "menu.iaf.quests", 2, 0, false, () -> {});
         addEntry(3, "menu.iaf.open_map", 3, 0, true, this::openMap);
         addEntry(4, "menu.iaf.factions", 0, 1, false, () -> {});
         addEntry(5, "menu.iaf.messages", 1, 1, false, () -> {});
-        addEntry(6, "menu.iaf.guide", 2, 1, true, () -> minecraft.setScreen(new LoreBookScreen(this)));
+        addEntry(0, "menu.iaf.info", 2, 1, true, () -> minecraft.setScreen(new LoreBookScreen(this)));
         addEntry(7, "menu.iaf.close", 3, 1, true, this::onClose);
     }
 
