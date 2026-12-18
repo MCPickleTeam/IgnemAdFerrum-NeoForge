@@ -1,5 +1,6 @@
 package net.picklejar.ignemadferrum.smithing;
 
+import net.picklejar.ignemadferrum.equipment.Patching;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -102,7 +103,7 @@ public final class MailWork {
     public static boolean workable(ItemStack stack) {
         return !stack.isEmpty() && (isRings(stack) || isSheet(stack) || isGarment(stack) || isPlate(stack) || isArmorPlate(stack)
                 || isPlateArmour(stack) || isShapedPart(stack) || !Carving.of(stack).isEmpty()
-                || Salvage.isPlate(stack) || Salvage.isMail(stack));
+                || Salvage.isPlate(stack) || Salvage.isMail(stack) || Patching.of(stack) != null);
     }
 
     private static int carvedQuality(Player player) {
@@ -129,6 +130,10 @@ public final class MailWork {
 
     public static List<Option> options(ItemStack piece) {
         List<Option> options = new ArrayList<>();
+        Patching.Patch patch = Patching.of(piece);
+        if (patch != null && piece.isDamaged()) {
+            options.add(new Option("patch", "mend", Component.translatable("smithing.iaf.patch"), List.of(new Need(patch.patch(), 1))));
+        }
         String metal = metal(piece);
         for (Carving.Carve carve : Carving.of(piece)) {
             options.add(new Option(carve.option(), "carve", carve.result().getHoverName(),
@@ -399,6 +404,10 @@ public final class MailWork {
             case "edging" -> {
                 result.set(Smithing.EDGING.get(), "leather");
                 result.set(DataComponents.MAX_DAMAGE, result.getMaxDamage() + 60);
+            }
+            case "patch" -> {
+                result = Patching.patched(piece);
+                net.picklejar.ignemadferrum.guide.Guide.did(player, "patched");
             }
             case "mend" -> result.setDamageValue(Math.max(0, piece.getDamageValue() - piece.getMaxDamage() / 4));
             case "mend_plate" -> result.setDamageValue(Math.max(0, piece.getDamageValue() - piece.getMaxDamage() * 2 / 5));

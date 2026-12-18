@@ -6,6 +6,7 @@
   "reward": { "skill": "craftsmanship", "xp": 20 },
   "steps": [
     { "advancement": "iaf:guide/first_tools/bench" },
+    { "advancement": "iaf:guide/first_tools/patched", "info": "iaf:clothes" },
     { "advancement": "iaf:guide/first_tools/axe_head", "parts": [ { "text": "guide.iaf.first_tools.axe_head.stuff" } ] },
     { "advancement": "iaf:guide/first_tools/axe" }
   ]

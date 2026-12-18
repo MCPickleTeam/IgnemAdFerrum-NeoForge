@@ -1,6 +1,8 @@
 {
+  "smithing.iaf.patch": "Patch",
+  "guide.iaf.first_tools.patched": "Mend your sandals",
   "info.iaf.carrying.2": "Three pieces of cloth and a hank of twine make a pouch. A leather pouch holds more, but leather comes later.",
-  "info.iaf.clothes.4": "What is worn or broken can be patched. Straw sandals are patched with straw cloth: put them together, and each patch gives back a quarter of their strength.",
+  "info.iaf.clothes.4": "What is worn or broken can be patched. Lay it on the workplace and choose \"Patch\": straw sandals take straw cloth, and each patch gives back a quarter of their strength.",
   "guide.iaf.carrying.dried": "Dry fiber on a drying rack",
   "info.iaf.carrying.title": "Burden",
   "info.iaf.carrying.1": "Four hanks of twine, woven tight, make a piece of straw cloth.",
