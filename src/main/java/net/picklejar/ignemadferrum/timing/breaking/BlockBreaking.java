@@ -14,6 +14,9 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -28,6 +31,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
@@ -61,6 +65,15 @@ public final class BlockBreaking {
                 event.addListener(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "break_rules"), new Loader()));
         NeoForge.EVENT_BUS.addListener(BlockBreaking::onTick);
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> BLOWS.remove(event.getEntity().getUUID()));
+        NeoForge.EVENT_BUS.addListener((BlockEvent.EntityPlaceEvent event) -> {
+            if (event.getEntity() instanceof ServerPlayer player && !player.isCreative() && !player.isSpectator()) {
+                if (tired(player)) {
+                    event.setCanceled(true);
+                } else {
+                    Stamina.spend(player, ModConfigs.getTiming().getBreakStaminaPerPlace());
+                }
+            }
+        });
     }
 
     public static boolean enabled() {
@@ -95,6 +108,10 @@ public final class BlockBreaking {
         return state.getDestroySpeed(level, pos) * ModConfigs.getTiming().getBreakHealthPerHardness();
     }
 
+    public static boolean tired(ServerPlayer player) {
+        return Stamina.winded(player) || Stamina.current(player) < ModConfigs.getTiming().getBreakStaminaPerBlow() * ModConfigs.getTiming().getBreakMinPartial();
+    }
+
     private static double strength(ServerPlayer player) {
         return Skills.level(player, Skill.STRENGTH) * ModConfigs.getTiming().getBreakStrengthPerLevel();
     }
@@ -111,7 +128,7 @@ public final class BlockBreaking {
 
     private static int ticks(ServerPlayer player) {
         return Math.max(4, (int) Math.round(ModConfigs.getTiming().getBreakSwingTicks()
-                * ModConfigs.getTiming().getGlobalMultiplier() * (1 - Math.min(0.5, strength(player)))));
+                * ModConfigs.getTiming().getBreakingMultiplier() * (1 - Math.min(0.5, strength(player)))));
     }
 
     public static void start(ServerPlayer player, BlockPos pos) {
@@ -123,6 +140,10 @@ public final class BlockBreaking {
         BlockState state = player.level().getBlockState(pos);
         if (!timed(player.level(), pos, state)) {
             PacketDistributor.sendToPlayer(player, new BreakS2C(0, false));
+            return;
+        }
+        if (tired(player)) {
+            PacketDistributor.sendToPlayer(player, new BreakS2C(-1, false));
             return;
         }
         int ticks = ticks(player);
@@ -153,6 +174,10 @@ public final class BlockBreaking {
             return true;
         }
         Stamina.spend(player, ModConfigs.getTiming().getBreakStaminaPerBlow() * part);
+        var sound = state.getSoundType(level, blow.pos(), player);
+        level.playSound(null, blow.pos(), sound.getHitSound(), SoundSource.BLOCKS, (sound.getVolume() + 1) * (float) (0.4 + 0.6 * part), sound.getPitch() * 0.8F);
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), blow.pos().getX() + 0.5, blow.pos().getY() + 0.5,
+                blow.pos().getZ() + 0.5, (int) (3 + 5 * part), 0.3, 0.3, 0.3, 0.05);
         Damage damage = DAMAGE.computeIfAbsent(level.dimension(), key -> new Long2ObjectOpenHashMap<>())
                 .computeIfAbsent(blow.pos().asLong(), key -> new Damage());
         damage.done += (float) (power(player, state) * part);
@@ -189,6 +214,8 @@ public final class BlockBreaking {
                     blows.remove();
                     if (broken) {
                         PacketDistributor.sendToPlayer(player, new BreakS2C(0, true));
+                    } else if (tired(player)) {
+                        PacketDistributor.sendToPlayer(player, new BreakS2C(-1, true));
                     } else {
                         again.add(Map.entry(entry.getKey(), new Blow(blow.level(), blow.pos(), blow.state(), player.level().getGameTime(), ticks(player))));
                         PacketDistributor.sendToPlayer(player, new BreakS2C(ticks(player), true));

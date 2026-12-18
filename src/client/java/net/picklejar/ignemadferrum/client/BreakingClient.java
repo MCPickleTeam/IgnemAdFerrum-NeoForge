@@ -22,6 +22,7 @@ public final class BreakingClient {
     private static BlockPos vanilla;
     private static long start;
     private static int ticks;
+    private static long rest;
 
     private BreakingClient() {
     }
@@ -52,6 +53,9 @@ public final class BreakingClient {
         }
         event.setCanceled(true);
         event.setSwingHand(false);
+        if (StaminaHud.winded() || minecraft.level.getGameTime() < rest) {
+            return;
+        }
         if (target == null || !target.equals(pos)) {
             if (target != null) {
                 ClientPacketDistributor.sendToServer(new BreakC2S(target, false));
@@ -89,11 +93,13 @@ public final class BreakingClient {
             }
             start = minecraft.level.getGameTime();
             ticks = packet.ticks();
-            CombatAnimator.start(minecraft.player.getId(), SwingS2C.ATTACK, AttackDirection.TOP, ticks / 20F,
+            CombatAnimator.start(minecraft.player.getId(), SwingS2C.WORK, AttackDirection.TOP, ticks / 20F / 0.85F,
                     Swing.style(minecraft.player.getMainHandItem()));
             return;
         }
-        if (!packet.struck() && target != null && ticks == 0) {
+        if (packet.ticks() < 0) {
+            rest = minecraft.level.getGameTime() + 10;
+        } else if (!packet.struck() && target != null && ticks == 0) {
             vanilla = target;
         }
         ticks = 0;

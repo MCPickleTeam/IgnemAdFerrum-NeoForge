@@ -65,16 +65,18 @@ public final class FirstPersonSwing {
         CombatAnimator.Action action = CombatAnimator.action(player.getId());
         AttackDirection direction = CombatAnimator.stance(player);
         Pose stance = CombatAnimator.armed(player) ? stance(direction) : Pose.REST;
-        if (action != null && action.kind() == SwingS2C.ATTACK) {
+        if (action != null && (action.kind() == SwingS2C.ATTACK || action.kind() == SwingS2C.WORK)) {
             float p = action.progress();
             AttackDirection swing = action.direction();
-            if (p < 0.42F) {
-                return stance(swing).lerp(windUp(swing), ease(p / 0.42F));
+            float up = action.kind() == SwingS2C.WORK ? 0.8F : 0.42F;
+            float down = action.kind() == SwingS2C.WORK ? 0.9F : 0.6F;
+            if (p < up) {
+                return stance(swing).lerp(windUp(swing), ease(p / up));
             }
-            if (p < 0.6F) {
-                return windUp(swing).lerp(followThrough(swing), ease((p - 0.42F) / 0.18F));
+            if (p < down) {
+                return windUp(swing).lerp(followThrough(swing), ease((p - up) / (down - up)));
             }
-            return followThrough(swing).lerp(stance, ease((p - 0.6F) / 0.4F));
+            return followThrough(swing).lerp(stance, ease((p - down) / (1 - down)));
         }
         if (CombatAnimator.guarding(player)) {
             Pose guard = new Pose(26, 12, 72, -0.02F);

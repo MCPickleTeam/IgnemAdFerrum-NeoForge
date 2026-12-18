@@ -310,6 +310,17 @@ public class InteractionTimer {
         boolean isPlaceBlock = state.getTimerClass() == TimerClass.PLACE_BLOCK;
 
         if (isPlaceBlock) {
+            BlockState target = level.getBlockState(pos);
+            if (!player.isSecondaryUseActive() || item.doesSneakBypassUse(level, pos, player)) {
+                InteractionResult own = target.useItemOn(item, level, player, hand, hitVec);
+                if (own instanceof InteractionResult.TryEmptyHandInteraction && hand == InteractionHand.MAIN_HAND) {
+                    own = target.useWithoutItem(level, player, hitVec);
+                }
+                if (own.consumesAction()) {
+                    player.swing(hand, true);
+                    return;
+                }
+            }
             // placing: item.useOn like vanilla does with a BlockItem
             InteractionResult result = item.useOn(
                     new UseOnContext(

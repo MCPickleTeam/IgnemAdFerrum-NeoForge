@@ -28,7 +28,7 @@ public final class TimingConfig {
     private boolean skipInCreative = true;
 
     @ConfigValue("globalMultiplier")
-    @Comment("Global multiplier for all interaction times (1.0 = normal, 0.5 = half time, 2.0 = double time)")
+    @Comment("Multiplier for interaction times (1.0 = normal, 0.5 = half time, 2.0 = double time)")
     @Setter
     private double globalMultiplier = 1.0;
 
@@ -50,6 +50,15 @@ public final class TimingConfig {
     @Comment("Break blocks by blows: hold attack, the ring fills, the blow takes some of the block's health. When false, vanilla mining.")
     @Setter
     private boolean breakingEnabled = true;
+
+    @ConfigValue("breakingMultiplier")
+    @Comment("Duration of blows (1.0 = normal, 2.0 = twice as long). globalMultiplier is for interactions only.")
+    @Setter
+    private double breakingMultiplier = 1.0;
+
+    @ConfigValue("breakingStaminaPerPlace")
+    @Comment("Stamina placing a block costs. Winded players can neither break nor place.")
+    private double breakStaminaPerPlace = 1.0;
 
     @ConfigValue("breakingSwingTicks")
     @Comment("Ticks of one blow before strength and tools.")
@@ -88,13 +97,18 @@ public final class TimingConfig {
     @Setter
     private boolean craftingEnabled = true;
 
+    @ConfigValue("craftingMultiplier")
+    @Comment("Duration of crafts (1.0 = normal, 2.0 = twice as long).")
+    @Setter
+    private double craftingMultiplier = 1.0;
+
     @ConfigValue("craftingBaseTicks")
     @Comment("Ticks of a craft before ingredients and skill.")
-    private int craftBaseTicks = 10;
+    private int craftBaseTicks = 20;
 
     @ConfigValue("craftingTicksPerIngredient")
     @Comment("Ticks each filled grid slot adds. Datapacks can set ticks per item in data/<ns>/iaf_timers/craft/*.json.")
-    private int craftTicksPerIngredient = 4;
+    private int craftTicksPerIngredient = 8;
 
     @ConfigValue("craftingSkillPerLevel")
     @Comment("Each craftsmanship level takes this part from craft time.")

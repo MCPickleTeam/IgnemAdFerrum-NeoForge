@@ -91,7 +91,7 @@ public final class TimedCrafting {
             ticks = timing.getCraftBaseTicks() + filled * timing.getCraftTicksPerIngredient();
         }
         double skill = Math.min(0.6, Skills.level(player, Skill.CRAFTSMANSHIP) * timing.getCraftSkillPerLevel());
-        return (int) Math.round(ticks * timing.getGlobalMultiplier() * (1 - skill));
+        return (int) Math.round(ticks * timing.getCraftingMultiplier() * (1 - skill));
     }
 
     private static Slot resultSlot(ServerPlayer player, int container, int index) {

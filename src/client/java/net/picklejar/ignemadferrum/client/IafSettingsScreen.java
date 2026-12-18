@@ -15,6 +15,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.picklejar.ignemadferrum.equipment.Carrying;
 import net.picklejar.ignemadferrum.network.GuideS2C;
 import net.picklejar.ignemadferrum.network.SettingC2S;
+import net.picklejar.ignemadferrum.network.TimerModulesS2C;
 import net.picklejar.ignemadferrum.settings.Features;
 
 /**
@@ -180,6 +181,14 @@ public class IafSettingsScreen extends Screen {
                 () -> send("timing.skip_creative", Boolean.toString(!InteractionProgressRenderer.isSkipInCreative())));
         y = add(y, "settings.iaf.duration", edit, () -> "×" + trim(InteractionProgressRenderer.getGlobalMultiplier()),
                 () -> send("timing.multiplier", Double.toString(nextMultiplier(InteractionProgressRenderer.getGlobalMultiplier()))));
+        y = add(y, "settings.iaf.breaking", edit, () -> yesNo(TimerModulesS2C.breakingOn),
+                () -> send("timing.breaking", Boolean.toString(!TimerModulesS2C.breakingOn)));
+        y = add(y, "settings.iaf.breaking_duration", edit, () -> "×" + trim(TimerModulesS2C.breakingMultiplier),
+                () -> send("timing.breaking_multiplier", Double.toString(nextMultiplier(TimerModulesS2C.breakingMultiplier))));
+        y = add(y, "settings.iaf.crafting", edit, () -> yesNo(TimerModulesS2C.craftingOn),
+                () -> send("timing.crafting", Boolean.toString(!TimerModulesS2C.craftingOn)));
+        y = add(y, "settings.iaf.crafting_duration", edit, () -> "×" + trim(TimerModulesS2C.craftingMultiplier),
+                () -> send("timing.crafting_multiplier", Double.toString(nextMultiplier(TimerModulesS2C.craftingMultiplier))));
         return y;
     }
 
