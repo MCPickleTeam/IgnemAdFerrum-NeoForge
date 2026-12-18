@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.5.56] - 2026-12-18
+- knowledge core
+- knowledge commands
+- learned note
+
 ## [0.5.55] - 2026-12-18
 - quick axe in inventory
 - stick is the handle
