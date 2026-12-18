@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.5.28] - 2026-12-18
+- stamina, skills chapters
+- clothes, workplace chapters
+- text flows on
+
 ## [0.5.27] - 2026-12-18
 - recipes in book
 - pictures from game
