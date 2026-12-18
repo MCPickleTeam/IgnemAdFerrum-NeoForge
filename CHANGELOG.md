@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.5.20] - 2026-12-18
+- pebbles on every stone
+
 ## [0.5.19] - 2026-12-18
 - looks made of parts
 - 3000 textures less
