@@ -11,9 +11,9 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
 public record HintsS2C(boolean fresh, List<Hint> hints) implements CustomPacketPayload {
-    public record Hint(Identifier id, String page, int paragraph) {
+    public record Hint(Identifier id, String chapter, int page) {
         static final StreamCodec<ByteBuf, Hint> STREAM_CODEC = StreamCodec.composite(Identifier.STREAM_CODEC, Hint::id,
-                ByteBufCodecs.STRING_UTF8, Hint::page, ByteBufCodecs.VAR_INT, Hint::paragraph, Hint::new);
+                ByteBufCodecs.STRING_UTF8, Hint::chapter, ByteBufCodecs.VAR_INT, Hint::page, Hint::new);
     }
 
     public static final Type<HintsS2C> TYPE = new Type<>(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "hints"));

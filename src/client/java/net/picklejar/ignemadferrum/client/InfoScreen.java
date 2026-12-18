@@ -9,32 +9,22 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Util;
-import net.minecraft.world.item.ItemStack;
 import net.picklejar.ignemadferrum.network.GuideS2C;
 import org.lwjgl.glfw.GLFW;
 
 public class InfoScreen extends Screen {
     private static final int BOOK_WIDTH = 400;
     private static final int BOOK_HEIGHT = 232;
+    private static final int MARGIN = 18;
+    private static final int HALF = 164;
     private static final int ROW = 11;
-    private static final int MARGIN = 16;
-    private static final int HALF = 174;
-    private static final int ITEM = 18;
-
-    private record Entry(String id, String title, String text, InfoChapters.Chapter chapter) {
-    }
-
-    private record Line(FormattedCharSequence text, int colour, InfoChapters.Picture picture, List<ItemStack> items) {
-        Line(FormattedCharSequence text, int colour) {
-            this(text, colour, null, List.of());
-        }
-    }
+    private static final int CAP = 22;
 
     private final Screen parent;
-    private final List<Entry> entries = new ArrayList<>();
+    private final List<InfoChapters.Chapter> entries = new ArrayList<>();
     private int selected;
     private int view;
     private int listScroll;
@@ -46,11 +36,11 @@ public class InfoScreen extends Screen {
     }
 
     public InfoScreen(Screen parent, String book, String entry) {
-        super(Component.translatable(net.minecraft.util.Util.makeDescriptionId("item", net.minecraft.resources.Identifier.parse(book))));
+        super(Component.translatable(Util.makeDescriptionId("item", Identifier.parse(book))));
         this.parent = parent;
         for (InfoChapters.Chapter chapter : InfoChapters.all()) {
             if (chapter.book().equals(book) && open(chapter.id())) {
-                entries.add(new Entry(chapter.id(), chapter.title(), chapter.text(), chapter));
+                entries.add(chapter);
             }
         }
         String wanted = entry;
@@ -82,95 +72,32 @@ public class InfoScreen extends Screen {
         top = (height - BOOK_HEIGHT) / 2;
     }
 
-    private int fold() {
-        return left + BOOK_WIDTH / 2;
-    }
-
     private int halfLeft(int side) {
         return side == 0 ? left + MARGIN : left + BOOK_WIDTH - MARGIN - HALF;
     }
 
-    private int textTop() {
-        return top + MARGIN + 18;
+    private int bodyTop() {
+        return top + MARGIN + 16;
     }
 
     private int bottom() {
-        return top + BOOK_HEIGHT - MARGIN;
-    }
-
-    private int visibleLines() {
-        return (bottom() - 4 - textTop()) / (font.lineHeight + 1);
+        return top + BOOK_HEIGHT - MARGIN - 6;
     }
 
     private int visibleRows() {
-        return (bottom() - textTop()) / ROW;
+        return (bottom() - bodyTop()) / ROW;
     }
 
-    private int shownWidth(InfoChapters.Picture picture) {
-        return Math.min(picture.width() * Math.max(1, picture.scale()), HALF);
+    private List<InfoChapters.Page> pages() {
+        return entries.isEmpty() ? List.of() : entries.get(selected).pages();
     }
 
-    private int shownHeight(InfoChapters.Picture picture) {
-        return Math.min(picture.height() * shownWidth(picture) / picture.width(), (visibleLines() - 1) * (font.lineHeight + 1));
-    }
-
-    private List<Line> lines() {
-        List<Line> lines = new ArrayList<>();
-        Entry entry = entries.get(selected);
-        if (entry.chapter() != null) {
-            for (InfoChapters.Picture picture : entry.chapter().pictures()) {
-                lines.add(new Line(FormattedCharSequence.EMPTY, 0, picture, List.of()));
-            }
-            List<ItemStack> items = entry.chapter().items();
-            int perRow = Math.max(1, HALF / ITEM);
-            for (int i = 0; i < items.size(); i += perRow) {
-                lines.add(new Line(FormattedCharSequence.EMPTY, 0, null, items.subList(i, Math.min(items.size(), i + perRow))));
-            }
-        }
-        String[] paragraphs = KeyNames.fill(entry.text()).split("\n");
-        for (int i = 0; i < paragraphs.length; i++) {
-            if (i > 0) {
-                lines.add(new Line(FormattedCharSequence.EMPTY, 0));
-            }
-            font.split(Component.literal(paragraphs[i]), HALF).forEach(line -> lines.add(new Line(line, PaperUi.ink())));
-        }
-        return lines;
-    }
-
-    private int rows(Line line) {
-        if (line.picture() != null) {
-            return (shownHeight(line.picture()) + 4 + font.lineHeight) / (font.lineHeight + 1);
-        }
-        return line.items().isEmpty() ? 1 : 2;
-    }
-
-    private List<List<Line>> pages() {
-        List<List<Line>> pages = new ArrayList<>();
-        List<Line> page = new ArrayList<>();
-        pages.add(page);
-        int used = 0;
-        for (Line line : lines()) {
-            int rows = rows(line);
-            if (used + rows > visibleLines() && used > 0) {
-                page = new ArrayList<>();
-                pages.add(page);
-                used = 0;
-                if (line.picture() == null && line.items().isEmpty() && line.text() == FormattedCharSequence.EMPTY) {
-                    continue;
-                }
-            }
-            page.add(line);
-            used += rows;
-        }
-        return pages;
-    }
-
-    private int lastView(List<List<Line>> pages) {
-        return pages.size() / 2;
+    private int lastView() {
+        return pages().size() / 2;
     }
 
     private void turn(int to) {
-        int clamped = Math.clamp(to, 0, entries.isEmpty() ? 0 : lastView(pages()));
+        int clamped = Math.clamp(to, 0, lastView());
         if (clamped != view) {
             view = clamped;
             minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0F));
@@ -178,101 +105,126 @@ public class InfoScreen extends Screen {
     }
 
     private boolean overBack(double x, double y) {
-        return view > 0 && x >= halfLeft(0) && x < halfLeft(0) + 10 && y >= bottom() - 2 && y < bottom() + 10;
+        return view > 0 && x >= halfLeft(0) - 4 && x < halfLeft(0) + 10 && y >= bottom() && y < bottom() + 12;
     }
 
     private boolean overNext(double x, double y) {
-        return !entries.isEmpty() && view < lastView(pages()) && x >= halfLeft(1) + HALF - 10 && x < halfLeft(1) + HALF
-                && y >= bottom() - 2 && y < bottom() + 10;
+        return view < lastView() && x >= halfLeft(1) + HALF - 10 && x < halfLeft(1) + HALF + 4 && y >= bottom() && y < bottom() + 12;
+    }
+
+    private List<String> wrap(String text, int width, int narrowLines, int narrowWidth) {
+        List<String> lines = new ArrayList<>();
+        for (String paragraph : text.split("\n")) {
+            StringBuilder line = new StringBuilder();
+            for (String word : paragraph.split(" ")) {
+                int limit = lines.size() < narrowLines ? narrowWidth : width;
+                String next = line.isEmpty() ? word : line + " " + word;
+                if (font.width(next) > limit && !line.isEmpty()) {
+                    lines.add(line.toString());
+                    line = new StringBuilder(word);
+                } else {
+                    line = new StringBuilder(next);
+                }
+            }
+            lines.add(line.toString());
+        }
+        return lines;
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         PaperUi.book(graphics, left, top, left + BOOK_WIDTH, top + BOOK_HEIGHT);
-
+        PaperUi.pageFrame(graphics, halfLeft(0) - 7, top + 8, halfLeft(0) + HALF + 7, top + BOOK_HEIGHT - 8);
+        PaperUi.pageFrame(graphics, halfLeft(1) - 7, top + 8, halfLeft(1) + HALF + 7, top + BOOK_HEIGHT - 8);
         if (entries.isEmpty()) {
             return;
         }
-        List<List<Line>> pages = pages();
-        view = Math.clamp(view, 0, lastView(pages));
-        String heading = Component.translatable(entries.get(selected).title()).getString();
-        ItemStack hovered = null;
+        view = Math.clamp(view, 0, lastView());
         if (view == 0) {
-            int listLeft = halfLeft(0);
-            int listRight = listLeft + HALF;
-            PaperUi.heading(graphics, font, title.getString(), (listLeft + listRight) / 2, top + MARGIN, listLeft, listRight);
-            listScroll = Math.clamp(listScroll, 0, Math.max(0, entries.size() - visibleRows()));
-            for (int i = listScroll; i < Math.min(entries.size(), listScroll + visibleRows()); i++) {
-                int y = textTop() + (i - listScroll) * ROW;
-                boolean over = mouseX >= listLeft && mouseX < listRight && mouseY >= y - 1 && mouseY < y + ROW - 1;
-                int colour = i == selected || over ? PaperUi.accent() : PaperUi.ink();
-                String name = Component.translatable(entries.get(i).title()).getString();
-                graphics.text(font, font.plainSubstrByWidth(name, HALF - 10), listLeft + 8, y, colour, false);
-                if (i == selected) {
-                    PaperUi.diamond(graphics, listLeft + 2, y + 3, PaperUi.accent());
-                }
-            }
-            hovered = page(graphics, pages.get(0), 1, heading, mouseX, mouseY, hovered);
+            list(graphics, mouseX, mouseY);
+            page(graphics, 0, 1);
         } else {
-            for (int side = 0; side < 2; side++) {
-                int index = view * 2 - 1 + side;
-                if (index < pages.size()) {
-                    hovered = page(graphics, pages.get(index), side, heading, mouseX, mouseY, hovered);
-                }
-            }
-            graphics.text(font, "‹", halfLeft(0), bottom(), overBack(mouseX, mouseY) ? PaperUi.accent() : PaperUi.ink(), false);
+            page(graphics, view * 2 - 1, 0);
+            page(graphics, view * 2, 1);
+            graphics.text(font, "‹", halfLeft(0), bottom() + 2, overBack(mouseX, mouseY) ? PaperUi.accent() : PaperUi.ink(), false);
         }
-        if (view < lastView(pages)) {
-            graphics.text(font, "›", halfLeft(1) + HALF - font.width("›"), bottom(), overNext(mouseX, mouseY) ? PaperUi.accent() : PaperUi.ink(), false);
-        }
-        if (hovered != null) {
-            graphics.setTooltipForNextFrame(font, hovered, mouseX, mouseY);
+        if (view < lastView()) {
+            graphics.text(font, "›", halfLeft(1) + HALF - font.width("›"), bottom() + 2, overNext(mouseX, mouseY) ? PaperUi.accent() : PaperUi.ink(), false);
         }
     }
 
-    private ItemStack page(GuiGraphicsExtractor graphics, List<Line> lines, int side, String heading, int mouseX, int mouseY, ItemStack hovered) {
-        int x0 = halfLeft(side);
-        PaperUi.heading(graphics, font, heading, x0 + HALF / 2, top + MARGIN, x0, x0 + HALF);
-        int y = textTop();
-        for (Line line : lines) {
-            if (line.picture() != null) {
-                InfoChapters.Picture picture = line.picture();
-                int frame = picture.frames() <= 1 ? 0 : (int) (Util.getMillis() / 50 / Math.max(1, picture.frameTime()) % picture.frames());
-                graphics.blit(RenderPipelines.GUI_TEXTURED, picture.texture(), x0 + (HALF - shownWidth(picture)) / 2, y + 2, 0,
-                        frame * picture.height(), shownWidth(picture), shownHeight(picture), picture.width(), picture.height(),
-                        picture.width(), picture.height() * picture.frames());
+    private void list(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        int x0 = halfLeft(0);
+        PaperUi.heading(graphics, font, title.getString(), x0 + HALF / 2, top + MARGIN, x0, x0 + HALF);
+        listScroll = Math.clamp(listScroll, 0, Math.max(0, entries.size() - visibleRows()));
+        for (int i = listScroll; i < Math.min(entries.size(), listScroll + visibleRows()); i++) {
+            int y = bodyTop() + (i - listScroll) * ROW;
+            boolean over = mouseX >= x0 && mouseX < x0 + HALF && mouseY >= y - 1 && mouseY < y + ROW - 1;
+            int colour = i == selected || over ? PaperUi.accent() : PaperUi.ink();
+            String name = Component.translatable(entries.get(i).title()).getString();
+            graphics.text(font, font.plainSubstrByWidth(name, HALF - 10), x0 + 8, y, colour, false);
+            if (i == selected) {
+                PaperUi.diamond(graphics, x0 + 2, y + 3, PaperUi.accent());
             }
-            for (int k = 0; k < line.items().size(); k++) {
-                int x = x0 + k * ITEM;
-                graphics.item(line.items().get(k), x, y + 2);
-                if (mouseX >= x && mouseX < x + 16 && mouseY >= y + 2 && mouseY < y + 18) {
-                    hovered = line.items().get(k);
-                }
-            }
-            graphics.text(font, line.text(), x0, y, line.colour(), false);
-            y += rows(line) * (font.lineHeight + 1);
         }
-        return hovered;
+    }
+
+    private void page(GuiGraphicsExtractor graphics, int index, int side) {
+        List<InfoChapters.Page> pages = pages();
+        if (index >= pages.size()) {
+            return;
+        }
+        InfoChapters.Page page = pages.get(index);
+        int x0 = halfLeft(side);
+        int y = top + MARGIN;
+        if (index == 0) {
+            String heading = Component.translatable(entries.get(selected).title()).getString();
+            PaperUi.heading(graphics, font, heading, x0 + HALF / 2, y, x0, x0 + HALF);
+            y += 14;
+        }
+        InfoChapters.Picture picture = page.picture();
+        if (picture != null) {
+            int w = Math.min(picture.width(), HALF);
+            int h = picture.frameHeight() * w / picture.textureWidth();
+            int frame = picture.frames() <= 1 ? 0 : (int) (Util.getMillis() / 50 / Math.max(1, picture.frameTime()) % picture.frames());
+            graphics.blit(RenderPipelines.GUI_TEXTURED, picture.texture(), x0 + (HALF - w) / 2, y, 0, frame * picture.frameHeight(), w, h,
+                    picture.textureWidth(), picture.frameHeight(), picture.textureWidth(), picture.frameHeight() * picture.frames());
+            y += h + 6;
+        }
+        String text = KeyNames.fill(page.text());
+        boolean cap = index == 0 && !text.isEmpty();
+        List<String> lines = wrap(cap ? text.substring(1) : text, HALF, cap ? 2 : 0, HALF - CAP - 2);
+        if (cap) {
+            PaperUi.initial(graphics, font, text.substring(0, 1), x0, y - 1, CAP);
+        }
+        for (int i = 0; i < lines.size() && y + font.lineHeight <= bottom(); i++) {
+            int indent = cap && i < 2 ? CAP + 2 : 0;
+            graphics.text(font, lines.get(i), x0 + indent, y, PaperUi.ink(), false);
+            y += font.lineHeight + 1;
+        }
+        String number = String.valueOf(index + 1);
+        graphics.text(font, number, x0 + (HALF - font.width(number)) / 2, bottom() + 2, PaperUi.faded(0x90), false);
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == 0 && overBack(event.x(), event.y())) {
-            turn(view - 1);
-            return true;
-        }
-        if (event.button() == 0 && overNext(event.x(), event.y())) {
-            turn(view + 1);
-            return true;
-        }
-        int listLeft = halfLeft(0);
-        if (view == 0 && event.button() == 0 && event.x() >= listLeft && event.x() < listLeft + HALF && event.y() >= textTop() - 1) {
-            int index = listScroll + (int) ((event.y() - textTop() + 1) / ROW);
-            if (index >= listScroll && index < Math.min(entries.size(), listScroll + visibleRows())) {
-                selected = index;
-                view = 0;
+        if (event.button() == 0) {
+            if (overBack(event.x(), event.y())) {
+                turn(view - 1);
                 return true;
+            }
+            if (overNext(event.x(), event.y())) {
+                turn(view + 1);
+                return true;
+            }
+            int x0 = halfLeft(0);
+            if (view == 0 && event.x() >= x0 && event.x() < x0 + HALF && event.y() >= bodyTop() - 1) {
+                int index = listScroll + (int) ((event.y() - bodyTop() + 1) / ROW);
+                if (index >= listScroll && index < Math.min(entries.size(), listScroll + visibleRows())) {
+                    selected = index;
+                    return true;
+                }
             }
         }
         return super.mouseClicked(event, doubleClick);
@@ -281,8 +233,8 @@ public class InfoScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (scrollY != 0) {
-            if (view == 0 && mouseX < fold()) {
-                listScroll -= (int) Math.signum(scrollY) * 3;
+            if (view == 0 && mouseX < left + BOOK_WIDTH / 2) {
+                listScroll -= (int) Math.signum(scrollY);
             } else {
                 turn(view - (int) Math.signum(scrollY));
             }

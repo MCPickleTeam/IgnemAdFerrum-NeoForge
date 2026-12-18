@@ -1,1 +1,1 @@
-{ "order": 10 }
+{ "order": 10, "pages": [ { "picture": "iaf:book/intro_0", "frames": 2, "frame_time": 12 }, { "picture": "iaf:book/intro_1" } ] }

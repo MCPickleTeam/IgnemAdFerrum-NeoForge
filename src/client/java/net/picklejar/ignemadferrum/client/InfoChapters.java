@@ -2,16 +2,15 @@ package net.picklejar.ignemadferrum.client;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import java.io.InputStream;
 import java.io.Reader;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraft.world.item.ItemStack;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
 public final class InfoChapters {
@@ -19,20 +18,16 @@ public final class InfoChapters {
     public static final Identifier ID = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "info_chapters");
     private static final String FOLDER = "iaf_info";
 
-    public record Picture(Identifier texture, int width, int height, int frames, int frameTime, int scale) {
+    public record Picture(Identifier texture, int textureWidth, int frameHeight, int frames, int frameTime, int width) {
+        public int height() {
+            return frameHeight * width / textureWidth;
+        }
     }
 
-    public record Chapter(String id, String book, int order, String title, String text, List<Picture> pictures, List<Identifier> itemIds) {
-        public String paragraph(int index) {
-            String[] paragraphs = KeyNames.fill(text).split("\n");
-            return paragraphs[Math.clamp(index, 0, paragraphs.length - 1)];
-        }
+    public record Page(Picture picture, String text) {
+    }
 
-        public List<ItemStack> items() {
-            List<ItemStack> items = new ArrayList<>();
-            itemIds.forEach(id -> BuiltInRegistries.ITEM.getOptional(id).ifPresent(item -> items.add(new ItemStack(item))));
-            return items;
-        }
+    public record Chapter(String id, String book, int order, String title, List<Page> pages) {
     }
 
     private static volatile List<Chapter> all = List.of();
@@ -53,33 +48,50 @@ public final class InfoChapters {
         return null;
     }
 
-    public static String id(String chapter) {
-        return chapter.indexOf(':') < 0 ? IgnemAdFerrum.MODID + ":" + chapter : chapter;
+    public static Page page(String chapter, int page) {
+        Chapter found = get(chapter);
+        return found == null || found.pages().isEmpty() ? null : found.pages().get(Math.clamp(page, 0, found.pages().size() - 1));
     }
 
-    public static String key(String chapter, String what) {
-        Identifier id = Identifier.parse(id(chapter));
+    private static String key(Identifier id, String what) {
         return "info." + id.getNamespace() + "." + id.getPath().replace('/', '.') + "." + what;
     }
 
-    private static Chapter parse(String id, JsonObject json) {
-        List<Picture> pictures = new ArrayList<>();
-        if (json.has("pictures")) {
-            json.getAsJsonArray("pictures").forEach(element -> {
-                JsonObject picture = element.getAsJsonObject();
-                pictures.add(new Picture(Identifier.parse(picture.get("texture").getAsString()), picture.get("width").getAsInt(),
-                        picture.get("height").getAsInt(), picture.has("frames") ? picture.get("frames").getAsInt() : 1,
-                        picture.has("frame_time") ? picture.get("frame_time").getAsInt() : 10,
-                        picture.has("scale") ? picture.get("scale").getAsInt() : 1));
-            });
+    private static int[] size(ResourceManager resources, Identifier texture) {
+        try (InputStream in = resources.open(texture)) {
+            byte[] head = in.readNBytes(24);
+            int width = ((head[16] & 0xFF) << 24) | ((head[17] & 0xFF) << 16) | ((head[18] & 0xFF) << 8) | (head[19] & 0xFF);
+            int height = ((head[20] & 0xFF) << 24) | ((head[21] & 0xFF) << 16) | ((head[22] & 0xFF) << 8) | (head[23] & 0xFF);
+            return new int[] {width, height};
+        } catch (Exception exception) {
+            return null;
         }
-        List<Identifier> items = new ArrayList<>();
-        if (json.has("items")) {
-            json.getAsJsonArray("items").forEach(element -> items.add(Identifier.parse(element.getAsString())));
+    }
+
+    private static Chapter parse(ResourceManager resources, Identifier id, JsonObject json) {
+        List<Page> pages = new ArrayList<>();
+        var list = json.getAsJsonArray("pages");
+        for (int i = 0; list != null && i < list.size(); i++) {
+            JsonObject page = list.get(i).getAsJsonObject();
+            Picture picture = null;
+            if (page.has("picture")) {
+                Identifier name = Identifier.parse(page.get("picture").getAsString());
+                Identifier texture = name.withPath(path -> "textures/" + path + ".png");
+                int frames = page.has("frames") ? page.get("frames").getAsInt() : 1;
+                int[] size = size(resources, texture);
+                if (size != null) {
+                    picture = new Picture(texture, size[0], size[1] / Math.max(1, frames), frames,
+                            page.has("frame_time") ? page.get("frame_time").getAsInt() : 10,
+                            page.has("width") ? page.get("width").getAsInt() : size[0]);
+                } else {
+                    IgnemAdFerrum.LOGGER.warn("No picture " + texture + " for info chapter " + id);
+                }
+            }
+            pages.add(new Page(picture, page.has("text") ? page.get("text").getAsString() : key(id, String.valueOf(i))));
         }
-        return new Chapter(id, json.has("book") ? Identifier.parse(json.get("book").getAsString()).toString() : DEFAULT_BOOK, json.has("order") ? json.get("order").getAsInt() : 1000,
-                json.has("title") ? json.get("title").getAsString() : key(id, "title"),
-                json.has("text") ? json.get("text").getAsString() : key(id, "text"), List.copyOf(pictures), List.copyOf(items));
+        return new Chapter(id.toString(), json.has("book") ? Identifier.parse(json.get("book").getAsString()).toString() : DEFAULT_BOOK,
+                json.has("order") ? json.get("order").getAsInt() : 1000,
+                json.has("title") ? json.get("title").getAsString() : key(id, "title"), List.copyOf(pages));
     }
 
     public static final class Loader extends SimplePreparableReloadListener<List<Chapter>> {
@@ -88,11 +100,11 @@ public final class InfoChapters {
             List<Chapter> found = new ArrayList<>();
             for (var file : resources.listResources(FOLDER, path -> path.getPath().endsWith(".json")).entrySet()) {
                 String path = file.getKey().getPath();
-                String id = file.getKey().getNamespace() + ":" + path.substring(FOLDER.length() + 1, path.length() - 5);
+                Identifier id = Identifier.fromNamespaceAndPath(file.getKey().getNamespace(), path.substring(FOLDER.length() + 1, path.length() - 5));
                 try (Reader reader = file.getValue().openAsReader()) {
                     JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
                     if (!json.has("enabled") || json.get("enabled").getAsBoolean()) {
-                        found.add(parse(id, json));
+                        found.add(parse(resources, id, json));
                     }
                 } catch (Exception exception) {
                     IgnemAdFerrum.LOGGER.warn("Bad info chapter " + file.getKey() + ": " + exception.getMessage());

@@ -118,16 +118,32 @@ public final class PaperUi {
         graphics.outline(left, top, right - left, bottom - top, ink());
     }
 
+    private static final Identifier LEATHER = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "textures/gui/book/leather.png");
+    private static final Identifier GRAIN = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "textures/gui/book/grain.png");
+
+    private static void tile(GuiGraphicsExtractor graphics, Identifier texture, int left, int top, int right, int bottom) {
+        for (int y = top; y < bottom; y += 64) {
+            for (int x = left; x < right; x += 64) {
+                int w = Math.min(64, right - x);
+                int h = Math.min(64, bottom - y);
+                graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 0, w, h, 64, 64);
+            }
+        }
+    }
+
     public static void book(GuiGraphicsExtractor graphics, int left, int top, int right, int bottom) {
         MapFog.Theme style = MapFog.theme();
-        int cover = 0xFF000000 | darken(style.accent, 0.55);
-        graphics.fill(left - 7, top - 6, right + 7, bottom + 8, 0x60000000);
-        graphics.fill(left - 8, top - 8, right + 8, bottom + 7, cover);
-        graphics.outline(left - 8, top - 8, right - left + 16, bottom - top + 15, 0xFF000000 | darken(style.accent, 0.75));
+        graphics.fill(left - 9, top - 6, right + 11, bottom + 10, 0x60000000);
+        tile(graphics, LEATHER, left - 10, top - 10, right + 10, bottom + 8);
+        graphics.outline(left - 10, top - 10, right - left + 20, bottom - top + 18, 0xFF24150D);
+        graphics.outline(left - 7, top - 7, right - left + 14, bottom - top + 12, 0x60D9B44A);
         int edge = 0xFF000000 | darken(style.paper, 0.18);
-        graphics.fill(left - 2, top - 1, right + 2, bottom + 3, edge);
-        graphics.fill(left - 1, top - 1, right + 1, bottom + 2, 0xFF000000 | lighten(style.paper, 0.1));
+        graphics.fill(left - 2, top - 1, right + 2, bottom + 4, edge);
+        for (int i = 0; i < 3; i++) {
+            graphics.fill(left - 1, bottom + 1 + i, right + 1, bottom + 2 + i, 0xFF000000 | (i % 2 == 0 ? lighten(style.paper, 0.15) : darken(style.paper, 0.1)));
+        }
         graphics.fill(left, top, right, bottom, 0xFF000000 | style.paper);
+        tile(graphics, GRAIN, left, top, right, bottom);
         int middle = (left + right) / 2;
         for (int i = 0; i < 10; i++) {
             int alpha = (10 - i) * 7 << 24;
@@ -135,6 +151,36 @@ public final class PaperUi {
             graphics.fill(middle + i, top, middle + i + 1, bottom, alpha);
         }
         graphics.fill(middle - 1, top - 1, middle + 1, bottom + 3, 0xFF000000 | darken(style.paper, 0.45));
+    }
+
+    public static void pageFrame(GuiGraphicsExtractor graphics, int left, int top, int right, int bottom) {
+        graphics.outline(left, top, right - left, bottom - top, faded(0xC0));
+        graphics.outline(left + 2, top + 2, right - left - 4, bottom - top - 4, (0x90 << 24) | MapFog.theme().accent);
+        int[][] corners = {{left + 1, top + 1}, {right - 2, top + 1}, {left + 1, bottom - 2}, {right - 2, bottom - 2}};
+        for (int[] corner : corners) {
+            diamond(graphics, corner[0], corner[1], accent());
+            graphics.fill(corner[0] - 4, corner[1], corner[0] - 3, corner[1] + 1, ink());
+            graphics.fill(corner[0] + 4, corner[1], corner[0] + 5, corner[1] + 1, ink());
+            graphics.fill(corner[0], corner[1] - 4, corner[0] + 1, corner[1] - 3, ink());
+            graphics.fill(corner[0], corner[1] + 4, corner[0] + 1, corner[1] + 5, ink());
+        }
+        diamond(graphics, (left + right) / 2, top + 1, accent());
+        diamond(graphics, (left + right) / 2, bottom - 2, accent());
+    }
+
+    public static void initial(GuiGraphicsExtractor graphics, Font font, String letter, int x, int y, int size) {
+        MapFog.Theme style = MapFog.theme();
+        graphics.fill(x, y, x + size, y + size, 0xFF000000 | lighten(style.paper, 0.2));
+        graphics.fill(x + 2, y + 2, x + size - 2, y + size - 2, (0x30 << 24) | style.accent);
+        graphics.outline(x, y, size, size, ink());
+        graphics.outline(x + 2, y + 2, size - 4, size - 4, accent());
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(x + size / 2.0F, y + size / 2.0F);
+        graphics.pose().scale(2.0F, 2.0F);
+        graphics.text(font, letter, -font.width(letter) / 2, -font.lineHeight / 2 + 1, accent(), false);
+        graphics.pose().popMatrix();
+        diamond(graphics, x + 4, y + size - 5, ink());
+        diamond(graphics, x + size - 5, y + 4, ink());
     }
 
     public static int darken(int rgb, double t) {
