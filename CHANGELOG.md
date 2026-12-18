@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.5.54] - 2026-12-18
+- patching at bench
+- mend sandals step
+
 ## [0.5.53] - 2026-12-18
 - shapeless straw pouch
 - pouch sketch fixed
