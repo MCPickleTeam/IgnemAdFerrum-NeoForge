@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.5.17] - 2026-12-18
+- empty bench clean
+- every spear thrown
+- messer, zweihander, heater shield removed
+
 ## [0.5.16] - 2026-12-18
 - rusty iron as metal
 - old rusty items removed
