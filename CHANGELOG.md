@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.5.21] - 2026-12-18
+- blades same in inventory
+
 ## [0.5.20] - 2026-12-18
 - pebbles on every stone
 
