@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.5.26] - 2026-12-18
+- book pages
+- pictures in chapters
+- four chapters
+
 ## [0.5.25] - 2026-12-18
 - real book chapters
 - book look
