@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.5.40] - 2026-12-18
+- swing start buffer
+- early release cancels
+- axes by ability
+
 ## [0.5.39] - 2026-12-18
 - comments cleanup
 
