@@ -27,8 +27,7 @@ public record GuideS2C(boolean skipped, List<Quest> quests, List<String> hidden)
                 ByteBufCodecs.FLOAT, Quest::xp, ByteBufCodecs.STRING_UTF8, Quest::info, Quest::new);
 
         public net.minecraft.network.chat.Component heading() {
-            var name = net.minecraft.network.chat.Component.translatable(title);
-            return stage.isEmpty() ? name : name.append(": ").append(net.minecraft.network.chat.Component.translatable(stage));
+            return net.minecraft.network.chat.Component.translatable(title);
         }
 
         public boolean done() {
