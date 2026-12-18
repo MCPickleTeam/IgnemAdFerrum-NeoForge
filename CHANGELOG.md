@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.5.36] - 2026-12-18
+- combat swings for work
+- axes swing sideways
+
 ## [0.5.35] - 2026-12-18
 - forestry chapter
 - bare hand hint
