@@ -44,7 +44,11 @@ public class SpearItem extends Item {
 
     @Override
     public ItemUseAnimation getUseAnimation(ItemStack stack) {
-        return CombatMode.local ? ItemUseAnimation.BLOCK : ItemUseAnimation.TRIDENT;  // raised to throw, as in KCC
+        return animation();
+    }
+
+    public static ItemUseAnimation animation() {
+        return CombatMode.local ? ItemUseAnimation.BLOCK : ItemUseAnimation.TRIDENT;
     }
 
     @Override
@@ -54,28 +58,41 @@ public class SpearItem extends Item {
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        InteractionResult drawn = draw(player, hand);
+        return drawn != null ? drawn : super.use(level, player, hand);
+    }
+
+    public static InteractionResult draw(Player player, InteractionHand hand) {
         if (CombatMode.in(player)) {
-            return super.use(level, player, hand);  // on guard
+            return null;
         }
         if (player.getItemInHand(hand).nextDamageWillBreak()) {
             return InteractionResult.FAIL;
         }
-        player.startUsingItem(hand);  // drawn back to throw
+        player.startUsingItem(hand);
         return InteractionResult.CONSUME;
     }
 
     // whether the player is drawing a spear back to throw it (not guarding with it)
     public static boolean drawing(LivingEntity entity) {
-        return entity instanceof Player player && player.isUsingItem() && player.getUseItem().getItem() instanceof SpearItem
+        return entity instanceof Player player && player.isUsingItem() && throwing(player.getUseItem())
                 && !CombatMode.in(player);
+    }
+
+    public static boolean throwing(ItemStack stack) {
+        return stack.getItem() instanceof SpearItem || net.picklejar.ignemadferrum.smithing.ModularTools.throwable(stack);
     }
 
     @Override
     public boolean releaseUsing(ItemStack stack, Level level, LivingEntity entity, int remainingTime) {
+        return release(stack, level, entity, remainingTime);
+    }
+
+    public static boolean release(ItemStack stack, Level level, LivingEntity entity, int remainingTime) {
         if (!(entity instanceof Player player) || CombatMode.in(player)) {
             return false;
         }
-        float charge = (getUseDuration(stack, entity) - remainingTime) / (float) DRAW_TICKS;
+        float charge = (72000 - remainingTime) / (float) DRAW_TICKS;
         if (charge < 0.1F) {
             return false;
         }
@@ -96,7 +113,7 @@ public class SpearItem extends Item {
                     1.0F / (level.getRandom().nextFloat() * 0.4F + 1.2F) + charge * 0.5F);
             Stamina.spend(player, 8.0 * charge);
         }
-        player.awardStat(Stats.ITEM_USED.get(this));
+        player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
         return true;
     }
 }

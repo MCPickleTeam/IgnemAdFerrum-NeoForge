@@ -42,7 +42,6 @@
     { "arms": "iaf:bandit" }
   ],
   "offhand": { "chance": 0.25, "options": [
-    { "item": "iaf:wooden_round_shield", "weight": 3, "worn": [0.2, 0.7] },
-    { "item": "iaf:rusty_pentagonal_shield", "weight": 1 } ] },
+    { "item": "iaf:wooden_round_shield", "worn": [0.2, 0.7] } ] },
   "drops": { "layers": [0.22, 0.16, 0.12, 0.2], "weapon": 0.3 }
 }

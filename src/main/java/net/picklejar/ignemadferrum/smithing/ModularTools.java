@@ -472,6 +472,11 @@ public final class ModularTools {
     }
 
     // long haft = polearm, two hands, more reach
+    public static boolean throwable(ItemStack tool) {
+        Module head = isTool(tool) ? moduleIn(tool, ToolSlots.HEAD) : null;
+        return head != null && in(tool, ToolSlots.HANDLE) != null && HeadKinds.of(head.kind()).throwable();
+    }
+
     public static boolean isPole(ItemStack tool) {
         Module handle = moduleIn(tool, "handle");
         return handle != null && handle.length().equals("long");
@@ -644,6 +649,30 @@ public final class ModularTools {
         @Override
         public boolean canPerformAction(ItemInstance stack, ItemAbility action) {
             return (stack instanceof ItemStack item && action == ability(item)) || super.canPerformAction(stack, action);
+        }
+
+        @Override
+        public net.minecraft.world.item.ItemUseAnimation getUseAnimation(ItemStack stack) {
+            return throwable(stack) ? net.picklejar.ignemadferrum.combat.SpearItem.animation() : super.getUseAnimation(stack);
+        }
+
+        @Override
+        public int getUseDuration(ItemStack stack, net.minecraft.world.entity.LivingEntity user) {
+            return throwable(stack) ? 72000 : super.getUseDuration(stack, user);
+        }
+
+        @Override
+        public InteractionResult use(net.minecraft.world.level.Level level, net.minecraft.world.entity.player.Player player,
+                net.minecraft.world.InteractionHand hand) {
+            InteractionResult drawn = throwable(player.getItemInHand(hand))
+                    ? net.picklejar.ignemadferrum.combat.SpearItem.draw(player, hand) : null;
+            return drawn != null ? drawn : super.use(level, player, hand);
+        }
+
+        @Override
+        public boolean releaseUsing(ItemStack stack, net.minecraft.world.level.Level level, net.minecraft.world.entity.LivingEntity entity,
+                int remainingTime) {
+            return throwable(stack) && net.picklejar.ignemadferrum.combat.SpearItem.release(stack, level, entity, remainingTime);
         }
 
         @Override

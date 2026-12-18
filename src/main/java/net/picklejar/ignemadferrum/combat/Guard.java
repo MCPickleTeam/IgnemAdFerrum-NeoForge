@@ -48,7 +48,7 @@ public final class Guard {
     // impact through armour that staggers
     private static final double STAGGER_IMPACT = 15.0;
     // our weapons (DataCraft) and axes until the new sets
-    private static final List<String> GUARDING_WEAPONS = List.of("iaf:iron_messer", "iaf:steel_zwiehander", "iaf:stone_hammer",
+    private static final List<String> GUARDING_WEAPONS = List.of("iaf:stone_hammer",
             "minecraft:wooden_sword", "minecraft:wooden_spear", "minecraft:wooden_axe", "minecraft:stone_axe", "minecraft:copper_axe", "minecraft:iron_axe",
             "minecraft:golden_axe", "minecraft:diamond_axe", "minecraft:netherite_axe");
 

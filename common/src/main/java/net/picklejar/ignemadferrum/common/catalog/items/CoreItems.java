@@ -37,9 +37,6 @@ public final class CoreItems {
         STEEL_SPRING("steel_spring", Category.MATERIAL),
         // Iron
         IRON_SPRING("iron_spring", Category.MATERIAL),
-        // Weapons
-        IRON_MESSER("iron_messer", Category.WEAPON, ToolTier.IRON, 3.0f, -2.4f),
-        STEEL_ZWIEHANDER("steel_zwiehander", Category.WEAPON, ToolTier.IRON, 3.0f, -2.4f),
         // Copper
         // Tin
         TIN_INGOT("tin_ingot", Category.MATERIAL),

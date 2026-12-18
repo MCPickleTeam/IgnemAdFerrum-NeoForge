@@ -1,5 +1,4 @@
 {
-  "smithing.iaf.bench_keys": "%s: звичайний верстак · Esc",
   "advancement.iaf.first_steps": "Перші кроки",
   "advancement.iaf.first_steps.description": "Пройдено всі квести «Виживання простолюдина»",
   "block.iaf.bench_crate": "Ящик майстерні",
@@ -520,7 +519,6 @@
   "block.iaf.grey_granite_wall": "Стіна з сірого граніту",
   "item.iaf.iron_armor_plate": "Залізна бронеплита",
   "item.iaf.iron_chains": "Залізні ланцюги",
-  "item.iaf.iron_messer": "Залізний мессер",
   "item.iaf.iron_plate": "Залізна пластина",
   "item.iaf.iron_spring": "Залізна пружина",
   "block.iaf.larch_planks_button": "Кнопка з модрини",
@@ -666,7 +664,6 @@
   "item.iaf.steel_plate": "Сталева пластина",
   "item.iaf.steel_spring": "Сталева пружина",
   "item.iaf.steel_wire": "Сталевий дріт",
-  "item.iaf.steel_zwiehander": "Сталевий цвайгендер",
   "item.iaf.rusty_hunting_sword": "Іржавий мисливський меч",
   "item.iaf.rusty_short_sword": "Іржавий короткий меч",
   "item.iaf.rusty_mace": "Іржава булава",

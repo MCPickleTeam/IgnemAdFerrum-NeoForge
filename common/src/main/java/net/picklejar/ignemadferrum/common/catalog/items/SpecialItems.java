@@ -46,14 +46,9 @@ public final class SpecialItems {
                         WeaponForm.HAMMER))
                 .tab(CatalogTabs.WEAPONS_IAF)
                 .name("en_us", "Stone Hammer").name("uk_ua", "Кам'яний молот")),
-        // shields: their own models (a disc, a five-sided heater) laid as the guard animations expect; what they do is in combat/shields
         WOODEN_ROUND_SHIELD(ItemEntry.builder("wooden_round_shield").factory("iaf:shield").stack(1).durability(180).ownModel(false)
                 .tab(CatalogTabs.WEAPONS_IAF)
                 .name("en_us", "Wooden Round Shield").name("uk_ua", "Дерев'яний круглий щит")),
-        // rusty, as all rusty things: only from bandits, never made
-        RUSTY_PENTAGONAL_SHIELD(ItemEntry.builder("rusty_pentagonal_shield").factory("iaf:shield").stack(1).durability(300).ownModel(false)
-                .tab(CatalogTabs.WEAPONS_IAF)
-                .name("en_us", "Rusty Pentagonal Shield").name("uk_ua", "Іржавий п'ятикутний щит")),
         LORE_BOOK(ItemEntry.builder("lore_book").factory("iaf:lore_book").stack(1)
                 .tab(CatalogTabs.TRAVEL_IAF)
                 .name("en_us", "Chronicle of Terrumbra").name("uk_ua", "Хроніки Терумбри")),

@@ -22,7 +22,6 @@ import net.picklejar.ignemadferrum.smithing.AnvilBlockEntity;
 import net.picklejar.ignemadferrum.smithing.AnvilWork;
 import net.picklejar.ignemadferrum.smithing.AssemblyBenchBlockEntity;
 import net.picklejar.ignemadferrum.smithing.Heat;
-import net.picklejar.ignemadferrum.smithing.Carving;
 import net.picklejar.ignemadferrum.smithing.MailWork;
 import net.picklejar.ignemadferrum.smithing.Metals;
 import net.picklejar.ignemadferrum.smithing.ModularTools;
@@ -94,6 +93,9 @@ public final class StationBook {
         List<Entry> entries = new ArrayList<>();
         footer = Component.translatable("smithing.iaf.station_keys");
         String title = StationView.isAnvil() ? anvil(entries) : bench(entries);
+        if (title == null) {
+            return;
+        }
         // the mark: coming to an anvil it stands on the form picked for the piece (once it is known); then the wheel
         // moves it freely
         long rowCount = entries.stream().filter(entry -> entry.action() != null).count();
@@ -349,9 +351,7 @@ public final class StationBook {
         var player = Minecraft.getInstance().player;
         if (!(player.level().getBlockEntity(StationView.station()) instanceof AssemblyBenchBlockEntity bench) || bench.piece().isEmpty()) {
             openSlot = null;
-            carvings(entries);
-            footer = Component.translatable("smithing.iaf.bench_keys", net.picklejar.ignemadferrum.client.KeyNames.of(StationView.MODE_KEY));
-            return "smithing.iaf.bench_book";
+            return null;
         }
         if (MailWork.workable(bench.piece())) {
             mail(entries, bench, player);
@@ -431,20 +431,6 @@ public final class StationBook {
             entries.add(Entry.line(Component.translatable("smithing.iaf.bench_how")));
         }
         return "smithing.iaf.bench_book";
-    }
-
-    private static void carvings(List<Entry> entries) {
-        Map<String, List<Object>> rows = new LinkedHashMap<>();
-        for (Carving.Carve carve : Carving.all()) {
-            List<Object> row = rows.computeIfAbsent(carve.from(), from -> new ArrayList<>(List.of(new MailWork.Need(from, 1).icon(), "→")));
-            if (row.size() < 10) {
-                row.add(carve.result());
-            }
-        }
-        if (rows.isEmpty()) {
-            return;
-        }
-        rows.values().stream().limit(6).forEach(row -> entries.add(Entry.picture(row, Component.empty(), 0)));
     }
 
     // mail, carving and the like on the bench: what it is, then each work it offers with its picture and needs

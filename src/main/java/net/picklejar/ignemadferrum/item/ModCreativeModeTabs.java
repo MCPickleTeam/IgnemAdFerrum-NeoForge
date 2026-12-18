@@ -32,7 +32,7 @@ public final class ModCreativeModeTabs {
             tab("iaf_ingredients_tab", "ingredients", "cordage", "iaf_smithing_tab");
     public static final Supplier<CreativeModeTab> FOOD = tab("iaf_food_tab", "food", "cattail_root", "iaf_ingredients_tab");
     public static final Supplier<CreativeModeTab> WEAPONS =
-            tab("iaf_weapons_tab", "weapons", "steel_zwiehander", "iaf_food_tab");
+            tab("iaf_weapons_tab", "weapons", "iron_long_sword_blade", "iaf_food_tab");
     public static final Supplier<CreativeModeTab> EQUIPMENT =
             tab("iaf_equipment_tab", "equipment", "iron_mail_hauberk", "iaf_weapons_tab");
     public static final Supplier<CreativeModeTab> TRAVEL = tab("iaf_travel_tab", "travel", "map_scroll", "iaf_equipment_tab");

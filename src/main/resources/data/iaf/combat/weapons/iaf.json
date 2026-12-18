@@ -1,11 +1,5 @@
 {
   "items": {
-    "iaf:iron_messer": { "reach": 2.15, "damage_panel": { "thrust": 0.6, "strike": 0.2, "slash": 1.5 },
-      "attack_speed_multiplier": 1.05, "base_impact": 16, "block_impact_mitigation": 0.7, "armor_break_multiplier": 0.35 },
-    "iaf:steel_zwiehander": { "reach": 2.95, "damage_panel": { "thrust": 1.1, "strike": 0.5, "slash": 1.4 },
-      "style": "longsword", "attack_speed_multiplier": 0.8, "base_impact": 34, "block_impact_mitigation": 0.85,
-      "armor_break_multiplier": 0.5 },
-
     "iaf:hunting_sword": { "reach": 1.95, "damage_panel": { "thrust": 1.25, "strike": 0.2, "slash": 0.8 },
       "attack_speed_multiplier": 1.15, "base_impact": 11, "block_impact_mitigation": 0.6, "armor_break_multiplier": 0.25 },
     "iaf:short_sword": { "reach": 2.05, "damage_panel": { "thrust": 1.1, "strike": 0.2, "slash": 1.1 },

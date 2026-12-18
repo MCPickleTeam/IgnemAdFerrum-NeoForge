@@ -82,25 +82,3 @@ Shield "wooden_round_shield" $round {
   if (($py % 3) -eq 0) { $c = Shade $c 0.72 }
   return $c
 } @(1, 8) @(10, 8)
-
-# a five-sided shield of the heater kind (21 high, 16 wide, its point towards -x): a plain painted field for the banners
-# to come, a rusted iron rim with rivets
-$heater = @(@(9, 20, 0, 16), @(6, 9, 1, 15), @(3, 6, 3, 13), @(1, 3, 5, 11), @(0, 1, 6, 10), @(-1, 0, 7, 9))
-Shield "rusty_pentagonal_shield" $heater {
-  param($px, $py, $e)
-  if ($e) {
-    if ((($px * 3 + $py) % 5) -eq 0) { return C "#C8BCA6" }                                                   # rivets
-    $c = C "#7E766C"; if ((Hash $px $py 11) -gt 0.55) { $c = C "#8C4E28" }                                  # rusted iron
-    return Shade $c (1 + ((Hash $px $py 13) - 0.5) * 0.2)
-  }
-  $c = C "#B4AA96"                                                                                           # the field, worn paint
-  if ((Hash $px $py 17) -gt 0.86) { $c = C "#8A7A60" }
-  return Shade $c (1 + ((Hash $px $py 19) - 0.5) * 0.1)
-} {
-  param($px, $py, $e)
-  if ($e) { return C "#6A5A48" }
-  if ($px -eq 15 -or $px -eq 16) { return C "#5A3E26" }
-  $c = Shade (C $boards[[int][Math]::Floor($py / 3) % 4]) 0.8
-  if (($py % 3) -eq 0) { $c = Shade $c 0.72 }
-  return $c
-} @(19, 8) $null

@@ -1,5 +1,4 @@
 {
-  "smithing.iaf.bench_keys": "%s: plain workbench · Esc",
   "advancement.iaf.first_steps": "First Steps",
   "advancement.iaf.first_steps.description": "Finished every quest of Common Folk's Survival",
   "block.iaf.bench_crate": "Workshop Crate",
@@ -468,7 +467,6 @@
   "item.iaf.grey_granite_brick": "Grey Granite Brick",
   "item.iaf.iron_armor_plate": "Iron Armor Plate",
   "item.iaf.iron_chains": "Iron Chains",
-  "item.iaf.iron_messer": "Iron Messer",
   "item.iaf.iron_plate": "Iron Plate",
   "item.iaf.iron_spring": "Iron Spring",
   "item.iaf.raw_poor_copper": "Small Cleaned Copper Ore",
@@ -489,7 +487,6 @@
   "item.iaf.steel_plate": "Steel Plate",
   "item.iaf.steel_spring": "Steel Spring",
   "item.iaf.steel_wire": "Steel Wire",
-  "item.iaf.steel_zwiehander": "Steel Zweihander",
   "item.iaf.rusty_hunting_sword": "Rusty Hunting Sword",
   "item.iaf.rusty_short_sword": "Rusty Short Sword",
   "item.iaf.rusty_mace": "Rusty Mace",
