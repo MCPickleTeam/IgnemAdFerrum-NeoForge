@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.5.41] - 2026-12-18
+- brushwood hearth
+- fire drill
+- split logs, ash layer
+- slower campfire cooking
+
 ## [0.5.40] - 2026-12-18
 - swing start buffer
 - early release cancels
