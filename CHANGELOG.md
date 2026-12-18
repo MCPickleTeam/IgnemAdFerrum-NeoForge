@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.5.49] - 2026-12-18
+- no stage names
+
 ## [0.5.48] - 2026-12-18
 - one starter quest, stages
 - only current stage shown
