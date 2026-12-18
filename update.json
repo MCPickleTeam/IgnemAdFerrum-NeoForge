@@ -1,10 +1,11 @@
 {
   "homepage": "https://github.com/MCPickleTeam/IgnemAdFerrum-NeoForge",
   "promos": {
-    "26.1.2-latest": "0.5.49",
-    "26.1.2-recommended": "0.5.49"
+    "26.1.2-latest": "0.5.50",
+    "26.1.2-recommended": "0.5.50"
   },
   "26.1.2": {
+    "0.5.50": "starter quest rework",
     "0.5.49": "quest name only",
     "0.5.48": "one starter quest",
     "0.5.47": "bigger hearth",

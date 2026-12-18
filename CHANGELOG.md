@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.50] - 2026-12-18
+- starter quest reworked
+- one step at a time
+- straw cloth, straw pouch
+- pick up litter by hand
+- timer for grass
+- square recipe grid
+
 ## [0.5.49] - 2026-12-18
 - no stage names
 
