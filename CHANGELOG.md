@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.5.61] - 2026-12-19
+- info headers fold
+
 ## [0.5.60] - 2026-12-19
 - info and guide swapped in menu
 - info: territories and knowledge
