@@ -1,5 +1,0 @@
-{
-  "criteria": {
-    "have": { "trigger": "minecraft:inventory_changed", "conditions": { "items": [ { "items": "iaf:dried_fiber", "count": { "min": 3 } } ] } }
-  }
-}

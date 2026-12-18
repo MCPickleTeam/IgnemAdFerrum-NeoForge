@@ -88,9 +88,9 @@ public class PacketRegistration {
                 OpenInventoryC2S.STREAM_CODEC,
                 PacketLimiter.limit(OpenInventoryC2S::handle));
         builder.playToServer(
-                MapOpenedC2S.TYPE,
-                MapOpenedC2S.STREAM_CODEC,
-                PacketLimiter.limit(MapOpenedC2S::handle));
+                OpenedC2S.TYPE,
+                OpenedC2S.STREAM_CODEC,
+                PacketLimiter.limit(OpenedC2S::handle));
         builder.playToServer(
                 MapTeleportC2S.TYPE,
                 MapTeleportC2S.STREAM_CODEC,

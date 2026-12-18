@@ -43,6 +43,7 @@ public final class QuestScreen extends Screen {
 
     public QuestScreen() {
         super(Component.translatable("screen.iaf.page.quests"));
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(net.picklejar.ignemadferrum.network.OpenedC2S.QUESTS);
     }
 
     @Override
@@ -164,6 +165,9 @@ public final class QuestScreen extends Screen {
         int x = left + PAGE_X;
         int y = text(graphics, quest.heading(), x, top + BODY_TOP, PAGE_W, GOLD) + 4;
         for (GuideS2C.Step step : quest.steps()) {
+            if (step.done()) {
+                continue;
+            }
             int colour = step.done() ? FADED : BONE;
             GuideHud.box(graphics, x, y, step.done(), colour);
             y = text(graphics, Component.translatable(step.text()), x + 11, y, PAGE_W - 11, colour) + 4;
@@ -171,6 +175,7 @@ public final class QuestScreen extends Screen {
                 y = text(graphics, Component.literal("- " + KeyNames.fill(part.text())), x + 17, y - 2, PAGE_W - 17,
                         part.done() ? FADED : BONE) + 3;
             }
+            break;
         }
         Skill skill = Skill.byId(quest.skill());
         if (skill != null) {

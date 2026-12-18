@@ -58,6 +58,8 @@ public final class GearItems {
                 RecipePresets.shaped("riding_boots", 1, List.of("L L", "L L", "T T"), 'L', LEATHER, 'T', TWINE)),
         AMULET("amulet", "charm", 0, 0.05, 0, false, "Amulet", "Амулет",
                 RecipePresets.shaped("amulet", 1, List.of("T T", " N "), 'T', TWINE, 'N', "silver_nugget")),
+        STRAW_POUCH("straw_pouch", "bag", 0, 0.1, 0, false, "Straw Pouch", "Солом'яний мішечок",
+                RecipePresets.shaped("straw_pouch", 1, List.of("CTC", " C "), 'C', "straw_cloth", 'T', TWINE)),
         BELT_POUCH("belt_pouch", "bag", 0, 0.3, 0, false, "Belt Pouch", "Поясна калита",
                 RecipePresets.shaped("belt_pouch", 1, List.of("TLT", "L L", "LLL"), 'T', TWINE, 'L', LEATHER));
 

@@ -1,11 +1,10 @@
 {
   "quest": "iaf:commoner_survival",
   "tutorial": true,
-  "order": 70,
+  "order": 40,
   "info": "iaf:roads",
   "reward": { "skill": "vitality", "xp": 20 },
   "steps": [
-    { "advancement": "iaf:guide/restless_feet/biomes", "parts": [
-      { "criteria": [ "first" ] }, { "criteria": [ "second" ] }, { "criteria": [ "third" ] } ] }
+    { "advancement": "iaf:guide/restless_feet/biomes", "parts": [ { "criteria": [ "first" ] }, { "criteria": [ "second" ] }, { "criteria": [ "third" ] } ] }
   ]
 }

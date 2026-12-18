@@ -1,5 +1,0 @@
-{
-  "criteria": {
-    "done": { "trigger": "iaf:action", "conditions": { "action": "iaf:struck" } }
-  }
-}

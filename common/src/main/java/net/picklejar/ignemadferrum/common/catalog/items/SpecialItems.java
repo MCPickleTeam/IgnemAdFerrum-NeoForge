@@ -17,6 +17,9 @@ public final class SpecialItems {
         FIRE_DRILL(ItemEntry.builder("fire_drill").factory("iaf:fire_drill").durability(12).tab(CatalogTabs.EQUIPMENT_IAF)
                 .recipe(RecipePresets.shapeless("fire_drill", 1, "minecraft:stick", "minecraft:stick", "fiber_twine", "fiber_twine"))
                 .name("en_us", "Fire Drill").name("uk_ua", "Вогневе свердло")),
+        STRAW_CLOTH(ItemEntry.builder("straw_cloth").tab(CatalogTabs.MATERIALS_IAF)
+                .recipe(RecipePresets.shaped("straw_cloth", 1, java.util.List.of("TT", "TT"), 'T', "fiber_twine"))
+                .name("en_us", "Woven Straw Cloth").name("uk_ua", "Плетена солом'яна тканина")),
         LINEN_BANDAGE(ItemEntry.builder("linen_bandage").factory("iaf:bandage").stack(16)
                 .tab(CatalogTabs.EQUIPMENT_IAF)
                 .recipe(RecipePresets.shapeless("linen_bandage", 2, "fiber_twine", "fiber_twine", "fiber_twine"))

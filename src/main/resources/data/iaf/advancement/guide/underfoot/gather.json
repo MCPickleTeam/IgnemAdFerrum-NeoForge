@@ -1,9 +1,6 @@
 {
   "criteria": {
-    "stick": { "trigger": "minecraft:inventory_changed", "conditions": { "items": [ { "items": "minecraft:stick", "count": { "min": 8 } } ] } },
-    "pebble": { "trigger": "minecraft:inventory_changed", "conditions": { "items": [ { "items": "#iaf:pebbles", "count": { "min": 4 } } ] } },
-    "flint": { "trigger": "minecraft:inventory_changed", "conditions": { "items": [ { "items": "minecraft:flint", "count": { "min": 4 } } ] } },
-    "fiber": { "trigger": "minecraft:inventory_changed", "conditions": { "items": [ { "items": "iaf:plant_fiber", "count": { "min": 6 } } ] } }
-  },
-  "requirements": [ [ "stick" ], [ "pebble", "flint" ], [ "fiber" ] ]
+    "stick": { "trigger": "minecraft:inventory_changed", "conditions": { "items": [ { "items": "minecraft:stick", "count": { "min": 4 } } ] } },
+    "dried": { "trigger": "minecraft:inventory_changed", "conditions": { "items": [ { "items": "iaf:dried_fiber", "count": { "min": 3 } } ] } }
+  }
 }

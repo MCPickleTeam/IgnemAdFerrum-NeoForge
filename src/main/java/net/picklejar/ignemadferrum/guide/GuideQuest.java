@@ -21,7 +21,7 @@ public record GuideQuest(Identifier id, int order, String title, List<Step> step
     public record Part(String text, List<String> criteria) {
     }
 
-    public record Step(Identifier advancement, String text, List<Part> parts) {
+    public record Step(Identifier advancement, String text, List<Part> parts, String info) {
     }
 
     private static volatile List<GuideQuest> sorted = List.of();
@@ -58,7 +58,8 @@ public record GuideQuest(Identifier id, int order, String title, List<Step> step
                     }
                 }
             }
-            steps.add(new Step(advancement, text, List.copyOf(parts)));
+            steps.add(new Step(advancement, text, List.copyOf(parts),
+                    step.has("info") ? Identifier.parse(step.get("info").getAsString()).toString() : ""));
         }
         Skill skill = null;
         double xp = 0;

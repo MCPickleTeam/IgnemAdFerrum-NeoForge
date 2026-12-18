@@ -107,7 +107,7 @@ public final class BlockBreaking {
 
     public static boolean timed(Level level, BlockPos pos, BlockState state) {
         float hardness = state.getDestroySpeed(level, pos);
-        if (hardness <= 0) {
+        if (hardness < 0) {
             return false;
         }
         Rule rule = rule(state);

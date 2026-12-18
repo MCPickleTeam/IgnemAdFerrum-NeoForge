@@ -112,6 +112,7 @@ public final class Guide {
             }
             List<GuideS2C.Step> steps = new ArrayList<>();
             boolean done = true;
+            String info = quest.info();
             for (GuideQuest.Step step : quest.steps()) {
                 AdvancementHolder advancement = advancement(player, step);
                 if (advancement != null) {
@@ -125,6 +126,9 @@ public final class Guide {
                         });
                         parts.add(new GuideS2C.Part(part.text(), got));
                     }
+                    if (!have && done && !step.info().isEmpty()) {
+                        info = step.info();
+                    }
                     steps.add(new GuideS2C.Step(step.text(), have, List.copyOf(parts)));
                     done &= have;
                 }
@@ -135,7 +139,7 @@ public final class Guide {
             boolean chained = !quest.chain().isEmpty();
             String title = chained ? chainTitle(quest.chain()) : quest.title();
             GuideS2C.Quest sent = new GuideS2C.Quest(title, chained ? quest.title() : "", steps,
-                    quest.skill() == null ? "" : quest.skill().id(), (float) quest.xp(), quest.info());
+                    quest.skill() == null ? "" : quest.skill().id(), (float) quest.xp(), info);
             chains.computeIfAbsent(chained ? quest.chain() : quest.id().toString(), key -> new ArrayList<>()).add(new Built(quest, sent, done));
         }
         List<GuideS2C.Quest> quests = new ArrayList<>();

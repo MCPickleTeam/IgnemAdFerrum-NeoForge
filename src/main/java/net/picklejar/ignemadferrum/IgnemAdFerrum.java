@@ -143,7 +143,7 @@ public class IgnemAdFerrum {
         Soiling.register();
         TerrumbraWolves.register();
         net.picklejar.ignemadferrum.commands.IafPermissions.register();
-        Carrying.register();
+        Carrying.register(modEventBus);
         Layering.register();
         ModEntities.register(modEventBus);
         Combat.register(modEventBus);

@@ -46,6 +46,7 @@ public class InfoScreen extends Screen {
     public InfoScreen(Screen parent, String book, String entry) {
         super(Component.translatable(Util.makeDescriptionId("item", Identifier.parse(book))));
         this.parent = parent;
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(net.picklejar.ignemadferrum.network.OpenedC2S.BOOK);
         for (InfoChapters.Chapter chapter : InfoChapters.all()) {
             if (chapter.book().equals(book) && open(chapter.id())) {
                 entries.add(chapter);
@@ -267,8 +268,13 @@ public class InfoScreen extends Screen {
             return 0;
         }
         int count = display instanceof ShapedCraftingRecipeDisplay shaped ? shaped.height()
-                : display instanceof ShapelessCraftingRecipeDisplay shapeless ? (shapeless.ingredients().size() + 2) / 3 : 1;
+                : display instanceof ShapelessCraftingRecipeDisplay shapeless
+                ? (shapeless.ingredients().size() + square(shapeless.ingredients().size()) - 1) / square(shapeless.ingredients().size()) : 1;
         return Math.max(1, count) * SLOT + 5;
+    }
+
+    private static int square(int size) {
+        return Math.max(1, Math.min(3, (int) Math.ceil(Math.sqrt(size))));
     }
 
     private int recipe(GuiGraphicsExtractor graphics, Identifier id, int x0, int y) {
@@ -282,7 +288,7 @@ public class InfoScreen extends Screen {
             result = shaped.result();
         } else if (display instanceof ShapelessCraftingRecipeDisplay shapeless) {
             slots = shapeless.ingredients();
-            columns = Math.min(3, slots.size());
+            columns = square(slots.size());
             result = shapeless.result();
         } else if (display != null) {
             slots = List.of();

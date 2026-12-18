@@ -1,0 +1,5 @@
+{
+  "criteria": {
+    "have": { "trigger": "minecraft:inventory_changed", "conditions": { "items": [ { "items": "iaf:straw_cloth", "count": { "min": 3 } } ] } }
+  }
+}

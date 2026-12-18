@@ -111,6 +111,23 @@ public class GroundLitterBlock extends Block implements SegmentableBlock {
     }
 
     @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (level instanceof ServerLevel server) {
+            int amount = state.getValue(AMOUNT);
+            for (ItemStack drop : Block.getDrops(state.setValue(AMOUNT, 1), server, pos, null, player, ItemStack.EMPTY)) {
+                if (!player.getInventory().add(drop)) {
+                    player.drop(drop, false);
+                }
+            }
+            BlockState left = amount > 1 ? state.setValue(AMOUNT, amount - 1)
+                    : state.getValue(SNOWY) && Blocks.SNOW.defaultBlockState().canSurvive(level, pos) ? Blocks.SNOW.defaultBlockState() : Blocks.AIR.defaultBlockState();
+            level.setBlockAndUpdate(pos, left);
+            level.playSound(null, pos, net.minecraft.sounds.SoundEvents.ITEM_PICKUP, net.minecraft.sounds.SoundSource.PLAYERS, 0.3F, 1.2F);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
     public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, ItemStack tool, boolean willHarvest, FluidState fluid) {
         boolean gone = super.onDestroyedByPlayer(state, level, pos, player, tool, willHarvest, fluid);
         if (gone && state.getValue(SNOWY) && Blocks.SNOW.defaultBlockState().canSurvive(level, pos)) {

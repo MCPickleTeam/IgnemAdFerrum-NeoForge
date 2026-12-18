@@ -152,10 +152,14 @@ public final class GuideHud {
         y += 6;
         for (int i = 0; i < quest.steps().size(); i++) {
             GuideS2C.Step step = quest.steps().get(i);
+            if (step.done()) {
+                continue;
+            }
             y = wrap(rows, font, Component.translatable(step.text()), STEP, y, step.done() ? DONE : TODO, i) + 2;
             for (GuideS2C.Part part : step.parts()) {
                 y = wrap(rows, font, Component.literal("- " + KeyNames.fill(part.text())), STEP + 6, y, part.done() ? DONE : TODO, -1) + 1;
             }
+            break;
         }
         if (!finished) {
             y = wrap(rows, font, Component.translatable("guide.iaf.keys",

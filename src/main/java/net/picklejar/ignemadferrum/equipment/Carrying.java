@@ -1,8 +1,8 @@
 package net.picklejar.ignemadferrum.equipment;
 
+import net.neoforged.bus.api.IEventBus;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -55,12 +55,15 @@ public final class Carrying {
     public static final int BAG_START = Inventory.SELECTION_SIZE;
     private static final int BAG_END = Inventory.INVENTORY_SIZE;
 
-    private static final Map<String, Integer> BAGS = Map.of("iaf:belt_pouch", 7);
+    public static final net.neoforged.neoforge.registries.datamaps.DataMapType<net.minecraft.world.item.Item, Integer> BAG_PLACES =
+            net.neoforged.neoforge.registries.datamaps.DataMapType.builder(net.minecraft.resources.Identifier.fromNamespaceAndPath("iaf", "bag_places"),
+                    net.minecraft.core.registries.Registries.ITEM, com.mojang.serialization.Codec.INT).synced(com.mojang.serialization.Codec.INT, true).build();
 
     private Carrying() {
     }
 
-    public static void register() {
+    public static void register(IEventBus modEventBus) {
+        modEventBus.addListener((net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent event) -> event.register(BAG_PLACES));
         NeoForge.EVENT_BUS.addListener(Carrying::onTick);
     }
 
@@ -72,8 +75,8 @@ public final class Carrying {
         if (bag.isEmpty()) {
             return 0;
         }
-        return BAGS.containsKey(BuiltInRegistries.ITEM.getKey(bag.getItem()).toString())
-                ? Math.min(BAG_END - BAG_START - preset.base, preset.pouch) : 0;
+        Integer places = bag.typeHolder().getData(BAG_PLACES);
+        return places == null ? 0 : Math.min(BAG_END - BAG_START - preset.base, Math.min(places, preset.pouch));
     }
 
     public static void pack(Player player, ItemStack bag) {
@@ -129,6 +132,9 @@ public final class Carrying {
             if (Boolean.TRUE.equals(inventory0.getItem(index).get(net.picklejar.ignemadferrum.smithing.Smithing.RUSTED.get()))) {
                 inventory0.setItem(index, net.picklejar.ignemadferrum.smithing.Rust.migrate(inventory0.getItem(index)));
             }
+        }
+        if (player.tickCount % 20 == 0 && bagPlaces(player) > 0) {
+            net.picklejar.ignemadferrum.guide.Guide.did(player, "bag_worn");
         }
         Inventory inventory = player.getInventory();
         if (inventory.getSelectedSlot() >= hands()) {

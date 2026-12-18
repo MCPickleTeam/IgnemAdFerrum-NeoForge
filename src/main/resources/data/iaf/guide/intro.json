@@ -1,0 +1,10 @@
+{
+  "quest": "iaf:commoner_survival",
+  "tutorial": true,
+  "order": 5,
+  "info": "iaf:intro",
+  "steps": [
+    { "advancement": "iaf:guide/intro/book" },
+    { "advancement": "iaf:guide/intro/quests" }
+  ]
+}

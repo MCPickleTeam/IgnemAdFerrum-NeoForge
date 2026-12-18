@@ -57,7 +57,7 @@ public final class BreakingClient {
             return;
         }
         BlockPos pos = aimed(minecraft);
-        if (pos == null || pos.equals(vanilla) || minecraft.level.getBlockState(pos).getDestroySpeed(minecraft.level, pos) <= 0) {
+        if (pos == null || pos.equals(vanilla) || minecraft.level.getBlockState(pos).getDestroySpeed(minecraft.level, pos) < 0) {
             return;
         }
         event.setCanceled(true);
