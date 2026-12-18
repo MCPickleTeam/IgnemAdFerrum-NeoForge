@@ -34,6 +34,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import net.picklejar.ignemadferrum.timing.breaking.BlockBreaking;
+import net.picklejar.ignemadferrum.network.TimerModulesS2C;
 import net.picklejar.ignemadferrum.smithing.AddonMetals;
 import net.picklejar.ignemadferrum.worldgen.GroundLitterBlock;
 import net.picklejar.ignemadferrum.worldgen.TerrumbraWolves;
@@ -138,6 +140,7 @@ public class IgnemAdFerrum {
         PlayerEquipment.register(modEventBus);
         EquipmentItems.register(modEventBus);
         IafInventoryMenu.register(modEventBus);
+        BlockBreaking.register();
 
         // kcd style combat
         BandageItem.register(modEventBus);
@@ -245,6 +248,12 @@ public class IgnemAdFerrum {
     }
 
     // timing packet: multipliers only, client runs the same resolver
+    private static TimerModulesS2C modules() {
+        var timing = ModConfigs.getTiming();
+        return new TimerModulesS2C(timing.isEnabled() && timing.isBreakingEnabled(),
+                timing.isEnabled() && timing.isCraftingEnabled());
+    }
+
     private static ConfigSyncS2C buildConfigPacket() {
         var timing = ModConfigs.getTiming();
         var resolver = TimerResolver.instance();
@@ -316,6 +325,7 @@ public class IgnemAdFerrum {
                 Carrying.preset.name(), Features.snapshot()));
         ConfigSyncS2C packet = buildConfigPacket();
         PacketDistributor.sendToPlayer(player, packet);
+        PacketDistributor.sendToPlayer(player, modules());
         Guide.update(player);
         LoggerFactory.getLogger(IgnemAdFerrum.class).info(
                 "[Interaction] Sent ConfigSyncS2C to {} (enabled={}, globalMultiplier={})",
@@ -329,6 +339,7 @@ public class IgnemAdFerrum {
         if (server != null) {
             server.getPlayerList().getPlayers().forEach(player -> {
                 PacketDistributor.sendToPlayer(player, packet);
+                PacketDistributor.sendToPlayer(player, modules());
                 LoggerFactory.getLogger(IgnemAdFerrum.class).info(
                         "[Interaction] Sent ConfigSyncS2C to {} (enabled={}, globalMultiplier={})",
                         player.getScoreboardName(), packet.enabled(), packet.globalMultiplier());

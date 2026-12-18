@@ -45,4 +45,47 @@ public final class TimingConfig {
             "minecraft:armor_stand", "iaf:hang",
             "minecraft:bone_meal", "iaf:bone_meal"
     );
+
+    @ConfigValue("breakingEnabled")
+    @Comment("Break blocks by blows: hold attack, the ring fills, the blow takes some of the block's health. When false, vanilla mining.")
+    @Setter
+    private boolean breakingEnabled = true;
+
+    @ConfigValue("breakingSwingTicks")
+    @Comment("Ticks of one blow before strength and tools.")
+    private int breakSwingTicks = 14;
+
+    @ConfigValue("breakingHealthPerHardness")
+    @Comment("Block health = vanilla hardness x this. Datapacks can set health per block in data/<ns>/iaf_timers/break/*.json.")
+    private double breakHealthPerHardness = 8.0;
+
+    @ConfigValue("breakingPowerPerSpeed")
+    @Comment("Damage of a full blow = tool mining speed (1 by hand) x this.")
+    private double breakPowerPerSpeed = 1.5;
+
+    @ConfigValue("breakingWrongToolFactor")
+    @Comment("Blow damage factor when the block needs another tool to drop.")
+    private double breakWrongToolFactor = 0.3;
+
+    @ConfigValue("breakingMinPartial")
+    @Comment("A blow let go before this part of the ring does no damage.")
+    private double breakMinPartial = 0.2;
+
+    @ConfigValue("breakingStaminaPerBlow")
+    @Comment("Stamina a full blow costs.")
+    private double breakStaminaPerBlow = 4.0;
+
+    @ConfigValue("breakingHealSeconds")
+    @Comment("A damaged block heals after this many seconds without blows. Damage lives only in memory, never in the save.")
+    private int breakHealSeconds = 30;
+
+    @ConfigValue("breakingStrengthPerLevel")
+    @Comment("Each strength level adds this part to blow damage and takes it from blow time.")
+    private double breakStrengthPerLevel = 0.02;
+
+    @ConfigValue("craftingEnabled")
+    @Comment("Crafting takes time: the arrow fills, closing the screen cancels. When false, vanilla crafting.")
+    @Setter
+    private boolean craftingEnabled = true;
+
 }

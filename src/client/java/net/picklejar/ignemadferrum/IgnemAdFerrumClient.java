@@ -18,6 +18,7 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 import net.picklejar.ignemadferrum.client.PersonRenderer;
+import net.picklejar.ignemadferrum.client.BreakingClient;
 import net.picklejar.ignemadferrum.client.CancerRenderer;
 import net.picklejar.ignemadferrum.client.BodyBlood;
 import net.picklejar.ignemadferrum.client.BowAim;
@@ -142,6 +143,9 @@ public class IgnemAdFerrumClient {
         NeoForge.EVENT_BUS.addListener(StaminaHud::onRenderLayer);
         // combat rose: the mouse picks the direction of the next blow
         NeoForge.EVENT_BUS.addListener(CombatRose::onClientTick);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, BreakingClient::onInteraction);
+        NeoForge.EVENT_BUS.addListener(BreakingClient::onClientTick);
+        BreakingClient.install();
         NeoForge.EVENT_BUS.addListener(CombatRose::onInteraction);
         // arms holding the weapon in first person; locking onto a foe
         NeoForge.EVENT_BUS.addListener(FirstPersonBody::onRenderHand);
@@ -254,6 +258,7 @@ public class IgnemAdFerrumClient {
         // "new territory on the map" note at the side of the screen
         event.registerAboveAll(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "territory_toast"),
                 (gui, deltaTracker) -> TerritoryToast.render(gui));
+        event.registerAboveAll(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "breaking"), BreakingClient::render);
         event.registerAboveAll(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "hint"),
                 (gui, deltaTracker) -> HintNote.render(gui));
         event.registerAboveAll(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "stamina"),

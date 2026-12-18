@@ -410,7 +410,7 @@ public class InteractionProgressBarRenderer {
     }
 
     // ring drawn pixel by pixel. progress 0..1, colors without alpha (edges fade it), maxAlpha 0..255
-    private static void drawRing(GuiGraphicsExtractor gui, int centerX, int centerY,
+    public static void drawRing(GuiGraphicsExtractor gui, int centerX, int centerY,
                                   int ringSize, int radius, int thickness,
                                   float progress, int fillColor, int dimColor, int maxAlpha) {
         int minX = centerX - ringSize / 2;

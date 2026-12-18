@@ -1,0 +1,112 @@
+package net.picklejar.ignemadferrum.client;
+
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.picklejar.ignemadferrum.client.anim.CombatAnimator;
+import net.picklejar.ignemadferrum.combat.AttackDirection;
+import net.picklejar.ignemadferrum.combat.Swing;
+import net.picklejar.ignemadferrum.network.BreakC2S;
+import net.picklejar.ignemadferrum.network.BreakS2C;
+import net.picklejar.ignemadferrum.network.SwingS2C;
+import net.picklejar.ignemadferrum.network.TimerModulesS2C;
+
+public final class BreakingClient {
+    private static BlockPos target;
+    private static BlockPos vanilla;
+    private static long start;
+    private static int ticks;
+
+    private BreakingClient() {
+    }
+
+    public static void install() {
+        BreakS2C.clientHandler = BreakingClient::receive;
+    }
+
+    private static BlockPos aimed(Minecraft minecraft) {
+        return minecraft.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
+                && !minecraft.level.getBlockState(hit.getBlockPos()).isAir() ? hit.getBlockPos() : null;
+    }
+
+    private static boolean applies(Minecraft minecraft) {
+        return TimerModulesS2C.breakingOn && minecraft.player != null && !minecraft.player.getAbilities().instabuild
+                && !minecraft.player.isSpectator() && minecraft.getConnection() != null
+                && minecraft.getConnection().hasChannel(BreakC2S.TYPE);
+    }
+
+    public static void onInteraction(InputEvent.InteractionKeyMappingTriggered event) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (!event.isAttack() || !applies(minecraft)) {
+            return;
+        }
+        BlockPos pos = aimed(minecraft);
+        if (pos == null || pos.equals(vanilla) || minecraft.level.getBlockState(pos).getDestroySpeed(minecraft.level, pos) <= 0) {
+            return;
+        }
+        event.setCanceled(true);
+        event.setSwingHand(false);
+        if (target == null || !target.equals(pos)) {
+            if (target != null) {
+                ClientPacketDistributor.sendToServer(new BreakC2S(target, false));
+            }
+            target = pos.immutable();
+            ticks = 0;
+            ClientPacketDistributor.sendToServer(new BreakC2S(target, true));
+        }
+    }
+
+    public static void onClientTick(ClientTickEvent.Post event) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (vanilla != null && !vanilla.equals(aimed(minecraft))) {
+            vanilla = null;
+        }
+        if (target == null) {
+            return;
+        }
+        boolean holding = minecraft.options.keyAttack.isDown() && minecraft.screen == null && target.equals(aimed(minecraft));
+        if (!holding || !applies(minecraft)) {
+            ClientPacketDistributor.sendToServer(new BreakC2S(target, false));
+            target = null;
+            ticks = 0;
+        }
+    }
+
+    private static void receive(BreakS2C packet) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null || minecraft.level == null) {
+            return;
+        }
+        if (packet.ticks() > 0) {
+            if (target == null) {
+                return;
+            }
+            start = minecraft.level.getGameTime();
+            ticks = packet.ticks();
+            CombatAnimator.start(minecraft.player.getId(), SwingS2C.ATTACK, AttackDirection.TOP, ticks / 20F,
+                    Swing.style(minecraft.player.getMainHandItem()));
+            return;
+        }
+        if (!packet.struck() && target != null && ticks == 0) {
+            vanilla = target;
+        }
+        ticks = 0;
+        target = null;
+    }
+
+    public static void render(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (ticks <= 0 || target == null || minecraft.level == null) {
+            return;
+        }
+        float progress = Math.min(1F, (minecraft.level.getGameTime() - start + delta.getGameTimeDeltaPartialTick(true)) / ticks);
+        InteractionProgressBarRenderer.drawRing(graphics, graphics.guiWidth() / 2, graphics.guiHeight() / 2, 32, 14, 3, progress,
+                0xFFE8D5B0, 0x3A2A22, 255);
+    }
+}

@@ -114,6 +114,9 @@ public class PacketRegistration {
         builder.playToClient(SmithingDataS2C.TYPE, SmithingDataS2C.STREAM_CODEC, SmithingDataS2C::handle);
         builder.playToClient(FoeStaminaS2C.TYPE, FoeStaminaS2C.STREAM_CODEC, FoeStaminaS2C::handle);
         builder.playToClient(GuideS2C.TYPE, GuideS2C.STREAM_CODEC, GuideS2C::handle);
+        builder.playToServer(BreakC2S.TYPE, BreakC2S.STREAM_CODEC, BreakC2S::handle);
+        builder.playToClient(BreakS2C.TYPE, BreakS2C.STREAM_CODEC, BreakS2C::handle);
+        builder.playToClient(TimerModulesS2C.TYPE, TimerModulesS2C.STREAM_CODEC, TimerModulesS2C::handle);
         builder.playToServer(RecipeAskC2S.TYPE, RecipeAskC2S.STREAM_CODEC, PacketLimiter.limit(RecipeAskC2S::handle));
         builder.playToClient(RecipeShowS2C.TYPE, RecipeShowS2C.STREAM_CODEC, RecipeShowS2C::handle);
         builder.playToClient(HintsS2C.TYPE, HintsS2C.STREAM_CODEC, HintsS2C::handle);

@@ -1,0 +1,250 @@
+package net.picklejar.ignemadferrum.timing.breaking;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import java.io.Reader;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.picklejar.ignemadferrum.IgnemAdFerrum;
+import net.picklejar.ignemadferrum.combat.Stamina;
+import net.picklejar.ignemadferrum.common.config.ModConfigs;
+import net.picklejar.ignemadferrum.network.BreakS2C;
+import net.picklejar.ignemadferrum.skills.Skill;
+import net.picklejar.ignemadferrum.skills.Skills;
+
+public final class BlockBreaking {
+    private record Rule(String what, double health, boolean timed) {
+    }
+
+    private record Blow(ResourceKey<Level> level, BlockPos pos, BlockState state, long start, int ticks) {
+    }
+
+    private static final class Damage {
+        float done;
+        long last;
+    }
+
+    private static final Map<UUID, Blow> BLOWS = new HashMap<>();
+    private static final Map<ResourceKey<Level>, Long2ObjectOpenHashMap<Damage>> DAMAGE = new HashMap<>();
+    private static volatile List<Rule> rules = List.of();
+
+    private BlockBreaking() {
+    }
+
+    public static void register() {
+        NeoForge.EVENT_BUS.addListener((AddServerReloadListenersEvent event) ->
+                event.addListener(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "break_rules"), new Loader()));
+        NeoForge.EVENT_BUS.addListener(BlockBreaking::onTick);
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> BLOWS.remove(event.getEntity().getUUID()));
+    }
+
+    public static boolean enabled() {
+        return ModConfigs.getTiming().isEnabled() && ModConfigs.getTiming().isBreakingEnabled();
+    }
+
+    private static Rule rule(BlockState state) {
+        for (Rule rule : rules) {
+            if (rule.what().startsWith("#")
+                    ? state.is(TagKey.create(Registries.BLOCK, Identifier.parse(rule.what().substring(1))))
+                    : BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString().equals(rule.what())) {
+                return rule;
+            }
+        }
+        return null;
+    }
+
+    public static boolean timed(Level level, BlockPos pos, BlockState state) {
+        float hardness = state.getDestroySpeed(level, pos);
+        if (hardness <= 0) {
+            return false;
+        }
+        Rule rule = rule(state);
+        return rule == null || rule.timed();
+    }
+
+    private static double health(Level level, BlockPos pos, BlockState state) {
+        Rule rule = rule(state);
+        if (rule != null && rule.health() > 0) {
+            return rule.health();
+        }
+        return state.getDestroySpeed(level, pos) * ModConfigs.getTiming().getBreakHealthPerHardness();
+    }
+
+    private static double strength(ServerPlayer player) {
+        return Skills.level(player, Skill.STRENGTH) * ModConfigs.getTiming().getBreakStrengthPerLevel();
+    }
+
+    private static double power(ServerPlayer player, BlockState state) {
+        var timing = ModConfigs.getTiming();
+        ItemStack tool = player.getMainHandItem();
+        double power = Math.max(1, tool.getDestroySpeed(state)) * timing.getBreakPowerPerSpeed();
+        if (state.requiresCorrectToolForDrops() && !tool.isCorrectToolForDrops(state)) {
+            power *= timing.getBreakWrongToolFactor();
+        }
+        return power * (1 + strength(player)) * Stamina.attackMultiplier(player);
+    }
+
+    private static int ticks(ServerPlayer player) {
+        return Math.max(4, (int) Math.round(ModConfigs.getTiming().getBreakSwingTicks()
+                * ModConfigs.getTiming().getGlobalMultiplier() * (1 - Math.min(0.5, strength(player)))));
+    }
+
+    public static void start(ServerPlayer player, BlockPos pos) {
+        if (!enabled() || player.isCreative() || player.isSpectator() || !player.isWithinBlockInteractionRange(pos, 1.0)
+                || !player.level().mayInteract(player, pos)) {
+            PacketDistributor.sendToPlayer(player, new BreakS2C(0, false));
+            return;
+        }
+        BlockState state = player.level().getBlockState(pos);
+        if (!timed(player.level(), pos, state)) {
+            PacketDistributor.sendToPlayer(player, new BreakS2C(0, false));
+            return;
+        }
+        int ticks = ticks(player);
+        BLOWS.put(player.getUUID(), new Blow(player.level().dimension(), pos.immutable(), state, player.level().getGameTime(), ticks));
+        PacketDistributor.sendToPlayer(player, new BreakS2C(ticks, false));
+    }
+
+    public static void stop(ServerPlayer player) {
+        Blow blow = BLOWS.remove(player.getUUID());
+        if (blow == null) {
+            return;
+        }
+        double part = (player.level().getGameTime() - blow.start()) / (double) blow.ticks();
+        if (part >= ModConfigs.getTiming().getBreakMinPartial()) {
+            strike(player, blow, Math.min(1, part));
+        }
+        PacketDistributor.sendToPlayer(player, new BreakS2C(0, false));
+    }
+
+    private static int breakerId(BlockPos pos) {
+        return Integer.MIN_VALUE + (int) (pos.asLong() & 0x3FFFFFFF);
+    }
+
+    private static boolean strike(ServerPlayer player, Blow blow, double part) {
+        ServerLevel level = (ServerLevel) player.level();
+        BlockState state = level.getBlockState(blow.pos());
+        if (state.getBlock() != blow.state().getBlock()) {
+            return true;
+        }
+        Stamina.spend(player, ModConfigs.getTiming().getBreakStaminaPerBlow() * part);
+        Damage damage = DAMAGE.computeIfAbsent(level.dimension(), key -> new Long2ObjectOpenHashMap<>())
+                .computeIfAbsent(blow.pos().asLong(), key -> new Damage());
+        damage.done += (float) (power(player, state) * part);
+        damage.last = level.getGameTime();
+        double health = health(level, blow.pos(), state);
+        if (damage.done >= health) {
+            DAMAGE.get(level.dimension()).remove(blow.pos().asLong());
+            level.destroyBlockProgress(breakerId(blow.pos()), blow.pos(), -1);
+            player.gameMode.destroyBlock(blow.pos());
+            return true;
+        }
+        level.destroyBlockProgress(breakerId(blow.pos()), blow.pos(), Math.min(9, (int) (damage.done / health * 10)));
+        return false;
+    }
+
+    private static void onTick(ServerTickEvent.Post event) {
+        var server = event.getServer();
+        if (!BLOWS.isEmpty()) {
+            Iterator<Map.Entry<UUID, Blow>> blows = BLOWS.entrySet().iterator();
+            List<Map.Entry<UUID, Blow>> again = new ArrayList<>();
+            while (blows.hasNext()) {
+                var entry = blows.next();
+                ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
+                Blow blow = entry.getValue();
+                if (player == null || player.level().dimension() != blow.level() || !player.isWithinBlockInteractionRange(blow.pos(), 1.5)) {
+                    blows.remove();
+                    if (player != null) {
+                        PacketDistributor.sendToPlayer(player, new BreakS2C(0, false));
+                    }
+                    continue;
+                }
+                if (player.level().getGameTime() - blow.start() >= blow.ticks()) {
+                    boolean broken = strike(player, blow, 1);
+                    blows.remove();
+                    if (broken) {
+                        PacketDistributor.sendToPlayer(player, new BreakS2C(0, true));
+                    } else {
+                        again.add(Map.entry(entry.getKey(), new Blow(blow.level(), blow.pos(), blow.state(), player.level().getGameTime(), ticks(player))));
+                        PacketDistributor.sendToPlayer(player, new BreakS2C(ticks(player), true));
+                    }
+                }
+            }
+            again.forEach(entry -> BLOWS.put(entry.getKey(), entry.getValue()));
+        }
+        if (server.getTickCount() % 20 != 0 || DAMAGE.isEmpty()) {
+            return;
+        }
+        long heal = ModConfigs.getTiming().getBreakHealSeconds() * 20L;
+        for (var levelEntry : DAMAGE.entrySet()) {
+            ServerLevel level = server.getLevel(levelEntry.getKey());
+            var iterator = levelEntry.getValue().long2ObjectEntrySet().iterator();
+            while (iterator.hasNext()) {
+                var entry = iterator.next();
+                if (level == null || level.getGameTime() - entry.getValue().last >= heal) {
+                    if (level != null) {
+                        BlockPos pos = BlockPos.of(entry.getLongKey());
+                        level.destroyBlockProgress(breakerId(pos), pos, -1);
+                    }
+                    iterator.remove();
+                }
+            }
+        }
+    }
+
+    static final class Loader extends SimplePreparableReloadListener<List<Rule>> {
+        private static final String FOLDER = "iaf_timers/break";
+
+        @Override
+        protected List<Rule> prepare(ResourceManager resources, ProfilerFiller profiler) {
+            List<Rule> found = new ArrayList<>();
+            resources.listResources(FOLDER, path -> path.getPath().endsWith(".json")).forEach((file, resource) -> {
+                try (Reader reader = resource.openAsReader()) {
+                    JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
+                    double health = json.has("health") ? json.get("health").getAsDouble() : 0;
+                    boolean timed = !json.has("timed") || json.get("timed").getAsBoolean();
+                    JsonElement blocks = json.get("blocks");
+                    if (blocks.isJsonArray()) {
+                        blocks.getAsJsonArray().forEach(one -> found.add(new Rule(one.getAsString(), health, timed)));
+                    } else {
+                        found.add(new Rule(blocks.getAsString(), health, timed));
+                    }
+                } catch (Exception exception) {
+                    IgnemAdFerrum.LOGGER.warn("Bad break rule " + file + ": " + exception.getMessage());
+                }
+            });
+            found.sort((a, b) -> Boolean.compare(a.what().startsWith("#"), b.what().startsWith("#")));
+            return found;
+        }
+
+        @Override
+        protected void apply(List<Rule> loaded, ResourceManager resources, ProfilerFiller profiler) {
+            rules = List.copyOf(loaded);
+        }
+    }
+}
