@@ -166,8 +166,8 @@ public static class BookScenes {
         d["work_0"] = Make(3, (s, f) => {
             s.Ground();
             s.Put(BookArt.Glow(BookArt.Tex("mc:environment/celestial/sun")), 126, 8, 0.5f);
-            Rack(s, 40, 16, f == 0 ? "iaf:item/fiber_green" : f == 1 ? "iaf:item/fiber_green" : "iaf:item/fiber_dried");
-            if (f == 1) s.Item("iaf:item/fiber_dried", 80, 32);
+            Rack(s, 40, 16, f == 0 ? "iaf:item/plant_fiber" : f == 1 ? "iaf:item/plant_fiber" : "iaf:item/dried_fiber");
+            if (f == 1) s.Item("iaf:item/dried_fiber", 80, 32);
         });
 
         d["work_1"] = Make(2, (s, f) => {
@@ -323,7 +323,7 @@ public static class BookScenes {
         d["place_0"] = Make(2, (s, f) => {
             s.Ground();
             s.Blocks("mc:block/stone_bricks", 0, G - 32, 3, 2);
-            Rack(s, 6, 16, "iaf:item/fiber_dried");
+            Rack(s, 6, 16, "iaf:item/dried_fiber");
             Bench(s, 64);
             s.Item("iaf:item/flint_axe_head", 80, G - 22, 0.75f);
             s.Item("mc:item/campfire", 128, G - 8, 1);

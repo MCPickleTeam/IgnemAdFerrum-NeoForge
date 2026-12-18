@@ -1,4 +1,5 @@
 {
+  "info.iaf.gathering.4": "Wherever the ground does not freeze, dry grass grows: brown, dead on the stalk. Pull it and you often get fiber already dry, no rack needed.",
   "info.iaf.wounds.title": "Wounds",
   "info.iaf.wounds.3": "Bruises and cuts heal with time, and a night's sleep heals more and knits bones.",
   "info.iaf.wounds.2": "Clubs and maces leave bruises, blades leave cuts, and a strong blow breaks bone. On a broken leg you will not run, with a broken arm you will not strike as you should.",
@@ -546,8 +547,6 @@
   "item.iaf.copper_plate": "Copper Plate",
   "item.iaf.cordage": "Cordage",
   "item.iaf.default_key": "Default Key",
-  "item.iaf.fiber_dried": "Dried Fiber",
-  "item.iaf.fiber_green": "Green Fiber",
   "item.iaf.fiber_twine": "Fiber Twine",
   "item.iaf.gold_plate": "Gold Plate",
   "item.iaf.grey_granite_brick": "Grey Granite Brick",

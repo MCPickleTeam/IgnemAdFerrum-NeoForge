@@ -41,8 +41,6 @@ public final class CoreItems {
         BLACK_STEEL_INGOT("black_steel_ingot", Category.MATERIAL),
         BLACK_STEEL_PLATE("black_steel_plate", Category.MATERIAL),
         BLACK_STEEL_ARMOR_PLATE("black_steel_armor_plate", Category.MATERIAL),
-        FIBER_GREEN("fiber_green", Category.MATERIAL),
-        FIBER_DRIED("fiber_dried", Category.MATERIAL),
         FIBER_TWINE("fiber_twine", Category.MATERIAL),
         CORDAGE("cordage", Category.MATERIAL),
         CATTAIL_ROOT("cattail_root", Category.FOOD, 2.0f, 0.2f, false),

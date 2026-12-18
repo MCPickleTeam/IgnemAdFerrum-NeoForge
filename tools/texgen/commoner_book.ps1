@@ -1,6 +1,6 @@
 Add-Type -AssemblyName System.Drawing
 $tex = (Resolve-Path "$PSScriptRoot\..\..\src\main\resources\assets\iaf\textures").Path
-$fibre = New-Object System.Drawing.Bitmap "$tex\item\fiber_dried.png"
+$fibre = New-Object System.Drawing.Bitmap "$tex\item\dried_fiber.png"
 $seen = @{}
 for ($y = 0; $y -lt $fibre.Height; $y++) { for ($x = 0; $x -lt $fibre.Width; $x++) { $c = $fibre.GetPixel($x, $y); if ($c.A -gt 128) { $seen[$c.ToArgb()] = $c } } }
 $straw = @($seen.Values | Sort-Object { $_.GetBrightness() })
