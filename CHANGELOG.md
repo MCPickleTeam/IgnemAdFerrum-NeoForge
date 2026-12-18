@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.5.47] - 2026-12-18
+- bigger hearth
+
 ## [0.5.46] - 2026-12-18
 - quest requirement lines
 - item counts in steps
