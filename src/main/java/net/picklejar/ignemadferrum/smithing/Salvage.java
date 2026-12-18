@@ -8,21 +8,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 
-/**
- * Old armour worked back into what it was made of. At the bench its fittings come off (a lining, mail at the joints;
- * an old rusty piece's lining has rotted, its mail may be saved) and mail is unpicked into its sheets; what is left of
- * plate armour goes into the forge, and held hot long enough the leather, the cloth and the rivets burn out of it: the
- * shaped parts remain (a helmet its bowl, a cuirass its breast and back plate), or the plain plates of a coat of
- * plates. They come out the worse for how worn the piece was:
- * <pre>
- *   worn through (almost nothing left)  -10..-15
- *   a third left or less                 -5..-10
- *   more                                  -1..-5
- *   whole                                 -1..-2
- * </pre>
- */
 public final class Salvage {
-    // the heat the forge must hold, and for how long (ticks), for the leather and cloth to burn out
     public static final float BURN_HEAT = 550;
     public static final float BURN_TICKS = 600;
 
@@ -47,7 +33,6 @@ public final class Salvage {
         return metal == null ? null : new String[] {metal.rustedFrom != null ? metal.rustedFrom : metal.id, id(stack).substring(4 + metal.id.length() + 1)};
     }
 
-    // plate armour (a helmet, a cuirass, vambraces, greaves, gauntlets), new or rusty
     public static boolean isPlate(ItemStack stack) {
         String[] what = metalAndPiece(stack);
         return what != null && switch (what[1]) {
@@ -56,13 +41,11 @@ public final class Salvage {
         };
     }
 
-    // mail (a coif, a hauberk, chausses), new or rusty
     public static boolean isMail(ItemStack stack) {
         String[] what = metalAndPiece(stack);
         return what != null && what[1].startsWith("mail_") && !what[1].equals("mail_sheet");
     }
 
-    // whether the piece still has fittings to take off at the bench (a rusty one, until it has been stripped)
     public static boolean hasFittings(ItemStack stack) {
         if (!isPlate(stack) || Boolean.TRUE.equals(stack.get(Smithing.STRIPPED.get()))) {
             return false;
@@ -70,7 +53,6 @@ public final class Salvage {
         return rusty(stack) || stack.has(Smithing.LINING.get()) || Boolean.TRUE.equals(stack.get(Smithing.CHAINED.get()));
     }
 
-    // takes the fittings off (a copy is returned): a sound lining and mail come back, a rusty one's lining has rotted
     public static ItemStack strip(ItemStack piece, Consumer<ItemStack> back, RandomSource random) {
         ItemStack result = piece.copy();
         String metal = metalAndPiece(piece)[0];
@@ -87,7 +69,6 @@ public final class Salvage {
         return result;
     }
 
-    // how many sheets a mail garment was woven of
     private static int sheets(String piece) {
         return switch (piece) {
             case "mail_hauberk" -> 4;
@@ -96,12 +77,10 @@ public final class Salvage {
         };
     }
 
-    // what is left of the piece: 0 worn through .. 1 whole
     private static float left(ItemStack stack) {
         return stack.isDamageableItem() ? 1 - (float) stack.getDamageValue() / stack.getMaxDamage() : 1;
     }
 
-    // the quality lost by how worn the piece was
     private static int loss(float left, RandomSource random) {
         if (left < 0.1F) {
             return 10 + random.nextInt(6);
@@ -115,12 +94,10 @@ public final class Salvage {
         return 1 + random.nextInt(2);
     }
 
-    // the quality the piece had (a rusty one: what rust has left of it)
     private static int quality(ItemStack stack) {
         return stack.has(Smithing.QUALITY.get()) ? Quality.of(stack) : rusty(stack) ? 15 : Quality.of(stack);
     }
 
-    // mail unpicked at the bench: its sheets (one fewer if it is badly worn), each the worse for its wear
     public static List<ItemStack> unpick(ItemStack garment, RandomSource random) {
         String[] what = metalAndPiece(garment);
         float left = left(garment);
@@ -134,13 +111,10 @@ public final class Salvage {
         return out;
     }
 
-    // whether the forge can burn the leftovers out of this (plate armour, new or rusty)
     public static boolean burnable(ItemStack stack) {
         return isPlate(stack);
     }
 
-    // the piece held in the forge's fire for a while (ticks at this heat): once it has burnt long enough, what is left
-    // of it (the first goes back into its place in the fire); else null (it goes on burning)
     public static List<ItemStack> burn(ItemStack piece, float heat, int ticks, long now, RandomSource random) {
         if (!burnable(piece) || heat < BURN_HEAT) {
             return null;
@@ -157,7 +131,6 @@ public final class Salvage {
         List<ItemStack> out = new ArrayList<>();
         String construction = piece.get(Smithing.CONSTRUCTION.get());
         if ("riveted".equals(construction) || "moremian".equals(construction)) {
-            // a coat of plates: the leather and the cloth burn away, the plain plates are left
             for (int i = 0; i < 4; i++) {
                 out.add(item("iaf:" + metal + "_plate", 1));
             }
@@ -184,7 +157,6 @@ public final class Salvage {
             Heat.set(part, heat, now);
         }
         if (Boolean.TRUE.equals(piece.get(Smithing.CHAINED.get()))) {
-            // mail left riveted at the joints comes out of the fire whole
             var chains = BuiltInRegistries.ITEM.getOptional(Identifier.parse("iaf:" + metal + "_chains"));
             chains.ifPresent(c -> out.add(new ItemStack(c)));
         }

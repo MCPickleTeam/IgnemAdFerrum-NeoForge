@@ -3,9 +3,6 @@ package net.picklejar.ignemadferrum.common.config;
 import dev.ua.theroer.magicutils.config.ConfigManager;
 import lombok.Getter;
 
-/**
- * Static holder for MagicUtils-managed configs.
- */
 // TODO конфіг один на всю інсталяцію а треба на світ. серверконфіг чи шось таке
 public final class ModConfigs {
     @Getter
@@ -30,12 +27,9 @@ public final class ModConfigs {
         startupWarnings = validate();
     }
 
-    // what was out of range on first load (the mod logs it)
     @Getter
     private static java.util.List<String> startupWarnings = java.util.List.of();
 
-    // reads every IAF settings file again (after it was edited by hand). a broken file or a value out of range
-    // doesn't break anything: that file keeps what it had, the value goes back to default. returns the warnings
     public static java.util.List<String> reload() {
         java.util.List<String> warnings = new java.util.ArrayList<>();
         if (manager == null) {
@@ -56,7 +50,6 @@ public final class ModConfigs {
         return multiplier >= 0 && multiplier <= 20;
     }
 
-    // values out of range back to their defaults
     private static java.util.List<String> validate() {
         java.util.List<String> warnings = new java.util.ArrayList<>();
         if (gameplay != null && !java.util.Set.of("hard", "standard", "casual").contains(gameplay.getInventory())) {
@@ -74,15 +67,12 @@ public final class ModConfigs {
         return warnings;
     }
 
-
-    // writes the gameplay settings back to their file (after they were changed in game)
     public static void saveGameplay() {
         if (manager != null && gameplay != null) {
             manager.save(gameplay);
         }
     }
 
-    // writes the timing settings back to their file (after they were changed in game)
     public static void saveTiming() {
         if (manager != null && timing != null) {
             manager.save(timing);

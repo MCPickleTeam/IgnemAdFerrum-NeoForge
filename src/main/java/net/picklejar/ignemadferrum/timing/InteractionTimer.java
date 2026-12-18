@@ -47,16 +47,10 @@ import net.picklejar.ignemadferrum.timing.model.TimerClass;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * Server-side interaction timer.
- * Manages active interactions: validates each tick, completes via vanilla interaction.
- */
 public class InteractionTimer {
-
     private static final Logger LOGGER = LoggerFactory.getLogger(InteractionTimer.class);
     private static final Map<UUID, InteractionState> activeInteractions = ServerState.perServer(new ConcurrentHashMap<>());
 
-    // for the debug log
     public static boolean hasActiveInteraction(UUID playerUuid) {
         return activeInteractions.containsKey(playerUuid);
     }
@@ -66,7 +60,6 @@ public class InteractionTimer {
     @SubscribeEvent
     public void onServerTick(ServerTickEvent.Post event) {
         tickCounter++;
-        // every 2 ticks is enough
         if (tickCounter % 2 != 0) return;
 
         for (UUID uuid : activeInteractions.keySet()) {
@@ -83,7 +76,6 @@ public class InteractionTimer {
             InteractionState state = activeInteractions.get(uuid);
             if (state == null) continue;
 
-            // dead or opened something = off
             if (!player.isAlive() || player.containerMenu != player.inventoryMenu) {
                 LOGGER.debug("[{}] Cancelled: {} not alive or has open menu",
                         player.getScoreboardName(), describeTarget(state));
@@ -105,7 +97,6 @@ public class InteractionTimer {
                         player.getScoreboardName(), describeTarget(state));
                 activeInteractions.remove(uuid);
                 PacketDistributor.sendToPlayer(player, new ConfirmCompleteS2C());
-                // swing for the people around
                 ServerLifecycleHooks.getCurrentServer()
                         .getPlayerList().getPlayers().forEach(p -> {
                             if (p != player) {
@@ -118,7 +109,6 @@ public class InteractionTimer {
                 if (stateTimerClass.getExecutorType() == TimerClass.ExecutorType.CUSTOM && state.getTargetPos() != null) {
                     completeCustomBlockInteraction(player, state);
                 } else if (stateTimerClass == TimerClass.MOUNT) {
-                    // mount: startRiding(true) skips EntityMountEvent. has to go before ENTITY_ITEM because mounts use that kind too
                     MountMountHandler.completeMount(player, state.getTargetEntityIdNum());
                 } else if (stateKind == InteractionContext.Kind.BLOCK_USE) {
                     completeBlockInteraction(player, state);
@@ -136,7 +126,6 @@ public class InteractionTimer {
     }
 
     private boolean validateBlockInteraction(ServerPlayer player, InteractionState state) {
-        // still looking at the same block?
         HitResult result = player.pick(player.blockInteractionRange(), 0.0f, false);
         if (!(result instanceof BlockHitResult blockHit) || !blockHit.getBlockPos().equals(state.getTargetPos())) {
             LOGGER.debug("[{}] Cancelled: {} raytrace no longer hits target block",
@@ -146,7 +135,6 @@ public class InteractionTimer {
             return false;
         }
 
-        // and its still there
         BlockState currentState = player.level().getBlockState(state.getTargetPos());
         if (currentState.isAir()) {
             LOGGER.debug("[{}] Cancelled: block at {} disappeared",
@@ -162,7 +150,6 @@ public class InteractionTimer {
         long currentTick = player.level().getGameTime();
         long elapsed = currentTick - state.getStartTick();
 
-        // first 20 ticks no strict checks, lets you walk up to the animal
         if (elapsed < 20) {
             return true;
         }
@@ -185,7 +172,6 @@ public class InteractionTimer {
             return false;
         }
 
-        // range only, no raytrace (your inside the horse when mounting )
         if (player.distanceTo(target) > player.entityInteractionRange()) {
             LOGGER.debug("[{}] Cancelled: {} too far from entity {}",
                     player.getScoreboardName(), player.getScoreboardName(), state.getTargetEntityId());
@@ -195,7 +181,6 @@ public class InteractionTimer {
         }
         return true;
     }
-
 
     @SubscribeEvent
     public void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
@@ -207,13 +192,11 @@ public class InteractionTimer {
         }
     }
 
-    // the one place a timed thing starts. InteractionPipeline calls it after the resolver
     public static void handleStart(InteractionContext context, int duration, TimerClass timerClass) {
         ServerPlayer player = (ServerPlayer) context.player();
 
         InteractionState existing = activeInteractions.get(player.getUUID());
         if (existing != null) {
-            // same target = keep going
             boolean sameTarget = false;
             if (context.kind() == InteractionContext.Kind.BLOCK_USE || context.kind() == InteractionContext.Kind.ITEM_ON_BLOCK) {
                 sameTarget = existing.getTargetPos() != null && existing.getTargetPos().equals(context.targetPos());
@@ -226,7 +209,6 @@ public class InteractionTimer {
                         player.getScoreboardName(), describeTarget(context));
                 return;
             }
-            // other target, drop the old one
             LOGGER.debug("[{}] Cancelled: {} replaced by new target {}",
                     player.getScoreboardName(),
                     describeTarget(existing), describeTarget(context));
@@ -247,7 +229,6 @@ public class InteractionTimer {
         LOGGER.debug("[{}] Started: {} interaction for {} ticks",
                 player.getScoreboardName(), describeTarget(context), duration);
 
-        // tell client the server start tick so the ring matches
         PacketDistributor.sendToPlayer(player, new ConfirmStartS2C(duration, startTick));
         Guide.did(player, "timed");
     }
@@ -276,7 +257,6 @@ public class InteractionTimer {
     public static final List<BiPredicate<ServerPlayer, BlockHitResult>> CUSTOM_COMPLETIONS =
             new CopyOnWriteArrayList<>();
 
-    // smithy stations: replay the blocks own use whole with what's in hand now, like vanilla (useItemOn, then useWithoutItem if it wants empty hand)
     private static void completeCustomBlockInteraction(ServerPlayer player, InteractionState state) {
         if (!validateItemInHand(player, state, "custom")) return;
         for (var completion : CUSTOM_COMPLETIONS) {
@@ -295,7 +275,6 @@ public class InteractionTimer {
         player.swing(hand, true);
     }
 
-    // replay the vanilla block click with the saved hit, hand and item
     private static void completeBlockInteraction(ServerPlayer player, InteractionState state) {
         if (!validateItemInHand(player, state, "block")) return;
 
@@ -306,7 +285,6 @@ public class InteractionTimer {
         InteractionHand hand = state.getHand();
         ItemStack item = state.getItemInHand();
 
-        // placing a block vs using one (chest etc)
         boolean isPlaceBlock = state.getTimerClass() == TimerClass.PLACE_BLOCK;
 
         if (isPlaceBlock) {
@@ -321,12 +299,10 @@ public class InteractionTimer {
                     return;
                 }
             }
-            // placing: item.useOn like vanilla does with a BlockItem
             InteractionResult result = item.useOn(
                     new UseOnContext(
                             player, hand, hitVec));
 
-            // useOn plays the sound for everyone but the player, so play it again for them. placed block is at pos+face not pos
             Direction direction = hitVec.getDirection();
             BlockPos placedPos = pos.relative(direction);
             BlockState placedState = level.getBlockState(placedPos);
@@ -339,8 +315,6 @@ public class InteractionTimer {
                     player.getScoreboardName(), placedPos, hand,
                     item.isEmpty() ? "empty" : item.getItem().getDescriptionId(), result);
         } else {
-            // use: useWithoutItem does chests, barrels, shulkers etc. it skips the actor for sound so we replay it,
-            // but not if your holding a block (that block isn't part of it, no sound for it)
             BlockState blockState = level.getBlockState(pos);
             blockState.useWithoutItem(level, player, hitVec);
 
@@ -357,7 +331,6 @@ public class InteractionTimer {
         }
     }
 
-    // shears on sheep, bucket on cow. replay via interactLivingEntity
     private static void completeEntityItemInteraction(ServerPlayer player, InteractionState state) {
         if (!validateItemInHand(player, state, "entity_item")) return;
 
@@ -371,8 +344,6 @@ public class InteractionTimer {
         InteractionHand hand = state.getHand();
         ItemStack item = state.getItemInHand();
 
-        // shears: Sheep.interact() doesn't call the item, so call interactLivingEntity ourselves.
-        // buckets: Cow.interact() handles them, target.interact() is fine
         if (!item.isEmpty() && target instanceof LivingEntity livingTarget) {
             if (InteractionPredicates.isShearsItem(item)) {
                 item.interactLivingEntity(player, livingTarget, hand);
@@ -386,7 +357,6 @@ public class InteractionTimer {
                 item.isEmpty() ? "empty" : item.getItem().getDescriptionId());
     }
 
-    // mounts and boats: entity.interact()
     private static void completeEntityInteraction(ServerPlayer player, InteractionState state) {
         if (!validateItemInHand(player, state, "entity")) return;
 
@@ -406,8 +376,6 @@ public class InteractionTimer {
                 item.isEmpty() ? "empty" : item.getItem().getDescriptionId());
     }
 
-
-    // item on block: hoe, shovel, frames, paintings, seeds, saplings, bone meal
     private static void completeItemOnBlockInteraction(ServerPlayer player, InteractionState state) {
         if (!validateItemInHand(player, state, "item_on_block")) return;
 
@@ -418,7 +386,6 @@ public class InteractionTimer {
         InteractionHand hand = state.getHand();
         ItemStack item = state.getItemInHand();
 
-        // ItemStack.useOn not item.useOn, or durability and consumption get skipped
         BlockState stateBefore = level.getBlockState(pos);
         if (!item.isEmpty()) {
             UseOnContext context =
@@ -427,22 +394,18 @@ public class InteractionTimer {
         }
 
         player.swing(hand, true);
-        // hoe/shovel already play their sound (to others). don't double it, others get it below
         String actionKey = state.getKind().name();
         if ("harvest_crop".equals(actionKey)) {
-            // crop: drop via getDrops then replant
             BlockState blockState = level.getBlockState(pos);
             if (blockState.getBlock() instanceof CropBlock cropBlock) {
                 blockState.getBlock().getDrops(blockState, (ServerLevel)level, pos, null).forEach(drop -> {
                     ItemStack stack = new ItemStack(drop.getItem());
                     Block.popResource(level, pos, stack);
                 });
-                // back to stage 0
                 BlockState newState = cropBlock.defaultBlockState();
                 level.setBlock(pos, newState, Block.UPDATE_ALL);
             }
         } else {
-            // rest (frame, painting, pot, seeds...) sound for everyone incl the actor
             BlockState blockState = level.getBlockState(pos);
             SoundEvent useSound = blockState.getBlock().getSoundType(blockState, level, pos, player).getPlaceSound();
             if (useSound != null) {
@@ -455,14 +418,13 @@ public class InteractionTimer {
                 item.isEmpty() ? "empty" : item.getItem().getDescriptionId());
     }
 
-    // same item same hand? if not cancel
     private static boolean validateItemInHand(ServerPlayer player, InteractionState state, String interactionType) {
         InteractionHand hand = state.getHand();
         ItemStack savedItem = state.getItemInHand();
         ItemStack currentItem = player.getItemInHand(hand);
 
         if (savedItem.isEmpty() && currentItem.isEmpty()) {
-            return true;  // both empty
+            return true;
         }
         if (savedItem.isEmpty() != currentItem.isEmpty()) {
             LOGGER.debug("[{}] Cancelled: {} — item in hand changed ({} → {})",
@@ -484,7 +446,6 @@ public class InteractionTimer {
         return true;
     }
 
-    // slot or hand changed = cancel
     @SubscribeEvent
     public void onPlayerTick(PlayerTickEvent.Pre event) {
         Player playerEntity = event.getEntity();
@@ -496,7 +457,6 @@ public class InteractionTimer {
 
         InteractionHand currentHand = player.getUsedItemHand();
         if (currentHand != InteractionHand.MAIN_HAND && currentHand != InteractionHand.OFF_HAND) {
-            // eating or drinking something, cancel
             LOGGER.debug("[{}] Cancelled: {} — player started using item",
                     player.getScoreboardName(), describeTarget(state));
             activeInteractions.remove(player.getUUID());
@@ -504,7 +464,6 @@ public class InteractionTimer {
             return;
         }
 
-        // item moved (swap hands, other hotbar slot)
         InteractionHand hand = state.getHand();
         ItemStack savedItem = state.getItemInHand();
         ItemStack currentItem = player.getItemInHand(hand);

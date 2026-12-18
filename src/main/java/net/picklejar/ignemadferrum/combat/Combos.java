@@ -18,14 +18,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.handler.ServerState;
 
-/**
- * Combos, as in Kingdom Come: two blows that land one after another in certain directions, followed by a third from the
- * right side, become a combo: the third swing is a special move (its own animation) that hits harder and comes round
- * the foe's guard. A blocked or missed blow, or too long a pause, breaks the chain. Only the cross cut is known from
- * the start; the others are learned from fencing manuals (and kept through death).
- */
 public final class Combos {
-    // a combo: its two opening blows, the finishing direction, its animation, length (ticks) and damage
     public record Combo(String id, List<AttackDirection> opening, AttackDirection finish, String animation,
                         int durationTicks, double damage) {}
 
@@ -41,14 +34,12 @@ public final class Combos {
             new Combo("strong_edge", List.of(AttackDirection.THRUST, AttackDirection.THRUST), AttackDirection.TOP,
                     "combo_strong_edge", 24, 1.5));
 
-    // the longest pause between blows of one chain
     private static final int CHAIN_TICKS = 50;
 
     private record Landed(AttackDirection direction, long time) {}
 
     private static final Map<UUID, Deque<Landed>> CHAINS = ServerState.perServer(new HashMap<>());
 
-    // the combo every fighter knows; the rest are learned
     private static final String KNOWN_FROM_START = "cross_cut";
 
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES =
@@ -74,12 +65,10 @@ public final class Combos {
         return null;
     }
 
-    // whether the player knows a combo
     public static boolean knows(Player player, Combo combo) {
         return combo.id().equals(KNOWN_FROM_START) || player.getData(LEARNED).contains(combo.id());
     }
 
-    // the player learns a combo; false if they knew it already
     static boolean learn(Player player, Combo combo) {
         if (knows(player, combo)) {
             return false;
@@ -90,7 +79,6 @@ public final class Combos {
         return true;
     }
 
-    // a blow landed: it joins the chain
     static void landed(Player player, AttackDirection direction) {
         Deque<Landed> chain = CHAINS.computeIfAbsent(player.getUUID(), id -> new ArrayDeque<>());
         chain.addLast(new Landed(direction, player.level().getGameTime()));
@@ -99,12 +87,10 @@ public final class Combos {
         }
     }
 
-    // a blow was blocked or missed: the chain breaks
     static void broken(Player player) {
         CHAINS.remove(player.getUUID());
     }
 
-    // the combo this swing completes, if the two blows before it opened one (the chain is used up then)
     static Combo starting(Player player, AttackDirection direction) {
         Deque<Landed> chain = CHAINS.get(player.getUUID());
         if (chain == null || chain.size() < 2) {

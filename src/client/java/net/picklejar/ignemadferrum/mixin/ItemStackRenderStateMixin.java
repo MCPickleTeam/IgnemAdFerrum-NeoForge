@@ -11,7 +11,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Lets an item render state glow with heat: its layers tinted the colour of the glow, drawn at full brightness. */
 @Mixin(ItemStackRenderState.class)
 public abstract class ItemStackRenderStateMixin implements HeatGlow {
     @Shadow

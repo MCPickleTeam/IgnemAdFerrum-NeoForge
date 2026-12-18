@@ -1,5 +1,4 @@
 {
-  "_comment": "mob spawns (animals only - no vanilla monsters in terrumbra, it gets its own): the templates n packs have a fauna map (category -> mob -> [weight, min, max], null removes). this file adds the climate overlays n the biome tags that pick vanilla variants. no is_overworld or c: tags on purpose, terrumbra stays closed to other mods worldgen",
   "climate": {
     "cold": {
       "terrain": "land",

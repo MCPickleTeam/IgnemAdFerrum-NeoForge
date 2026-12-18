@@ -11,18 +11,11 @@ import net.minecraft.world.entity.player.Player;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.network.StatusS2C;
 
-/**
- * The player's condition on the hud, in the art of the condition system: a row of status icons over the health bar
- * (bleeding, a broken bone, bruises, cold, heat, wet, tired, burdened, noisy, hidden; each calm, or alarming when
- * it matters), and a paper doll at the bottom left (the body's zones coloured by their wounds, with a pip for each
- * worn layer of the zone showing its wear). The doll shows in a fight, when wounded, and for a while after a blow.
- */
 public final class StatusHud {
     static final Identifier ICONS = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "textures/gui/hud/status_icons.png");
     static final Identifier DOLL = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "textures/gui/hud/condition.png");
     private static final long DOLL_AFTER_CHANGE_MS = 8000;
 
-    // the icons of the status atlas, in its order (16 px each; calm row 0, alarming row 1)
     public enum Icon {
         BLEEDING, FRACTURE, BRUISE, COLD, HEAT, WET, DIRTY, EXHAUSTED, NOISY, HIDDEN, SPOTTED, BURDEN, BLOODY;
 
@@ -31,7 +24,6 @@ public final class StatusHud {
         }
     }
 
-    // a status the player is in, calm or alarming
     public record Shown(Icon icon, boolean alarm) {}
 
     private static StatusS2C status;
@@ -66,7 +58,6 @@ public final class StatusHud {
         return score;
     }
 
-    // what the player is in now, in the order the icons are shown
     public static List<Shown> statuses() {
         List<Shown> shown = new ArrayList<>();
         StatusS2C s = status;
@@ -130,7 +121,6 @@ public final class StatusHud {
         if (player == null || s == null || minecraft.options.hideGui || player.isSpectator()) {
             return;
         }
-        // the icons, over the health bar from its left end
         int x = graphics.guiWidth() / 2 - 91;
         int y = graphics.guiHeight() - 58;
         boolean blink = (System.currentTimeMillis() / 500) % 2 == 0;
@@ -140,16 +130,13 @@ public final class StatusHud {
             }
             x += 17;
         }
-        // the paper doll
         boolean wounded = woundScore(s) > 0;
         boolean recent = System.currentTimeMillis() - changedAt < DOLL_AFTER_CHANGE_MS;
-        // only while wounded (and a little after a wound changes), not for every fight
         if (ClientSettings.showDoll && (wounded || recent && woundScore(s) > 0)) {
             doll(graphics, 6, graphics.guiHeight() - 54, s);
         }
     }
 
-    // the wound state of a zone for the doll: 0 ok, 1 bruised, 2 cut (or bleeding), 3 broken
     public static int zoneState(StatusS2C s, int zone) {
         if (s.fractures()[zone] > 0) {
             return 3;
@@ -160,7 +147,6 @@ public final class StatusHud {
         return s.bruises()[zone] > 0 ? 1 : 0;
     }
 
-    // the paper doll with its layer pips, 20 x 45 px plus pips to the right
     public static void doll(GuiGraphicsExtractor graphics, int x, int y, StatusS2C s) {
         graphics.fill(x - 3, y - 3, x + 47, y + 48, 0xA01A120C);
         graphics.blit(RenderPipelines.GUI_TEXTURED, DOLL, x, y, 40, 0, 20, 45, 256, 256);
@@ -169,9 +155,8 @@ public final class StatusHud {
             graphics.blit(RenderPipelines.GUI_TEXTURED, DOLL, x, y, zoneState(s, zone) * 21, overlayY[zone], 20, 45,
                     256, 256);
         }
-        // pips: three layers (clothing, under-armour, armour) at the height of each zone
         int[] pipY = {3, 13, 21, 30, 40};
-        int[] pipU = {0, 0, 7, 14, 21};  // by condition: (none), whole, worn, damaged, broken
+        int[] pipU = {0, 0, 7, 14, 21};
         for (int zone = 0; zone < 5; zone++) {
             for (int layer = 0; layer < 3; layer++) {
                 int condition = s.layers()[zone * 3 + layer];

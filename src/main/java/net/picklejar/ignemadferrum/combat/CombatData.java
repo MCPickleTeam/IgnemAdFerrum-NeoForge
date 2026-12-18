@@ -31,12 +31,6 @@ import net.picklejar.ignemadferrum.smithing.ModularTools;
 import net.picklejar.ignemadferrum.smithing.Quality;
 import net.picklejar.ignemadferrum.smithing.Smithing;
 
-/**
- * The combat values of weapons and worn pieces, from data packs: every {@code data/<namespace>/combat/weapons/*.json}
- * and {@code combat/armor/*.json} holds {@code "items": { "<item id>" or "#<item tag>": {...} }} (the format of
- * Kingdom Come Combat's weapon and armour files). An exact item beats a tag; among tags, later files win. The
- * server sends the whole set to its clients (for tooltips and the inventory screen).
- */
 public final class CombatData {
     private record Entry(String key, JsonObject json) {}
 
@@ -68,9 +62,6 @@ public final class CombatData {
         return TagKey.create(Registries.ITEM, Identifier.parse(id));
     }
 
-    // a weapon from another mod we know nothing about: if it's tagged as a sword, a spear, a mace etc (the vanilla and
-    // common tags), it fights as ours of that kind - so a Simply Swords blade doesn't hit like a bare fist. how hard
-    // it hits still comes from its own attack damage; only the kind of blow and the reach come from the template
     private static JsonObject byTag(ItemStack stack) {
         for (Entry alias : weapons) {
             if (!alias.json().has("as") || !alias.key().startsWith("#")) {
@@ -96,27 +87,21 @@ public final class CombatData {
         return null;
     }
 
-    // the kinds of tool, by what they mine, and the entry each fights as
     private static final Map<TagKey<Block>, String> TOOL_KINDS = Map.of(
             BlockTags.MINEABLE_WITH_PICKAXE, "#iaf:vanilla_pickaxes",
             BlockTags.MINEABLE_WITH_AXE, "#iaf:vanilla_axes",
             BlockTags.MINEABLE_WITH_SHOVEL, "#iaf:vanilla_shovels",
             BlockTags.MINEABLE_WITH_HOE, "#iaf:vanilla_hoes");
 
-    // a tool with no combat values of its own (a modular tool, a tool from another mod) fights as what it is: by what
-    // it mines, as the vanilla pickaxes, axes, shovels or hoes do. One that is several (a pick and an axe on one haft)
-    // fights as both: the best of each blow, the middle of the rest
     private static JsonObject byTool(ItemStack stack) {
         var tool = stack.get(DataComponents.TOOL);
         if (tool == null) {
             return null;
         }
         List<JsonObject> kinds = new ArrayList<>();
-        // heads that fight their own way: a hammer as a war hammer, a broad axe as a heavy axe
         String head = ModularTools.isTool(stack)
                 ? ModularTools.in(stack, "head") : null;
         var module = head == null ? null : ModularTools.module(head);
-        // what entry the head fights as, and what changes in it: from its kind's data (smithing/kinds/<kind>.json)
         var headKind = module == null ? null : HeadKinds.of(module.kind());
         String template = headKind == null ? null : headKind.combat();
         if (template != null) {
@@ -127,7 +112,7 @@ public final class CombatData {
                         headKind.combatSet().entrySet().forEach(e -> json.add(e.getKey(), e.getValue()));
                     }
                     if (headKind.combatShort() != null && !ModularTools.isPole(stack)) {
-                        headKind.combatShort().entrySet().forEach(e -> json.add(e.getKey(), e.getValue()));  // not on a haft
+                        headKind.combatShort().entrySet().forEach(e -> json.add(e.getKey(), e.getValue()));
                     }
                     if (ModularTools.training(module) >= 0) {
                         json.addProperty("training", ModularTools.training(module));
@@ -152,7 +137,6 @@ public final class CombatData {
         }
         JsonObject merged = kinds.get(0).deepCopy();
         if (ModularTools.isPole(stack)) {
-            // on a long haft: a polearm, in both hands, reaching further, swung heavier and slower
             merged.addProperty("style", "polearm");
             merged.addProperty("reach", 3.0);
         }
@@ -181,7 +165,6 @@ public final class CombatData {
         return polearm(stack, merged);
     }
 
-    // a tool on a haft hits harder (the long lever) and swings slower
     private static JsonObject polearm(ItemStack stack, JsonObject json) {
         if (ModularTools.isPole(stack)) {
             json.addProperty("base_impact", WeaponStats.number(json, "base_impact", 25) * 1.25);
@@ -190,7 +173,6 @@ public final class CombatData {
         return json;
     }
 
-    // combat values of a worn piece; ArmorStats.NONE if it has none
     public static ArmorStats armor(ItemStack stack) {
         if (stack.isEmpty()) {
             return ArmorStats.NONE;
@@ -200,17 +182,14 @@ public final class CombatData {
             return ArmorStats.NONE;
         }
         ArmorStats stats = ArmorStats.read(json);
-        // as it was made at the bench: a wool lining softens blunt blows; plate with mail at its joints covers more
         boolean lined = stack.has(Smithing.LINING.get());
         boolean chained = Boolean.TRUE.equals(stack.get(Smithing.CHAINED.get()));
-        // armour plates riveted on leather (a coat of plates, splints) guard less than parts shaped on the anvil
         String construction = stack.get(Smithing.CONSTRUCTION.get());
         boolean riveted = "riveted".equals(construction) || "moremian".equals(construction);
-        // its grade (how well it was made): 0.6 Terrible .. 1.6 Legendary of its defense, softened (armour is armour)
         boolean graded = stack.has(Smithing.QUALITY.get());
         if (lined || chained || riveted || graded) {
             DamageProfile defense = lined ? stats.defense().plus(new DamageProfile(2, 7, 2)) : stats.defense();
-            defense = riveted ? defense.scale("moremian".equals(construction) ? 0.95 : 0.8) : defense;  // cloth-covered, close-riveted plates
+            defense = riveted ? defense.scale("moremian".equals(construction) ? 0.95 : 0.8) : defense;
             defense = graded ? defense.scale(0.7 + 0.3 * Quality.factor(stack)) : defense;
             Map<BodyPart, ArmorStats.Cover> parts = new EnumMap<>(BodyPart.class);
             parts.putAll(stats.parts());
@@ -229,7 +208,6 @@ public final class CombatData {
         return stats;
     }
 
-    // what a shield does; ShieldStats.NONE if the item is no shield
     public static ShieldStats shield(ItemStack stack) {
         if (stack.isEmpty()) {
             return ShieldStats.NONE;
@@ -242,7 +220,6 @@ public final class CombatData {
         return !stack.isEmpty() && find(shields, stack) != null;
     }
 
-    // whether the item has weapon values of its own (not the bare-hand default)
     public static boolean isWeapon(ItemStack stack) {
         return !stack.isEmpty() && (find(weapons, stack) != null || byTool(stack) != null || byTag(stack) != null);
     }
@@ -267,12 +244,10 @@ public final class CombatData {
         return byTag;
     }
 
-    // the set as sent to clients
     public static String serialized() {
         return serialized;
     }
 
-    // takes the set sent by the server (client side)
     public static void accept(String json) {
         JsonObject root = JsonParser.parseString(json).getAsJsonObject();
         set(entries(root.getAsJsonObject("weapons")), entries(root.getAsJsonObject("armor")), entries(root.getAsJsonObject("shields")));
@@ -311,7 +286,6 @@ public final class CombatData {
         return items;
     }
 
-    // reads the combat data of all data packs (server side)
     public static final class Loader extends SimplePreparableReloadListener<List<List<Entry>>> {
         public static final Identifier ID = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "combat_data");
 
@@ -328,7 +302,6 @@ public final class CombatData {
         }
 
         private static List<Entry> read(ResourceManager resources, String folder) {
-            // later files override earlier ones for the same key
             Map<String, JsonObject> merged = new LinkedHashMap<>();
             var found = new TreeMap<>(resources.listResources(folder, path -> path.getPath().endsWith(".json")));
             for (var file : found.entrySet()) {

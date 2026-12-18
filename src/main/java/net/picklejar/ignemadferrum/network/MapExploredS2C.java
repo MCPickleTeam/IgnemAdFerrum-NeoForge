@@ -8,14 +8,7 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
-/**
- * Server → Client: map cells the player has uncovered, the packs charted from map scrolls and the
- * territories (packs) set foot in
- * ({@code reset}: all of them, replacing what the client had; otherwise only the new ones).
- * The client sets {@link #clientHandler} to receive them.
- */
 public record MapExploredS2C(boolean reset, int[] cells, String[] charted, String[] discovered) implements CustomPacketPayload {
-
     public static final Type<MapExploredS2C> TYPE =
             new Type<>(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "map_explored"));
 

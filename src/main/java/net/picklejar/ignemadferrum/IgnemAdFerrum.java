@@ -79,25 +79,21 @@ import net.picklejar.ignemadferrum.timing.model.TimerResolver;
 import net.picklejar.ignemadferrum.worldgen.TerrumbraWorldgenRegistration;
 import org.slf4j.LoggerFactory;
 
-// must match neoforge.mods.toml
 @Mod(IgnemAdFerrum.MODID)
 public class IgnemAdFerrum {
     public static final String MODID = "iaf";
     private static final String MAGICUTILS_COMMAND_REGISTRY = "MagicUtils";
     public static final ResourceKey<Level> TERRUMBRA_LEVEL = ResourceKey.create(
             Registries.DIMENSION, Identifier.fromNamespaceAndPath(MODID, "terrumbra"));
-    // old typo id, old worlds still work
     public static final ResourceKey<Level> LEGACY_TERRUMBRA_LEVEL = ResourceKey.create(
             Registries.DIMENSION, Identifier.fromNamespaceAndPath(MODID, "terrubra"));
     private static final ResourceKey<LevelStem> TERRUMBRA_STEM = ResourceKey.create(
             Registries.LEVEL_STEM, Identifier.fromNamespaceAndPath(MODID, "terrumbra"));
 
-    // either id
     public static boolean isTerrumbra(ResourceKey<Level> dimension) {
         return TERRUMBRA_LEVEL.equals(dimension) || LEGACY_TERRUMBRA_LEVEL.equals(dimension);
     }
 
-    // either id, null if none
     public static ServerLevel terrumbra(MinecraftServer server) {
         ServerLevel level = server.getLevel(TERRUMBRA_LEVEL);
         return level != null ? level : server.getLevel(LEGACY_TERRUMBRA_LEVEL);
@@ -105,7 +101,6 @@ public class IgnemAdFerrum {
     public static Logger LOGGER;
 
     public IgnemAdFerrum(@Nonnull IEventBus modEventBus, @Nonnull ModContainer modContainer) {
-        // whole magicutils runtime in one container (platform config logger lang messages locale sync)
         NeoForgeBootstrap.RuntimeResult bootstrap = NeoForgeBootstrap
                 .forMod(MODID, ServerLifecycleHooks::getCurrentServer)
                 .language("en")
@@ -122,7 +117,7 @@ public class IgnemAdFerrum {
         BlockFactories.register("iaf:ground_litter", (entry, properties) -> new GroundLitterBlock(properties));
         GroundLitterBlock.register(modEventBus);
         ModCatalogContent.register(modEventBus);
-        AddonMetals.register(modEventBus);  // metals from addon jars: their data and looks as a built-in pack
+        AddonMetals.register(modEventBus);
         ModCatalogContent.registerWorldgen(modEventBus);
         modEventBus.addListener(TerrumbraWorldgenRegistration::register);
         ModCreativeModeTabs.register(modEventBus);
@@ -131,43 +126,36 @@ public class IgnemAdFerrum {
         modEventBus.register(new PacketRegistration());
         ServerState.register();
 
-        // map fog (explored cells per player)
         MapExploration.register(modEventBus);
         MapScrollItem.register(modEventBus);
         LoreBookItem.register(modEventBus);
         net.picklejar.ignemadferrum.guide.InfoBookItem.register();
 
-        // layered gear and inventory
         PlayerEquipment.register(modEventBus);
         EquipmentItems.register(modEventBus);
         IafInventoryMenu.register(modEventBus);
         BlockBreaking.register();
         TimedCrafting.register();
 
-        // kcd style combat
         BandageItem.register(modEventBus);
         FencingManualItem.register(modEventBus);
         WornSync.register();
         Soiling.register();
-        TerrumbraWolves.register();  // wolf variants by our biome tags
-        net.picklejar.ignemadferrum.commands.IafPermissions.register();  // command nodes for luckperms and co
+        TerrumbraWolves.register();
+        net.picklejar.ignemadferrum.commands.IafPermissions.register();
         Carrying.register();
         Layering.register();
         ModEntities.register(modEventBus);
         Combat.register(modEventBus);
         Guide.register(modEventBus);
         StartKit.register(modEventBus);
-        // smithing
         Smithing.register(modEventBus);
         VanillaGearRemoval.register(modEventBus);
 
-        // runtime recipes and loot
         ModCatalogContent.registerRuntimeData(NeoForge.EVENT_BUS);
 
-        // timing, server side
         NeoForge.EVENT_BUS.register(new InteractionTimer());
 
-        // timing adapters, one pipeline for everything
         NeoForge.EVENT_BUS.register(new BlockAdapter());
         NeoForge.EVENT_BUS.register(new EntityAdapter());
         NeoForge.EVENT_BUS.register(new MountMountHandler());
@@ -178,7 +166,6 @@ public class IgnemAdFerrum {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST,
                 (RegisterCommandsEvent event) -> ensureMagicUtilsCommandRegistry(event));
 
-        // config to each player on login
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {
             var player = (ServerPlayer) event.getEntity();
             sendConfigSyncToPlayer(player);
@@ -249,7 +236,6 @@ public class IgnemAdFerrum {
         }
     }
 
-    // timing packet: multipliers only, client runs the same resolver
     private static TimerModulesS2C modules() {
         var timing = ModConfigs.getTiming();
         return new TimerModulesS2C(timing.isEnabled() && timing.isBreakingEnabled(),
@@ -283,9 +269,6 @@ public class IgnemAdFerrum {
                 targetMults);
     }
 
-    // on login
-    // settings changed in game (own world): save and resend to all
-    // gameplay settings from file put in force (server, or both sides in own world)
     public static void loadGameplay() {
         var gameplay = ModConfigs.getGameplay();
         if (gameplay == null) {
@@ -297,7 +280,6 @@ public class IgnemAdFerrum {
         }
     }
 
-    // switches back into the settings before saving
     public static void storeGameplay() {
         var gameplay = ModConfigs.getGameplay();
         if (gameplay != null) {
@@ -306,7 +288,6 @@ public class IgnemAdFerrum {
         }
     }
 
-    // inventory preset changed in game: save apply resend
     public static void applyGameplayChange(MinecraftServer server) {
         storeGameplay();
         ModConfigs.saveGameplay();
@@ -321,7 +302,6 @@ public class IgnemAdFerrum {
     }
 
     private static void sendConfigSyncToPlayer(ServerPlayer player) {
-        // server gameplay: carry preset, systems on
         loadGameplay();
         PacketDistributor.sendToPlayer(player, new InventoryPresetS2C(
                 Carrying.preset.name(), Features.snapshot()));
@@ -334,7 +314,6 @@ public class IgnemAdFerrum {
                 player.getScoreboardName(), packet.enabled(), packet.globalMultiplier());
     }
 
-    // to everyone (after reload etc)
     public static void sendConfigSyncToAll() {
         ConfigSyncS2C packet = buildConfigPacket();
         var server = ServerLifecycleHooks.getCurrentServer();

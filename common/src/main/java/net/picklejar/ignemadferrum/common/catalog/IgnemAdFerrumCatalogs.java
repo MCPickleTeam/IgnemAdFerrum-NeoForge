@@ -15,9 +15,6 @@ import net.picklejar.ignemadferrum.common.catalog.items.RawOreItems;
 import net.picklejar.ignemadferrum.common.catalog.items.SmithingItems;
 import net.picklejar.ignemadferrum.common.catalog.items.SpecialItems;
 
-/**
- * Bootstraps all catalog entries into the shared registries.
- */
 public final class IgnemAdFerrumCatalogs {
     private static boolean initialized;
 

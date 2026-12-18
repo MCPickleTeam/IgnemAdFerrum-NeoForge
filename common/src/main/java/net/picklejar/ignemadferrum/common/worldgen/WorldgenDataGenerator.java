@@ -20,11 +20,6 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.stream.Stream;
 
-/**
- * Expands the hand-written biome data in {@code worldgen-src} (one file per biome pack plus the
- * {@code templates}, {@code variants} and {@code species} libraries) into the self-contained files Minecraft needs:
- * biome JSON, tree features, the biome tag, the noise settings surface rule and the runtime biome index.
- */
 public final class WorldgenDataGenerator {
     public static final String INDEX_PATH = "data/iaf/maps/terrumbra_biome_index.json";
 
@@ -84,7 +79,6 @@ public final class WorldgenDataGenerator {
         System.out.printf("Generated %d worldgen files into %s%n", files.size(), output);
     }
 
-    // returns generated files keyed by their path relative to the resource root
     public static Map<String, String> generate(Path source, Path mapFile) throws IOException {
         return new Run(source, mapFile).run();
     }
@@ -94,7 +88,6 @@ public final class WorldgenDataGenerator {
         private final JsonObject variants;
         private final JsonObject species;
         private final JsonObject fauna;
-        // biome tags fauna.json asks for (variants of vanilla mobs, our wolf variants): tag id -> biomes
         private final Map<String, JsonArray> faunaTags = new TreeMap<>();
         private final JsonObject noiseSettings;
         private final Map<String, String> colorNames = new LinkedHashMap<>();
@@ -184,7 +177,6 @@ public final class WorldgenDataGenerator {
                     body = climateFauna(body, terrain);
                     faunaTags(entry.name(), templateName, body);
                     if (!entry.shore() && body.has("climate")) {
-                        // the pack's climate (for its map scroll): its biomes' climate weighted by their share
                         JsonObject biomeClimate = body.getAsJsonObject("climate");
                         double share = entry.json().has("weight") ? entry.json().get("weight").getAsDouble() : 1.0;
                         climateWeight += share;
@@ -240,7 +232,6 @@ public final class WorldgenDataGenerator {
                     indexPack.add("climate", packClimate);
                 }
                 if (pack.has("shore")) {
-                    // the shore biome replaces the pack's biomes within this distance of a water pack
                     JsonObject shore = pack.getAsJsonObject("shore");
                     JsonObject indexShore = new JsonObject();
                     indexShore.addProperty("biome", "iaf:" + shore.get("biome").getAsString());
@@ -309,14 +300,11 @@ public final class WorldgenDataGenerator {
                 effects.add(key, ambience.get(key));
             }
             biome.add("effects", effects);
-            // environment attributes (fog, sky, light, particles): passed through as written, e.g. "minecraft:visual/fog_color"
             if (ambience.has("attributes")) {
                 biome.add("attributes", ambience.get("attributes").deepCopy());
             }
             biome.add("carvers", new JsonArray());
 
-            // Minecraft rejects biomes whose features appear in a different relative order inside the same step
-            // ("Feature order cycle"), so every step is emitted in one global order: sorted by id.
             List<TreeSet<String>> steps = new ArrayList<>();
             for (int i = 0; i < STEPS.size(); i++) {
                 steps.add(new TreeSet<>());
@@ -334,7 +322,6 @@ public final class WorldgenDataGenerator {
                 require(STEPS.contains(step), label + ": unknown feature step '" + step + "'");
                 steps.get(STEPS.indexOf(step)).add(id);
             }
-            // Features of the biome's variants: placed only where that variant is active (filter iaf:in_variant).
             JsonObject biomeVariants = body.getAsJsonObject("variants");
             if (biomeVariants != null && biomeVariants.has("chance") && biomeVariants.get("chance").getAsDouble() > 0.0) {
                 for (String scale : new String[]{"large", "small"}) {
@@ -367,7 +354,6 @@ public final class WorldgenDataGenerator {
             return biome;
         }
 
-        // fauna (category -> mob -> [weight, min, max]) as vanilla spawners
         private JsonObject spawners(String label, JsonObject body) {
             JsonObject spawners = new JsonObject();
             if (!body.has("fauna")) {
@@ -380,7 +366,6 @@ public final class WorldgenDataGenerator {
                     JsonArray numbers = mob.getValue().getAsJsonArray();
                     require(numbers.size() == 3, label + ": " + mob.getKey() + " needs [weight, min, max]");
                     String type = mob.getKey().contains(":") ? mob.getKey() : "minecraft:" + mob.getKey();
-                    // no vanilla monsters in terrumbra, it gets its own
                     require(!category.getKey().equals("monster") || !type.startsWith("minecraft:"),
                             label + ": vanilla monster " + type + " - terrumbra has none");
                     JsonObject entry = new JsonObject();
@@ -395,7 +380,6 @@ public final class WorldgenDataGenerator {
             return spawners;
         }
 
-        // the climate overlays of fauna.json (a cold land gets strays, foxes, white rabbits...) on top of the body
         private JsonObject climateFauna(JsonObject body, String terrain) {
             double temperature = body.getAsJsonObject("climate").get("temperature").getAsDouble();
             for (Map.Entry<String, JsonElement> overlay : fauna.getAsJsonObject("climate").entrySet()) {
@@ -413,8 +397,6 @@ public final class WorldgenDataGenerator {
             return body;
         }
 
-        // which of fauna.json's tags this biome goes into. a rule matches when its temperature, templates and biomes all
-        // fit (those it names), or when the template is one of its or_templates
         private void faunaTags(String biome, String template, JsonObject body) {
             double temperature = body.getAsJsonObject("climate").get("temperature").getAsDouble();
             for (Map.Entry<String, JsonElement> tagRule : fauna.getAsJsonObject("tags").entrySet()) {
@@ -442,7 +424,6 @@ public final class WorldgenDataGenerator {
             return false;
         }
 
-        // writes the weighted tree selector and its placement once per distinct flora; returns the placed id
         private String treeFeature(String label, JsonObject body, JsonObject templateBody, String templateName,
                                    String biomeName) {
             JsonObject flora = body.getAsJsonObject("flora");
@@ -475,8 +456,6 @@ public final class WorldgenDataGenerator {
             return id;
         }
 
-        // old trees of the biome's variants (dense forests with their own big trees): one feature per
-        // variant that has old_trees, growing only in that variant; the base trees give up the same share
         private List<String> oldTreeFeatures(String label, JsonObject body, String baseTrees) {
             List<String> ids = new ArrayList<>();
             JsonObject biomeVariants = body.getAsJsonObject("variants");
@@ -536,10 +515,6 @@ public final class WorldgenDataGenerator {
             return selector;
         }
 
-        // trees per chunk times the variant's tree factor at the chunk centre; old trees only in variant
-        // altitude belts of trees (flora.zones): each zone has its own trees and density and grows only
-        // between min_y and max_y (ground height), e.g. mixed forest in the valleys, spruce higher up
-        // and bare meadows on the tops. Format: [{"min_y": 63, "max_y": 105, "density": 3, "trees": {...}}, ...]
         private List<String> zoneTreeFeatures(String label, JsonObject body, String biomeName) {
             List<String> ids = new ArrayList<>();
             JsonObject flora = body.getAsJsonObject("flora");
@@ -645,7 +620,6 @@ public final class WorldgenDataGenerator {
             return result;
         }
 
-        // placed feature of a variant: the configured feature (vanilla or iaf), count per chunk, only in the variant
         private String variantFeature(String variant, String key, JsonElement spec) {
             String configured = spec.isJsonObject() ? spec.getAsJsonObject().get("feature").getAsString() : spec.getAsString();
             int count = spec.isJsonObject() && spec.getAsJsonObject().has("count") ? spec.getAsJsonObject().get("count").getAsInt() : 1;
@@ -669,7 +643,6 @@ public final class WorldgenDataGenerator {
             return "iaf:" + name;
         }
 
-        // what the game needs of each variant: relief change, tree factor (from flora.density "xN")
         private JsonObject variantDefinitions() {
             JsonObject definitions = new JsonObject();
             for (Map.Entry<String, JsonElement> entry : variants.entrySet()) {
@@ -714,7 +687,6 @@ public final class WorldgenDataGenerator {
         }
 
         private void validatePatch(String label, JsonObject patch) {
-            // Supported: ground.top where the slope is at least slope_min (blocks of height per block).
             require(patch.has("when") && patch.getAsJsonObject("when").keySet().equals(Set.of("slope_min")),
                     label + ": a patch needs when: { slope_min }");
             require(patch.keySet().equals(Set.of("when", "ground"))
@@ -723,7 +695,6 @@ public final class WorldgenDataGenerator {
         }
     }
 
-    // a slope patch becomes the first surface patch: its block only beside a real drop (not on terrace steps)
     private static JsonArray withSlopePatch(JsonObject patch, JsonArray patches) {
         double slope = patch.getAsJsonObject("when").get("slope_min").getAsDouble();
         JsonObject steep = new JsonObject();
@@ -731,8 +702,6 @@ public final class WorldgenDataGenerator {
         steep.addProperty("noise", "iaf:terrumbra_surface_grain");
         steep.addProperty("min_threshold", -1.0);
         steep.addProperty("max_threshold", 1.0);
-        // heights are whole blocks and the check needs a drop above the value, so a one-block terrace step must
-        // never count: slope 0.6 means a real drop of at least four blocks next to the column
         steep.addProperty("min_neighbor_height_difference", Math.max(3, (int) Math.ceil(slope * 5)));
         JsonArray result = new JsonArray();
         result.add(steep);
@@ -753,7 +722,6 @@ public final class WorldgenDataGenerator {
         }
         if (ground.has("top")) {
             if (ground.get("top").isJsonArray()) {
-                // a list like underwater_top: the first entry whose noise matches, the last as the rest
                 JsonObject top = type("minecraft:stone_depth");
                 top.addProperty("offset", 0);
                 top.addProperty("add_surface_depth", false);
@@ -783,8 +751,6 @@ public final class WorldgenDataGenerator {
         return rule;
     }
 
-    // marsh: a top block lying exactly one below sea level becomes water where the marsh noise is above the
-    // threshold, so flat swamp ground breaks into single-block pools
     private static JsonObject marshRule(JsonObject marsh, int seaLevel) {
         for (String key : marsh.keySet()) {
             require(MARSH_KEYS.contains(key), "ground.marsh: unknown key '" + key + "'");
@@ -807,7 +773,6 @@ public final class WorldgenDataGenerator {
         belowSea.add("invert", yAbove(seaLevel));
         JsonObject rule = condition(noise, block);
         if (marsh.has("rim_block")) {
-            // a rim just below the water threshold: the same smooth noise, so it always borders the pools
             JsonObject rimNoise = type("minecraft:noise_threshold");
             rimNoise.add("noise", marsh.get("noise"));
             rimNoise.add("min_threshold", marsh.get("rim_min_threshold"));
@@ -832,11 +797,8 @@ public final class WorldgenDataGenerator {
         return condition(top, rule);
     }
 
-    // the top block under water (pools, lake beds): the first entry whose noise range matches, the last as the rest.
-    // Entries: block and optionally noise with min_threshold
     private static JsonObject underwaterRule(JsonArray entries) {
         JsonObject sequence = underwaterBlocks(entries);
-        // vanilla "water" is true above the water line; under it the floor gets these blocks
         JsonObject aboveWater = type("minecraft:water");
         aboveWater.addProperty("offset", -1);
         aboveWater.addProperty("surface_depth_multiplier", 0);
@@ -851,7 +813,6 @@ public final class WorldgenDataGenerator {
         return condition(top, condition(underWater, sequence));
     }
 
-    // the floor under the marsh pools: the block right under a top block that the marsh rule turns into water
     private static JsonObject marshFloorRule(JsonObject marsh, JsonArray entries, int seaLevel) {
         JsonObject noise = type("minecraft:noise_threshold");
         noise.add("noise", marsh.get("noise"));

@@ -39,20 +39,9 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.skills.Skill;
 import net.picklejar.ignemadferrum.skills.Skills;
 
-/**
- * A bloomery: a clay furnace where stony ore and charcoal burn together for a long while and the iron in the ore
- * gathers into blooms, the stone running off as slag. Ore and charcoal go in by hand (at least as much charcoal as
- * ore), flint and steel sets it going (not always at the first strike); bellows set against it speed it up. When it
- * is done its mouth glows white, and a few hammer blows break it open: out fall the blooms, hot, and the slag.
- * What each ore yields is data ({@code data/<namespace>/smithing/bloomery/<id>.json}):
- * <pre>
- * { "input": "minecraft:raw_iron", "bloom": "iaf:iron_bloom", "blooms": 2, "extra": 0.3, "slag": "iaf:slag" }
- * </pre>
- */
 public class BloomeryBlockEntity extends BlockEntity {
     public static final int MAX_ORE = 8;
     public static final int MAX_CHARCOAL = 16;
-    // how long it works: a base, and more for each ore (ticks)
     private static final int BASE_TICKS = 600;
     private static final int PER_ORE_TICKS = 200;
     private static final int OPEN_BLOWS = 3;
@@ -95,7 +84,6 @@ public class BloomeryBlockEntity extends BlockEntity {
         return getBlockState().getValue(BloomeryBlock.STAGE);
     }
 
-    // what is loaded, for the client to show it piled on the top
     public NonNullList<ItemStack> ore() {
         return ore;
     }
@@ -138,7 +126,6 @@ public class BloomeryBlockEntity extends BlockEntity {
         return true;
     }
 
-    // flint and steel: it catches (or not), if there is ore and charcoal enough for it
     void light(Player player) {
         int ores = ores();
         if (stage() != 0 || ores == 0 || charcoal < ores) {
@@ -158,7 +145,6 @@ public class BloomeryBlockEntity extends BlockEntity {
         setChanged();
     }
 
-    // the bellows at it: it works faster
     public void blow() {
         if (stage() == 1) {
             left = Math.max(0, left - 40);
@@ -166,7 +152,6 @@ public class BloomeryBlockEntity extends BlockEntity {
         }
     }
 
-    // a hammer blow at it: once done, it is broken open after a few
     void strike(ServerPlayer player) {
         ServerLevel server = (ServerLevel) level;
         server.playSound(null, worldPosition, SoundEvents.DECORATED_POT_HIT, SoundSource.BLOCKS, 1.0F, 0.7F);
@@ -179,7 +164,6 @@ public class BloomeryBlockEntity extends BlockEntity {
             setChanged();
             return;
         }
-        // broken open: the blooms fall out glowing, and the slag
         server.destroyBlockProgress(player.getId(), worldPosition, -1);
         server.playSound(null, worldPosition, SoundEvents.DECORATED_POT_SHATTER, SoundSource.BLOCKS, 1.0F, 0.8F);
         server.sendParticles(ParticleTypes.LAVA, worldPosition.getX() + 0.5, worldPosition.getY() + 0.6, worldPosition.getZ() + 0.5, 8, 0.3, 0.2, 0.3, 0);
@@ -207,7 +191,6 @@ public class BloomeryBlockEntity extends BlockEntity {
         changed();
     }
 
-    // what it holds and how far along it is
     Component describe() {
         return switch (stage()) {
             case 1 -> Component.translatable("smithing.iaf.bloomery_working", Math.round(100 - 100.0F * left / Math.max(1, total)));

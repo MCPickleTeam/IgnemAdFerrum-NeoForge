@@ -14,12 +14,7 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
 import java.util.Set;
 
-/**
- *  teleport to a point picked on the Terrumbra map. Only players allowed to
- * use {@code /tp}  TO DO LUCKPERMS ; the server checks that again because the client can not be trusted.
- */
 public record MapTeleportC2S(int blockX, int blockZ) implements CustomPacketPayload {
-
     public static final Type<MapTeleportC2S> TYPE =
             new Type<>(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "map_teleport_c2s"));
 
@@ -43,7 +38,6 @@ public record MapTeleportC2S(int blockX, int blockZ) implements CustomPacketPayl
             if (level == null || !level.getWorldBorder().isWithinBounds(packet.blockX(), packet.blockZ())) {
                 return;
             }
-            // Loading the chunk generates it, so the height is the real surface.
             level.getChunk(packet.blockX() >> 4, packet.blockZ() >> 4);
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, packet.blockX(), packet.blockZ());
             player.teleportTo(level, packet.blockX() + 0.5, y, packet.blockZ() + 0.5, Set.of(),

@@ -91,7 +91,6 @@ public final class IafJei implements IModPlugin {
         runtime = null;
     }
 
-    // the smithing data can come before JEI is up or after it
     private static void refresh() {
         if (runtime == null) {
             return;
@@ -109,7 +108,6 @@ public final class IafJei implements IModPlugin {
         show(ASSEMBLY, AssemblyCraft.tools());
     }
 
-    // JEI tells recipes apart by value: what was there before only gets hidden or shown again, never added twice
     @SuppressWarnings("unchecked")
     private static <T> void show(IRecipeType<T> type, List<T> recipes) {
         Set<T> added = (Set<T>) ADDED.computeIfAbsent(type, k -> new LinkedHashSet<>());

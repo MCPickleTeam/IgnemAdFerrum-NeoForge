@@ -17,11 +17,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Over the shoulder in a fight, after Kingdom Come Combat's lock-on camera (MIT): in third person from behind, while
- * locked on a foe, the view moves over the right shoulder and closer, so the foe is seen past the fighter, not hidden
- * by them. It eases in and out, and stays out of walls.
- */
 @Mixin(Camera.class)
 public abstract class CameraMixin {
     @Unique
@@ -48,7 +43,6 @@ public abstract class CameraMixin {
     @Inject(method = "alignWithEntity", at = @At("TAIL"))
     private void iaf$overTheShoulder(float partialTick, CallbackInfo ci) {
         Minecraft minecraft = Minecraft.getInstance();
-        // working at a station (first person): the smith leans in over the work, the view a little forward and down
         if (!isDetached() && entity() == minecraft.player
                 && StationView.blend() > 0) {
             Vec3 from = position();
@@ -68,7 +62,6 @@ public abstract class CameraMixin {
         Vec3 forward = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
         Vec3 from = position();
         Vec3 to = from.add(right.scale(IAF_SHOULDER * ease)).add(0, IAF_UP * ease, 0).add(forward.scale(IAF_PULL_IN * ease));
-        // not into a wall: stop short of anything solid between the vanilla place and the shoulder
         var hit = entity().level().clip(new ClipContext(from, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, entity()));
         if (hit.getType() != HitResult.Type.MISS) {
             to = hit.getLocation().add(from.subtract(to).normalize().scale(0.2));

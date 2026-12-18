@@ -5,12 +5,6 @@ import dev.theroer.datacraft.common.catalog.items.ItemDefinition;
 import dev.theroer.datacraft.common.spec.ItemEntry;
 import net.picklejar.ignemadferrum.common.catalog.CatalogTabs;
 
-/**
- * What metal goes through between the ore and the ingot (docs/SMITHING.md, stage B): stony ore as it is mined (small
- * and middling; the large is a block, StonyOreBlocks), the blooms a bloomery makes of it, and the slag. Three blooms
- * welded on the anvil give cleaned ore: the vanilla raw ores and ours. Textures by tools/texgen/ores.ps1, drawn from
- * the vanilla ore textures and ours.
- */
 public final class SmithingItems {
     private SmithingItems() {
     }
@@ -34,7 +28,6 @@ public final class SmithingItems {
         SLAG("slag", "Slag", "Шлак"),
         STEEL_BLOOM("steel_bloom", "Steel Bloom", "Сталева криця"),
         CHARCOAL_DUST("charcoal_dust", "Charcoal Dust", "Деревно-вугільний пил"),
-        // plant fiber: falls from grass now and then (green), dries on a rack on the wall, twisted into twine
         PLANT_FIBER("plant_fiber", "Plant Fiber", "Рослинне волокно"),
         DRIED_FIBER("dried_fiber", "Dried Fiber", "Сухе волокно"),
         STONE_PICK_HEAD("stone_pick_head", "Stone Pick Head", "Кам'яна головка кайла"),
@@ -50,21 +43,15 @@ public final class SmithingItems {
         WOODEN_LONG_SWORD_BLADE("wooden_long_sword_blade", "Wooden Long Sword Blade", "Дерев'яне лезо довгого меча"),
         WOODEN_SPEAR_HEAD("wooden_spear_head", "Wooden Spear Tip", "Дерев'яне вістря списа"),
         WOODEN_GUARD("wooden_guard", "Wooden Guard", "Дерев'яна гарда"),
-        // what burnt coal leaves in the forge, dug out of its bed layer by layer
         ASH("ash", "Ash", "Попіл"),
-        // crucibles (smithing/Crucibles): their model and texture are still to be drawn
-        // a crucible shaped of clay, still to be fired in a furnace
         UNFIRED_CRUCIBLE("unfired_crucible", "Unfired Crucible", "Необпалений тигель"),
         CERAMIC_CRUCIBLE("ceramic_crucible", "Ceramic Crucible", "Керамічний тигель"),
         CAST_IRON_CRUCIBLE("cast_iron_crucible", "Cast Iron Crucible", "Чавунний тигель"),
         CEMENTATION_CRUCIBLE("cementation_crucible", "Cementation Crucible", "Цементаційний тигель"),
-        // handles carved at the bench (each with its own quality): a short grip, a common handle, a long haft (a polearm)
         SHORT_HANDLE("short_handle", "Short Grip", "Коротке руків'я"),
         TOOL_HANDLE("tool_handle", "Handle", "Руків'я"),
-        // a wooden wedge driven into a head's eye to hold it on its handle
         WEDGE("wedge", "Wedge", "Клин"),
         HAFT("haft", "Haft", "Древко"),
-        // a tool put together from modules on the assembly bench: its look is made of its modules' models
         MODULAR_TOOL("modular_tool", "Tool", "Інструмент");
 
         private final String id;
@@ -81,7 +68,6 @@ public final class SmithingItems {
             return id;
         }
 
-        // ores and the rusty ingot go with the metals, leftovers and fibre with materials, the rest is smithing
         private CreativeTabEntry tab() {
             if (id.startsWith("stony_") || id.startsWith("small_stony_")) {
                 return CatalogTabs.METALS_IAF;
@@ -102,7 +88,6 @@ public final class SmithingItems {
                 builder = builder.factory("iaf:modular_tool").stack(1).ownItemModel();
             }
             if (id.endsWith("_crucible")) {
-                // own 3D models (tools/texgen/crucibles.ps1), another while it holds a charge
                 builder = builder.factory("iaf:crucible").stack(1).ownModel(false).modelWhen("iaf:crucible_filled", id + "_filled");
             }
             return builder.build();

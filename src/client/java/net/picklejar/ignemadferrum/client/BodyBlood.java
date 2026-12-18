@@ -22,12 +22,6 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.client.anim.EntityIdHolder;
 import net.picklejar.ignemadferrum.combat.WeaponBlood;
 
-/**
- * Blood on bodies, after Kingdom Come Combat's bloodied textures (MIT): each wounding blow a body takes leaves more
- * blood on it (a mask of blotches and runs laid over its skin, under what it wears), which dries off over a couple of
- * minutes and washes off in water. For players and the foes with a human skin (zombies, piglins); things that do
- * not bleed stay clean.
- */
 public final class BodyBlood {
     private static final Identifier MASK = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "textures/entity/body_blood.png");
     private static final float PER_WOUND = 0.22F;
@@ -37,7 +31,6 @@ public final class BodyBlood {
     private BodyBlood() {
     }
 
-    // a wounding blow landed on this body
     public static void wounded(int entityId) {
         ClientLevel level = Minecraft.getInstance().level;
         Entity entity = level == null ? null : level.getEntity(entityId);
@@ -71,7 +64,6 @@ public final class BodyBlood {
         BLOOD.clear();
     }
 
-    // the layer drawing the blood over a humanoid body
     public static final class Layer<S extends HumanoidRenderState, M extends HumanoidModel<S>> extends RenderLayer<S, M> {
         public Layer(RenderLayerParent<S, M> parent) {
             super(parent);

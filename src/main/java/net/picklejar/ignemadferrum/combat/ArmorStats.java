@@ -4,17 +4,12 @@ import com.google.gson.JsonObject;
 import java.util.EnumMap;
 import java.util.Map;
 
-/**
- * How a worn piece protects: its defense against each kind of damage, which body parts it covers and how fully
- * (protection 0..1 of its defense, and the share of a blow's impact it soaks), and what wearing it costs.
- */
 public record ArmorStats(DamageProfile defense, Map<BodyPart, Cover> parts, double staminaCostIncrease,
                          double attackSpeedPenalty, double movementSpeedPenalty) {
     public record Cover(double protection, double impactMitigation) {}
 
     public static final ArmorStats NONE = new ArmorStats(DamageProfile.NONE, Map.of(), 0, 0, 0);
 
-    // the cover of a part, or of the nearest neighbour this piece covers; null if none
     public Cover coverOf(BodyPart part) {
         for (BodyPart candidate : part.withNeighbours()) {
             Cover cover = parts.get(candidate);

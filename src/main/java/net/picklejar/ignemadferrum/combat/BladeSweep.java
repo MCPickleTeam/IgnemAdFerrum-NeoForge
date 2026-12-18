@@ -9,27 +9,16 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * Where a blow lands, by the weapon itself rather than a cone: the blade (from a little way out from the eye to the
- * weapon's reach) is swept through its arc (from the left or the right across the front, from above down to the
- * chest, or straight out for a thrust) and the first living thing it passes through, not behind a wall, is struck.
- * So a short sword has to be close, a halberd keeps a foe at two body lengths, and a cut from the side catches
- * whoever stands on that side first.
- */
 public final class BladeSweep {
-    // how far the blade starts from the eye (the hand, roughly)
     private static final double HILT = 0.35;
-    // the blade's thickness, added round every body it might pass through
     private static final double EDGE = 0.12;
     private static final int STEPS = 12;
 
-    // a blow found its mark: what was struck and how far from the eye (along the blade)
     public record Mark(LivingEntity target, double distance) {}
 
     private BladeSweep() {
     }
 
-    // sweeps a blow from the attacker's eye: the first living thing (passing the filter) the blade meets, or null
     public static Mark sweep(LivingEntity attacker, AttackDirection direction, double reach, int style,
             Predicate<LivingEntity> filter) {
         Vec3 eye = attacker.getEyePosition();
@@ -67,9 +56,6 @@ public final class BladeSweep {
         return null;
     }
 
-    // which way the blade points at a share t (0..1) of its sweep, for an attacker looking along yaw and pitch: a cut
-    // from the left or right crosses the front (a polearm's long haft a narrower arc), one from above falls from over
-    // the head to the chest, a thrust goes straight out. The client draws the blade's trail by the same path
     public static Vec3 bladeAt(float yaw, float pitch, AttackDirection direction, int style, float t) {
         pitch = Mth.clamp(pitch, -60.0F, 60.0F);
         float half = switch (style) {
@@ -85,13 +71,11 @@ public final class BladeSweep {
         };
     }
 
-    // nothing solid between the eye and where the blade meets the body
     private static boolean clear(LivingEntity attacker, Vec3 eye, Vec3 point) {
         return attacker.level().clip(new ClipContext(eye, point, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE,
                 attacker)).getType() == HitResult.Type.MISS;
     }
 
-    // whether a body is within a weapon's reach of the eye at all (its nearest point)
     public static boolean within(LivingEntity attacker, LivingEntity target, double reach) {
         Vec3 eye = attacker.getEyePosition();
         AABB box = target.getBoundingBox();

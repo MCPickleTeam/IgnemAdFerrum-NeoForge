@@ -1,10 +1,5 @@
 package net.picklejar.ignemadferrum.common.worldgen;
 
-/**
- * Regions with one random value each (a random number per cell, zoomed with fuzzy borders):
- * the nearest of jittered cell points after a warp of the coordinates, so a region keeps its value and its border
- * wanders. Values are uniform in [0, 1).
- */
 public final class RegionCells {
     private static final long WARP_X_SALT = 0x632BE59BD9B4E019L;
     private static final long WARP_Z_SALT = 0x85157AF5L;

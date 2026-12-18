@@ -27,22 +27,11 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.picklejar.ignemadferrum.combat.Wounds;
 import net.picklejar.ignemadferrum.settings.Features;
 
-/**
- * Dirt, blood and wet on what is worn, as in Kingdom Come: they sit on the clothes, not the skin. Walking on earth,
- * sand or mud dirties the shoes and trousers (more when running, more on wet ground); a fall or a dodge rolls the
- * body in it. A cut bloodies the clothes of the wounded zone from the inside out, and bleeding soaks them further;
- * cutting a foe close splashes the outer clothes. Water wets the layers it reaches (rain the outer ones, wading the
- * legs, swimming all) and washes dirt and blood out; a water cauldron washes everything at once. Wet clothes dry by
- * themselves, faster in sun and warmth and by a fire, slower when thick; while wet they keep less warm and weigh
- * more. The player's dirty, bloody and wet states are read off what can be seen of them: the outermost thing worn
- * on each zone (for wet, everything worn).
- */
 public final class Soiling {
     public static final String DIRT = "iaf_dirt";
     public static final String BLOOD = "iaf_blood";
     public static final String WET = "iaf_wet";
 
-    // shown as dirty / bloody / wet from these shares of the visible clothes
     public static final double DIRTY_AT = 0.2;
     public static final double FILTHY_AT = 0.5;
     public static final double BLOODY_AT = 0.12;
@@ -57,12 +46,10 @@ public final class Soiling {
         NeoForge.EVENT_BUS.addListener(Soiling::onUseBlock);
         NeoForge.EVENT_BUS.addListener((LivingFallEvent event) -> {
             if (event.getEntity() instanceof ServerPlayer player && event.getDistance() > 3.5) {
-                rolled(player, Math.min(0.25, 0.04 * (event.getDistance() - 3)));  // a hard landing rolls in the dirt
+                rolled(player, Math.min(0.25, 0.04 * (event.getDistance() - 3)));
             }
         });
     }
-
-    // the values on one thing
 
     public static double get(ItemStack stack, String key) {
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
@@ -101,13 +88,10 @@ public final class Soiling {
         if (wet <= 0) {
             return stats;
         }
-        double soaks = stats.warmth() > 0 ? 0.35 : 0.05;  // cloth drinks water, metal hardly
+        double soaks = stats.warmth() > 0 ? 0.35 : 0.05;
         return new EquipmentItem.Stats(stats.warmth() * (1 - 0.6 * wet), stats.weight() * (1 + soaks * wet));
     }
 
-    // what is worn where
-
-    // the things worn on a zone (0 head .. 4 feet), innermost first
     public static List<ItemStack> zone(Player player, int zone) {
         List<ItemStack> layers = new ArrayList<>();
         for (int layer = 0; layer <= 3; layer++) {
@@ -123,13 +107,11 @@ public final class Soiling {
         return layers;
     }
 
-    // the outermost thing on a zone, or empty
     public static ItemStack outer(Player player, int zone) {
         List<ItemStack> layers = zone(player, zone);
         return layers.isEmpty() ? ItemStack.EMPTY : layers.get(layers.size() - 1);
     }
 
-    // how dirty, bloody or wet the player looks: the visible (outermost) clothes, zone by zone
     public static double visible(Player player, String key) {
         double sum = 0;
         int zones = 0;
@@ -140,10 +122,9 @@ public final class Soiling {
                 zones++;
             }
         }
-        return zones == 0 ? 0 : sum / Math.max(3, zones);  // one dirty glove does not make a dirty man
+        return zones == 0 ? 0 : sum / Math.max(3, zones);
     }
 
-    // how wet what is worn is, all layers together (the wettest zone counts most)
     public static double wetness(Player player) {
         double most = 0;
         double sum = 0;
@@ -159,9 +140,6 @@ public final class Soiling {
         return count == 0 ? 0 : Math.max(sum / count, most * 0.6);
     }
 
-    // blood
-
-    // a cut on a zone: blood on the clothes next to the skin, and through to the outer ones if it is a bad one
     public static void cut(Player player, int zone, double damage) {
         if (!Features.on(Features.Feature.SOILING)) {
             return;
@@ -174,7 +152,6 @@ public final class Soiling {
         }
     }
 
-    // bleeding soaks the clothes of the cut zones, inside out
     public static void bleeding(Player player, int zone, int level) {
         if (!Features.on(Features.Feature.SOILING)) {
             return;
@@ -184,13 +161,12 @@ public final class Soiling {
             double before = get(stack, BLOOD);
             add(stack, BLOOD, amount);
             if (before < 0.6) {
-                return;  // soaks through only once the inner layer is full
+                return;
             }
             amount *= 0.6;
         }
     }
 
-    // a foe cut close by: a splash on the outer clothes of the body and arms
     public static void splash(Player player, double amount) {
         if (!Features.on(Features.Feature.SOILING)) {
             return;
@@ -200,7 +176,6 @@ public final class Soiling {
         add(outer(player, Wounds.HEAD), BLOOD, amount * 0.3);
     }
 
-    // a roll on the ground (a dodge, a fall): earth on the body and legs
     public static void rolled(Player player, double amount) {
         if (!Features.on(Features.Feature.SOILING)) {
             return;
@@ -214,8 +189,6 @@ public final class Soiling {
         add(outer(player, Wounds.FEET), DIRT, amount);
     }
 
-    // each second
-
     private static void onTick(PlayerTickEvent.Post event) {
         if (!Features.on(Features.Feature.SOILING)) {
             return;
@@ -226,7 +199,6 @@ public final class Soiling {
         Level level = player.level();
         double depth = player.getFluidTypeHeight(NeoForgeMod.WATER_TYPE.value());
         boolean under = player.isUnderWater();
-        // how far up the water reaches: feet, legs, body and arms, head
         boolean[] inWater = {under, depth > 1.1 || player.isSwimming(), depth > 1.1 || player.isSwimming(),
                 depth > 0.45, depth > 0.05};
         boolean rain = player.isInWaterOrRain() && !player.isInWater();
@@ -244,7 +216,7 @@ public final class Soiling {
                 boolean outermost = i == layers.size() - 1;
                 if (inWater[zone]) {
                     set(stack, WET, 1.0);
-                    add(stack, DIRT, -0.06);  // washing in the water
+                    add(stack, DIRT, -0.06);
                     add(stack, BLOOD, -0.08);
                 } else if (rain) {
                     add(stack, WET, outermost ? 0.05 : 0.015);
@@ -254,7 +226,6 @@ public final class Soiling {
                     add(stack, WET, -dry * thick);
                 }
             }
-            // earth underfoot: the shoes, then the trousers, from the ground up
             if (earth && (zone == Wounds.FEET || zone == Wounds.LEGS)) {
                 double amount = (player.isSprinting() ? 0.004 : 0.002) * (muddy ? 3 : 1) * (zone == Wounds.FEET ? 1 : 0.4);
                 add(outer(player, zone), DIRT, amount);
@@ -264,15 +235,14 @@ public final class Soiling {
             add(outer(player, Wounds.LEGS), DIRT, 0.002);
         }
         if (player.tickCount % 100 == 0) {
-            PlayerEquipment.of(player).setChanged();  // the owner sees it in tooltips and the condition screen
+            PlayerEquipment.of(player).setChanged();
         }
     }
 
-    // how fast clothes dry here (per second, of a fully wet thing): sun and warmth help, a fire most
     private static double dryRate(ServerPlayer player) {
         Level level = player.level();
         BlockPos pos = player.blockPosition();
-        double rate = 0.004;  // about four minutes in shade
+        double rate = 0.004;
         float temperature = level.getBiome(pos).value().getBaseTemperature();
         rate *= Math.max(0.5, Math.min(2.0, 0.6 + temperature));
         if (level.isBrightOutside() && level.canSeeSky(pos)) {
@@ -303,7 +273,6 @@ public final class Soiling {
                 || state.is(Blocks.SOUL_SOIL) || state.is(Blocks.CLAY) || state.is(BlockTags.SNOW);
     }
 
-    // a water cauldron, used with an empty hand while crouching: everything worn is washed (and gets wet)
     private static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
         Player player = event.getEntity();
         BlockState state = event.getLevel().getBlockState(event.getPos());

@@ -13,11 +13,6 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.BlockStateConfiguration;
 
-/**
- * A patch of a water-based plant (DataCraft {@code WATER_BASED_PLANT}, e.g. cattail): 16 tries
- * around the origin, each in still water at most {@link WaterBasedPlantBlock#MAX_WATER_DEPTH} deep that does not freeze;
- * the column rises from the bottom through the water and 1 to 3 blocks above it.
- */
 public final class WaterPlantPatchFeature extends Feature<BlockStateConfiguration> {
     private static final int TRIES = 16;
     private static final int SPREAD = 8;

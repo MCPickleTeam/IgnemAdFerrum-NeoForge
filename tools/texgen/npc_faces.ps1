@@ -1,7 +1,3 @@
-# Faces for human-shaped folk (64 x 64 skins, the player layout): each a mix of skin tone, hair colour and cut, beard,
-# eyes, brows and a scar now and then, over a plain undershirt and trousers in their own dull colours. Recipes pick
-# from them (data/<namespace>/npc/<id>.json: "faces": { "prefix": "iaf:textures/entity/npc/face_", "count": N }).
-# Usage: powershell -NoProfile -File tools/texgen/npc_faces.ps1 [-count 16]
 param([int]$count = 16)
 Add-Type -AssemblyName System.Drawing
 $tex = (Resolve-Path "$PSScriptRoot\..\..\src\main\resources\assets\iaf\textures").Path
@@ -19,7 +15,6 @@ $trousers = "#4C3E32", "#3E3A30", "#52463A", "#3A3226"
 for ($i = 0; $i -lt $count; $i++) {
   $seed = 1000 + $i * 37
   function Pick($list, $salt) { $list[[int][Math]::Floor((Hash $i $salt $seed) * $list.Count)] }
-  # every trait cycles at its own pace, so the faces differ in as many ways as they can
   $skin = C $skins[($i * 5 + 1) % $skins.Count]; $hair = C $hairs[($i * 3 + 2) % $hairs.Count]; $eye = C $eyes[($i * 2 + 1) % $eyes.Count]
   $shirt = C $shirts[$i % $shirts.Count]; $trouser = C $trousers[($i * 3) % $trousers.Count]; $boot = C "#2C2016"
   $cut = ($i * 3 + 1) % 4                  # 0 short, 1 long, 2 balding, 3 cropped
@@ -31,9 +26,7 @@ for ($i = 0; $i -lt $count; $i++) {
     for ($y = $y0; $y -lt $y0 + $h; $y++) { for ($x = $x0; $x -lt $x0 + $w; $x++) {
       $b.SetPixel($x, $y, (Shade $col (1 + ((Hash $x $y ($s + $seed)) - 0.5) * $vary))) } }
   }
-  # head: skin all round (faces: right 0, front 8, left 16, back 24; top 8,0; bottom 16,0)
   Fill 0 8 32 8 $skin 1 0.12; Fill 16 0 8 8 $skin 3 0.1
-  # hair by cut: on top, the back and the upper sides
   $sideRows = switch ($cut) { 0 { 3 } 1 { 7 } 2 { 3 } 3 { 1 } }
   if ($cut -ne 2) { Fill 8 0 8 8 $hair 2 0.3 } else { Fill 8 0 8 8 $skin 2 0.1; Fill 8 6 8 2 $hair 2 0.3 }   # balding: a fringe behind
   Fill 24 8 8 ([Math]::Min(8, $sideRows + 2)) $hair 4 0.3
@@ -41,7 +34,6 @@ for ($i = 0; $i -lt $count; $i++) {
   $fringe = 2; if ($cut -eq 3) { $fringe = 1 }
   if ($cut -ne 2) { Fill 8 8 8 $fringe $hair 6 0.3 }
   if ($cut -eq 1) { foreach ($x in 8, 15) { for ($y = 10; $y -lt 14; $y++) { $b.SetPixel($x, $y, (Shade $hair 0.9)) } } }   # long hair framing the face
-  # the face (front 8..16, 8..16): brows, eyes, nose, mouth
   $brow = Shade $hair 0.9
   $b.SetPixel(9, 10, $brow); $b.SetPixel(10, 10, $brow); $b.SetPixel(13, 10, $brow); $b.SetPixel(14, 10, $brow)
   $b.SetPixel(9, 11, (C "#E4DACA")); $b.SetPixel(10, 11, $eye); $b.SetPixel(13, 11, $eye); $b.SetPixel(14, 11, (C "#E4DACA"))
@@ -56,7 +48,6 @@ for ($i = 0; $i -lt $count; $i++) {
     4 { for ($x = 10; $x -lt 14; $x++) { $b.SetPixel($x, 13, $beardCol) }; $b.SetPixel(11, 15, $beardCol); $b.SetPixel(12, 15, $beardCol) }
   }
   if ($scar) { $b.SetPixel(14, 12, (Shade $skin 1.25)); $b.SetPixel(15, 13, (Shade $skin 1.25)); $b.SetPixel(14, 13, (Shade $skin 0.8)) }
-  # body: undershirt with a belt; arms half sleeve, half skin; legs trousers and boots
   Fill 16 16 24 16 $shirt 11 0.18
   for ($x = 16; $x -lt 40; $x++) { $b.SetPixel($x, 30, (C "#3A2818")) }
   Fill 40 16 16 16 $skin 12 0.12; Fill 40 16 16 8 $shirt 13 0.18

@@ -24,14 +24,9 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/**
- * A thrown spear in flight, or lying where it fell: it hits once, as hard as its blow times its speed, then drops
- * and waits to be picked up (whoever threw it, or anyone if no one did).
- */
 public class ThrownSpear extends AbstractArrow {
     private static final EntityDataAccessor<ItemStack> ITEM = SynchedEntityData.defineId(ThrownSpear.class, EntityDataSerializers.ITEM_STACK);
     private boolean dealtDamage;
-    // its blow on landing at a speed of one block a tick
     private double blow = 4.0;
 
     public ThrownSpear(EntityType<? extends ThrownSpear> type, Level level) {
@@ -53,7 +48,6 @@ public class ThrownSpear extends AbstractArrow {
         this.blow = blow;
     }
 
-    // the spear as it looks
     public ItemStack getItem() {
         ItemStack item = entityData.get(ITEM);
         return item.isEmpty() ? getDefaultPickupItem() : item;

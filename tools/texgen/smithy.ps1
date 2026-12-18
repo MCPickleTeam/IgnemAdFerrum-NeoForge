@@ -1,7 +1,3 @@
-# The smithy's own textures (its bricks, wood and iron are vanilla's): the forge's coal bed by its heat (0 dead,
-# 1 red, 2 orange, 3 white), the bellows' leather, the tongs (empty, and holding a glowing piece).
-# The models and blockstates are written by hand in assets/iaf (models/block/forge*, bellows*, smithing_anvil).
-# Usage: powershell -NoProfile -File tools/texgen/smithy.ps1
 Add-Type -AssemblyName System.Drawing
 $root = (Resolve-Path "$PSScriptRoot\..\..\src\main\resources\assets\iaf\textures").Path
 New-Item -ItemType Directory -Force "$root\block" | Out-Null
@@ -10,7 +6,6 @@ function Shade($c, $f) { [System.Drawing.Color]::FromArgb(255, [Math]::Max(0, [M
 function Hash($x, $y, $s) { $h = (($x * 73856093) -bxor ($y * 19349663) -bxor ($s * 83492791)) -band 0x7FFFFFFF; return ($h % 1000) / 1000.0 }
 function New16() { return New-Object System.Drawing.Bitmap(16, 16, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb) }
 
-# coal bed: lumps of charcoal (dark, with lighter edges) and, by the heat, glowing gaps between them
 $glows = @(@(), @("#5A0E06", "#8E1E0A", "#B8340E"), @("#C2410E", "#E8701A", "#FFA22E"), @("#FFB040", "#FFE07A", "#FFF8D8"))
 for ($g = 0; $g -le 3; $g++) {
   $b = New16
@@ -28,8 +23,6 @@ for ($g = 0; $g -le 3; $g++) {
   $b.Save("$root\block\forge_coals_$g.png", [System.Drawing.Imaging.ImageFormat]::Png)
 }
 
-# the bellows' leather: dark red-brown hide in soft folds, with the light wooden ribs of its frame standing at both
-# edges (as the reference model has them)
 $b = New16
 for ($y = 0; $y -lt 16; $y++) { for ($x = 0; $x -lt 16; $x++) {
   $c = if (($y % 4) -eq 0) { C "#3A1410" } elseif (($y % 4) -eq 1) { C "#6A2A1E" } else { C "#55201A" }
@@ -38,7 +31,6 @@ for ($y = 0; $y -lt 16; $y++) { for ($x = 0; $x -lt 16; $x++) {
 } }
 $b.Save("$root\block\bellows_leather.png", [System.Drawing.Imaging.ImageFormat]::Png)
 
-# the water in the quench tub: dark, still, with a few light glints
 $b = New16
 for ($y = 0; $y -lt 16; $y++) { for ($x = 0; $x -lt 16; $x++) {
   $c = C "#2C4A6E"
@@ -48,12 +40,10 @@ for ($y = 0; $y -lt 16; $y++) { for ($x = 0; $x -lt 16; $x++) {
 } }
 $b.Save("$root\block\tub_water.png", [System.Drawing.Imaging.ImageFormat]::Png)
 
-# tongs: two long iron jaws crossing at a rivet, handles to the bottom left, jaws to the top right
 function Tongs($name, $piece) {
   $b = New16
   $dark = C "#2E2B28"; $iron = C "#6A6660"; $light = C "#9A958C"
   for ($i = 0; $i -lt 16; $i++) {
-    # two arms along the diagonal, slightly apart at the handles, together at the jaws
     $spread = if ($i -lt 9) { [int]((9 - $i) / 3) } else { 0 }
     foreach ($s in @(-1, 1)) {
       $x = $i + $(if ($s -lt 0) { -$spread } else { 0 }); $y = 15 - $i + $(if ($s -gt 0) { $spread } else { 0 })
@@ -62,7 +52,6 @@ function Tongs($name, $piece) {
     }
   }
   $b.SetPixel(9, 6, (C "#C8C2B6"))                                               # the rivet
-  # the jaws open a little at the tip
   $b.SetPixel(14, 0, $iron); $b.SetPixel(15, 2, $iron); $b.SetPixel(13, 1, (C "#00000000"))
   if ($piece) {                                                                 # a glowing piece held in the jaws
     foreach ($p in @(@(12, 1), @(13, 1), @(12, 2), @(13, 2), @(14, 2), @(13, 3))) {

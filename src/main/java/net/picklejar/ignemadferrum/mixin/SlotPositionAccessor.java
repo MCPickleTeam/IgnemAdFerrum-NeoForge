@@ -5,7 +5,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-/** Lets a container screen lay the player's places out anew (only as many as can be carried, see Carrying). */
 @Mixin(Slot.class)
 public interface SlotPositionAccessor {
     @Mutable

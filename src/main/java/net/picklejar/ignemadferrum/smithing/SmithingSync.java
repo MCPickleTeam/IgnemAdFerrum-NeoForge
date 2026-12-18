@@ -26,7 +26,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.network.SmithingDataS2C;
 
-/** Sends the smithing data files to clients: the station book, tool names and JEI read them there. */
 public final class SmithingSync {
     private static final List<Runnable> LISTENERS = new ArrayList<>();
 
@@ -55,13 +54,11 @@ public final class SmithingSync {
         return loaders;
     }
 
-    /** called on the client after new data came in */
     public static void listen(Runnable listener) {
         LISTENERS.add(listener);
     }
 
     private static void onSync(OnDatapackSyncEvent event) {
-        // the host's own client shares the maps
         var remote = event.getRelevantPlayers().filter(player -> !player.connection.getConnection().isMemoryConnection()).toList();
         if (!remote.isEmpty()) {
             var packet = new SmithingDataS2C(collect(event.getPlayerList().getServer().getResourceManager()));

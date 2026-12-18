@@ -16,16 +16,6 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.ItemStack;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
-/**
- * What the millstone grinds, in the very form of Create's milling recipes, so a modpack with Create works both ways:
- * our recipes are {@code data/<namespace>/smithing/milling/<id>.json}, and any {@code create:milling} recipe in the
- * data packs is read too (as plain data: Create need not be there). Create's own millstone grinds our things by the
- * {@code create:milling} recipes we give (loaded only when Create is).
- * <pre>
- * { "type": "create:milling", "ingredients": [ { "tag": "minecraft:coals" } ], "processing_time": 100,
- *   "results": [ { "id": "iaf:charcoal_dust", "count": 2 }, { "id": "iaf:charcoal_dust", "chance": 0.5 } ] }
- * </pre>
- */
 public final class Milling {
     private static final List<Grind> GRINDS = new ArrayList<>();
 
@@ -39,14 +29,12 @@ public final class Milling {
     public record Result(String item, int count, float chance) {
     }
 
-    // one grinding: what goes in (an item or a #tag), how long it takes (ticks), what comes out
     public record Grind(String input, int time, List<Result> results) {
         boolean takes(ItemStack stack) {
             return input.startsWith("#") ? stack.is(ItemTags.create(Identifier.parse(input.substring(1))))
                     : BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals(input);
         }
 
-        // what one ground piece gives (by chance for the chancy ones)
         public List<ItemStack> roll(RandomSource random) {
             List<ItemStack> out = new ArrayList<>();
             for (Result result : results) {
@@ -58,7 +46,6 @@ public final class Milling {
         }
     }
 
-    // how a stack is ground, or null
     public static Grind of(ItemStack stack) {
         if (stack.isEmpty()) {
             return null;
@@ -71,7 +58,6 @@ public final class Milling {
         return null;
     }
 
-    // a milling recipe in Create's form; null if its items are not in the game (Create absent)
     static Grind parse(JsonObject json) {
         JsonObject ingredient = json.getAsJsonArray("ingredients").get(0).getAsJsonObject();
         String input = ingredient.has("tag") ? "#" + ingredient.get("tag").getAsString() : ingredient.get("item").getAsString();

@@ -1,10 +1,6 @@
 using System;
 using System.Drawing;
 
-// Worn looks painted face by face on the 64 x 32 armour layout (head 8x8x8 at 0,0; body 8x12x4 at 16,16; arm 4x12x4
-// at 40,16; leg 4x12x4 at 0,16), in the manner of good Minecraft armour art: clean planes lit lighter in the middle
-// of each face, a dark outline round every face and every piece so the shapes read at a distance, bright edge
-// highlights, and few, deliberate details (seams, rivets, lames, trim) instead of noise.
 public static class WornPaint {
     public enum Part { Head, Body, Arm, Leg }
     public enum Face { Top, Bottom, Right, Front, Left, Back }
@@ -51,19 +47,12 @@ public static class WornPaint {
 
     public delegate Color? Painter(Part part, Face face, int x, int y, int w, int h);
 
-    /** Paint modes: the whole look; only the dyeable cloth or leather, in grey (for a dye to tint); only the trim. */
     public const int FULL = 0, DYE = 1, TRIM = 2;
 
     [ThreadStatic] static bool trim;
 
-    /** Marks a colour as trim: buckles, soles, gold edging, laces - it keeps its colour when the thing is dyed. */
     public static Color Trim(Color c) { trim = true; return c; }
 
-    /**
-     * Paints the parts with a painter asked for every pixel of every face (null leaves it clear), then outlines:
-     * the pixels at the border of each painted piece of a face (next to a clear pixel or to the face's edge on the
-     * sides) are darkened, as an artist outlines plates and seams.
-     */
     public static Bitmap Paint(Painter painter, params Part[] parts) { return Paint(painter, FULL, parts); }
 
     public static Bitmap Paint(Painter painter, int mode, params Part[] parts) {
@@ -102,7 +91,7 @@ public static class WornPaint {
             if (Mode == DYE) {
                 if (trims[x, y]) continue;
                 int l = (int)(c.R * 0.3 + c.G * 0.59 + c.B * 0.11);
-                c = Color.FromArgb(255, l, l, l);                     // grey, brightened later to take the dye
+                c = Color.FromArgb(255, l, l, l);
             } else if (Mode == TRIM && !trims[x, y]) {
                 continue;
             }
@@ -110,16 +99,12 @@ public static class WornPaint {
         }
     }
 
-    /** Light across a face: brighter in the middle, falling off to its edges (a rounded surface). */
     public static double Light(int x, int w, double top) {
         if (w <= 1) return top;
         double t = Math.Abs((x % w) / (double)(w - 1) * 2 - 1);
         return top - t * t * 0.22;
     }
 
-    // ---- materials ----
-
-    /** Cloth: an even dye with soft vertical folds and a hint of weave. */
     public static Color Cloth(string baseHex, int seed, int x, int y, int w, double faceLight) {
         Color c = Shade(Hex(baseHex), Light(x, w, faceLight));
         double fold = Math.Sin((x + seed % 3) * 1.6) * 0.05;
@@ -127,7 +112,6 @@ public static class WornPaint {
         return Shade(c, 1 + fold + weave);
     }
 
-    /** Quilted padding: crisp diamond stitching, the padding swelling between the lines. */
     public static Color Quilt(string baseHex, int x, int y, int w, double faceLight) {
         Color c = Shade(Hex(baseHex), Light(x, w, faceLight));
         int a = (x + y) % 4, b = ((x - y) % 4 + 4) % 4;
@@ -136,13 +120,11 @@ public static class WornPaint {
         return c;
     }
 
-    /** Leather: smooth with a little grain and a lighter worn middle. */
     public static Color Leather(string baseHex, int seed, int x, int y, int w, double faceLight) {
         Color c = Shade(Hex(baseHex), Light(x, w, faceLight));
         return Shade(c, 1 + (Noise(seed, x, y, 3) - 0.5) * 0.1);
     }
 
-    /** Rusted mail: clear rows of rings (bright ring, dark gap, offset each row) with patches of rust. */
     public static Color Mail(int seed, int x, int y, int w, double faceLight) {
         bool ring = ((x + (y % 2)) % 2) == 0;
         Color c = ring ? Hex("#9C928A") : Hex("#2E2824");
@@ -153,7 +135,6 @@ public static class WornPaint {
         return c;
     }
 
-    /** Rusted plate: dull steel lit across the face, a bright band near the top, clean patches of rust. */
     public static Color Plate(int seed, int x, int y, int w, double faceLight) {
         Color c = Shade(Hex("#8E857A"), Light(x, w, faceLight));
         double rust = Noise(seed + 5, x, y, 3);

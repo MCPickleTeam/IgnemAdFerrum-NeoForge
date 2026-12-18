@@ -14,10 +14,6 @@ import net.minecraft.resources.Identifier;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.IgnemAdFerrumClient;
 
-/**
- * The game menu: a torn sheet of paper (in the map's paper style) laid over the game, with its title in oxblood
- * between ink rules and the entries as inked pictures with their names; the one under the mouse is marked in oxblood.
- */
 public class IafMenuScreen extends Screen {
     private static final Identifier ICONS = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "gui/menu_icons.png");
     private static final int ENTRY_WIDTH = 64;
@@ -133,7 +129,6 @@ public class IafMenuScreen extends Screen {
         minecraft.setScreen(parent);
     }
 
-    // an entry's click area; the screen draws the entry itself
     private static final class EntryButton extends AbstractButton {
         private final Runnable action;
 
@@ -144,7 +139,6 @@ public class IafMenuScreen extends Screen {
 
         @Override
         protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-            // drawn by the screen
         }
 
         @Override

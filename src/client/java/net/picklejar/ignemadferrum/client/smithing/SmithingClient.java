@@ -54,9 +54,7 @@ import net.picklejar.ignemadferrum.smithing.Smithing;
 import net.picklejar.ignemadferrum.smithing.TongsItem;
 import org.jspecify.annotations.Nullable;
 
-/** The smithy on the client: pieces seen lying in the forge and on the anvil (glowing when hot), the tongs' model. */
 public final class SmithingClient {
-
     private SmithingClient() {
     }
 
@@ -81,8 +79,6 @@ public final class SmithingClient {
         }
     }
 
-
-    // hammer left click = blow not mining, tell server
     public static void onLeftClick(PlayerInteractEvent.LeftClickBlock event) {
         if (event.getLevel().isClientSide()
                 && event.getAction() == PlayerInteractEvent.LeftClickBlock.Action.START
@@ -92,11 +88,9 @@ public final class SmithingClient {
         }
     }
 
-    // aimed at where the crosshair hits
     private static HammerStrikeC2S strike(BlockPos pos) {
         var hit = Minecraft.getInstance().hitResult;
         Vec3 at = hit != null ? hit.getLocation() : Vec3.atCenterOf(pos);
-        // from the camera, not the eyes (leaning moves it) to the anvil face, so it lands where you see the mark
         var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
         Vec3 from = camera.position();
         Vec3 look = Vec3.directionFromRotation(camera.xRot(), camera.yRot());
@@ -150,9 +144,6 @@ public final class SmithingClient {
         }
     }
 
-    // the feel like hands-on delight: stuff drops and bounces, struck piece squashes back, glowing mark
-
-    // bounce height for something laid at this time
     static float drop(long laidAt) {
         float t = (System.currentTimeMillis() - laidAt) / 1000F;
         if (laidAt == 0 || t > 0.7F) {
@@ -161,7 +152,6 @@ public final class SmithingClient {
         return 0.25F * (float) Math.exp(-7 * t) * Math.abs((float) Math.cos(t * 11));
     }
 
-    // squash 1 just hit .. 0
     static float squash(long struckAt) {
         float t = (System.currentTimeMillis() - struckAt) / 1000F;
         return struckAt == 0 || t > 0.5F ? 0 : (float) Math.exp(-t * 14);
@@ -172,13 +162,10 @@ public final class SmithingClient {
         final List<Float> drops = new ArrayList<>();
         Direction facing = Direction.NORTH;
         float squash;
-        // forge bed top px
         float bedTop = 8;
         int count = 1;
-        // bench shelf: what's on each spot and bounce
         final List<ItemStackRenderState> shelf = new ArrayList<>();
         final List<Float> shelfDrops = new ArrayList<>();
-        // spot under cursor, -1 none
         int hover = -1;
         boolean marked;
         float markX;
@@ -186,7 +173,6 @@ public final class SmithingClient {
         float markAngle;
     }
 
-    // pieces on the coals, one per quarter
     public static final class ForgeRenderer implements BlockEntityRenderer<ForgeBlockEntity, PiecesState> {
         private final ItemModelResolver resolver;
 
@@ -226,9 +212,9 @@ public final class SmithingClient {
                 pose.translate(0.3 + (i % 2) * 0.4, (state.bedTop + 0.6) / 16.0 + state.drops.get(i), 0.3 + (i / 2) * 0.4);
                 pose.mulPose(Axis.YP.rotationDegrees(i * 70));
                 if (item.usesBlockLight()) {
-                    pose.translate(0, 0.1, 0);  // 3d thing stands up
+                    pose.translate(0, 0.1, 0);
                 } else {
-                    pose.mulPose(Axis.XP.rotationDegrees(90));  // flat thing lies down
+                    pose.mulPose(Axis.XP.rotationDegrees(90));
                 }
                 pose.scale(0.32F, 0.32F, 0.32F);
                 item.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
@@ -237,7 +223,6 @@ public final class SmithingClient {
         }
     }
 
-    // parts on the bench in a row along both halves
     public static final class BenchRenderer implements BlockEntityRenderer<AssemblyBenchBlockEntity, PiecesState> {
         private final ItemModelResolver resolver;
 
@@ -265,7 +250,6 @@ public final class SmithingClient {
                 state.items.add(item);
                 state.drops.add(drop(bench.laidAt[i]));
             }
-            // shelf, 12 spots
             state.shelf.clear();
             state.shelfDrops.clear();
             for (int i = 0; i < bench.shelf().size(); i++) {
@@ -283,11 +267,9 @@ public final class SmithingClient {
 
         @Override
         public void submit(PiecesState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
-            // from this half to the other (right when facing)
             Direction along = state.facing.getCounterClockWise();
             if (state.hover >= 0) {
-                // spot under cursor, lit a bit
-                double o = 1.0;  // right half middle (left is workbench)
+                double o = 1.0;
                 float cx = (float) (0.5 + along.getStepX() * o);
                 float cz = (float) (0.5 + along.getStepZ() * o);
                 float h = 0.32F;
@@ -309,15 +291,14 @@ public final class SmithingClient {
                 pose.translate(0.5 + along.getStepX() * offset, 16.1 / 16.0 + state.drops.get(i), 0.5 + along.getStepZ() * offset);
                 pose.mulPose(Axis.YP.rotationDegrees(-state.facing.toYRot()));
                 if (item.usesBlockLight()) {
-                    pose.translate(0, 0.1, 0);  // 3d thing stands up
+                    pose.translate(0, 0.1, 0);
                 } else {
-                    pose.mulPose(Axis.XP.rotationDegrees(90));  // flat lies down
+                    pose.mulPose(Axis.XP.rotationDegrees(90));
                 }
                 pose.scale(0.75F, 0.75F, 0.75F);
                 item.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
                 pose.popPose();
             }
-            // shelf stuff side by side, a bit askew like stuff people put down
             for (int i = 0; i < state.shelf.size(); i++) {
                 ItemStackRenderState item = state.shelf.get(i);
                 if (item.isEmpty()) {
@@ -339,10 +320,8 @@ public final class SmithingClient {
         }
     }
 
-    // piece on the anvil: drops in, squashes per blow and springs back, next spot glows as a ring
     public static final class AnvilRenderer implements BlockEntityRenderer<AnvilBlockEntity, PiecesState> {
         private static final float FACE = 16.3F / 16;
-        // heap positions
         private static final double[][] PILE = {{0, 0}, {0.06, -0.05}, {-0.06, 0.04}, {0.02, 0.07}};
         private final ItemModelResolver resolver;
 
@@ -360,7 +339,6 @@ public final class SmithingClient {
                 ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
             BlockEntityRenderer.super.extractRenderState(anvil, state, partialTicks, camera, breakProgress);
             state.items.clear();
-            // what's to be welded in (plate on ingot, nuggets on blade) on top
             state.shelf.clear();
             if (!anvil.extra().isEmpty()) {
                 ItemStackRenderState extra = new ItemStackRenderState();
@@ -388,14 +366,12 @@ public final class SmithingClient {
                 return;
             }
             float s = state.squash;
-            // heap of blooms, each a bit shifted and turned
             for (int n = 0; n < state.count; n++) {
                 pose.pushPose();
                 pose.translate(0.5 + PILE[n % PILE.length][0], FACE + state.drops.get(0) + s * 0.02 + n * 0.03,
                         0.5 + PILE[n % PILE.length][1]);
-                pose.mulPose(Axis.YP.rotationDegrees(-state.facing.toYRot() + 90 + n * 47));  // along the anvil
+                pose.mulPose(Axis.YP.rotationDegrees(-state.facing.toYRot() + 90 + n * 47));
                 pose.mulPose(Axis.XP.rotationDegrees(90));
-                // squash then spring back
                 pose.scale(0.4F * (1 + 0.22F * s), 0.4F * (1 + 0.22F * s), 0.4F * (1 - 0.55F * s));
                 item.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
                 pose.popPose();
@@ -414,7 +390,6 @@ public final class SmithingClient {
             }
         }
 
-        // mark: white ring with a dot, breathing
         private static void mark(PiecesState state, PoseStack pose, SubmitNodeCollector collector) {
             float pulse = (float) Math.sin(System.currentTimeMillis() / 180.0);
             int alpha = (int) (150 + 60 * pulse);
@@ -438,12 +413,11 @@ public final class SmithingClient {
                     float pz = cz + (float) Math.sin(b) * (radius + ring);
                     quad(buffer, p, ix, iz, ox, oz, px, pz, jx, jz, y, alpha);
                 }
-                float d = 0.012F;  // dot
+                float d = 0.012F;
                 quad(buffer, p, cx - d, cz - d, cx + d, cz - d, cx + d, cz + d, cx - d, cz + d, y, alpha);
             });
         }
 
-        // flat white quad both faces
         private static void quad(VertexConsumer buffer, PoseStack.Pose p, float ax, float az, float bx, float bz,
                 float cx, float cz, float dx, float dz, float y, int alpha) {
             buffer.addVertex(p, ax, y, az).setColor(255, 255, 255, alpha);
@@ -457,7 +431,6 @@ public final class SmithingClient {
         }
     }
 
-    // bloomery charge piled on the flue top, charcoal and ore in turns, so you see how much
     public static final class BloomeryRenderer implements BlockEntityRenderer<BloomeryBlockEntity, PiecesState> {
         private static final float TOP = 23.1F / 16;
         private static final double[][] CELLS = {{-0.09, -0.09}, {0.09, 0.08}, {0.08, -0.09}, {-0.08, 0.09}};
@@ -479,7 +452,7 @@ public final class SmithingClient {
             state.items.clear();
             state.drops.clear();
             if (bloomery.getBlockState().getValue(BloomeryBlock.STAGE) == 2) {
-                return;  // done, its blooms now
+                return;
             }
             List<ItemStack> ore = new ArrayList<>();
             for (ItemStack stack : bloomery.ore()) {
@@ -517,8 +490,6 @@ public final class SmithingClient {
         }
     }
 
-    // ingot in the clay mould glowing while it cools
-    // drying rack: fiber bunch per peg flat on the wall, swings a bit when hung
     public static final class FiberRackRenderer implements BlockEntityRenderer<FiberRackBlockEntity, PiecesState> {
         private static final double[] PEG_X = {3.5 / 16, 8 / 16.0, 12.5 / 16};
         private final ItemModelResolver resolver;
@@ -556,9 +527,9 @@ public final class SmithingClient {
                 }
                 pose.pushPose();
                 pose.translate(0.5, 0, 0.5);
-                pose.mulPose(Axis.YP.rotationDegrees(-state.facing.toYRot() + 180));  // front to us
+                pose.mulPose(Axis.YP.rotationDegrees(-state.facing.toYRot() + 180));
                 pose.translate(PEG_X[i] - 0.5, 8.5 / 16.0, 0.5 - 2.6 / 16.0);
-                pose.mulPose(Axis.ZP.rotationDegrees(state.drops.get(i) * 120 + (i - 1) * 6));  // swing when just hung
+                pose.mulPose(Axis.ZP.rotationDegrees(state.drops.get(i) * 120 + (i - 1) * 6));
                 pose.scale(0.42F, 0.42F, 0.42F);
                 item.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
                 pose.popPose();

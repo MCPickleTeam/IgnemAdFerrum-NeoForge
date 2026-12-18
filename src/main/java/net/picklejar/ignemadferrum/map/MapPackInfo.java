@@ -10,10 +10,6 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.TreeMap;
 
-/**
- * What is known of each biome pack of the world map (from the generated biome index): whether it is land or water,
- * its average climate and how many kinds of land it holds. Keyed by the pack's name, as the map shows it.
- */
 public final class MapPackInfo {
     private static final String INDEX = "/data/iaf/maps/terrumbra_biome_index.json";
 
@@ -24,7 +20,6 @@ public final class MapPackInfo {
     private MapPackInfo() {
     }
 
-    // all packs, sorted by name
     public static synchronized Map<String, Pack> all() {
         if (packs == null) {
             Map<String, Pack> loaded = new TreeMap<>();
@@ -43,7 +38,6 @@ public final class MapPackInfo {
                     }
                 }
             } catch (Exception ignored) {
-                // no pack info: scrolls show only their name
             }
             packs = Collections.unmodifiableMap(new LinkedHashMap<>(loaded));
         }

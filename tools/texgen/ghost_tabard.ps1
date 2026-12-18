@@ -1,5 +1,3 @@
-# Adds the surcoat (waffenrock) empty-slot picture to gui/inventory/ghosts.png (cell 80,32), in the colour of the
-# other pictures: a long sleeveless surcoat with a belt.
 Add-Type -AssemblyName System.Drawing
 $path = (Resolve-Path "$PSScriptRoot\..\..\src\main\resources\assets\iaf\textures\gui\inventory\ghosts.png").Path
 $src = [System.Drawing.Bitmap]::FromFile($path); $b = New-Object System.Drawing.Bitmap($src); $src.Dispose()

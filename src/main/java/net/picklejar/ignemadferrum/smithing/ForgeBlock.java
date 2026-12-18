@@ -30,17 +30,10 @@ import net.picklejar.ignemadferrum.settings.Features;
 import net.picklejar.ignemadferrum.skills.Skill;
 import net.picklejar.ignemadferrum.skills.Skills;
 
-/**
- * The forge, worked by hand in the world: charcoal goes in with a right click, fire with flint and steel, pieces of
- * metal go in and come out with tongs (cold ones by hand). Its coals glow by its heat (GLOW 0 dead, 1 red, 2 orange,
- * 3 white).
- */
 public class ForgeBlock extends BaseEntityBlock {
     public static final MapCodec<ForgeBlock> CODEC = simpleCodec(ForgeBlock::new);
     public static final IntegerProperty GLOW = IntegerProperty.create("glow", 0, 3);
-    // how high the bed in the hearth is: 0 an empty hearth .. 8 full to the rim (a layer of two pieces each)
     public static final IntegerProperty FILL = IntegerProperty.create("fill", 0, 8);
-    // whether its top layer is ash (the coal all burnt) rather than coal
     public static final BooleanProperty ASH = BooleanProperty.create("ash");
 
     public ForgeBlock(Properties properties) {
@@ -91,7 +84,6 @@ public class ForgeBlock extends BaseEntityBlock {
         }
         long now = level.getGameTime();
         if (stack.is(ItemTags.SHOVELS)) {
-            // a layer of the bed dug out: coal from the top while there is coal, then the ash under it
             ItemStack dug = forge.dig();
             if (dug.isEmpty()) {
                 Smithing.tell(player, forge.burning() ? "smithing.iaf.forge_burning" : "smithing.iaf.forge_empty");
@@ -119,7 +111,6 @@ public class ForgeBlock extends BaseEntityBlock {
                 Smithing.tell(player, forge.burning() ? "smithing.iaf.forge_burning" : "smithing.iaf.forge_no_fuel");
                 return InteractionResult.SUCCESS_SERVER;
             }
-            // striking a light is not sure: a novice gets it two times in five, a master nearly always (a fire charge always)
             float skill = (Skills.level(player, Skill.SMITHING) - 1) / 19.0F;
             boolean caught = stack.is(Items.FIRE_CHARGE) || level.getRandom().nextFloat() < 0.4F + 0.45F * skill;
             level.playSound(null, pos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F, 0.9F + level.getRandom().nextFloat() * 0.2F);
@@ -138,7 +129,6 @@ public class ForgeBlock extends BaseEntityBlock {
             }
             return InteractionResult.SUCCESS_SERVER;
         }
-        // a crucible standing in the quarter looked at takes what it can of the hand's charge
         ItemStack crucible = forge.at(forge.quarterAt(hit.getLocation()));
         if (Crucibles.is(crucible) && !stack.isEmpty() && Crucibles.add(crucible, stack)) {
             stack.consume(1, player);
@@ -176,13 +166,12 @@ public class ForgeBlock extends BaseEntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (TongsItem.in(player, ItemStack.EMPTY) != null) {
-            return useItemOn(ItemStack.EMPTY, state, level, pos, player, InteractionHand.MAIN_HAND, hit);  // tongs in the other hand
+            return useItemOn(ItemStack.EMPTY, state, level, pos, player, InteractionHand.MAIN_HAND, hit);
         }
         if (level.isClientSide() || !(level.getBlockEntity(pos) instanceof ForgeBlockEntity forge)) {
             return InteractionResult.SUCCESS;
         }
         if (player.isShiftKeyDown()) {
-            // a bare hand into the fire: a cold piece comes out, a hot one burns
             ItemStack piece = forge.take(forge.quarterAt(hit.getLocation()));
             if (!piece.isEmpty()) {
                 if (Heat.burns(piece, level.getGameTime())) {
@@ -194,7 +183,6 @@ public class ForgeBlock extends BaseEntityBlock {
                 return InteractionResult.SUCCESS_SERVER;
             }
         }
-        // reading the fire
         player.sendOverlayMessage(Component.translatable("smithing.iaf.forge_state",
                 Math.round(forge.temperature()), forge.fuel(), forge.ash()));
         return InteractionResult.SUCCESS_SERVER;
@@ -211,7 +199,6 @@ public class ForgeBlock extends BaseEntityBlock {
             level.addParticle(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 0, 0.04, 0);
         }
         if (glow > 0 && Features.smoke && random.nextInt(5 - glow) == 0) {
-            // the smoke of the fire rising high over the forge, as over a campfire
             level.addAlwaysVisibleParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, true, pos.getX() + 0.35 + random.nextDouble() * 0.3,
                     pos.getY() + 1.0, pos.getZ() + 0.35 + random.nextDouble() * 0.3, 0, 0.06, 0);
         }

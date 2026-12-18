@@ -26,11 +26,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.fluids.CauldronFluidContent;
 
-/**
- * Smith's tongs: they hold one piece of metal, hot or cold, so it can go from the forge to the anvil and back without
- * burning the hand. Right click on the forge or the anvil puts it there or takes one; on water it quenches the piece;
- * on anything else it lets the piece go.
- */
 public class TongsItem extends Item {
     public TongsItem(Properties properties) {
         super(properties);
@@ -42,11 +37,10 @@ public class TongsItem extends Item {
     }
 
     public static void hold(ItemStack tongs, ItemStack piece) {
-        // gripping hot metal wears them (green-wood ones char and go quick, iron ones last ages)
-        if (!piece.isEmpty() && tongs.isDamageableItem() && piece.has(Smithing.HEAT.get())) {  // still warm at all
+        if (!piece.isEmpty() && tongs.isDamageableItem() && piece.has(Smithing.HEAT.get())) {
             tongs.setDamageValue(tongs.getDamageValue() + 1);
             if (tongs.getDamageValue() >= tongs.getMaxDamage()) {
-                tongs.shrink(1);  // burnt through
+                tongs.shrink(1);
                 return;
             }
         }
@@ -57,8 +51,6 @@ public class TongsItem extends Item {
         }
     }
 
-    // the tongs a smith works with now: in the hand used, or else in the other hand (the hammer in the right, the
-    // tongs in the left, as a smith holds them) unless the hand used holds metal of its own; or null
     public static ItemStack in(Player player, ItemStack used) {
         if (used.getItem() instanceof TongsItem) {
             return used;
@@ -67,9 +59,6 @@ public class TongsItem extends Item {
         return other.getItem() instanceof TongsItem && Metals.of(used) == null ? other : null;
     }
 
-    // the tongs used on a block (a station, the forge, the anvil and the tub, take their own clicks first): into a
-    // cauldron of water, of any make (NeoForge's cauldron fluids: vanilla's and other mods'), a hot piece is quenched as
-    // in the tub; anywhere else it is laid down where one looks, hot on the ground
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Player player = context.getPlayer();
@@ -86,7 +75,7 @@ public class TongsItem extends Item {
                 quench(server, context.getClickedPos(), held);
                 hold(tongs, held);
                 if (server.getRandom().nextFloat() < 0.15F && state.getBlock() instanceof LayeredCauldronBlock) {
-                    LayeredCauldronBlock.lowerFillLevel(state, server, context.getClickedPos());  // boils away
+                    LayeredCauldronBlock.lowerFillLevel(state, server, context.getClickedPos());
                 }
             }
             return InteractionResult.SUCCESS;
@@ -96,7 +85,7 @@ public class TongsItem extends Item {
             var entity = new ItemEntity(level, at.x, at.y + 0.05, at.z, held);
             entity.setDeltaMovement(0, 0, 0);
             entity.setPickUpDelay(20);
-            level.addFreshEntity(entity);  // laid down, still hot
+            level.addFreshEntity(entity);
             hold(tongs, ItemStack.EMPTY);
             level.playSound(null, context.getClickedPos(), SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 0.6F, 0.9F);
         }
@@ -111,7 +100,6 @@ public class TongsItem extends Item {
             return InteractionResult.PASS;
         }
         if (player.isShiftKeyDown()) {
-            // crouching: a cooled piece goes into the bag; a hot one does not
             if (!level.isClientSide()) {
                 if (Heat.burns(held, level.getGameTime())) {
                     Smithing.tell(player, "smithing.iaf.still_hot");
@@ -131,13 +119,12 @@ public class TongsItem extends Item {
             return InteractionResult.SUCCESS;
         }
         if (!level.isClientSide()) {
-            player.drop(held, false);  // let go
+            player.drop(held, false);
             hold(tongs, ItemStack.EMPTY);
         }
         return InteractionResult.SUCCESS;
     }
 
-    // a hot piece into water: it hisses and is cold
     static void quench(ServerLevel level, BlockPos pos, ItemStack piece) {
         if (Heat.of(piece, level.getGameTime()) > 100) {
             level.playSound(null, pos, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 1.0F, 1.0F);

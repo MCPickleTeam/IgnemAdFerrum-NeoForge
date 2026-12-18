@@ -8,13 +8,7 @@ import java.util.List;
 import lombok.NonNull;
 import net.picklejar.ignemadferrum.common.catalog.CatalogTabs;
 
-/**
- * Catalog of ore blocks expressed as an enum for easy reuse.
- * Ores use BlockPresets.ore(id) without explicit hosts - they will be expanded
- * onto ALL registered ore hosts (vanilla + custom) at RegisterEvent via OreHostRegistry.
- */
 public final class OreBlocks {
-    // ores (every variant on every host rock) go in the mod's ores and metals tab
     private static final List<CreativeTabEntry> TABS = List.of(CatalogTabs.METALS_IAF);
 
     private OreBlocks() {
@@ -30,7 +24,6 @@ public final class OreBlocks {
         POOR_GOLD_ORE("poor_gold_ore", "iaf:small_stony_gold_ore", "minecraft:gold_nugget");
 
         private final String id;
-        // what it gives when mined: stony ore (smithing)
         private final String drop;
         private final String smeltResult;
 

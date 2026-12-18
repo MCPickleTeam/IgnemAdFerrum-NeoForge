@@ -29,12 +29,10 @@ import net.picklejar.ignemadferrum.combat.Swing;
 import net.picklejar.ignemadferrum.combat.WeaponStats;
 import net.picklejar.ignemadferrum.network.SwingS2C;
 
-
 public final class CombatAnimator {
     private static final float DEG = (float) (Math.PI / 180.0);
     private static final float BLEND_SECONDS = 0.12F;
 
-    // action on a body: which, direction, start, length
     public record Action(int kind, AttackDirection direction, long startMs, float seconds, int style) {
         public float progress() {
             return seconds <= 0 ? 1 : Math.min(1, (System.currentTimeMillis() - startMs) / 1000F / seconds);
@@ -46,11 +44,9 @@ public final class CombatAnimator {
     }
 
     private static final Map<Integer, Action> ACTIONS = new HashMap<>();
-    // flinch: side, since, how hard
     private record React(AttackDirection direction, long startMs, boolean wounded) {}
 
     private static final Map<Integer, React> REACTS = new HashMap<>();
-    // hit stop: until when, at what share
     private record HitStop(long untilMs, float progress) {}
 
     private static final Map<Integer, HitStop> HIT_STOPS = new HashMap<>();
@@ -102,7 +98,7 @@ public final class CombatAnimator {
             Action current = ACTIONS.get(packet.entityId());
             if (self && current != null && current.kind() == SwingS2C.ATTACK
                     && System.currentTimeMillis() - current.startMs() < 400) {
-                return;  // already on, started on click
+                return;
             }
         }
         start(packet.entityId(), packet.kind(), direction, packet.durationTicks() / 20F, packet.style());
@@ -124,7 +120,6 @@ public final class CombatAnimator {
         ACTIONS.put(entityId, new Action(kind, direction, System.currentTimeMillis(), length, style));
     }
 
-    // swing freezes a moment where it hit then goes on
     public static void hitStop(Player player, long ms) {
         if (player == null) {
             return;
@@ -153,8 +148,6 @@ public final class CombatAnimator {
                 || action.kind() == SwingS2C.EXECUTION || action.kind() == SwingS2C.EXECUTED);
     }
 
-    // stance: weapon or fists and a fight on. own player = locked on, others = blow/block/hit seen lately.
-    // just carrying a sword isn't a stance
     static boolean armed(Player player) {
         boolean ready = CombatData.isWeapon(player.getMainHandItem()) || fists(player);
         if (!ready || player.getPose() != Pose.STANDING && player.getPose() != Pose.CROUCHING) {
@@ -170,11 +163,9 @@ public final class CombatAnimator {
                 || guarding(player);
     }
 
-    // last seen fighting and how long the stance holds after
     private static final Map<Integer, Long> LAST_FIGHT_MS = new HashMap<>();
     private static final long FIGHT_MEMORY_MS = 6000;
 
-    // fists up: nothing weapon-ish in hand in a fight, or punching
     static boolean fists(Player player) {
         if (CombatData.isWeapon(player.getMainHandItem())) {
             return false;
@@ -189,7 +180,7 @@ public final class CombatAnimator {
             return true;
         }
         return player.isUsingItem() && using.has(DataComponents.BLOCKS_ATTACKS) && (CombatData.isWeapon(using) || CombatData.isShield(using))
-                && !SpearItem.drawing(player);  // spear drawn to throw
+                && !SpearItem.drawing(player);
     }
 
     public static AttackDirection guardOf(int entityId) {
@@ -203,7 +194,6 @@ public final class CombatAnimator {
         return STANCES.getOrDefault(player.getId(), AttackDirection.RIGHT);
     }
 
-    // animation variant: one hand, two hand sword, polearm, heavy
     private static String suffix(int style) {
         return switch (style) {
             case WeaponStats.LONGSWORD -> "_longsword";
@@ -231,7 +221,6 @@ public final class CombatAnimator {
         return animation != null ? animation : BoneAnimations.get(fallback);
     }
 
-    // end of the vanilla pose, lay ours over
     public static void apply(HumanoidModel<?> model, int entityId) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null) {
@@ -242,7 +231,6 @@ public final class CombatAnimator {
             applyTo(model, player);
         } else if (entity instanceof LivingEntity foe) {
             begin(entityId);
-            // foe: guard (armed, not swinging) then actions
             Action action = action(entityId);
             if (CombatData.isWeapon(foe.getMainHandItem()) && !swinging(entityId)) {
                 AttackDirection guard = STANCES.getOrDefault(entityId, AttackDirection.RIGHT);
@@ -268,7 +256,6 @@ public final class CombatAnimator {
         int style = Swing.style(player.getMainHandItem());
         AttackDirection direction = stance(player);
 
-        // stance fades in/out with the weapon
         float target = armed(player) && !player.isSprinting() ? 1 : 0;
         float weight = STANCE_WEIGHT.getOrDefault(entityId, 0F);
         weight += Math.signum(target - weight) * Math.min(Math.abs(target - weight), frame / BLEND_SECONDS * 0.5F);
@@ -276,7 +263,6 @@ public final class CombatAnimator {
 
         Action action = action(entityId);
         if (guarding(player) && (action == null || action.kind() != SwingS2C.BLOCK)) {
-            // guard up, block animation at its height, still
             BoneAnimations.Animation block = find(blockName(direction, style), "block_right");
             if (block != null) {
                 layer(model, block, Math.min(0.18F, block.length), 1.0F);
@@ -328,7 +314,6 @@ public final class CombatAnimator {
     private static final float MAX_FORWARD = 7.0F;
     private static final float MAX_SIDE = 9.0F;
 
-    // lean into movement (from kcc locked movement lean): fwd, back, sideways when circling. not while swinging
     private static void lean(HumanoidModel<?> model, int entityId) {
         Minecraft minecraft = Minecraft.getInstance();
         Entity entity = minecraft.level == null ? null : minecraft.level.getEntity(entityId);
@@ -361,7 +346,6 @@ public final class CombatAnimator {
         model.head.zRot -= lean[1] * DEG * 0.3F;
     }
 
-    // flinch (from kcc hit reactions): twist away, head snaps, arms fly a bit. sharp then eases
     private static void react(HumanoidModel<?> model, int entityId) {
         React react = REACTS.get(entityId);
         if (react == null) {
@@ -387,7 +371,6 @@ public final class CombatAnimator {
         model.leftArm.zRot -= 0.32F * w;
     }
 
-    // whose model is posed now and weapon turn per entity this frame
     private static int current = -1;
     private static final Map<Integer, float[]> ITEM = new HashMap<>();
 
@@ -396,12 +379,10 @@ public final class CombatAnimator {
         ITEM.remove(entityId);
     }
 
-    // weapon turn in main hand ("item" bone: rot xyz deg, pos xyz px) or null
     public static float[] itemPose(int entityId) {
         return ITEM.get(entityId);
     }
 
-    // like kcc ItemBoneTransformApplier
     public static void applyItemPose(PoseStack poseStack, int entityId) {
         float[] pose = ITEM.get(entityId);
         if (pose == null) {
@@ -413,19 +394,16 @@ public final class CombatAnimator {
         poseStack.mulPose(Axis.XP.rotationDegrees(-pose[0]));
     }
 
-    // one layer at a moment mixed by weight
     private static void layer(HumanoidModel<?> model, BoneAnimations.Animation animation, float seconds, float weight) {
         if (weight <= 0) {
             return;
         }
-        // arms and torso take the pose, head and legs add on top
         replace(model.rightArm, animation.sample("rightArm", seconds), weight);
         replace(model.leftArm, animation.sample("leftArm", seconds), weight);
         add(model.head, animation.sample("head", seconds), weight * 0.5F);
         add(model.rightLeg, animation.sample("rightLeg", seconds), weight * 0.6F);
         add(model.leftLeg, animation.sample("leftLeg", seconds), weight * 0.6F);
         add(model.body, animation.sample("torso", seconds), weight);
-        // "item" turns the weapon (polearm haft along the arms)
         BoneAnimations.BonePose item = animation.sample("item", seconds);
         if (item != null && current >= 0) {
             float[] pose = ITEM.computeIfAbsent(current, id -> new float[6]);
@@ -438,14 +416,12 @@ public final class CombatAnimator {
                 }
             }
         }
-        // "body" twists the whole figure
         BoneAnimations.BonePose body = animation.sample("body", seconds);
         if (body != null && body.rotation() != null) {
             ModelPart root = model.root();
             root.xRot += body.rotation()[0] * DEG * weight * 0.5F;
             root.yRot += body.rotation()[1] * DEG * weight;
             root.zRot += body.rotation()[2] * DEG * weight * 0.5F;
-            // head keeps looking ahead (kcc turns it back too)
             model.head.yRot -= body.rotation()[1] * DEG * weight;
         }
     }

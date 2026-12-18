@@ -2,7 +2,6 @@ package net.picklejar.ignemadferrum.client;
 
 import net.neoforged.neoforge.client.event.ViewportEvent;
 
-/** A jolt of the view when a blow lands, is blocked or is taken: brief, sharp, fading. */
 public final class CameraShake {
     private static final long LENGTH_MS = 260;
     private static float strength;
@@ -11,7 +10,6 @@ public final class CameraShake {
     private CameraShake() {
     }
 
-    // shakes the view by about this many degrees (the stronger of a running and a new jolt wins)
     public static void kick(float degrees) {
         long now = System.currentTimeMillis();
         float left = current(now);

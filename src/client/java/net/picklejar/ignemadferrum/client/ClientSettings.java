@@ -10,10 +10,6 @@ import java.util.Properties;
 import net.minecraft.client.Minecraft;
 import net.picklejar.ignemadferrum.settings.Features;
 
-/**
- * The player's own settings of the mod (this computer only): how the world map looks and what it shows. Kept in
- * {@code config/iaf-client.properties}.
- */
 public final class ClientSettings {
     public static String fogTheme = "parchment";
     public static boolean sepiaMap;
@@ -21,12 +17,9 @@ public final class ClientSettings {
     public static boolean showWaypoints = true;
     public static boolean showHiddenWaypoints;
     public static boolean showPlayerMarker = true;
-    // the strip of how each blow went through the layers (off: the condition screen tells it)
     public static boolean showHitStrip;
-    // the paper doll at the bottom left while wounded
     public static boolean showDoll = true;
     public static boolean showHints = true;
-    // the look: leaning in over a station, the grade seen on things (grime, gleam), dirt and blood on what is worn, smoke
     public static boolean stationLean = true;
     public static boolean gradeLook = true;
     public static boolean wornSoiling = true;
@@ -45,7 +38,6 @@ public final class ClientSettings {
         Properties properties = new Properties();
         Path file = file();
         if (!Files.exists(file)) {
-            // the map style used to be kept on its own
             file = file.resolveSibling("iaf-map.properties");
         }
         try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
@@ -91,7 +83,6 @@ public final class ClientSettings {
                 properties.store(writer, "Ignem Ad Ferrum: this player's settings");
             }
         } catch (IOException ignored) {
-            // not remembered then
         }
     }
 

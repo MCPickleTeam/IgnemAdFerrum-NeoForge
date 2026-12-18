@@ -16,7 +16,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Any item hot enough to glow is drawn glowing (its colour by its heat), whatever it is and wherever it is drawn. */
 @Mixin(ItemModelResolver.class)
 public abstract class ItemModelResolverMixin {
     @Inject(method = "appendItemLayers", at = @At("TAIL"))
@@ -26,14 +25,13 @@ public abstract class ItemModelResolverMixin {
             int glow = Heat.glow(Heat.of(item, Smithing.clientNow));
             if (glow != -1) {
                 ((HeatGlow) output).iaf$glow(glow);
-                return;  // hot: its glow is all one sees
+                return;
             }
         }
         if (item.has(Smithing.QUALITY.get()) && ClientSettings.gradeLook) {
-            // how well it was made shows: the low grades dull and grimy, the high ones gleaming
             int grade = Quality.grade(Quality.of(item));
             int grime = switch (grade) {
-                case 0 -> 0xFF8C7C68;  // terrible: dark, brown with grime and rust
+                case 0 -> 0xFF8C7C68;
                 case 1 -> 0xFFA89A86;
                 case 2 -> 0xFFCCC2B2;
                 default -> -1;

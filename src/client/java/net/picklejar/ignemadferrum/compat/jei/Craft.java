@@ -82,7 +82,6 @@ abstract class Craft<T> implements IRecipeCategory<T> {
         return builder.addOutputSlot(x, y).add(stack).setStandardSlotBackground();
     }
 
-    // 0..1, over and over
     static float cycle(int millis) {
         return (System.currentTimeMillis() % millis) / (float) millis;
     }
@@ -104,7 +103,6 @@ abstract class Craft<T> implements IRecipeCategory<T> {
         text(graphics, text, x - Minecraft.getInstance().font.width(text) / 2, y);
     }
 
-    // raised slowly, down fast; returns how hard the thing under it is hit right now (1..0)
     static float hammer(GuiGraphicsExtractor graphics, float x, float y) {
         float t = cycle(1100);
         float raised = t < 0.6F ? Mth.sin(t / 0.6F * Mth.HALF_PI) : Math.max(0, 1 - (t - 0.6F) / 0.12F);

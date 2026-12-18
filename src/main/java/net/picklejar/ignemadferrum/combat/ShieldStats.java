@@ -2,16 +2,9 @@ package net.picklejar.ignemadferrum.combat;
 
 import com.google.gson.JsonObject;
 
-/**
- * What a shield does (data/<namespace>/combat/shields/*.json, after Kingdom Come Combat's shields): how much of a blow
- * it stops, how wide it covers, how much easier it makes a perfect parry, and what carrying it costs (attacks and
- * dodges dearer, slower swings, slower steps while locked on a foe); a large shield beaten down by a spent arm cannot
- * be raised again for a while.
- */
 public record ShieldStats(boolean large, double blockImpactMitigation, double attackStaminaCost, double dodgeStaminaCost,
                           double lockedMovementSpeed, double attackSpeed, double blockingAngle, double perfectWindow,
                           int exhaustedDisableTicks) {
-    // no shield: nothing changes
     public static final ShieldStats NONE = new ShieldStats(false, 0, 1, 1, 1, 1, 1, 1, 0);
 
     static ShieldStats read(JsonObject json) {

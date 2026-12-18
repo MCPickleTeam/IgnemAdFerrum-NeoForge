@@ -31,14 +31,6 @@ import org.joml.Matrix4f;
 import org.joml.Vector4f;
 import org.lwjgl.glfw.GLFW;
 
-/**
- * Locking onto a foe, as in Kingdom Come: a fight locks the view on the foe by itself (when someone strikes the player
- * in close combat, or the player strikes first with a weapon), and the lock key does it by hand on the living thing
- * nearest the crosshair. While locked the view follows the foe, the player circles it with the movement keys, and
- * the mouse no longer turns the view but picks the direction of the next blow on the combat rose (shown only then).
- * The lock lets go when the foe dies, gets too far, stays out of sight, the player runs (sprints) away, or the key is
- * pressed again. The foe's name and health show at the top of the screen.
- */
 public final class LockOn {
     public static final KeyMapping LOCK_KEY =
             new KeyMapping("key.iaf.lock_on", GLFW.GLFW_KEY_LEFT_ALT, IgnemAdFerrumClient.KEYS);
@@ -99,7 +91,6 @@ public final class LockOn {
         }
     }
 
-    // locks onto this foe (as the key would on the one nearest the crosshair)
     public static void lockOnto(LivingEntity foe) {
         target = foe;
         unseenTicks = 0;
@@ -114,8 +105,6 @@ public final class LockOn {
         holding = false;
     }
 
-    // the next foe (R while locked): another hostile creature close by and in front, nearest to where the view
-    // points, other than the one locked on; with none, the lock is let go. True if it switched
     public static boolean switchTarget() {
         Minecraft minecraft = Minecraft.getInstance();
         if (target == null || minecraft.player == null || minecraft.level == null) {
@@ -145,12 +134,10 @@ public final class LockOn {
         return true;
     }
 
-    // lets go of the foe (drawing a bow, for one)
     public static void letGo() {
         release();
     }
 
-    // a fight began with this entity (told by the server): lock on it, unless already locked or running
     public static void install() {
         LockTargetS2C.clientHandler = entityId -> {
             Minecraft minecraft = Minecraft.getInstance();
@@ -165,7 +152,6 @@ public final class LockOn {
         };
     }
 
-    // the living thing nearest the line of sight, within range and in view
     private static LivingEntity seek(LocalPlayer player) {
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getViewVector(1.0F);
@@ -191,8 +177,6 @@ public final class LockOn {
         return best;
     }
 
-    // each frame, after the mouse moved the view: the movement is handed to the rose, and the view is turned back
-    // towards the foe
     public static void onCameraAngles(ViewportEvent.ComputeCameraAngles event) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
@@ -225,7 +209,6 @@ public final class LockOn {
         player.setYHeadRot(heldYaw);
         event.setYaw(heldYaw);
         event.setPitch(heldPitch);
-        // over the shoulder (third person from behind): the view aims at the foe from where the camera is
         if (event.getCamera().isDetached()
                 && minecraft.options.getCameraType() == CameraType.THIRD_PERSON_BACK) {
             Vec3 fromCamera = aim.subtract(event.getCamera().position());
@@ -235,7 +218,6 @@ public final class LockOn {
         }
     }
 
-    // the foe's name and health at the top of the screen, and brackets around the crosshair
     public static void render(GuiGraphicsExtractor graphics) {
         Minecraft minecraft = Minecraft.getInstance();
         if (target == null || minecraft.options.hideGui) {
@@ -251,9 +233,7 @@ public final class LockOn {
         graphics.fill(centre - width / 2 - 1, barY - 1, centre + width / 2 + 1, barY + 4, 0xFF1A120C);
         graphics.fill(centre - width / 2, barY, centre + width / 2, barY + 3, 0xFF2E2219);
         graphics.fill(centre - width / 2, barY, centre - width / 2 + Math.round(width * ratio), barY + 3, 0xFF8E2A22);
-        // its breath, under its health (as in Kingdom Come): gold, dimmed and blinking when winded
         if (target instanceof Player && target != minecraft.player) {
-            // another player: their stamina is not sent; nothing shown
         } else {
             float[] breath = FOE_STAMINA.getOrDefault(target.getId(), new float[]{1F, 0F});
             int staminaY = barY + 5;
@@ -264,7 +244,6 @@ public final class LockOn {
                     winded ? (blink ? 0xFF8A6A2A : 0xFF5A4420) : 0xFFD8B04A);
         }
 
-        // brackets round the foe itself, where it is on the screen (round the crosshair if it cannot be placed)
         int cx = markVisible ? Math.round(markX) : graphics.guiWidth() / 2;
         int cy = markVisible ? Math.round(markY) : graphics.guiHeight() / 2;
         int half = markVisible ? Mth.clamp(Math.round(markHeight * 0.55F), 10, 90) : 18;
@@ -283,7 +262,6 @@ public final class LockOn {
         }
     }
 
-    // the breath of the foes this client has been told about: ratio, winded (1/0)
     private static final Map<Integer, float[]> FOE_STAMINA = new HashMap<>();
 
     public static void installFoeStamina() {
@@ -296,7 +274,6 @@ public final class LockOn {
     private static float markY;
     private static float markHeight;
 
-    // whether the locked foe could be finished now (the same rule as the server's, as far as the client knows)
     private static boolean finishable(Minecraft minecraft) {
         if (!(target instanceof Mob || target instanceof Player)
                 || minecraft.player == null
@@ -304,7 +281,6 @@ public final class LockOn {
                 || !target.typeHolder().is(CombatDamage.HUMANOID)) {
             return false;
         }
-        // in reach and in front, as the server asks before it finishes
         double reach = CombatData.weapon(minecraft.player.getMainHandItem()).reach() + 0.5;
         Vec3 to = target.position().subtract(minecraft.player.position()).multiply(1, 0, 1).normalize();
         Vec3 look = minecraft.player.getViewVector(1.0F).multiply(1, 0, 1).normalize();
@@ -317,7 +293,6 @@ public final class LockOn {
         return share <= 0.15F || share <= 0.35F && staggered;
     }
 
-    // places the locked foe on the screen (its middle and its height there), each frame
     public static void onRenderLevel(RenderLevelStageEvent.AfterTranslucentParticles event) {
         markVisible = false;
         Minecraft minecraft = Minecraft.getInstance();
@@ -338,7 +313,6 @@ public final class LockOn {
         markVisible = true;
     }
 
-    // a world point on the GUI (scaled) screen, or null if behind the view
     private static float[] project(CameraRenderState camera, Vec3 point) {
         Vec3 rel = point.subtract(camera.pos);
         Vector4f v = new Vector4f((float) rel.x, (float) rel.y, (float) rel.z, 1.0F);

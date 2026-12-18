@@ -14,11 +14,6 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
-/**
- * The mod's creative tabs, one for each kind of thing, in this order: stone, wood, nature, ores and metals,
- * materials, food, weapons, clothing and armour, travel. What goes in which is decided where things are listed
- * (the DataCraft catalogs through {@code CatalogTabs}, the mod's own items where they are registered).
- */
 public final class ModCreativeModeTabs {
     private static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TAB =
             DeferredRegister.create(Objects.requireNonNull(Registries.CREATIVE_MODE_TAB), IgnemAdFerrum.MODID);
@@ -54,7 +49,6 @@ public final class ModCreativeModeTabs {
         });
     }
 
-    // whether a tab key is this mod tab (for the mod's own items, which add themselves)
     public static boolean is(ResourceKey<CreativeModeTab> key, String id) {
         return key.identifier().equals(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, id));
     }

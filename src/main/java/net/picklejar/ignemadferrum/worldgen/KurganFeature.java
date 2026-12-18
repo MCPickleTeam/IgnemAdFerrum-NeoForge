@@ -14,12 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 
-/**
- * Steppe burial mound: a low, round hill (height about 0.4 of its radius, a smooth cosine profile with a slightly
- * uneven rim) on flat ground only, covered with the top block; some carry a two-block stone idol on the summit.
- */
 public final class KurganFeature extends Feature<KurganConfiguration> {
-    // natural ground: dirt, grass, podzol, mud, moss
     private static final TagKey<Block> GROUND =
             TagKey.create(Registries.BLOCK, Identifier.withDefaultNamespace("substrate_overworld"));
     private static final int MAX_GROUND_SPREAD = 3;
@@ -98,12 +93,10 @@ public final class KurganFeature extends Feature<KurganConfiguration> {
         return true;
     }
 
-    // ground or an obstacle: not air, and either not replaceable or with a collision shape (plants are neither)
     private static boolean solid(WorldGenLevel level, BlockPos pos, BlockState state) {
         return !state.isAir() && !state.canBeReplaced() && !state.getCollisionShape(level, pos).isEmpty();
     }
 
-    // the y of the topmost solid ground block near nearY (air, plants and leaves skipped)
     private static int ground(WorldGenLevel level, int x, int nearY, int z) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, nearY + 8, z);
         for (int i = 0; i < 32; i++) {

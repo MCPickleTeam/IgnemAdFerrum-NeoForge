@@ -13,11 +13,6 @@ import net.picklejar.ignemadferrum.combat.Shields;
 import net.picklejar.ignemadferrum.combat.Swing;
 import net.picklejar.ignemadferrum.skills.Skills;
 
-/**
- * The warning of an incoming blow, as in Kingdom Come: when a foe close by, facing the player, winds up a swing, a
- * mark by the crosshair shows the side it comes from: red as it winds up, yellow with the guard on that side, green in the moment to
- * raise the guard for a perfect block (it then parries the blow and opens a master strike).
- */
 public final class IncomingAttack {
     private static final double WARN_RANGE = 6.0;
     private static final long AFTER_MS = 350;
@@ -43,7 +38,7 @@ public final class IncomingAttack {
         Vec3 look = foe.getViewVector(1.0F).multiply(1, 0, 1).normalize();
         Vec3 toPlayer = player.position().subtract(foe.position()).multiply(1, 0, 1).normalize();
         if (look.dot(toPlayer) < 0.5) {
-            return;  // not aimed at the player
+            return;
         }
         double hitShare = foe instanceof Player ? Swing.HIT_AT : MobSwing.HIT_AT;
         attacker = entityId;
@@ -67,7 +62,6 @@ public final class IncomingAttack {
         int cy = graphics.guiHeight() / 2;
         float fade = now > hitAtMs ? 1 - (now - hitAtMs) / (float) AFTER_MS : 1;
         int alpha = Math.round(255 * fade);
-        // where it comes from, as seen facing the foe: their swing from the right arrives on our left
         double degrees = switch (direction) {
             case TOP -> 90;
             case RIGHT -> 180;
@@ -75,9 +69,6 @@ public final class IncomingAttack {
             case THRUST -> 270;
         };
         double angle = Math.toRadians(degrees);
-        // the wedge itself tells the moment: red while the blow winds up, green in the moment for a parry if the
-        // guard (the rose pick) is on its side, blinking red in that moment if the guard is on the wrong side
-        // with a shield in the other hand any side is right, and the moment is longer by the shield's measure
         var player = Minecraft.getInstance().player;
         var shield = CombatData.shield(player.getOffhandItem());
         boolean shielded = CombatData.isShield(player.getOffhandItem())
@@ -91,7 +82,6 @@ public final class IncomingAttack {
         int red = alpha << 24 | colour;
         int outline = (alpha * 3 / 4) << 24 | 0x1A120C;
         for (int i = 0; i < 6; i++) {
-            // a thick wedge pointing at the centre
             double radius = 26 - i;
             int half = 6 - i;
             double ox = Math.cos(angle);

@@ -1,13 +1,3 @@
-# How plate armour was made and what was fitted to it, seen on it: worn on the body and as an item.
-#   riveted (a coat of plates): the plates covered in leather, iron rivet heads in rows over it
-#   moremian: the plates covered in the land's red cloth, brass rivet heads in rows over it
-#   chained (mail at the joints): our own worn mail of the metal showing where the plate leaves the body bare (a coif
-#     under a helmet, a hauberk's sleeves and skirt under a cuirass, chausses under greaves)
-#   lined: the lining's cream edge peeping out under every lower edge of the plate
-# Worn: textures/entity/worn/<id>_<construction>.png (and _extra), <id>_chained.png, <id>_lined.png (overlays). Items:
-# <id>_<construction>.png icons, small overlays for mail and lining; the item definitions (items/<id>.json) select by
-# the components (construction, chained, lining). Run after packGen and mail.ps1.
-# Usage: powershell -NoProfile -File tools/texgen/variants.ps1
 Add-Type -AssemblyName System.Drawing
 $root = (Resolve-Path "$PSScriptRoot\..\..\src\main\resources\assets\iaf\textures").Path
 $assets = (Resolve-Path "$PSScriptRoot\..\..\src\main\resources\assets\iaf").Path
@@ -19,14 +9,12 @@ function Save($b, $path) { $b.Save("$root\$path.png", [System.Drawing.Imaging.Im
 . "$PSScriptRoot\tint.ps1"
 $list = Get-Content "$PSScriptRoot\..\..\src\generated\texgen\metals.json" -Raw | ConvertFrom-Json
 
-# a covering (leather, cloth) over the plate, every shade of the plate kept, rivet heads in rows over it
 function Covered($src, $hex, $rivet, $step) {
   $b = Tint $src (HexTone $hex) 0.9 -all
   $head = C $rivet
   for ($y = 0; $y -lt $b.Height; $y++) { for ($x = 0; $x -lt $b.Width; $x++) {
     if ((($x + 2 * $y) % $step) -ne 0 -or ($y % 2) -ne 0) { continue }
     if ($b.GetPixel($x, $y).A -lt 128) { continue }
-    # only inside the plate, not on its edge
     $inside = $true
     foreach ($d in @(@(-1, 0), @(1, 0), @(0, -1), @(0, 1))) { $nx = $x + $d[0]; $ny = $y + $d[1]
       if ($nx -lt 0 -or $ny -lt 0 -or $nx -ge $b.Width -or $ny -ge $b.Height -or $b.GetPixel($nx, $ny).A -lt 128) { $inside = $false } }
@@ -34,14 +22,12 @@ function Covered($src, $hex, $rivet, $step) {
   } }
   return $b
 }
-# what shows of the one where the other leaves it bare
 function Under($plate, $mail) {
   $b = New-Object System.Drawing.Bitmap($plate.Width, $plate.Height, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
   for ($y = 0; $y -lt $plate.Height; $y++) { for ($x = 0; $x -lt $plate.Width; $x++) {
     if ($plate.GetPixel($x, $y).A -lt 128 -and $mail.GetPixel($x, $y).A -ge 128) { $b.SetPixel($x, $y, $mail.GetPixel($x, $y)) } } }
   return $b
 }
-# a cream edge under every lower edge of the plate
 function Lining($plate) {
   $b = New-Object System.Drawing.Bitmap($plate.Width, $plate.Height, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
   $cream = C "#D8CCB0"; $shade = C "#A89C80"
@@ -69,14 +55,12 @@ foreach ($metal in $list) {
       Set-Content -Path "$assets\models\item\${id}_$c.json" -Encoding ascii -Value "{ `"parent`": `"minecraft:item/generated`", `"textures`": { `"layer0`": `"iaf:item/${id}_$c`" } }"
       $cases += "{ `"when`": `"$c`", `"model`": { `"type`": `"minecraft:model`", `"model`": `"iaf:item/${id}_$c`" } }"
     }
-    # mail at the joints, seen where the plate leaves the body bare (the metal's own mail, else iron's)
     if ($under[$piece] -ne $null) {
       $mailId = "$($metal.id)_$($under[$piece])"
       if (-not (Test-Path "$root\entity\worn\$mailId.png")) { $mailId = "iron_$($under[$piece])" }
       Save (Under $worn (Ours "entity/worn/$mailId")) "entity/worn/${id}_chained"
     }
     Save (Lining $worn) "entity/worn/${id}_lined"
-    # the item: by how it was made, then a glint of mail and a cream edge if it has them
     $base = "{ `"type`": `"minecraft:model`", `"model`": `"iaf:item/$id`" }"
     if ($cases.Count -gt 0) {
       $base = "{ `"type`": `"minecraft:select`", `"property`": `"minecraft:component`", `"component`": `"iaf:construction`", `"cases`": [ " + ($cases -join ", ") + " ], `"fallback`": $base }"

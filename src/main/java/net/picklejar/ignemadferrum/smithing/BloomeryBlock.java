@@ -31,7 +31,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** The bloomery (see {@link BloomeryBlockEntity}): STAGE 0 loading, 1 working, 2 done. */
 public class BloomeryBlock extends BaseEntityBlock {
     public static final MapCodec<BloomeryBlock> CODEC = simpleCodec(BloomeryBlock::new);
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;

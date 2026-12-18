@@ -16,10 +16,6 @@ import net.picklejar.ignemadferrum.combat.WeaponStats;
 import net.picklejar.ignemadferrum.equipment.EquipmentItem;
 import net.picklejar.ignemadferrum.equipment.Soiling;
 
-/**
- * Combat values in item tooltips, for any item that has them (vanilla ones too): for a weapon, how its blows split
- * into thrust, strike and slash and how hard it hits; for a worn piece, its defense against each and what it covers.
- */
 public final class CombatTooltips {
     private CombatTooltips() {
     }
@@ -67,7 +63,6 @@ public final class CombatTooltips {
         }
     }
 
-    // "Thrust x · Strike y · Slash z", leaving out the kinds at zero
     private static Component profile(DamageProfile profile, ChatFormatting colour) {
         StringBuilder text = new StringBuilder();
         append(text, "thrust", profile.thrust());
@@ -87,8 +82,6 @@ public final class CombatTooltips {
                 .append(EquipmentItem.format(value));
     }
 
-
-    // a line for dirt, blood or wet on a worn thing, if there is a noticeable amount
     private static void soil(List<Component> lines, ItemStack stack, String key, String name, ChatFormatting colour) {
         double value = Soiling.get(stack, key);
         if (value >= 0.05) {

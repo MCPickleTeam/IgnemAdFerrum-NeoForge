@@ -22,12 +22,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.handler.ServerState;
 
-/**
- * A linen bandage: two seconds of binding (held right click) lessen bleeding and close the worst cut a little. It is
- * used up; it cannot be used with nothing to bind.
- */
 public final class BandageItem extends Item {
-    // registered by DataCraft from the catalog (common: SpecialItems), made by the factory below
     public static final DeferredItem<BandageItem> LINEN_BANDAGE =
             DeferredItem.createItem(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "linen_bandage"));
 
@@ -45,11 +40,9 @@ public final class BandageItem extends Item {
         ItemFactories.register("iaf:bandage", (entry, properties) -> make(properties));
     }
 
-    // who each bandager is binding (another player), while the binding lasts
     private static final Map<UUID, UUID> PATIENTS = ServerState.perServer(new HashMap<>());
     private static final double REACH = 3.5;
 
-    // used on another player: their wounds are bound instead (the same two seconds, standing by them)
     @Override
     public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
         if (!(target instanceof Player patient) || patient == player) {
@@ -81,7 +74,7 @@ public final class BandageItem extends Item {
             if (patientId != null) {
                 Player patient = player.level().getPlayerByUUID(patientId);
                 if (patient == null || patient.distanceTo(player) > REACH || !Wounds.bandage(patient)) {
-                    return stack;  // they went away: the bandage is kept
+                    return stack;
                 }
             } else {
                 Wounds.bandage(player);

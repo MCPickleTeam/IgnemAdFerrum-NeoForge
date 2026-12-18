@@ -45,7 +45,6 @@ final class AnvilCraft extends Craft<AnvilWork.Work> {
         if (work.cold() || metal == null) {
             return;
         }
-        // the working heat on a scale from cold to burning
         graphics.fill(BAR_LEFT - 1, BAR_TOP - 1, BAR_RIGHT + 1, BAR_TOP + 5, 0xFF2A2420);
         int width = BAR_RIGHT - BAR_LEFT;
         float top = metal.burns() * 1.1F;

@@ -18,11 +18,6 @@ import net.picklejar.ignemadferrum.network.SettingC2S;
 import net.picklejar.ignemadferrum.network.TimerModulesS2C;
 import net.picklejar.ignemadferrum.settings.Features;
 
-/**
- * the mod's settings on a sheet of paper, three tabs: the map, the look (both just this player's), and the server
- * (gameplay switches, inventory size, timing) - those change the game for everyone, so only the world's owner or an op
- * can flip them (SettingC2S), everyone else just sees them. presets flip a bunch at once, graphics included.
- */
 public class IafSettingsScreen extends Screen {
     private static final int SHEET_WIDTH = 300;
     private static final int ROW_HEIGHT = 13;
@@ -45,9 +40,7 @@ public class IafSettingsScreen extends Screen {
         this.parent = parent;
     }
 
-    // the page shown: 0 the map, 1 the look, 2 the server's gameplay
     private static int page;
-    // how far the sheet is scrolled up (px), when it doesn't fit
     private int scroll;
 
     @Override
@@ -72,13 +65,11 @@ public class IafSettingsScreen extends Screen {
         int sheetHeight = 30 + 16 + headingCount * 16 + rowCount * ROW_HEIGHT + 34;
         sheetLeft = (width - SHEET_WIDTH) / 2;
         sheetRight = sheetLeft + SHEET_WIDTH;
-        // too tall for the window? then it scrolls with the wheel
         int overflow = Math.max(0, sheetHeight + 12 - height);
         scroll = Math.clamp(scroll, 0, overflow);
         sheetTop = (overflow > 0 ? 6 : (height - sheetHeight) / 2) - scroll;
         sheetBottom = sheetTop + sheetHeight;
 
-        // the pages, as tabs under the title
         int tabWidth = (SHEET_WIDTH - 2 * MARGIN_X) / PAGES.length;
         for (int i = 0; i < PAGES.length; i++) {
             int index = i;
@@ -145,7 +136,6 @@ public class IafSettingsScreen extends Screen {
         return y;
     }
 
-    // whether this player may change the server's settings: on their own world, or as an operator
     private boolean canEdit() {
         return minecraft.getSingleplayerServer() != null || (minecraft.player != null
                 && minecraft.player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER));
@@ -159,7 +149,6 @@ public class IafSettingsScreen extends Screen {
         boolean edit = canEdit();
         headings.add(new Heading(edit ? "settings.iaf.section.gameplay" : "settings.iaf.section.gameplay_server", y));
         y += 16;
-        // a preset: the server's systems (if one may) and one's own look at once
         y = add(y, "settings.iaf.preset", true, () -> Component.translatable("settings.iaf.preset." + Preset.current().name().toLowerCase()).getString(),
                 () -> Preset.current().next().apply(edit));
         y = add(y, "settings.iaf.inventory", edit,
@@ -194,9 +183,6 @@ public class IafSettingsScreen extends Screen {
         return y;
     }
 
-    // presets: the server's systems and timing (sent if one may change them) and one's own look, at once.
-    // Simple: the inventory roomy, no stamina, wounds, dirt, aiming or cooling metal, no waiting on actions, no dirt
-    // drawn; Normal: the vanilla inventory's size, everything on; Hard: the hands and a pouch, everything on
     private enum Preset {
         SIMPLE(Carrying.Preset.CASUAL, Set.of(Features.Feature.STAMINA, Features.Feature.WOUNDS, Features.Feature.SOILING,
                 Features.Feature.SMITHING_AIM, Features.Feature.SMITHING_HEAT, Features.Feature.DIRECTIONAL_COMBAT, Features.Feature.BODY_AIM,
@@ -219,7 +205,6 @@ public class IafSettingsScreen extends Screen {
             this.look = look;
         }
 
-        // the preset the settings now match (else custom)
         static Preset current() {
             for (Preset preset : new Preset[] {SIMPLE, NORMAL, HARD}) {
                 boolean match = Carrying.preset == preset.inventory && InteractionProgressRenderer.isEnabled() == preset.timing
@@ -260,7 +245,6 @@ public class IafSettingsScreen extends Screen {
         }
     }
 
-    // a page's tab under the title: its name, underlined and in oxblood when it is the page shown
     private final class TabButton extends AbstractButton {
         private final boolean shown;
         private final Runnable action;
@@ -350,7 +334,6 @@ public class IafSettingsScreen extends Screen {
         return value == Math.rint(value) ? Integer.toString((int) value) : Double.toString(value);
     }
 
-    // a setting: its name in ink on the left, its value in oxblood on the right; a click changes it
     private final class Row extends AbstractButton {
         private final Supplier<String> value;
         private final Runnable change;
@@ -388,7 +371,6 @@ public class IafSettingsScreen extends Screen {
         }
     }
 
-    // "Done", in ink, oxblood with diamonds when under the mouse
     private final class DoneButton extends AbstractButton {
         private final Runnable action;
 

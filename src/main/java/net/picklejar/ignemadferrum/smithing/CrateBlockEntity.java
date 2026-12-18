@@ -20,10 +20,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
-/**
- * A crate in the bench's make: 6 by 6 places, sixteen of a thing in each. Its lid stands open while someone looks in;
- * the assembly bench near it reaches into it for the work's needs (Stock).
- */
 public class CrateBlockEntity extends BaseContainerBlockEntity {
     public static final int SIZE = 36;
     public static final int STACK = 16;
@@ -32,7 +28,7 @@ public class CrateBlockEntity extends BaseContainerBlockEntity {
         @Override
         protected void onOpen(Level level, BlockPos pos, BlockState state) {
             sound(SoundEvents.BARREL_OPEN);
-            level.setBlock(pos, state.setValue(CrateBlock.OPEN, true), 3);  // the lid swings up
+            level.setBlock(pos, state.setValue(CrateBlock.OPEN, true), 3);
         }
 
         @Override
@@ -55,7 +51,6 @@ public class CrateBlockEntity extends BaseContainerBlockEntity {
         super(Smithing.CRATE_ENTITY.get(), pos, state);
     }
 
-    // the places as they are (live: the bench takes from them)
     public NonNullList<ItemStack> items() {
         return items;
     }

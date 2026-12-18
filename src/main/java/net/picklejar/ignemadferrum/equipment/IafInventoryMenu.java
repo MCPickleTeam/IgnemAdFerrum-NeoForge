@@ -15,10 +15,6 @@ import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
-/**
- * The player's inventory with the layered equipment: the hotbar, the 27 slots of the backpack (shown nine at a time,
- * turned like pages), the off hand, the vanilla armour slots and the places the mod keeps.
- */
 public final class IafInventoryMenu extends AbstractContainerMenu {
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, IgnemAdFerrum.MODID);
     public static final Supplier<MenuType<IafInventoryMenu>> TYPE = MENUS.register("inventory",
@@ -32,7 +28,6 @@ public final class IafInventoryMenu extends AbstractContainerMenu {
     public static final int BUTTON_PREVIOUS_PAGE = 0;
     public static final int BUTTON_NEXT_PAGE = 1;
 
-    // where things are drawn (item top-left corners, on the 252x234 screen)
     public static final int EQUIPMENT_X = 191;
     public static final int EQUIPMENT_Y = 34;
     public static final int EQUIPMENT_STEP_X = 18;
@@ -87,7 +82,6 @@ public final class IafInventoryMenu extends AbstractContainerMenu {
         return Math.min(page, pages() - 1);
     }
 
-    // how many pages the worn bag fills (one, empty, with no bag)
     public int pages() {
         return Math.max(1, Math.min(PAGES, (Carrying.mainPlaces(player) + 8) / 9));
     }
@@ -105,7 +99,6 @@ public final class IafInventoryMenu extends AbstractContainerMenu {
         return false;
     }
 
-    // the slot of an equipment place in this menu
     public Slot slotOf(EquipmentSlotKind kind) {
         return slots.get(EQUIPMENT_START + kind.ordinal());
     }
@@ -119,7 +112,6 @@ public final class IafInventoryMenu extends AbstractContainerMenu {
         ItemStack stack = slot.getItem();
         ItemStack original = stack.copy();
         if (index >= OFFHAND) {
-            // off hand and everything worn goes back into the bags
             if (!moveItemStackTo(stack, MAIN_START, OFFHAND, false) && !moveItemStackTo(stack, HOTBAR_START, MAIN_START, false)) {
                 return ItemStack.EMPTY;
             }
@@ -161,7 +153,6 @@ public final class IafInventoryMenu extends AbstractContainerMenu {
         return clicker.isAlive();
     }
 
-    // a vanilla armour slot shown as the armour layer of its zone
     public static final class ArmorSlot extends Slot {
         private final EquipmentSlotKind kind;
         private final Player owner;
@@ -188,7 +179,7 @@ public final class IafInventoryMenu extends AbstractContainerMenu {
         @Override
         public boolean mayPlace(ItemStack stack) {
             if (Layering.missingBase(owner, kind, stack) != null) {
-                return false;  // not on bare skin: its base layer first
+                return false;
             }
             return stack.getItem() instanceof EquipmentItem item && item.kind() == kind
                     || owner.isEquippableInSlot(stack, kind.vanilla) || stack.is(kind.tag);
@@ -211,7 +202,6 @@ public final class IafInventoryMenu extends AbstractContainerMenu {
         }
     }
 
-    // a place the mod keeps (clothing, under-armour, hand armour, accessories)
     public static final class KeptSlot extends Slot {
         private final EquipmentSlotKind kind;
 

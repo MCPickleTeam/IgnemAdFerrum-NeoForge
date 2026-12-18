@@ -10,9 +10,6 @@ import dev.theroer.datacraft.common.spec.WeaponForm;
 import java.util.List;
 import net.picklejar.ignemadferrum.common.catalog.CatalogTabs;
 
-/**
- * Catalog of non-raw items (ingots, tools, etc.).
- */
 public final class CoreItems {
     private static final CreativeTabEntry TAB_INGREDIENTS = CatalogTabs.INGREDIENTS_IAF;
     private static final CreativeTabEntry TAB_COMBAT = CatalogTabs.COMBAT_IAF;
@@ -20,7 +17,6 @@ public final class CoreItems {
 
     private static final List<CreativeTabEntry> MATERIAL_TABS = List.of(TAB_INGREDIENTS);
     private static final List<CreativeTabEntry> COMBAT_TABS = List.of(TAB_COMBAT);
-    // metals (ingots, nuggets, plates, chains, wire, springs, rivets) go with the ores
     private static final List<CreativeTabEntry> METAL_TABS = List.of(CatalogTabs.METALS_IAF);
 
     private static boolean isMetal(String id) {
@@ -32,35 +28,25 @@ public final class CoreItems {
     }
 
     public enum Entry implements ItemDefinition {
-        // Steel
         STEEL_INGOT("steel_ingot", Category.MATERIAL),
         STEEL_SPRING("steel_spring", Category.MATERIAL),
-        // Iron
         IRON_SPRING("iron_spring", Category.MATERIAL),
-        // Copper
-        // Tin
         TIN_INGOT("tin_ingot", Category.MATERIAL),
         TIN_NUGGET("tin_nugget", Category.MATERIAL),
-        // Silver
         SILVER_INGOT("silver_ingot", Category.MATERIAL),
         SILVER_NUGGET("silver_nugget", Category.MATERIAL),
-        // Armor plates
         DEFAULT_KEY("default_key", Category.MATERIAL),
         SALT_SHARD("salt_shard", Category.MATERIAL),
         RIVETS("rivets", Category.MATERIAL),
-        // Black steel
         BLACK_STEEL_INGOT("black_steel_ingot", Category.MATERIAL),
         BLACK_STEEL_PLATE("black_steel_plate", Category.MATERIAL),
         BLACK_STEEL_ARMOR_PLATE("black_steel_armor_plate", Category.MATERIAL),
-        // Fiber
         FIBER_GREEN("fiber_green", Category.MATERIAL),
         FIBER_DRIED("fiber_dried", Category.MATERIAL),
         FIBER_TWINE("fiber_twine", Category.MATERIAL),
         CORDAGE("cordage", Category.MATERIAL),
-        // Food
         CATTAIL_ROOT("cattail_root", Category.FOOD, 2.0f, 0.2f, false),
         CATTAIL_ROOT_COOKED("cattail_root_cooked", Category.FOOD, 5.0f, 0.6f, false),
-        // Bricks
         ALABASTER_BRICK("alabaster_brick", Category.MATERIAL),
         ALABASTER_ROCK("alabaster_rock", Category.MATERIAL),
         RED_SLATE_BRICK("red_slate_brick", Category.MATERIAL),
@@ -92,7 +78,6 @@ public final class CoreItems {
             this(id, category, id, tier, attackDamage, attackSpeed, 0.0f, 0.0f, false);
         }
 
-        // a weapon of a form (short, longsword, polearm): DataCraft generates its models from it
         Entry(String id, WeaponForm form, ToolTier tier, float attackDamage, float attackSpeed) {
             this(id, Category.WEAPON, id, tier, attackDamage, attackSpeed, 0.0f, 0.0f, false, form);
         }
@@ -138,7 +123,6 @@ public final class CoreItems {
                     .withRecipes(recipes(id));
         }
 
-        // what a weapon is made of: iron plate and a stick (the mace an iron ingot for its head)
         private static List<CraftingRecipeSpec> recipes(String id) {
             String plate = "iron_plate";
             String stick = "minecraft:stick";

@@ -24,15 +24,10 @@ import net.picklejar.ignemadferrum.combat.Stamina;
 import net.picklejar.ignemadferrum.skills.Skill;
 import net.picklejar.ignemadferrum.skills.Skills;
 
-/**
- * Bellows, set beside a forge with their nose to it: a right click pumps them (the lid goes down and comes back up),
- * blowing the forge hotter. Pumping is work: it costs breath.
- */
 public class BellowsBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<BellowsBlock> CODEC = simpleCodec(BellowsBlock::new);
     public static final BooleanProperty PRESSED = BooleanProperty.create("pressed");
     private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 9, 15);
-    // breath a pump costs a novice (a master pays half)
     private static final double PUMP_COST = 4.0;
 
     public BellowsBlock(Properties properties) {
@@ -52,7 +47,6 @@ public class BellowsBlock extends HorizontalDirectionalBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        // the nose points away from the one placing them (towards the forge in front of them)
         return defaultBlockState().setValue(FACING, context.getHorizontalDirection());
     }
 
@@ -78,7 +72,7 @@ public class BellowsBlock extends HorizontalDirectionalBlock {
         if (level.getBlockEntity(pos.relative(state.getValue(FACING))) instanceof ForgeBlockEntity forge) {
             forge.blow();
         } else if (level.getBlockEntity(pos.relative(state.getValue(FACING))) instanceof BloomeryBlockEntity bloomery) {
-            bloomery.blow();  // air into the bloomery: it works faster
+            bloomery.blow();
         }
         return InteractionResult.SUCCESS_SERVER;
     }

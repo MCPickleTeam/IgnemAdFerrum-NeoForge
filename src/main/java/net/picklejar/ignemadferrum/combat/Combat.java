@@ -9,7 +9,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.picklejar.ignemadferrum.network.CombatDataS2C;
 import net.picklejar.ignemadferrum.skills.Skills;
 
-/** Wires the combat system: its data, the damage rule, and sending the data to players. */
 public final class Combat {
     private Combat() {
     }

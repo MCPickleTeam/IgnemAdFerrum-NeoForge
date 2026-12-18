@@ -6,10 +6,6 @@ import java.util.List;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 
-/**
- * Rock built of horizontal beds, the same as the canyon walls around it ({@code ground.strata}): {@code layers} repeat
- * upward from {@code from}, each its own thickness; {@code top} covers the upper face.
- */
 public record RockFormationConfiguration(int from, List<Layer> layers, BlockState top) implements FeatureConfiguration {
     public static final Codec<RockFormationConfiguration> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.INT.fieldOf("from").forGetter(RockFormationConfiguration::from),

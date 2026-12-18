@@ -11,7 +11,6 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.equipment.IafInventoryMenu;
 
-/** Client → Server: open the player's inventory with the layered equipment (instead of the vanilla one). */
 public record OpenInventoryC2S() implements CustomPacketPayload {
     public static final OpenInventoryC2S INSTANCE = new OpenInventoryC2S();
     public static final Type<OpenInventoryC2S> TYPE =

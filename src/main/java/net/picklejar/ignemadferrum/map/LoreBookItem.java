@@ -12,7 +12,6 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
 public final class LoreBookItem extends Item {
-    // registered by DataCraft from the catalog (common: SpecialItems), made by the factory below
     public static final DeferredItem<LoreBookItem> LORE_BOOK =
             DeferredItem.createItem(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "lore_book"));
 

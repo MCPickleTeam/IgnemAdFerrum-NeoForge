@@ -11,22 +11,6 @@ import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
-/**
- * what each kind of head is, as data ({@code data/<ns>/smithing/kinds/<kind>.json}) so a new kind of weapon or tool
- * is a json file, not a code change:
- * <pre>
- * { "speed": 1.0,        how quick it works (a factor)
- *   "blow": 3.0,         what it adds to a hit
- *   "swing": -3.0,       attack speed added (a dagger flicks -1.8, a mace -2.9)
- *   "mines": "axe",      pickaxe / axe / shovel / hoe / none (a weapon)
- *   "action": "axe_strip", what it does to a block on right click: axe_strip / shovel_flatten / hoe_till (optional)
- *   "holds": "eye",      what holds it on a handle: eye (a wedge) or tang (rivets, a tang or a socket)
- *   "blade": false,      a blade: takes a guard over a short grip, draws on the swords' grid
- *   "combat_set": { "reach": 1.6 }, what it changes in that entry (optional)
- *   "combat_short": { "style": "one_handed" } } what changes when it's NOT on a haft (a spear on a short grip)
- * </pre>
- * a kind without a file falls back to a plain one (a weapon, held by rivets, nothing special).
- */
 public final class HeadKinds {
     public record Kind(String id, float speed, float blow, double swing, String mines, String action, String holds, boolean blade,
             String combat, JsonObject combatSet, JsonObject combatShort, boolean throwable) {

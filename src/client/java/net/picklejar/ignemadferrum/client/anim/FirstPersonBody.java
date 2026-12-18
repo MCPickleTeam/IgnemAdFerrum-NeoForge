@@ -18,18 +18,9 @@ import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.picklejar.ignemadferrum.client.WornLayer;
 import net.picklejar.ignemadferrum.combat.CombatData;
 
-/**
- * First person with a weapon in hand, as in Kingdom Come: instead of the floating vanilla item, the player's own arms
- * (with their skin and sleeves) hold the weapon, posed by the same combat animations the body plays in third person:
- * the guard of the picked direction, the swings, the blocks, the staggers. The arms hang from the shoulders just
- * under the eye and turn with the view.
- */
 public final class FirstPersonBody {
-    // where the neck sits from the eye, in blocks: a little down, and forward (negative back) so the hands come
-    // into view low in the middle, as they do in Kingdom Come
     private static final float NECK_DOWN = 0.22F;
     private static final float NECK_BACK = -0.40F;
-    // the arms drawn a little smaller than life, so a swing does not fill the view
     private static final float SCALE = 0.8F;
 
     private FirstPersonBody() {
@@ -44,7 +35,7 @@ public final class FirstPersonBody {
         if (event.getHand() == InteractionHand.OFF_HAND) {
             if (player.getOffhandItem().isEmpty()
                     || CombatData.isShield(player.getOffhandItem())) {
-                event.setCanceled(true);  // the left arm (and its shield) is drawn with the right one
+                event.setCanceled(true);
             }
             return;
         }
@@ -63,7 +54,6 @@ public final class FirstPersonBody {
         Identifier skin = player.getSkin().body().texturePath();
         poseStack.pushPose();
         poseStack.translate(0.0F, -NECK_DOWN, NECK_BACK);
-        // model space: y down, front towards -z; flipped like an entity so it stands upright facing the view
         poseStack.scale(-SCALE, -SCALE, SCALE);
 
         poseStack.pushPose();
@@ -77,10 +67,8 @@ public final class FirstPersonBody {
                 OverlayTexture.NO_OVERLAY, null);
         collector.submitModelPart(model.leftArm, poseStack, RenderTypes.entityTranslucent(skin), light,
                 OverlayTexture.NO_OVERLAY, null);
-        // what is worn on the arms, over them
         WornLayer.submitFirstPersonArms(player.getId(), model, poseStack, collector, light);
 
-        // a shield in the left hand, held by the animated arm as the third-person hand holds it (it rises with the guard)
         ItemStack shield = player.getOffhandItem();
         if (CombatData.isShield(shield)) {
             poseStack.pushPose();
@@ -92,7 +80,6 @@ public final class FirstPersonBody {
                     ItemDisplayContext.THIRD_PERSON_LEFT_HAND, poseStack, collector, light);
             poseStack.popPose();
         }
-        // the weapon in the right hand, placed as the third-person hand holds it
         ItemStack weapon = player.getMainHandItem();
         model.rightArm.translateAndRotate(poseStack);
         poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));

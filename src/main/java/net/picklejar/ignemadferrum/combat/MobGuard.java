@@ -22,14 +22,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.picklejar.ignemadferrum.handler.ServerState;
 import net.picklejar.ignemadferrum.network.SwingS2C;
 
-/**
- * How armed humanoid foes defend, as in Kingdom Come. A foe fighting a player holds its guard on one side and moves
- * it to where the player's own weapon points (their pick on the rose), but only after a moment to read it: a blow from
- * the guarded side is blocked, one from another side lands. So a feint works: point one way, then swing from another
- * just before striking. A foe that blocks may answer at once with a blow of its own; one caught unguarded may jump
- * back instead. A staggered foe cannot guard, and a master strike goes round any guard. Everyone sees the foe's guard
- * as its stance, and the player locked on it also sees the guarded side on the rose.
- */
 public final class MobGuard {
     private static final double FIGHT_RANGE = 7.0;
     private static final double RIPOSTE_CHANCE = 0.15;
@@ -40,7 +32,6 @@ public final class MobGuard {
     private static final Set<Mob> CIRCLING = ServerState.perServer(new HashSet<>());
 
     private static final class State {
-        // how long this foe takes to read the player's weapon, and how often it catches a blow on its guard
         final int reactionTicks;
         final double blockChance;
         AttackDirection guard = AttackDirection.RIGHT;
@@ -71,7 +62,6 @@ public final class MobGuard {
         return CombatData.isWeapon(mob.getMainHandItem());
     }
 
-    // foes fighting a player read their weapon and move their guard to it, a moment late
     private static void onTick(ServerTickEvent.Post event) {
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
             if (player.tickCount % 5 != 0) {
@@ -82,8 +72,6 @@ public final class MobGuard {
                             && mob.typeHolder().is(CombatDamage.HUMANOID))) {
                 if (armed(mob)) {
                     STATES.computeIfAbsent(mob, m -> {
-                        // foes differ: a slow, clumsy one reads late and blocks less (0.5 to 1.1 s, 45 to 70 %)
-                        // a bandit is a peasant with a blade: slow to read the player, a poor hand at guarding
                         double skill = m.getRandom().nextDouble() * (Stamina.novice(m) ? 0.35 : 1.0);
                         return new State(22 - (int) Math.round(skill * 12), 0.45 + skill * 0.25);
                     });
@@ -92,7 +80,6 @@ public final class MobGuard {
                 }
             }
         }
-        // the unarmed ones too wait their turn round the player while another swings
         CIRCLING.removeIf(mob -> !mob.isAlive() || mob.isRemoved() || armed(mob)
                 || !(mob.getTarget() instanceof Player player) || mob.distanceTo(player) > FIGHT_RANGE);
         for (Mob mob : CIRCLING) {
@@ -111,14 +98,13 @@ public final class MobGuard {
                 it.remove();
                 continue;
             }
-            // while another foe swings at the player, the others circle them, waiting their turn
             if (MobSwing.attackingOther(player, mob) && mob.distanceTo(player) < 4.5) {
                 mob.getMoveControl().strafe(-0.2F, (mob.getId() % 2 == 0 ? 0.6F : -0.6F));
             } else if (Swing.style(mob.getMainHandItem()) == WeaponStats.POLEARM && mob.distanceTo(player) < 1.8) {
-                mob.getMoveControl().strafe(-0.6F, 0.0F);  // a polearm keeps its foe at the end of the haft
+                mob.getMoveControl().strafe(-0.6F, 0.0F);
             }
             if (Stamina.catchingBreath(mob)) {
-                mob.getMoveControl().strafe(-0.7F, (mob.getId() % 2 == 0 ? 0.3F : -0.3F)); // backs off to catch its breath
+                mob.getMoveControl().strafe(-0.7F, (mob.getId() % 2 == 0 ? 0.3F : -0.3F));
             } else {
                 MobSwing.reachFor(mob, player);
             }
@@ -136,13 +122,11 @@ public final class MobGuard {
         }
     }
 
-    // whether a foe is off balance now (staggered)
     static boolean isStaggered(Mob mob) {
         State state = STATES.get(mob);
         return state != null && mob.level().getGameTime() < state.staggeredUntil;
     }
 
-    // a foe knocked off balance cannot guard for a while
     static void staggered(Mob mob, int ticks) {
         State state = STATES.get(mob);
         if (state != null) {
@@ -150,8 +134,6 @@ public final class MobGuard {
         }
     }
 
-    // a player's blow is about to land on a foe: whether the foe defends it (a block or a jump back), and if so what
-    // happens. True if the blow is stopped
     static boolean defends(Mob mob, ServerPlayer attacker, AttackDirection direction, boolean master) {
         State state = STATES.get(mob);
         long now = mob.level().getGameTime();
@@ -160,14 +142,12 @@ public final class MobGuard {
             return false;
         }
         if (Stamina.winded(mob)) {
-            return false;  // out of breath: no guard, no jump
+            return false;
         }
-        // a shield in the other hand catches what comes at its face from any side, and more often than a blade
         ItemStack offhand = mob.getOffhandItem();
         boolean shielded = CombatData.isShield(offhand) && Guard.withinShield(mob, attacker, CombatData.shield(offhand));
         double chance = state.blockChance + (shielded ? 0.25 : 0.0);
         if ((state.guard == direction || shielded) && mob.getRandom().nextDouble() < chance) {
-            // holding the blow costs the foe breath, as it does a player; without it the guard is beaten down
             double impact = CombatData.weapon(attacker.getMainHandItem()).baseImpact();
             double mitigation = shielded ? CombatData.shield(offhand).blockImpactMitigation()
                     : CombatData.weapon(mob.getMainHandItem()).blockImpactMitigation();
@@ -199,7 +179,6 @@ public final class MobGuard {
         return false;
     }
 
-    // the side a foe guards, for its client stance (null if it is not fighting)
     public static AttackDirection guardOf(Mob mob) {
         State state = STATES.get(mob);
         return state == null ? null : state.guard;

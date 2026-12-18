@@ -2,8 +2,6 @@ using System;
 using System.Drawing;
 using System.Drawing.Imaging;
 
-// IAF texture generator v2, in the style of IAF's own textures: soft low-contrast natural surfaces, smooth tileable
-// value noise mapped through interpolated colour ramps, gentle top-left light, no hard bands.
 public static class TexGen {
     static Color C(string hex) { return ColorTranslator.FromHtml(hex); }
     public static Color[] Ramp(params string[] hex) { var r = new Color[hex.Length]; for (int i = 0; i < hex.Length; i++) r[i] = C(hex[i]); return r; }
@@ -12,7 +10,6 @@ public static class TexGen {
     static int Wrap(int v, int p) { return ((v % p) + p) % p; }
     static double Smooth(double t) { return t * t * (3 - 2 * t); }
 
-    // Tileable value noise on a grid of cx by cy cells over 16 px.
     static double Noise(int seed, double x, double y, int cx, int cy) {
         double fx = x / 16.0 * cx, fy = y / 16.0 * cy;
         int x0 = (int)Math.Floor(fx), y0 = (int)Math.Floor(fy);
@@ -33,19 +30,17 @@ public static class TexGen {
     static int Clamp(int v) { return Math.Max(0, Math.Min(255, v)); }
     static Bitmap New() { var b = new Bitmap(16, 16, PixelFormat.Format32bppArgb); using (var g = Graphics.FromImage(b)) g.Clear(Color.Transparent); return b; }
 
-    // Bark: long soft fibres along the trunk, darker fissures where the fibre noise is low.
     public static Bitmap LogSide(int seed, Color[] bark) {
         var b = New();
         for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
             double fibre = Noise(seed, x, y, 8, 2) * 0.6 + Noise(seed + 1, x, y, 16, 4) * 0.4;
             double v = 0.25 + fibre * 0.6;
-            if (fibre < 0.32) v -= 0.18;                       // fissure
+            if (fibre < 0.32) v -= 0.18;
             b.SetPixel(x, y, Lerp(bark, v));
         }
         return b;
     }
 
-    // End grain: soft growth rings, a 1 px bark rim.
     public static Bitmap LogTop(int seed, Color[] bark, Color[] wood) {
         var b = New();
         double cx = 7.5 + (R(seed, 3, 0) - 0.5) * 1.5, cy = 7.5 + (R(seed, 4, 0) - 0.5) * 1.5;
@@ -54,21 +49,20 @@ public static class TexGen {
             double dx = x - cx, dy = y - cy, d = Math.Sqrt(dx * dx + dy * dy) + (Noise(seed + 2, x, y, 4, 4) - 0.5) * 1.2;
             double v = 0.55 + 0.17 * Math.Sin(d * 2.1) + (Noise(seed + 3, x, y, 16, 16) - 0.5) * 0.12;
             if (d < 1.0) v -= 0.18;
-            if (x == 1 || y == 1) v -= 0.1;                    // shadow under the rim
+            if (x == 1 || y == 1) v -= 0.1;
             b.SetPixel(x, y, Lerp(wood, v));
         }
         return b;
     }
 
-    // Planks: four boards with their own tone, long soft grain, thin shaded seams.
     public static Bitmap Planks(int seed, Color[] wood) {
         var b = New();
         for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
             int board = y / 4, row = y % 4;
             double grain = Noise(seed + board * 7, x, row, 4, 16) * 0.5 + Noise(seed + 11, x, y, 2, 16) * 0.5;
             double v = 0.42 + (R(seed, board, 99) - 0.5) * 0.12 + (grain - 0.5) * 0.3;
-            if (row == 3) v -= 0.22;                           // seam
-            else if (row == 0) v += 0.06;                      // lit top edge
+            if (row == 3) v -= 0.22;
+            else if (row == 0) v += 0.06;
             int joint = 3 + (int)(R(seed, board, 5) * 10);
             if (x == joint && row != 3) v -= 0.16;
             b.SetPixel(x, y, Lerp(wood, v));
@@ -76,7 +70,6 @@ public static class TexGen {
         return b;
     }
 
-    // Vertical boards (4 px wide) with their own tone, long grain along y and shaded seams: the body of doors and trapdoors.
     static double Boards(int seed, int x, int y) {
         int board = x / 4, col = x % 4;
         double grain = Noise(seed + board * 7, col, y, 16, 4) * 0.5 + Noise(seed + 11, x, y, 16, 2) * 0.5;
@@ -89,8 +82,6 @@ public static class TexGen {
     static readonly Color Iron = Color.FromArgb(255, 58, 58, 60);
     static readonly Color IronLight = Color.FromArgb(255, 104, 104, 108);
 
-    // Door half: framed vertical boards. Bottom: two cross bars joined by a diagonal brace, hinges on the left, handle
-    // on the right. Top: one cross bar with its hinge and a four-pane window.
     public static Bitmap Door(int seed, Color[] wood, bool top) {
         var b = New();
         for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
@@ -119,7 +110,6 @@ public static class TexGen {
         return b;
     }
 
-    // Trapdoor: a two-pixel frame round vertical boards, four small openings.
     public static Bitmap Trapdoor(int seed, Color[] wood) {
         var b = New();
         for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
@@ -131,7 +121,6 @@ public static class TexGen {
         return b;
     }
 
-    // Leaves: soft clumps, transparent gaps between them, darker towards the clump edge.
     public static Bitmap Leaves(int seed, Color[] leaf) {
         var b = New();
         for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
@@ -143,8 +132,6 @@ public static class TexGen {
         return b;
     }
 
-    // Bricks made from one of the mod's stone textures: each brick takes the stone from a different offset, with a
-    // lit top-left bevel and shaded bottom-right, in a thin mortar of the stone's dark tone.
     public static Bitmap BricksFrom(string stonePath, int seed, int mortarShade) {
         var stone = new Bitmap(stonePath);
         var b = New();
@@ -174,7 +161,6 @@ public static class TexGen {
         return b;
     }
 
-    // Recolour one of the mod's textures into another palette by its brightness (keeps its texture, changes its stone).
     public static Bitmap Recolour(string path, Color[] ramp) {
         var src = new Bitmap(path); var b = New();
         double min = 1, max = 0;
@@ -188,9 +174,7 @@ public static class TexGen {
         return b;
     }
 
-    // Sprites drawn per pixel with a palette; for plants and items.
     public static Bitmap Sprite(string[] rows, string chars, Color[] colours) {
-        // a sprite is as large as its rows (16 px, or larger for long weapons)
         int h = rows.Length, w = rows[0].Length;
         var b = new Bitmap(w, h, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
         for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
@@ -199,18 +183,16 @@ public static class TexGen {
         return b;
     }
 
-    // Sand: soft dune grain, fine per-pixel grains over a gentle large-scale shade.
     public static Bitmap Sand(int seed, Color[] ramp) {
         var b = New();
         for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
             double v = 0.35 + Noise(seed, x, y, 4, 4) * 0.25 + (R(seed + 7, x, y) - 0.5) * 0.35;
-            if (R(seed + 9, x, y) > 0.93) v += 0.2;          // a bright grain
+            if (R(seed + 9, x, y) > 0.93) v += 0.2;
             b.SetPixel(x, y, Lerp(ramp, v));
         }
         return b;
     }
 
-    // Sandstone: a smooth, low-contrast pressed surface with faint bedding, and scattered sand grains in it.
     public static Bitmap Sandstone(int seed, Color[] ramp, Color[] grain) {
         var b = New();
         for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
@@ -218,14 +200,13 @@ public static class TexGen {
             double v = 0.42 + Noise(seed, x, y, 4, 4) * 0.14 + bed * 0.12;
             Color c = Lerp(ramp, v);
             double g = R(seed + 11, x, y);
-            if (g > 0.84) c = Lerp(grain, R(seed + 12, x, y) * 0.3);          // visible sand grains, a shade darker
-            else if (g < 0.05) c = Lerp(grain, 0.85 + R(seed + 12, x, y) * 0.15); // and a few bright ones
+            if (g > 0.84) c = Lerp(grain, R(seed + 12, x, y) * 0.3);
+            else if (g < 0.05) c = Lerp(grain, 0.85 + R(seed + 12, x, y) * 0.15);
             b.SetPixel(x, y, c);
         }
         return b;
     }
 
-    // Pockets: draws small crystal pockets from a sprite mask over a copy of a texture.
     public static Bitmap Overlay(string basePath, string[] rows, string chars, Color[] colours) {
         var b = new Bitmap(basePath);
         var copy = New();
@@ -237,9 +218,6 @@ public static class TexGen {
         return copy;
     }
 
-    // ---- salt: one warm-white family; crystals are the brightest, glossiest part of it ----
-
-    // Salt sand: soft drifts, round grains that catch light on top and cast a pixel of shade below, rare salt glints.
     public static Bitmap SaltSand(int seed, Color[] ramp) {
         var b = New();
         var v = new double[16, 16];
@@ -247,41 +225,36 @@ public static class TexGen {
             v[x, y] = 0.42 + (Noise(seed, x, y, 4, 4) - 0.5) * 0.22 + (Noise(seed + 1, x, y, 8, 8) - 0.5) * 0.14;
         for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
             double g = R(seed + 5, x, y);
-            if (g > 0.80) { v[x, y] += 0.22; v[x, (y + 1) % 16] -= 0.16; }    // a grain and its shade
+            if (g > 0.80) { v[x, y] += 0.22; v[x, (y + 1) % 16] -= 0.16; }
         }
         for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
             Color c = Lerp(ramp, v[x, y]);
-            if (R(seed + 6, x, y) > 0.975) c = ramp[ramp.Length - 1];          // salt glint
+            if (R(seed + 6, x, y) > 0.975) c = ramp[ramp.Length - 1];
             b.SetPixel(x, y, c);
         }
         return b;
     }
 
-    // Salt sandstone: sand pressed smooth. Soft horizontal strata that wander a little, very low contrast,
-    // with a scatter of embedded grains (a shade darker, some lighter) so the sand still shows.
     public static Bitmap SaltSandstone(int seed, Color[] ramp) {
         var b = New();
         for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
             double wander = (Noise(seed + 2, x, 0, 4, 1) - 0.5) * 3.0;
-            double layer = Math.Sin((y + wander) / 16.0 * Math.PI * 2 * 3) * 0.5 + 0.5;   // three strata
+            double layer = Math.Sin((y + wander) / 16.0 * Math.PI * 2 * 3) * 0.5 + 0.5;
             double v = 0.50 + (layer - 0.5) * 0.10 + (Noise(seed, x, y, 4, 4) - 0.5) * 0.10;
             double g = R(seed + 11, x, y);
-            if (g > 0.88) v -= 0.16 + R(seed + 12, x, y) * 0.08;               // embedded grain
-            else if (g < 0.04) v += 0.16;                                      // bright grain
+            if (g > 0.88) v -= 0.16 + R(seed + 12, x, y) * 0.08;
+            else if (g < 0.04) v += 0.16;
             b.SetPixel(x, y, Lerp(ramp, v));
         }
         return b;
     }
 
-    // One salt cube in oblique view: front face, a top face and a right face d pixels deep, a darker
-    // hopper step on bigger faces and a glint on the top-left edge. Coordinates are the front face's top-left.
     static void Cube(Bitmap b, int x, int y, int s, int d, Color[] p) {
-        // p: 0 outline, 1 dark (right face), 2 mid (front), 3 light (top), 4 glint, 5 hopper
         for (int j = 1; j <= d; j++) for (int i = 0; i < s; i++) Put(b, x + i + j, y - j, p[3]);
         for (int i = 1; i <= d; i++) for (int j = 0; j < s; j++) Put(b, x + s - 1 + i, y + j - i, p[1]);
         for (int j = 0; j < s; j++) for (int i = 0; i < s; i++) Put(b, x + i, y + j, p[2]);
         if (s >= 4) for (int j = 1; j < s - 1; j++) for (int i = 1; i < s - 1; i++)
-            if (i == 1 || j == 1) Put(b, x + i, y + j, p[5]);                   // hopper step
+            if (i == 1 || j == 1) Put(b, x + i, y + j, p[5]);
         Put(b, x, y, p[4]);
         if (d > 0) Put(b, x + 1, y - 1, p[4]);
     }
@@ -290,7 +263,6 @@ public static class TexGen {
 
     static readonly int[] DX = { 1, -1, 0, 0 }, DY = { 0, 0, 1, -1 };
 
-    // Outlines the silhouette (transparent pixels next to drawn ones) in the outline colour.
     static void Outline(Bitmap b, Color o) {
         var mark = new bool[16, 16];
         for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
@@ -303,8 +275,6 @@ public static class TexGen {
         for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) if (mark[x, y]) b.SetPixel(x, y, o);
     }
 
-    // cubes: {x, y, size, depth} drawn in order (back first)
-    // outline: only for the item icon (IAF items are outlined); the crystal block itself has none
     public static Bitmap Crystal(int[][] cubes, Color[] p, bool outline) {
         var b = New();
         foreach (var c in cubes) Cube(b, c[0], c[1], c[2], c[3], p);
@@ -312,7 +282,6 @@ public static class TexGen {
         return b;
     }
 
-    // Budding: the sandstone with small salt cubes grown into it (no outline: they sit flush in the stone).
     public static Bitmap Budding(string sandstonePath, int[][] cubes, Color[] p) {
         var b = new Bitmap(sandstonePath);
         var copy = New();

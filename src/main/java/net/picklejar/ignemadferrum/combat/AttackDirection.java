@@ -7,12 +7,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.picklejar.ignemadferrum.handler.ServerState;
 import net.picklejar.ignemadferrum.settings.Features;
 
-/**
- * The direction of a blow, as on the Kingdom Come combat rose: the player picks it by moving the mouse (up for an
- * overhead blow, to a side for a blow from that side, down for a thrust) or by the thrust key. The
- * direction decides which kind of damage the weapon mostly does (a thrust stabs, a swing cuts and bludgeons), how hard
- * the blow lands for this weapon, how much stamina it costs, and where on the body it falls.
- */
 public enum AttackDirection {
     TOP(0.1, 1.0, 1.0, 1.15, "up"),
     LEFT(0.1, 0.9, 1.0, 1.0, "left"),
@@ -22,9 +16,7 @@ public enum AttackDirection {
     private final double thrustWeight;
     private final double strikeWeight;
     private final double slashWeight;
-    // stamina cost of the blow compared to a plain swing
     public final double staminaCost;
-    // the name of this direction in the animations ("attack_up", "stance_left", ...)
     public final String animationName;
 
     private static final Map<UUID, AttackDirection> CHOSEN = ServerState.perServer(new ConcurrentHashMap<>());
@@ -43,15 +35,13 @@ public enum AttackDirection {
         return index >= 0 && index < values.length ? values[index] : RIGHT;
     }
 
-    // what a fighter has picked: a player on their rose, a foe for the blow it is winding up (right if none)
     public static AttackDirection of(LivingEntity entity) {
         if (!Features.on(Features.Feature.DIRECTIONAL_COMBAT)) {
-            return best(entity);  // no rose: the way that suits the weapon best
+            return best(entity);
         }
         return CHOSEN.getOrDefault(entity.getUUID(), RIGHT);
     }
 
-    // the direction this entity's weapon hits hardest from
     public static AttackDirection best(LivingEntity entity) {
         DamageProfile panel = CombatData.weapon(entity.getMainHandItem()).panel();
         AttackDirection best = RIGHT;
@@ -71,9 +61,6 @@ public enum AttackDirection {
         CHOSEN.remove(entity.getUUID());
     }
 
-    // the side a blow arrives from, as the one it is aimed at sees it: facing each other, a swing from the striker's
-    // right comes in on the defender's left (and the other way round); a blow from above and a thrust stay as they are.
-    // That is the side to guard to parry it
     public AttackDirection asSeenByDefender() {
         return switch (this) {
             case LEFT -> RIGHT;
@@ -86,14 +73,11 @@ public enum AttackDirection {
         return new DamageProfile(panel.thrust() * thrustWeight, panel.strike() * strikeWeight, panel.slash() * slashWeight);
     }
 
-    // the weapon's damage kinds as this blow uses them
     public DamageProfile panel(DamageProfile weapon) {
         DamageProfile weighed = weigh(weapon);
         return weighed.total() > 0 ? weighed : weapon;
     }
 
-    // how hard this blow lands with this weapon compared to its best direction (0.5..1): a messer stabs worse than it
-    // cuts, an axe hardly stabs at all
     public double effectiveness(DamageProfile weapon) {
         double best = 0;
         for (AttackDirection direction : values()) {
@@ -102,7 +86,6 @@ public enum AttackDirection {
         return best <= 0 ? 1.0 : 0.5 + 0.5 * weigh(weapon).total() / best;
     }
 
-    // where the blow falls, given the part the attacker looked at
     public BodyPart part(BodyPart aimed) {
         boolean head = aimed == BodyPart.CROWN || aimed == BodyPart.FACE || aimed == BodyPart.SIDE_HEAD;
         boolean legs = aimed == BodyPart.THIGH || aimed == BodyPart.KNEE || aimed == BodyPart.CALF

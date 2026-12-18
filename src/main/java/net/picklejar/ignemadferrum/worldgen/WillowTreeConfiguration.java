@@ -5,10 +5,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 
-/**
- * A weeping willow: its log and leaves, the trunk height range, and the roots around its foot (mangrove roots in the
- * air or water, muddy roots where they meet mud).
- */
 public record WillowTreeConfiguration(BlockState log, BlockState leaves, BlockState vine, BlockState roots,
                                       BlockState muddyRoots, int minHeight, int maxHeight)
         implements FeatureConfiguration {

@@ -9,11 +9,6 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
-/**
- * Server → Client: how a blow went through the layers (see {@code HitFlow}): the body part, the leading kind of
- * damage, the result at the armour, under-armour and clothing (-1 none, 0 blocked, 1 worn, 2 pierced), the wound,
- * the damage, and whether this player took the blow (or dealt it).
- */
 public record HitFlowS2C(String part, int kind, int armour, int underArmour, int clothing, int wound, float damage,
                          boolean taken) implements CustomPacketPayload {
     public static final Type<HitFlowS2C> TYPE = new Type<>(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "hit_flow"));

@@ -20,19 +20,10 @@ import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.resources.Identifier;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
-/**
- * The raised parts of what is worn, beyond the shell laid round the body: a helmet's rim, comb and nasal, a cuirass's
- * ridge, collar, faulds and pauldrons, couters and poleyns, a hat's brim, a belt and its buckle. Each worn thing may
- * have them described in {@code assets/<namespace>/worn_extras/<id>.json}: boxes on a body part (head, body, right_arm,
- * left_arm, right_leg, left_leg) in the body's own units, each with its place in the texture
- * ({@code textures/entity/worn/<id>_extra.png}, and {@code _extra_dye} / {@code _extra_trim} for dyeable things).
- * They move with the body, as the shells do. An addon gives its armour relief the same way, with no code.
- */
 public final class WornExtras {
     private static final String[] PARTS = {"head", "body", "right_arm", "left_arm", "right_leg", "left_leg"};
     private static final Map<String, Optional<Models>> MODELS = new HashMap<>();
 
-    // a thing's raised parts: all of them, and those left showing under a garment worn over it
     public record Models(HumanoidModel<HumanoidRenderState> all, HumanoidModel<HumanoidRenderState> uncovered) {
         public HumanoidModel<HumanoidRenderState> under(boolean covered) {
             return covered ? uncovered : all;
@@ -42,12 +33,10 @@ public final class WornExtras {
     private WornExtras() {
     }
 
-    // forgets what was read (the resources were reloaded)
     public static void clear() {
         MODELS.clear();
     }
 
-    // the raised parts of a worn thing, or none
     public static Optional<Models> model(String itemId) {
         return MODELS.computeIfAbsent(itemId, WornExtras::read);
     }
@@ -77,7 +66,6 @@ public final class WornExtras {
                 if (!cubes.containsKey(part)) {
                     continue;
                 }
-                // "covered": hidden under a garment worn over it (a breastplate's ridge under a surcoat)
                 boolean covered = cube.has("covered") && cube.get("covered").getAsBoolean();
                 anyCovered |= covered;
                 float[] from = floats(cube.getAsJsonArray("from"));
@@ -101,7 +89,6 @@ public final class WornExtras {
         }
     }
 
-    // a model with the boxes on the parts where the body's are, so they move with the pose the body is given
     private static HumanoidModel<HumanoidRenderState> build(Map<String, CubeListBuilder> cubes, int texW, int texH) {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();

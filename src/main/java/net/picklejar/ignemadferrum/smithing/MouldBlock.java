@@ -21,10 +21,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/**
- * A clay ingot mould: a molten crucible held in tongs pours an ingot into it (a right click), which comes out of it
- * glowing; tongs take it out hot, a hand once it is cool. A ceramic crucible may crack as it pours.
- */
 public class MouldBlock extends BaseEntityBlock {
     public static final MapCodec<MouldBlock> CODEC = simpleCodec(MouldBlock::new);
     private static final VoxelShape SHAPE = Block.box(3, 0, 4, 13, 2, 12);
@@ -74,7 +70,7 @@ public class MouldBlock extends BaseEntityBlock {
                     server.playSound(null, pos, SoundEvents.LAVA_POP, SoundSource.BLOCKS, 1.0F, 0.8F);
                     server.sendParticles(ParticleTypes.LAVA, pos.getX() + 0.5, pos.getY() + 0.2, pos.getZ() + 0.5, 3, 0.1, 0.02, 0.1, 0);
                     if (held.getItem() instanceof Crucibles.CrucibleItem kind && kind.brittle && server.getRandom().nextFloat() < 0.1F) {
-                        held = ItemStack.EMPTY;  // the ceramic cracked
+                        held = ItemStack.EMPTY;
                         server.playSound(null, pos, SoundEvents.DECORATED_POT_SHATTER, SoundSource.BLOCKS, 0.8F, 1.2F);
                         Smithing.tell(player, "smithing.iaf.crucible_cracked");
                     }

@@ -2,10 +2,6 @@ package net.picklejar.ignemadferrum.combat;
 
 import java.util.List;
 
-/**
- * Where a blow lands on a humanoid body. Each part multiplies the damage (head and neck most, hands and feet least)
- * and falls back to its neighbours when no worn piece names it.
- */
 public enum BodyPart {
     CROWN("crown", 1.8), FACE("face", 2.1), SIDE_HEAD("side_head", 2.0), NECK("neck", 2.5),
     SHOULDER("shoulder", 0.9), ARM("arm", 0.75), HAND("hand", 0.7),
@@ -22,7 +18,7 @@ public enum BodyPart {
 
     public static BodyPart byId(String id) {
         if ("feet".equals(id)) {
-            return FOOT;  // Kingdom Come Combat files also say "feet"
+            return FOOT;
         }
         for (BodyPart part : values()) {
             if (part.id.equals(id)) {
@@ -32,7 +28,6 @@ public enum BodyPart {
         return null;
     }
 
-    // the part itself and the parts a piece covering them also shields it with, nearest first
     public List<BodyPart> withNeighbours() {
         return switch (this) {
             case NECK -> List.of(NECK, FACE, SIDE_HEAD, SHOULDER, CHEST);
@@ -44,8 +39,6 @@ public enum BodyPart {
         };
     }
 
-    // the part at a height (0 feet .. 1 top of the head) and side offset (0 middle .. 1 edge of the body), seen from
-    // the front or not
     public static BodyPart at(double height, double side, boolean front) {
         if (height > 0.93) {
             return CROWN;

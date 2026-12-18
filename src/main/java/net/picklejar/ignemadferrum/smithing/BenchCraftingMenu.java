@@ -5,11 +5,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.CraftingMenu;
 
-/**
- * The left half of the assembly bench: a plain workbench, the vanilla crafting grid (3 by 3, the crafting table's
- * recipes and recipe book), kept open while the smith stands by the bench. The vanilla crafting table itself is not
- * made any more: the bench is the workshop's one table.
- */
 public class BenchCraftingMenu extends CraftingMenu {
     private final ContainerLevelAccess where;
 

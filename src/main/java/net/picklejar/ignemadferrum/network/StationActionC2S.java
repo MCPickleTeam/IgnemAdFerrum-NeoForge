@@ -18,7 +18,6 @@ import net.picklejar.ignemadferrum.smithing.AssemblyBenchBlockEntity;
 import net.picklejar.ignemadferrum.smithing.ToolSlots;
 import net.picklejar.ignemadferrum.smithing.Smithing;
 
-
 public record StationActionC2S(BlockPos station, String action, String value) implements CustomPacketPayload {
     public static final Type<StationActionC2S> TYPE = new Type<>(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "station_action"));
     public static final StreamCodec<ByteBuf, StationActionC2S> STREAM_CODEC = StreamCodec.composite(
@@ -44,14 +43,12 @@ public record StationActionC2S(BlockPos station, String action, String value) im
                 piece.set(Smithing.FORM.get(), packet.value());
                 anvil.setPiece(piece);
             } else if (packet.action().equals("pick") && level.getBlockEntity(packet.station()) instanceof AssemblyBenchBlockEntity bench) {
-                // a slot and the part for it ("slot|item", the item empty to take the module off), or put away
                 String[] plan = packet.value().split("[|]", -1);
                 if (plan.length == 2 && (plan[0].equals("work") || ToolSlots.of(plan[0]) != null)) {
                     bench.plan(plan[0], plan[1]);
                 }
                 level.playSound(null, packet.station(), SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 0.6F, 1.0F);
             } else if (packet.action().equals("craft") && level.getBlockEntity(packet.station()) instanceof AssemblyBenchBlockEntity) {
-                // the bench turned to its workbench: the vanilla crafting grid, seen over the bench
                 AssemblyBenchBlock.openCrafting(level, packet.station(), player);
             }
         });

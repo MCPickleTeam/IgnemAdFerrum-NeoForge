@@ -1,5 +1,4 @@
 {
-  "comment": "A standing quilted collar round the neck.",
   "texture_size": [64, 32],
   "cubes": [
     { "part": "body", "from": [-3.5, -1.5, -2.5], "size": [7, 2, 5], "grow": [0, -0.25, 0.05], "uv": [0, 0], "material": "cloth", "color": "#AE9460", "dyed": true }

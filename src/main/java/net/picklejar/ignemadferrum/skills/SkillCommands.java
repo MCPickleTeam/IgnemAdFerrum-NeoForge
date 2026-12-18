@@ -18,15 +18,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
-/**
- * Operators' commands for skills:
- * <ul>
- * <li>{@code /iaf skill set <players> <skill|all> <level>}: sets a skill (or every one) to the start of a level;</li>
- * <li>{@code /iaf skill add <players> <skill|all> <experience>}: adds experience, as if learned;</li>
- * <li>{@code /iaf skill perk give|take <players> <perk|all>}: gives or takes perks (no rules of level or points);</li>
- * <li>{@code /iaf skill get [player]}: tells every level and perk.</li>
- * </ul>
- */
 final class SkillCommands {
     private static final SimpleCommandExceptionType UNKNOWN =
             new SimpleCommandExceptionType(Component.translatable("skills.iaf.command.unknown"));
@@ -80,7 +71,6 @@ final class SkillCommands {
         return names;
     }
 
-    // the skills a name stands for: one, or every one that can be learned
     private static List<Skill> chosen(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         String name = StringArgumentType.getString(context, "skill");
         if (name.equals("all")) {
@@ -125,7 +115,6 @@ final class SkillCommands {
         return players.size();
     }
 
-    // perk ids for suggestions (quoted, for the dot), and "all"
     private static List<String> perkNames() {
         List<String> names = new ArrayList<>();
         names.add("all");
@@ -135,7 +124,6 @@ final class SkillCommands {
         return names;
     }
 
-    // gives or takes a perk (or every one), without the rules of level and points
     private static int perk(CommandContext<CommandSourceStack> context, boolean give) throws CommandSyntaxException {
         Collection<ServerPlayer> players = EntityArgument.getPlayers(context, "players");
         String id = StringArgumentType.getString(context, "perk");

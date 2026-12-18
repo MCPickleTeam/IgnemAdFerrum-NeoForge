@@ -18,11 +18,6 @@ import net.minecraft.util.FormattedCharSequence;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.map.MapPackInfo;
 
-/**
- * The chronicle of Terrumbra, as an open book on a sheet of paper: on the left the territories the player has set
- * foot in (in the order found), on the right the page of the one chosen: its name, what kind of land it is and what
- * is told of it.
- */
 public class LoreBookScreen extends Screen {
     private static final int BOOK_WIDTH = 380;
     private static final int BOOK_HEIGHT = 210;
@@ -61,7 +56,6 @@ public class LoreBookScreen extends Screen {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         PaperUi.sheet(graphics, "lore", left, top, left + BOOK_WIDTH, top + BOOK_HEIGHT);
         int middle = left + BOOK_WIDTH / 2;
-        // the fold between the pages
         graphics.fill(middle - 1, top + 8, middle, top + BOOK_HEIGHT - 8, PaperUi.faded(0x40));
         graphics.fill(middle, top + 8, middle + 1, top + BOOK_HEIGHT - 8, PaperUi.faded(0x90));
         graphics.fill(middle + 1, top + 8, middle + 2, top + BOOK_HEIGHT - 8, PaperUi.faded(0x40));
@@ -98,7 +92,6 @@ public class LoreBookScreen extends Screen {
                     PaperUi.faded(0x90), false);
         }
 
-        // the page of the chosen territory
         String territory = territories.get(selected);
         int pageLeft = middle + PAGE_MARGIN;
         int pageRight = left + BOOK_WIDTH - PAGE_MARGIN;
@@ -156,7 +149,6 @@ public class LoreBookScreen extends Screen {
         minecraft.setScreen(parent);
     }
 
-    // what is told of a territory, in the game's language (English if there is no page in it)
     private static String loreText(String territory) {
         String language = Minecraft.getInstance().getLanguageManager().getSelected();
         if (loreTexts == null || !language.equals(loreLanguage)) {
@@ -184,7 +176,6 @@ public class LoreBookScreen extends Screen {
                 }
             }
         } catch (Exception ignored) {
-            // no pages in this language
         }
     }
 }

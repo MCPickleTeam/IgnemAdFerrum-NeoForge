@@ -5,10 +5,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 
-/**
- * A steppe burial mound: its fill and top blocks, the radius range, and a stone idol that stands on the top of
- * some mounds ({@code idol_chance} of them).
- */
 public record KurganConfiguration(BlockState fill, BlockState top, BlockState idol, int minRadius, int maxRadius,
                                   float idolChance)
         implements FeatureConfiguration {

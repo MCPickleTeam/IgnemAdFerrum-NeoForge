@@ -1,6 +1,3 @@
-# grey base textures for metals that addons bring: every part of every metal, taken from iron's (steel's or bronze's
-# if iron has none), made grey and bright so the game can tint it with the metal's colour (iaf_metals/<id>.json "color").
-# also the plain item models for them. run after `gradlew :common:packGen` (reads src/generated/texgen/metals.json)
 param([string]$jar = (Get-ChildItem "$PSScriptRoot\..\..\build\moddev\artifacts\minecraft-patched-*-merged.jar" | Select-Object -First 1).FullName)
 Add-Type -AssemblyName System.Drawing
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -27,7 +24,6 @@ foreach ($p in $parts.Keys) {
   }
   if ($src -eq $null -and ($p -eq 'ingot' -or $p -eq 'nugget')) { $src = From-Jar "assets/minecraft/textures/item/iron_$p.png" }
   if ($src -eq $null) { Write-Host "no source for $p"; continue }
-  # greyscale, then stretch so the brightest pixel is white: the tint colour shows at full strength
   $max = 1
   for ($y = 0; $y -lt $src.Height; $y++) { for ($x = 0; $x -lt $src.Width; $x++) {
     $c = $src.GetPixel($x, $y); if ($c.A -eq 0) { continue }

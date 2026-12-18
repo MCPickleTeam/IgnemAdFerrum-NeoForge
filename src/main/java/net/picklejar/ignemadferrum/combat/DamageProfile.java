@@ -2,7 +2,6 @@ package net.picklejar.ignemadferrum.combat;
 
 import com.google.gson.JsonObject;
 
-/** An amount for each kind of damage: thrust (stabbing), strike (blunt blows) and slash (cutting). */
 public record DamageProfile(double thrust, double strike, double slash) {
     public static final DamageProfile NONE = new DamageProfile(0, 0, 0);
 

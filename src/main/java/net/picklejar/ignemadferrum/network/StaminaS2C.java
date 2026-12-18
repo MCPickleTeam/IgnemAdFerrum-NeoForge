@@ -9,7 +9,6 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
-/** Server → Client: the player's stamina, the most they can have now, their nourishment, and whether they are winded (for the hud). */
 public record StaminaS2C(float stamina, float max, float nourishment, boolean winded) implements CustomPacketPayload {
     public static final Type<StaminaS2C> TYPE = new Type<>(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "stamina"));
     public static final StreamCodec<ByteBuf, StaminaS2C> STREAM_CODEC = StreamCodec.composite(

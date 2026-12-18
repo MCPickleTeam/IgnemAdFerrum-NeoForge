@@ -20,7 +20,6 @@ import net.picklejar.ignemadferrum.handler.ServerState;
 import net.picklejar.ignemadferrum.network.WornS2C;
 import net.picklejar.ignemadferrum.smithing.Smithing;
 
-/** Tells everyone around what each player wears (when it changes, and to whoever starts seeing them). */
 public final class WornSync {
     private static final Map<UUID, List<String>> LAST_SENT = ServerState.perServer(new HashMap<>());
 
@@ -57,7 +56,6 @@ public final class WornSync {
         return entries(stacks);
     }
 
-    // what is worn, place by place (in the order of the slot kinds), as the entries sent to clients
     public static List<String> entries(List<ItemStack> worn) {
         List<String> ids = new ArrayList<>();
         for (ItemStack stack : worn) {
@@ -65,8 +63,6 @@ public final class WornSync {
                 ids.add("");
                 continue;
             }
-            // the id, and after # how dirty, bloody and wet it is (a digit each, 0..9), so others see it on them
-            // and after a second # its dye, if dyed
             var dyed = stack.get(DataComponents.DYED_COLOR);
             ids.add(BuiltInRegistries.ITEM.getKey(stack.getItem()) + variant(stack) + "#" + digit(stack, Soiling.DIRT)
                     + digit(stack, Soiling.BLOOD) + digit(stack, Soiling.WET)
@@ -75,8 +71,6 @@ public final class WornSync {
         return ids;
     }
 
-    // how a piece was made and what was fitted to it, seen on it: "@" then its construction (riveted, moremian; none
-    // for a shaped piece) and "c" for mail at its joints, "l" for a lining, by commas; nothing if none of it
     private static String variant(ItemStack stack) {
         List<String> parts = new ArrayList<>();
         String construction = stack.get(Smithing.CONSTRUCTION.get());

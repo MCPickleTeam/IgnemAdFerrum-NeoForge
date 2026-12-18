@@ -30,7 +30,6 @@ final class BloomeryCraft extends Craft<BloomeryBlockEntity.Yield> {
 
     @Override
     public void draw(BloomeryBlockEntity.Yield yield, IRecipeSlotsView slots, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
-        // the shaft cut open: clay walls, charcoal and ore in layers sinking to the fire
         graphics.fill(LEFT - 7, TOP + 4, RIGHT + 7, BOTTOM, 0xFF6B4632);
         graphics.fill(LEFT - 5, TOP, RIGHT + 5, BOTTOM - 1, 0xFFA5765A);
         for (int y = TOP + 7; y < BOTTOM; y += 8) {

@@ -1,4 +1,3 @@
-# Usage: powershell -NoProfile -File tools/texgen/modules.ps1
 param([string]$jar = (Get-ChildItem "$PSScriptRoot\..\..\build\moddev\artifacts\minecraft-patched-*.jar" | Where-Object { $_.Name -notmatch 'sources|merged' } | Select-Object -First 1).FullName)
 Add-Type -AssemblyName System.Drawing
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -15,8 +14,6 @@ function IsWood($c) { return ($c.R - $c.B) -gt 25 }
 function New16() { return New-Object System.Drawing.Bitmap(16, 16, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb) }
 function Save($b, $path) { $b.Save("$assets\textures\item\$path.png", [System.Drawing.Imaging.ImageFormat]::Png) }
 
-# the metals and their tones, from the generated list (MetalCatalog: run gradlew :common:packGen first): every metal
-# that makes tools, coloured in five tones dark .. light taken from its own ingot's texture (iron keeps vanilla's own)
 function Ingot($ref) {
   $ns, $path = $ref.Split(":")
   if ($ns -eq "minecraft") { return Vanilla "$path" }
@@ -29,7 +26,6 @@ function Palette($src) {
   return @(0.04, 0.25, 0.5, 0.75, 0.96) | ForEach-Object { $sorted[[int]($_ * ($sorted.Count - 1))] }
 }
 $list = Get-Content "$PSScriptRoot\..\..\src\generated\texgen\metals.json" -Raw | ConvertFrom-Json
-# wood, for the training weapons: no metal, but a blade, a spear's head and a guard are cut of it too
 $list = @($list) + [pscustomobject]@{ id = "wooden"; kind = "wood"; ingot = "minecraft:block/oak_planks"; tint = $null; parts = @("short_sword_blade", "long_sword_blade", "spear_head", "guard") }
 . "$PSScriptRoot\tint.ps1"
 $metals = [ordered]@{}
@@ -45,39 +41,21 @@ function Recolour($c, $palette, $min, $max) {
   return $n
 }
 
-# the heads, each kind cut from a vanilla iron tool (or our smith's hammer) as drawn, in the metal's tone (Tint keeps
-# every shade): a half is the metal on one side of the handle's line (x + y <= 15), its other side the mirror
-#   pick, axe: the vanilla pickaxe's and axe's head; one-sided (a poll shows on the other side when it is alone)
-#   hatchet: the axe's blade, its far edge taken off: narrow
-#   broad_axe: one piece over both sides: the full blade on one, a broad beard (its root half, mirrored) on the other
-#   hammer: one piece: a short heavy block either side of the haft: the iron axe's solid root by the eye, both sides
-# weapon blades and heads: drawn on the grid our rusty weapons are drawn on (tools/texgen/generate.ps1 Weapon: a line
-# along the diagonal, an edge above it, a guard across it), the metal only (no grip, no pommel), clean: the blade's
-# light edge and dark fuller, the guard; outlined as the weapons are
 $ironTone = MetalTone (Vanilla "item/iron_ingot")
 $weaponSteps = [ordered]@{
-  # blades three pixels wide, as a well drawn sword is: the shaded side (b), the body (l), the lit edge (w), a point;
-  # outlined. The guard, grip and pommel are the handle's and the guard's own
   hunting_sword = @("under 7 10 bbbb", "axis 6 11 llllll", "edge 6 11 wwwwww", "axis 12 12 w")
   short_sword = @("under 7 11 bbbbb", "axis 6 12 lllllll", "edge 6 11 wwwwww", "axis 13 13 w")
   long_sword = @("under 7 13 bbbbbbb", "axis 6 14 lllllllll", "edge 6 13 wwwwwwww", "axis 15 15 w")
   dagger = @("under 7 9 bbb", "axis 6 10 lllll", "edge 6 9 wwww", "axis 11 11 w")
   spear = @("axis 7 10 gdgd", "under 12 13 bb", "axis 11 14 llll", "edge 11 13 www", "axis 15 15 w")
-  # a cudgel: a club end shod in iron - a cap w/ two dark hoops round it, a rounded top. plain, historical
   cudgel = @("crossw 9 -1 0 gd", "crossw 10 -1 0 bl", "crossw 11 -1 0 bl", "crossw 12 -1 0 gd", "crossw 13 -1 0 bl", "axis 14 14 d")
-  # a real mace: a heavy plain lump of metal on the end of the haft (no spikes, no fantasy): a collar, a short thick
-  # rounded head
   mace = @("px 10 5 g", "px 11 4 g", "px 12 1 b", "px 13 1 l", "px 11 2 b", "px 12 2 l", "px 13 2 w", "px 14 2 l", "px 11 3 d", "px 12 3 b", "px 13 3 l", "px 14 3 b", "px 12 4 d", "px 13 4 d")
-  # Moremian makes: a tesak (broad, single-edged, its belly swelling toward the point), a long blade with a deep
-  # fuller down it, a spear head with lugs
   hunting_sword_moremia = @("under 7 11 bbbbb", "under2 9 11 ddd", "axis 6 12 lllllll", "edge 6 12 wwwwwww", "axis 13 13 w")
   long_sword_moremia = @("under 7 13 bbbbbbb", "axis 6 14 lddddddll", "edge 6 13 wwwwwwww", "axis 15 15 w")
   spear_moremia = @("axis 7 10 gdgd", "cross 10 -2 2 gdbdg", "under 12 13 bb", "axis 11 14 llll", "edge 11 13 www", "axis 15 15 w")
 }
 $gridCols = @{ o = "#1A1512"; w = "#C9C5BB"; l = "#A39E92"; b = "#77726A"; d = "#4E4A44"; g = "#3E3A36" }
-# the grid in colours of one's own (a grip's wood, a pommel's metal)
 function BladeGridCols($steps, $cols, $n = 16) { $saved = $script:gridCols; $script:gridCols = $cols; try { return BladeGrid $steps $n } finally { $script:gridCols = $saved } }
-# n: the sheet's size (16 for the inventory, 32 for the large in-hand sheets)
 function BladeGrid($steps, $n = 16) {
   $g = New-Object 'char[,]' $n, $n
   for ($r = 0; $r -lt $n; $r++) { for ($c = 0; $c -lt $n; $c++) { $g[$r, $c] = '.' } }
@@ -117,7 +95,6 @@ $partOf = @{ war_hammer = "war_hammer_head"; pick = "pick_half"; axe = "axe_half
   hunting_sword = "hunting_sword_blade"; short_sword = "short_sword_blade"; long_sword = "long_sword_blade"; spear = "spear_head"
   dagger = "dagger_blade"; cudgel = "cudgel_head"; mace = "mace_head"
   hunting_sword_moremia = "moremian_tesak_blade"; long_sword_moremia = "moremian_long_sword_blade"; spear_moremia = "moremian_spear_head" }
-# wood is no metal of another colour: the stick's own four tones, no lit edge but grain along the piece
 $script:woodTones = $null
 function Wooden($pattern) {
   if ($script:woodTones -eq $null) {
@@ -137,7 +114,6 @@ function Wooden($pattern) {
   return $out
 }
 function Made($pattern, $m, $tone) { if ($m -eq "wooden") { return Wooden $pattern }; return Tint $pattern $tone 0.95 }
-# whether this head is made of this (of wood only a few are)
 function Has($kind, $m) { return $m -ne "wooden" -or (($list | Where-Object { $_.id -eq "wooden" }).parts -contains $partOf[$kind]) }
 $swords = [ordered]@{
   long_sword            = @{ t = 15; l = 31; style = "plain" }
@@ -177,7 +153,6 @@ foreach ($kind in $kinds.Keys) {
     $icon = New16
     if ($oneSided -contains $kind) {
       # the poll (обух): a one-sided head is not a blade floating on the haft: the root of it by the eye shows on the
-      # other side too (the half's pixels nearest the handle line, mirrored)
       $pollLeft = New16; $pollRight = New16
       for ($y = 0; $y -lt 16; $y++) { for ($x = 0; $x -lt 16; $x++) {
         $c = $left.GetPixel($x, $y); if ($c.A -lt 128 -or ($x + $y) -lt $(if ($kind -eq "pick") { 13 } else { 14 })) { continue }
@@ -188,7 +163,6 @@ foreach ($kind in $kinds.Keys) {
     } else {
       $other = $right                                                      # a head of one piece: both sides are it
     }
-    # the part icon: the head as forged (with its eye and poll, or both its sides)
     for ($y = 0; $y -lt 16; $y++) { for ($x = 0; $x -lt 16; $x++) { $c = $left.GetPixel($x, $y); if ($c.A -lt 128) { $c = $other.GetPixel($x, $y) }; if ($c.A -ge 128) { $icon.SetPixel($x, $y, $c) } } }
     $part = $partOf[$kind]
     $own = Join-Path $PSScriptRoot "overrides/item/${m}_$part.png"            # an own icon in overrides wins
@@ -208,14 +182,12 @@ foreach ($m in $metals.Keys) {
   } }
   if (-not (Test-Path (Join-Path $PSScriptRoot "overrides/item/${m}_war_hammer_head.png"))) { Save $b "${m}_war_hammer_head" }
 }
-# stone heads for the start: the vanilla stone tools' own heads (no tint, they're stone already)
 $stoneKinds = [ordered]@{ pick = "stone_pickaxe"; axe = "stone_axe"; shovel = "stone_shovel"; hoe = "stone_hoe"; hammer = "stone_axe" }
 foreach ($k in $stoneKinds.Keys) {
   $src = Vanilla "item/$($stoneKinds[$k])"
   $b = New16
   for ($y = 0; $y -lt 16; $y++) { for ($x = 0; $x -lt 16; $x++) { $c = $src.GetPixel($x, $y); if ($c.A -lt 128 -or (IsWood $c)) { continue }
     if ($k -eq "hammer") {
-      # a hammerstone: the stone axe's solid root by the eye, both sides (as the iron hammer is made)
       if (($x + $y) -gt 15 -or ($x + $y) -lt 12) { continue }
       $b.SetPixel($x, $y, $c); if (($x + $y) -lt 15) { $b.SetPixel(15 - $y, 15 - $x, $c) }
       continue
@@ -223,7 +195,6 @@ foreach ($k in $stoneKinds.Keys) {
     $b.SetPixel($x, $y, $c) } }
   Save $b "stone_${k}_head"
 }
-# flint heads: the stone ones in vanilla flint's own tones, light by light (no tint, flint is no metal)
 $flintKinds = @("pick", "axe", "hoe", "hammer")
 $fl = Vanilla "item/flint"; $found = @{}
 for ($y = 0; $y -lt 16; $y++) { for ($x = 0; $x -lt 16; $x++) { $c = $fl.GetPixel($x, $y); if ($c.A -ge 128) { $found[$c.ToArgb()] = $c } } }
@@ -234,7 +205,6 @@ foreach ($k in $flintKinds) {
   for ($y = 0; $y -lt 16; $y++) { for ($x = 0; $x -lt 16; $x++) { $c = $src.GetPixel($x, $y); if ($c.A -ge 128) { $l = Lum $c; $lo = [Math]::Min($lo, $l); $hi = [Math]::Max($hi, $l) } } }
   $b = New16
   for ($y = 0; $y -lt 16; $y++) { for ($x = 0; $x -lt 16; $x++) { $c = $src.GetPixel($x, $y); if ($c.A -lt 128) { continue }
-    # a lone dark line (the handle's outline in the vanilla hoe) is no part of the head
     if ((Lum $c) -lt 0.12) { $lit = $false; foreach ($d in @(@(1,0),@(-1,0),@(0,1),@(0,-1))) { $n = $src.GetPixel([Math]::Min(15,[Math]::Max(0,$x+$d[0])), [Math]::Min(15,[Math]::Max(0,$y+$d[1]))); if ($n.A -ge 128 -and (Lum $n) -ge 0.12) { $lit = $true } }; if (-not $lit) { continue } }
     $r = if ($hi -gt $lo) { (( Lum $c) - $lo) / ($hi - $lo) } else { 0.5 }
     $r = [Math]::Pow($r, 1.7)   # flint is mostly dark, the light only on the edges
@@ -252,11 +222,9 @@ $ironTones = @(); $ip = Vanilla "item/iron_pickaxe"; for ($y = 0; $y -lt 16; $y+
 $ironTones = $ironTones | Sort-Object { Lum $_ }
 $cap = $ironTones[[int][Math]::Floor(0.2 * ($ironTones.Count - 1))]; $capLight = $ironTones[[int][Math]::Floor(0.6 * ($ironTones.Count - 1))]
 function Col($v) { if ($v -is [string]) { return C $v }; return $v }
-# the stick's pixels (x, y), cut at the head (x <= 12)
 $stickPx = @(); for ($y = 0; $y -lt 16; $y++) { for ($x = 0; $x -le 12; $x++) { if ($stick.GetPixel($x, $y).A -ge 128) { $stickPx += , @($x, $y) } } }
 function Tone4($palette, $c) { if ($palette -eq $null) { return $c }; return Recolour $c $palette $smin $smax }
 $wraps = [ordered]@{ none = $null; leather = @("#3A2416", "#5E3A22"); string = @("#A8A49A", "#E0DCD0") }
-# each handle: its length (short starts higher up), the stick's tones recoloured (null: the stick's own)
 $handles = [ordered]@{}
 $handles["handle"] = @{ short = $false; palette = $null }
 $handles["short_handle"] = @{ short = $true; palette = $null }

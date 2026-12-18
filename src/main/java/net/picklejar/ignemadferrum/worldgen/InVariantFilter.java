@@ -8,7 +8,6 @@ import net.minecraft.world.level.levelgen.placement.PlacementContext;
 import net.minecraft.world.level.levelgen.placement.PlacementFilter;
 import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
 
-/** Places a feature only where the named biome variant is active (a variant's own boulders, flowers and so on). */
 public final class InVariantFilter extends PlacementFilter {
     public static final MapCodec<InVariantFilter> CODEC = Codec.STRING.fieldOf("variant")
             .xmap(InVariantFilter::new, filter -> filter.variant);

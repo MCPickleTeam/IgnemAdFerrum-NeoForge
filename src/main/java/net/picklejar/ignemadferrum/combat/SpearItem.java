@@ -21,17 +21,8 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.Level;
 import net.picklejar.ignemadferrum.entity.ThrownSpear;
 
-/**
- * A spear, as in the Lord of the Rings mod: a polearm to fight with, and a thing to throw. In combat mode (locked on
- * or ready) the right button holds it on guard like any weapon; out of it the right button raises it over the
- * shoulder to throw (the vanilla trident throw, as Kingdom Come Combat has it), the longer
- * the harder (full in a second), and letting go throws it. It hits as hard as it flies: its blow times its speed,
- * times 0.7, and stays where it fell, to be picked up.
- */
 public class SpearItem extends Item {
-    // ticks to draw the throw full
     public static final int DRAW_TICKS = 20;
-    // how fast a full throw flies (blocks a tick)
     static final float POWER = 2.2F;
 
     public SpearItem(Item.Properties properties) {
@@ -73,7 +64,6 @@ public class SpearItem extends Item {
         return InteractionResult.CONSUME;
     }
 
-    // whether the player is drawing a spear back to throw it (not guarding with it)
     public static boolean drawing(LivingEntity entity) {
         return entity instanceof Player player && player.isUsingItem() && throwing(player.getUseItem())
                 && !CombatMode.in(player);

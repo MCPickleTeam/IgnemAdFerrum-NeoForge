@@ -17,16 +17,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
-/**
- * Nourishment and health, as in Kingdom Come, in place of the vanilla hunger bar and its quick healing.
- *
- * <p>Nourishment (0..{@link #MAX_NOURISHMENT}) falls slowly through the day and rises with every meal; above 100 the
- * player is overfed. Vanilla food still works as it is: the vanilla food level is held at {@link #HELD_FOOD_LEVEL}
- * (so food can always be eaten, but never heals on its own) and whatever a meal adds to it goes into nourishment.
- *
- * <p>Health no longer heals fast on a full stomach: it comes back slowly while the player is fed and has not been hurt
- * for a while, and well after a night's sleep. Hunger lowers the most stamina the player can have, and starving hurts.
- */
 public final class Vitals {
     public static final double MAX_NOURISHMENT = 130.0;
     public static final double OVERFED = 100.0;
@@ -34,7 +24,6 @@ public final class Vitals {
     public static final double FAMISHED = 25.0;
     public static final double STARVING = 10.0;
     private static final double START_NOURISHMENT = 75.0;
-    // from full to empty in two in-game days
     private static final double DECAY_PER_TICK = 100.0 / 48000.0;
     private static final double NOURISHMENT_PER_FOOD_POINT = 6.0;
     private static final int HELD_FOOD_LEVEL = 8;
@@ -48,7 +37,6 @@ public final class Vitals {
     private static final Supplier<AttachmentType<State>> STATE = ATTACHMENT_TYPES.register("vitals",
             () -> AttachmentType.builder(() -> new State()).serialize(State.CODEC).build());
 
-    // a player's nourishment (saved; a new life starts at 75) and when they were last hurt (not saved)
     static final class State {
         static final MapCodec<State> CODEC = Codec.DOUBLE.fieldOf("nourishment").xmap(State::new, state -> state.nourishment);
 
@@ -64,7 +52,6 @@ public final class Vitals {
         }
     }
 
-    // how fed someone is, shown by the hud and in the inventory
     public enum Hunger {
         OVERFED, FED, HUNGRY, FAMISHED, STARVING;
 
@@ -85,7 +72,6 @@ public final class Vitals {
             return "hud.iaf.hunger." + name().toLowerCase(Locale.ROOT);
         }
 
-        // stamina this state takes off the most a fighter can have
         double staminaPenalty() {
             return switch (this) {
                 case OVERFED -> 15;
@@ -119,14 +105,11 @@ public final class Vitals {
         return Hunger.of(nourishment(player));
     }
 
-    // hard work makes one hungry: spent stamina costs a little nourishment
     static void work(Player player, double staminaSpent) {
         State state = player.getData(STATE.get());
         state.nourishment = Math.max(0, state.nourishment - staminaSpent * 0.01);
     }
 
-    // the most stamina a player can have now: as in Kingdom Come it is held down by their wounds (no more than their
-    // share of health), and by hunger or overeating
     public static double maxStamina(Player player) {
         double health = player.getHealth() / Math.max(1.0F, player.getMaxHealth());
         double max = Stamina.pool(player) * Math.min(1.0, 0.25 + health * 0.75) - hunger(player).staminaPenalty()
@@ -139,7 +122,6 @@ public final class Vitals {
             return;
         }
         State state = player.getData(STATE.get());
-        // what a meal added to the vanilla food level is nourishment; the vanilla level stays where it is held
         FoodData food = player.getFoodData();
         int eaten = food.getFoodLevel() - HELD_FOOD_LEVEL;
         if (eaten > 0) {
@@ -167,7 +149,6 @@ public final class Vitals {
         }
     }
 
-    // a night's sleep heals, if there was something to eat before it
     private static void onWakeUp(PlayerWakeUpEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || event.wakeImmediately()) {
             return;

@@ -11,12 +11,7 @@ import net.picklejar.ignemadferrum.common.config.ModConfigs;
 import net.picklejar.ignemadferrum.timing.model.TimerClass;
 import net.picklejar.ignemadferrum.timing.model.TimerResolver;
 
-/**
- * /iaf interaction status, /iaf interaction reload and /iaf config reload (ops) - reads timing.yml and gameplay.yml again.
- * Shows timer classes and their base ticks if the module is on.
- */
 public class InteractionCommands {
-
     @SubscribeEvent
     public void registerCommands(RegisterCommandsEvent event) {
         CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
@@ -34,7 +29,6 @@ public class InteractionCommands {
                                         .executes(context -> reload(context.getSource())))));
     }
 
-    // reads the settings files again (timing, gameplay) and sends them to everyone. ops only
     private int reload(CommandSourceStack source) {
         for (String warning : ModConfigs.reload()) {
             IgnemAdFerrum.LOGGER.warn("[IAF config] " + warning);

@@ -17,20 +17,12 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.ItemStack;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
-/**
- * The metals a smith works, from the data packs ({@code data/<namespace>/smithing/metals/<id>.json}): which items
- * are of it, the heat it is worked at, the heat that burns it, how hard it is to work.
- * <pre>
- * { "items": ["minecraft:raw_iron", "#c:ingots/iron"], "work": [800, 1250], "burns": 1350, "hardness": 1.0 }
- * </pre>
- */
 public final class Metals {
     private static final Map<Identifier, Metal> METALS = new HashMap<>();
 
     private Metals() {
     }
 
-    // a metal: its items (ids, or #tags), the heat it is worked at, the heat that burns it, how hard it works
     public record Metal(Identifier id, List<String> items, float workMin, float workMax, float burns, float hardness) {
         boolean matches(ItemStack stack) {
             for (String item : items) {
@@ -43,7 +35,6 @@ public final class Metals {
         }
     }
 
-    // the metal a stack is of, or null
     public static Metal of(ItemStack stack) {
         if (stack.isEmpty()) {
             return null;
@@ -53,8 +44,6 @@ public final class Metals {
                 return metal;
             }
         }
-        // a forged part of a metal (a plate, a rod, a blade, a head, an armour part), known by its name: it heats and
-        // is worked as its metal is ("iaf:steel_plate" → steel)
         var made = MailWork.metalOf(stack);
         if (made != null && made.kind.forge) {
             for (Metal metal : METALS.values()) {

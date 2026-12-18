@@ -12,17 +12,11 @@ import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.picklejar.ignemadferrum.equipment.Carrying;
 
-/**
- * The hotbar of what is carried at hand: five places instead of nine (the rest goes in bags, see {@link Carrying}),
- * with the off hand beside them. The wheel and the number keys only pick among the five.
- */
 public final class HandsHotbar {
     private static final Identifier HOTBAR = Identifier.withDefaultNamespace("hud/hotbar");
     private static final Identifier SELECTION = Identifier.withDefaultNamespace("hud/hotbar_selection");
     private static final Identifier OFFHAND_LEFT = Identifier.withDefaultNamespace("hud/hotbar_offhand_left");
     private static final Identifier OFFHAND_RIGHT = Identifier.withDefaultNamespace("hud/hotbar_offhand_right");
-    // the width of the five-place bar (the vanilla bar cut after the fifth place)
-    // the hotbar's width for the places in hand (182, the vanilla bar, with nine)
     public static int width() {
         return 1 + Carrying.hands() * 20 + 1;
     }
@@ -71,7 +65,6 @@ public final class HandsHotbar {
         graphics.itemDecorations(minecraft.font, stack, x, y);
     }
 
-    // the wheel turns among the five places
     public static void onScroll(InputEvent.MouseScrollingEvent event) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
@@ -84,7 +77,6 @@ public final class HandsHotbar {
         player.getInventory().setSelectedSlot(Math.floorMod(selected + step, Carrying.hands()));
     }
 
-    // the number keys past the fifth pick nothing
     public static void clampSelection() {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null && player.getInventory().getSelectedSlot() >= Carrying.hands()) {

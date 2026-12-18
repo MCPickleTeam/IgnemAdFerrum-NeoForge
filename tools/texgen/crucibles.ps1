@@ -1,8 +1,3 @@
-# Crucibles (smithing/Crucibles), in the manner of TerraFirmaCraft's: a wide, low pot of fire clay, its walls drawn in
-# a little towards the foot, a thick rim, sooty within; the cast iron one the same in dark iron; the cementation one
-# of fire clay with a clay lid on (its charge stews shut). A second model of each shows the charge inside. Textures
-# recoloured from vanilla's (the clay block, the anvil, gravel); models built from boxes here.
-# Usage: powershell -NoProfile -File tools/texgen/crucibles.ps1
 param([string]$jar = (Get-ChildItem "$PSScriptRoot\..\..\build\moddev\artifacts\minecraft-patched-*.jar" | Where-Object { $_.Name -notmatch 'sources|merged' } | Select-Object -First 1).FullName)
 Add-Type -AssemblyName System.Drawing
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -14,7 +9,6 @@ function Vanilla($path) {
   $s = $zip.GetEntry("assets/minecraft/textures/$path.png").Open(); $ms = New-Object System.IO.MemoryStream; $s.CopyTo($ms); $s.Close()
   return New-Object System.Drawing.Bitmap($ms)
 }
-# a vanilla texture in a palette of four by lightness (its own range), shading and grain kept
 function Tone($src, $palette, $out) {
   $min = 1.0; $max = 0.0
   for ($y = 0; $y -lt 16; $y++) { for ($x = 0; $x -lt 16; $x++) { $l = Lum $src.GetPixel($x, $y); if ($l -lt $min) { $min = $l }; if ($l -gt $max) { $max = $l } } }
@@ -37,7 +31,6 @@ function Box($from, $to, $faces) { return "{ `"from`": [$from], `"to`": [$to], `
 function Six($t) { return "`"north`": $(F $t), `"south`": $(F $t), `"east`": $(F $t), `"west`": $(F $t), `"up`": $(F $t), `"down`": $(F $t)" }
 function Sides($t) { return "`"north`": $(F $t), `"south`": $(F $t), `"east`": $(F $t), `"west`": $(F $t)" }
 
-# the pot: foot, walls in two tiers (narrower below), a thick rim; inside, a sooty floor
 $pot = @(
   (Box "4.5, 0, 4.5" "11.5, 1, 11.5" (Six "wall")),
   (Box "4, 1, 4" "12, 5, 5" (Sides "wall") + ""), (Box "4, 1, 11" "12, 5, 12" (Sides "wall")),

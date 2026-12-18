@@ -75,7 +75,6 @@ public record MapParameterDensityFunction(Parameter parameter) implements Densit
         FOLD_HEIGHT("fold_height", TerrumbraMapData.TerrainParameter.FOLD_HEIGHT),
         FJORD_HEIGHT("fjord_height", TerrumbraMapData.TerrainParameter.FJORD_HEIGHT),
         ROCK_TOWN_HEIGHT("rock_town_height", TerrumbraMapData.TerrainParameter.ROCK_TOWN_HEIGHT),
-        // distance to the nearest water pack in blocks (not a blended terrain parameter)
         WATER_DISTANCE("water_distance", null);
 
         private final String serializedName;

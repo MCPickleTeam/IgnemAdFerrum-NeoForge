@@ -25,10 +25,6 @@ import net.picklejar.ignemadferrum.equipment.Layering;
 import net.picklejar.ignemadferrum.network.StatusS2C;
 import net.picklejar.ignemadferrum.skills.Skills;
 
-/**
- * The inventory with the layered equipment: the player in the middle niche; to the right what they wear, clothing,
- * crafting grid.
- */
 public class IafInventoryScreen extends AbstractContainerScreen<IafInventoryMenu> {
     private static final Identifier BACKGROUND = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "textures/gui/inventory/equipment.png");
     private static final Identifier ATLAS = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "textures/gui/inventory/atlas.png");
@@ -40,7 +36,6 @@ public class IafInventoryScreen extends AbstractContainerScreen<IafInventoryMenu
     private static final int TEXT_DIM = 0xFF9A8670;
     private static final Identifier ZONES = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "textures/gui/condition_screen.png");
     private static final Identifier HITFLOW = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "textures/gui/hud/hitflow.png");
-    // the big boxes at the ends of the two rows: page back, page on, (off hand), crafting
     private static final int BOX_LEFT_X = 8;
     private static final int BOX_RIGHT_X = 212;
     private static final int BOX_WIDTH = 31;
@@ -63,7 +58,6 @@ public class IafInventoryScreen extends AbstractContainerScreen<IafInventoryMenu
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
         graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos, topPos, 0, 0, WIDTH, HEIGHT, TEXTURE, TEXTURE);
-        // pictures of what each empty place takes
         for (EquipmentSlotKind kind : EquipmentSlotKind.values()) {
             Slot slot = menu.slotOf(kind);
             if (!slot.hasItem()) {
@@ -72,7 +66,6 @@ public class IafInventoryScreen extends AbstractContainerScreen<IafInventoryMenu
                         16, 16, 16, 16, 96, 48, 0x90FFFFFF);
             }
         }
-        // the player, in the niche
         InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, leftPos + 94, topPos + 24, leftPos + 170,
                 topPos + 160, 54, 0.0625F, mouseX, mouseY, minecraft.player);
         extractBody(graphics, mouseX, mouseY);
@@ -80,13 +73,10 @@ public class IafInventoryScreen extends AbstractContainerScreen<IafInventoryMenu
         extractBoxes(graphics, mouseX, mouseY);
     }
 
-    // the panel colour between the recesses
     private static final int PANEL = 0xFF221615;
     private static final int STRIP_X = 45;
     private static final int STRIP_END = 207;
 
-    // the two rows below: as many places as can be carried, the bag's on top (none without a bag) and the five at
-    // hand below; where there are none the row is plain panel
     private void extractRows(GuiGraphicsExtractor graphics) {
         int places = Carrying.mainPlaces(minecraft.player);
         int onPage = Math.max(0, Math.min(9, places - menu.page() * 9));
@@ -99,7 +89,6 @@ public class IafInventoryScreen extends AbstractContainerScreen<IafInventoryMenu
         }
     }
 
-    // a row's recess cut to so many places, the rest of the row panel
     private void recess(GuiGraphicsExtractor graphics, int y, int count) {
         int width = count > 0 ? count * 18 + 1 : 0;
         if (width > 0) {
@@ -191,7 +180,6 @@ public class IafInventoryScreen extends AbstractContainerScreen<IafInventoryMenu
         return Component.translatable("condition.iaf.wound.none");
     }
 
-    // page arrows and page number, the crafting button
     private void extractBoxes(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         int page = menu.page() + 1;
         int places = Carrying.mainPlaces(minecraft.player);
@@ -202,7 +190,6 @@ public class IafInventoryScreen extends AbstractContainerScreen<IafInventoryMenu
             graphics.text(font, pages, leftPos + BOX_LEFT_X + BOX_WIDTH - font.width(pages) - 2, topPos + BOX_MAIN_Y + 9,
                     TEXT_DIM, false);
         } else if (places > 0) {
-            // the bag worn, and how full it is
             ItemStack bag = menu.slotOf(EquipmentSlotKind.BAG).getItem();
             graphics.item(bag, leftPos + BOX_LEFT_X + (BOX_WIDTH - 16) / 2, topPos + BOX_MAIN_Y + 1);
             int used = 0;
@@ -249,8 +236,6 @@ public class IafInventoryScreen extends AbstractContainerScreen<IafInventoryMenu
         }
     }
 
-    // why a worn thing cannot go on or come off here (the layering rule): hovering a place with something in hand that
-    // needs its base first, or a base with something worn over it
     private void layeringHint(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         EquipmentSlotKind kind = null;
         for (EquipmentSlotKind each : EquipmentSlotKind.values()) {
@@ -327,7 +312,6 @@ public class IafInventoryScreen extends AbstractContainerScreen<IafInventoryMenu
         minecraft.gameMode.handleInventoryButtonClick(menu.containerId, button);
     }
 
-    // where an empty-slot picture lies in ghosts.png
     private static int[] ghost(String name) {
         return switch (name) {
             case "hat" -> new int[] {0, 0};

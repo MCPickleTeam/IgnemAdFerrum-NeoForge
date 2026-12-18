@@ -11,11 +11,6 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.picklejar.ignemadferrum.client.anim.BoneAnimations;
 
-/**
- * the bog cancer's body, from the artists cancer.bbmodel (geckolib format) turned into a vanilla mesh
- * (tools: blockbench x flipped, y down from 24). animations cancer_idle / cancer_walk from mob_animations/cancer.json,
- * played by our own BoneAnimations, no geckolib
- */
 public class CancerModel extends EntityModel<CancerRenderer.State> {
     private static final float DEG = (float) (Math.PI / 180.0);
     private final Map<String, ModelPart> bones = new HashMap<>();
@@ -25,7 +20,6 @@ public class CancerModel extends EntityModel<CancerRenderer.State> {
         find(root);
     }
 
-    // every named bone, down the tree (the cube_r wrappers are leaves and not animated)
     private void find(ModelPart part) {
         for (String name : BONES) {
             if (part.hasChild(name) && bones.putIfAbsent(name, part.getChild(name)) == null) {
@@ -173,12 +167,10 @@ public class CancerModel extends EntityModel<CancerRenderer.State> {
     public void setupAnim(CancerRenderer.State state) {
         super.setupAnim(state);
         float seconds = state.ageInTicks / 20.0F;
-        // idle always under it, walk on top as fast as it scuttles
         apply(BoneAnimations.get("cancer_idle"), seconds, 1.0F - Math.min(1.0F, state.walkAnimationSpeed * 2.5F));
         apply(BoneAnimations.get("cancer_walk"), state.walkAnimationPos * 0.6F, Math.min(1.0F, state.walkAnimationSpeed * 2.5F));
     }
 
-    // adds a clip to the bones (rotations: x and y flipped like the mesh, positions: x flipped, y down)
     private void apply(BoneAnimations.Animation animation, float seconds, float weight) {
         if (animation == null || weight <= 0.001F) {
             return;

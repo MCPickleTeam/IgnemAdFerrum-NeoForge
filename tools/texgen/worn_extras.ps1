@@ -1,7 +1,3 @@
-# IAF worn extras: the textures of the raised parts of worn things (rims, ridges, cops, brims, belts), painted from
-# the same descriptions the game reads (src/main/resources/assets/iaf/worn_extras/<id>.json).
-# Usage: powershell -NoProfile -File tools/texgen/worn_extras.ps1   (writes <id>_extra, _extra_dye, _extra_trim into
-# tools/texgen/out/entity/worn; copy into src/main/resources/assets/iaf/textures/entity/worn)
 $s = $PSScriptRoot
 Add-Type -AssemblyName System.Drawing
 Add-Type -ReferencedAssemblies System.Drawing -Path "$s\WornPaint.cs", "$s\WornExtras.cs"

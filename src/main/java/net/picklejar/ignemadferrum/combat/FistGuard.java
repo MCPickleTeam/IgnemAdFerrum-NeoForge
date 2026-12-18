@@ -19,12 +19,6 @@ import net.picklejar.ignemadferrum.network.SwingS2C;
 import net.picklejar.ignemadferrum.skills.Perk;
 import net.picklejar.ignemadferrum.skills.Skills;
 
-/**
- * Guarding with bare fists (held right click with an empty hand, in a fight): the forearms take a blow from the
- * front. As with a weapon, a guard raised just as the blow comes is perfect: it stops it whole, staggers the attacker
- * and opens a master strike. Otherwise the arms stop half the blow, for stamina; out of stamina, the guard is beaten
- * down and the defender staggers.
- */
 public final class FistGuard {
     private static final double MITIGATION = 0.5;
     private static final Map<UUID, Long> RAISED_SINCE = ServerState.perServer(new HashMap<>());
@@ -60,7 +54,7 @@ public final class FistGuard {
         Vec3 look = defender.getViewVector(1.0F).multiply(1, 0, 1).normalize();
         Vec3 to = attacker.position().subtract(defender.position()).multiply(1, 0, 1);
         if (to.lengthSqr() > 0.01 && to.normalize().dot(look) < 0.3) {
-            return;  // from the side or behind: the fists do not cover it
+            return;
         }
         long held = defender.level().getGameTime() - RAISED_SINCE.get(defender.getUUID());
         double impact = CombatData.weapon(attacker.getMainHandItem()).baseImpact();

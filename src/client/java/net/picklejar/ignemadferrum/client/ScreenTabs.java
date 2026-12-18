@@ -11,9 +11,6 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.picklejar.ignemadferrum.network.OpenInventoryC2S;
 import org.lwjgl.glfw.GLFW;
 
-/**
- * The character's pages, turned with arrows beside the panel (or the left and right keys): the inventory, the
- */
 public final class ScreenTabs {
     public enum Page {
         INVENTORY, SKILLS, QUESTS;
@@ -39,7 +36,6 @@ public final class ScreenTabs {
     private ScreenTabs() {
     }
 
-    // opens a page in place of the one shown
     public static void open(Page page) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null) {
@@ -47,7 +43,7 @@ public final class ScreenTabs {
         }
         if (minecraft.screen instanceof AbstractContainerScreen<?> container) {
             if (!container.getMenu().getCarried().isEmpty()) {
-                return;  // something in hand: put it down first
+                return;
             }
             if (page != Page.INVENTORY) {
                 minecraft.player.closeContainer();
@@ -76,7 +72,6 @@ public final class ScreenTabs {
         return x >= ax && x < ax + ARROW_W && y >= ay && y < ay + ARROW_H;
     }
 
-    // the two arrows beside a panel, and the next page's name over the one hovered
     public static void render(GuiGraphicsExtractor graphics, Font font, Page current, int left, int top, int width,
             int height, int mouseX, int mouseY) {
         int y = arrowY(top, height);
@@ -96,7 +91,6 @@ public final class ScreenTabs {
                 hovered ? GOLD : BONE, false);
     }
 
-    // turns the page if an arrow was clicked
     public static boolean click(Page current, double x, double y, int left, int top, int width, int height) {
         int ay = arrowY(top, height);
         if (inside(x, y, leftX(left), ay)) {
@@ -110,7 +104,6 @@ public final class ScreenTabs {
         return false;
     }
 
-    // turns the page with the left and right keys
     public static boolean key(Page current, KeyEvent event) {
         if (event.key() == GLFW.GLFW_KEY_LEFT) {
             open(current.step(-1));

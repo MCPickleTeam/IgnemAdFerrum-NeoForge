@@ -13,10 +13,6 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
-/**
- * Sticks and the like as clubs: a weak blunt weapon, a little harder than a fist (their combat stats, as a heavy
- * one-handed weapon, are in {@code data/iaf/combat/weapons/iaf.json}; this gives them the blow's weight).
- */
 final class Clubs {
     static final List<Item> CLUBS = List.of(Items.STICK, Items.BONE, Items.BLAZE_ROD, Items.BREEZE_ROD);
     private static final Identifier DAMAGE = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "club_damage");

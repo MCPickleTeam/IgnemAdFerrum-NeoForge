@@ -34,12 +34,6 @@ import net.picklejar.ignemadferrum.network.MapExploredS2C;
 import net.picklejar.ignemadferrum.worldgen.TerrumbraMapData;
 import net.picklejar.ignemadferrum.worldgen.TerrumbraMapRuntime;
 
-/**
- * Fog of war of the world map: each player uncovers the map cells around the places they have walked in Terrumbra.
- * A cell is {@link MapCells#CELL_PIXELS} map pixels square; walking uncovers a disc of {@link MapCells#REVEAL_RADIUS_CELLS} cells.
- * The cells are kept with the player (and survive death) and sent to their client: all of them on login or on
- * entering Terrumbra, only the new ones while they walk.
- */
 public final class MapExploration {
     private static final int UPDATE_INTERVAL_TICKS = 10;
     private static final Identifier DESCRIPTOR_ID = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "maps/terral_map");
@@ -56,7 +50,6 @@ public final class MapExploration {
     private MapExploration() {
     }
 
-    // the cells a player has uncovered (MapCells.key values) and the packs charted from map scrolls
     public static final class Explored {
         static final MapCodec<Explored> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Codec.INT_STREAM.fieldOf("cells").forGetter(explored -> Arrays.stream(explored.cells.toIntArray())),
@@ -74,11 +67,9 @@ public final class MapExploration {
 
         final IntOpenHashSet cells = new IntOpenHashSet();
         final Set<String> charted = new LinkedHashSet<>();
-        // territories (packs) the player has set foot in, in the order found
         final Set<String> discovered = new LinkedHashSet<>();
     }
 
-    // charts a pack from a map scroll; false if the player had it charted already
     public static boolean chart(ServerPlayer player, String pack) {
         Explored explored = player.getData(EXPLORED.get());
         if (!explored.charted.add(pack)) {
@@ -147,7 +138,6 @@ public final class MapExploration {
         }
     }
 
-    // the territory (pack) under the player, if they are there for the first time; null otherwise
     private static String discover(ServerPlayer player, Explored explored) {
         try {
             TerrumbraMapRuntime.RuntimeData runtime = TerrumbraMapRuntime.current();
@@ -157,7 +147,6 @@ public final class MapExploration {
                 return location.name();
             }
         } catch (RuntimeException ignored) {
-            // no map data yet
         }
         return null;
     }

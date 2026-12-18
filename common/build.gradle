@@ -1,7 +1,3 @@
-// Ignem Ad Ferrum `common` — platform-agnostic catalog/config/datagen shared by the
-// NeoForge mod. It compiles against DataCraft (catalog + pack generator) and
-// MagicUtils core (config annotations). The packGen task runs RunPackGenerator
-// to generate datapack/resources into the mod's src/generated/resources.
 plugins {
     id 'java-library'
 }
@@ -12,23 +8,18 @@ java {
 
 repositories {
     mavenCentral()
-    // DataCraft, as a tiny maven repo in the project (jarJar needs coordinates with a version); syncDataCraft fills it
     maven { url = rootProject.file('libs/maven'); metadataSources { artifact() } }
     maven { url 'https://maven.theroer.dev/releases' }
 }
 
 dependencies {
-    // DataCraft core library (catalog + pack generator) — from libs/maven
     api "dev.theroer:datacraft:${datacraft_version}"
     api "dev.theroer:datacraft-neoforge:${datacraft_version}"
 
-    // MagicUtils core (config annotations only — the full bundle is a mod loaded at runtime)
     compileOnly 'dev.ua.theroer:magicutils-neoforge-bundle:1.27.4+java25'
 
-    // Gson for DataCraft
     implementation 'com.google.code.gson:gson:2.11.0'
 
-    // Lombok
     compileOnly 'org.projectlombok:lombok:1.18.42'
     annotationProcessor 'org.projectlombok:lombok:1.18.42'
 }
@@ -37,8 +28,6 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
-// Expands worldgen-src (biome packs + templates/variants/species libraries) into biome JSON, tree features,
-// the biome tag, noise settings and the runtime biome index. Kept apart from packGen, whose --clean wipes its output.
 tasks.register('worldgenGen', JavaExec) {
     group = 'datagen'
     description = 'Generates Terrumbra biomes and features from worldgen-src'
@@ -52,7 +41,6 @@ tasks.register('worldgenGen', JavaExec) {
             '--output', project(':').file('src/generated/worldgen').absolutePath, '--clean')
 }
 
-// Generates the Ignem Ad Ferrum datapack/resources into the mod's generated resources.
 tasks.register('packGen', JavaExec) {
     group = 'datagen'
     description = 'Generates Ignem Ad Ferrum datapack/resources'

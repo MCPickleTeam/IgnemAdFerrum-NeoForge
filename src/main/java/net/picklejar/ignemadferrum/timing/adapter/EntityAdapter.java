@@ -10,12 +10,7 @@ import net.picklejar.ignemadferrum.timing.InteractionPipeline;
 import net.picklejar.ignemadferrum.timing.model.InteractionContext;
 import net.picklejar.ignemadferrum.timing.model.InteractionContextFactory;
 
-/**
- * Adapts EntityInteractSpecific events to InteractionContext.
- * Delegates context building to InteractionContextFactory for consistency with the client side.
- */
 public class EntityAdapter {
-
     @SubscribeEvent
     public void onEntityInteractSpecific(PlayerInteractEvent.EntityInteractSpecific event) {
         if (event.getSide() != LogicalSide.SERVER) return;

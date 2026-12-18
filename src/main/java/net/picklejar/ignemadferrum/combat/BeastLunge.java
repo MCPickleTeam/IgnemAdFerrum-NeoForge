@@ -24,18 +24,10 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.handler.ServerState;
 import net.picklejar.ignemadferrum.network.SwingS2C;
 
-/**
- * How beasts fight (wolves, spiders, bears, boars): instead of the vanilla bite on touch, a beast gathers itself (a
- * growl, a moment crouched), then springs at the player, and bites or mauls when it reaches them. The player it is
- * aimed at sees it coming from the front, as a thrust: it can be blocked (perfectly, just as the beast lands), dodged
- * aside, or met with a blow. A beast that misses lands past or short and needs a moment before it springs again.
- */
 public final class BeastLunge {
-    // beasts that spring at their prey; data-pack tag iaf:beast
     public static final TagKey<EntityType<?>> BEAST =
             TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "beast"));
     private static final int DURATION_TICKS = 20;
-    // when it springs, and the stretch (ticks) in which it bites if it reaches its prey
     private static final int LEAP_AT = 7;
     private static final int BITE_FROM = (int) Math.round(DURATION_TICKS * MobSwing.HIT_AT) - 1;
     private static final int BITE_UNTIL = BITE_FROM + 4;
@@ -65,7 +57,6 @@ public final class BeastLunge {
         NeoForge.EVENT_BUS.addListener(BeastLunge::onTick);
     }
 
-    // the vanilla bite of a beast on a player becomes the start of a spring
     private static void onBeastAttack(LivingIncomingDamageEvent event) {
         if (biting || !(event.getEntity() instanceof Player player)
                 || !(event.getSource().getEntity() instanceof Mob beast) || event.getSource().getDirectEntity() != beast
@@ -83,7 +74,7 @@ public final class BeastLunge {
             return;
         }
         if (Stamina.winded(beast)) {
-            return;  // panting: no spring in it
+            return;
         }
         Stamina.spend(beast, 16.0);
         AttackDirection.choose(beast, AttackDirection.THRUST);
@@ -96,7 +87,6 @@ public final class BeastLunge {
         Swing.broadcast(beast, SwingS2C.ATTACK, AttackDirection.THRUST, DURATION_TICKS, WeaponStats.ONE_HANDED);
     }
 
-    // whether a beast other than this one is springing at the player right now
     static boolean attackingOther(Player target, Mob except) {
         for (Map.Entry<Mob, Lunge> entry : ACTIVE.entrySet()) {
             if (entry.getKey() != except && entry.getValue().target == target) {
@@ -131,7 +121,7 @@ public final class BeastLunge {
             }
             beast.getLookControl().setLookAt(lunge.target);
             if (elapsed < LEAP_AT) {
-                beast.getNavigation().stop();  // crouched, gathering itself
+                beast.getNavigation().stop();
             } else if (elapsed == LEAP_AT && beast.onGround()) {
                 Vec3 to = lunge.target.position().subtract(beast.position()).multiply(1, 0, 1);
                 double distance = to.length();
@@ -146,7 +136,7 @@ public final class BeastLunge {
                 bite(beast, lunge.target);
             } else if (!lunge.bitten && elapsed == BITE_UNTIL + 1 && beast.level() instanceof ServerLevel level) {
                 level.playSound(null, beast.getX(), beast.getY(), beast.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE,
-                        SoundSource.HOSTILE, 0.6F, 0.7F);  // sprang short, or past
+                        SoundSource.HOSTILE, 0.6F, 0.7F);
             }
         }
         LAST_END.keySet().removeIf(Mob::isRemoved);

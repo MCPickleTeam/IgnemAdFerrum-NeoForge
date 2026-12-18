@@ -9,9 +9,6 @@ import dev.theroer.datacraft.common.spec.CraftingRecipeSpec.ItemStackSpec;
 import dev.theroer.datacraft.common.spec.ItemEntry;
 import net.picklejar.ignemadferrum.common.catalog.CatalogTabs;
 
-/**
- * Catalog of raw ore items (raw tin, raw silver, raw_poor_*, etc.).
- */
 public final class RawOreItems {
     private RawOreItems() {}
 
@@ -51,7 +48,6 @@ public final class RawOreItems {
         }
 
         public void applyCookingRecipes(Builder builder) {
-            // ore is not smelted in a furnace: it goes through the bloomery and the anvil (smithing)
         }
 
         @Override public ItemEntry toItemEntry() {

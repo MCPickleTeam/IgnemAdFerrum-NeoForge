@@ -27,14 +27,6 @@ import net.picklejar.ignemadferrum.handler.ServerState;
 import net.picklejar.ignemadferrum.skills.Skill;
 import net.picklejar.ignemadferrum.skills.Skills;
 
-/**
- * Breaking a block of stony ore with a hammer, blow by blow (it cracks as it goes), into ore of the smaller sizes,
- * from the data packs ({@code data/<namespace>/smithing/crush/<id>.json}):
- * <pre>
- * { "block": "minecraft:raw_iron_block", "strikes": 5,
- *   "drops": [ { "item": "minecraft:raw_iron", "count": 3 }, { "item": "minecraft:raw_iron", "chance": 0.5 } ] }
- * </pre>
- */
 public final class Crushing {
     private static final Map<String, Crush> CRUSHES = new HashMap<>();
 
@@ -42,7 +34,6 @@ public final class Crushing {
         return List.copyOf(CRUSHES.values());
     }
 
-    // how far each block being broken has got (by place)
     private static final Map<BlockPos, Float> PROGRESS = ServerState.perServer(new HashMap<>());
 
     private Crushing() {
@@ -54,7 +45,6 @@ public final class Crushing {
     public record Crush(String block, float strikes, List<Drop> drops) {
     }
 
-    // a hammer blow at a block: true if it is a block that breaks so (it took the blow)
     static boolean blow(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState state) {
         Crush crush = CRUSHES.get(BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString());
         if (crush == null) {

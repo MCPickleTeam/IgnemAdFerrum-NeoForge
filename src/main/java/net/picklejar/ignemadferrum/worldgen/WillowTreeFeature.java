@@ -27,14 +27,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 
-/**
- * Weeping willow: a straight trunk; from its upper part branches spread all round, each rising a
- * little as it goes and ending in a loose ball of leaves; vines hang from the crown; roots arch out from the foot of
- * the trunk down to the ground. Proportions: trunk 7..12 (config), 6..10 branches of 2..6 blocks, crown balls
- * of radius 3, vines 2..6 long. Roots are mangrove roots (waterlogged in water), muddy roots where they reach mud.
- */
 public final class WillowTreeFeature extends Feature<WillowTreeConfiguration> {
-    // natural ground: dirt, grass, podzol, mud, moss
     private static final TagKey<Block> GROUND =
             TagKey.create(Registries.BLOCK, Identifier.withDefaultNamespace("substrate_overworld"));
     private static final int CROWN_RADIUS = 3;
@@ -70,7 +63,6 @@ public final class WillowTreeFeature extends Feature<WillowTreeConfiguration> {
         List<BlockPos> crowns = new ArrayList<>();
         Map<BlockPos, BlockState> leaves = new HashMap<>();
 
-        // trunk
         for (int dy = 0; dy < height; dy++) {
             BlockPos pos = origin.above(dy);
             setLog(level, pos, config.log(), Direction.Axis.Y);
@@ -78,7 +70,6 @@ public final class WillowTreeFeature extends Feature<WillowTreeConfiguration> {
         }
         crowns.add(origin.above(height - 1));
 
-        // branches all round, from the upper part of the trunk
         int angle = random.nextInt(40);
         while (angle < 360) {
             double radians = Math.toRadians(angle);
@@ -112,7 +103,6 @@ public final class WillowTreeFeature extends Feature<WillowTreeConfiguration> {
             angle += 36 + random.nextInt(30);
         }
 
-        // crowns: loose balls of leaves
         int radiusSq = CROWN_RADIUS * CROWN_RADIUS;
         double innerSq = (CROWN_RADIUS - 0.5) * (CROWN_RADIUS - 0.5);
         for (BlockPos centre : crowns) {
@@ -135,7 +125,6 @@ public final class WillowTreeFeature extends Feature<WillowTreeConfiguration> {
         }
         placeLeaves(level, leaves, logs);
 
-        // hanging vines from the crown
         for (BlockPos leaf : leaves.keySet()) {
             for (Direction side : Direction.Plane.HORIZONTAL) {
                 if (random.nextInt(3) != 0) {
@@ -158,7 +147,6 @@ public final class WillowTreeFeature extends Feature<WillowTreeConfiguration> {
             }
         }
 
-        // roots arching out of the foot of the trunk down to the ground
         for (Direction side : Direction.Plane.HORIZONTAL) {
             BlockPos.MutableBlockPos pos = origin.relative(side).above(1 + random.nextInt(2)).mutable();
             int count = 0;
@@ -179,7 +167,6 @@ public final class WillowTreeFeature extends Feature<WillowTreeConfiguration> {
         return true;
     }
 
-    // sets leaf distances from the logs (as a vanilla tree does), so the crown does not decay
     private static void placeLeaves(WorldGenLevel level, Map<BlockPos, BlockState> leaves, Set<BlockPos> logs) {
         Map<BlockPos, Integer> distance = new HashMap<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
@@ -206,7 +193,7 @@ public final class WillowTreeFeature extends Feature<WillowTreeConfiguration> {
         for (Map.Entry<BlockPos, BlockState> entry : leaves.entrySet()) {
             Integer d = distance.get(entry.getKey());
             if (d == null || d > 6) {
-                continue;  // would decay at once
+                continue;
             }
             BlockState state = entry.getValue();
             if (state.hasProperty(LeavesBlock.DISTANCE)) {

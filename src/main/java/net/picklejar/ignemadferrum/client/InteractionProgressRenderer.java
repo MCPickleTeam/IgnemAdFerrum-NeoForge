@@ -3,17 +3,7 @@ package net.picklejar.ignemadferrum.client;
 import java.util.Map;
 import net.picklejar.ignemadferrum.timing.model.TimerResolver;
 
-/**
- * Client-side state for interaction progress.
- * Receives S2C packets and stores config flags + multipliers for TimerResolver.
- * No client API dependencies - safe to reference from main source set.
- *
- * The client uses the same TimerResolver as the server for the "intercept or not" decision.
- * Duration comes from ConfirmStartS2C, not computed locally.
- */
 public class InteractionProgressRenderer {
-
-    // Config synced from server
     private static boolean enabled = true;
     private static boolean holdToUse = true;
     private static boolean skipInCreative = true;
@@ -21,13 +11,11 @@ public class InteractionProgressRenderer {
     private static Map<String, Double> classMultipliers = Map.of();
     private static Map<String, Double> targetMultipliers = Map.of();
 
-    // Animation state
     private static boolean isActive = false;
     private static int durationTicks = 0;
     private static long startTick = 0;
     private static float currentProgress = 0.0f;
 
-    // sync config from server. Updates flags and multipliers for TimerResolver
     public static void syncConfig(boolean enabled, boolean holdToUse, boolean skipInCreative,
                                    double globalMultiplier,
                                    Map<String, Double> classMultipliers,
@@ -39,7 +27,6 @@ public class InteractionProgressRenderer {
         InteractionProgressRenderer.classMultipliers = classMultipliers;
         InteractionProgressRenderer.targetMultipliers = targetMultipliers;
 
-        // Apply multipliers to the shared TimerResolver instance
         var resolver = TimerResolver.instance();
         resolver.setGlobalMultiplier(globalMultiplier);
         for (Map.Entry<String, Double> entry : classMultipliers.entrySet()) {
@@ -53,12 +40,10 @@ public class InteractionProgressRenderer {
     public static void confirmStart(int durationTicks, long serverStartTick) {
         isActive = true;
         InteractionProgressRenderer.durationTicks = durationTicks;
-        startTick = serverStartTick; // use server's start tick for accurate progress
+        startTick = serverStartTick;
         currentProgress = 0.0f;
     }
 
-    // set the start tick for client-side progress calculation.
-    // Called from client code when ConfirmStartS2C is received
     public static void setClientStartTick(long tick) {
         startTick = tick;
     }

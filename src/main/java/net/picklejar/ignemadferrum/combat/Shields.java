@@ -16,12 +16,6 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
-/**
- * Shields: items (listed in the catalog, made by the {@code iaf:shield} factory) that guard at once when raised,
- * every blow handed to the guard rule ({@link Guard}) with what the shield does (combat/shields). Held in the other
- * hand, a shield is what the right button raises, with a one-handed weapon or none in the main hand; a two-handed
- * weapon leaves no hand for it, and guards by itself.
- */
 public final class Shields {
     private Shields() {
     }
@@ -35,7 +29,6 @@ public final class Shields {
         NeoForge.EVENT_BUS.addListener(Shields::onTick);
     }
 
-    // both hands go to a two-handed weapon: a shield in the other hand is put away (or dropped, with no room)
     private static void onTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
         if (player.level().isClientSide() || player.tickCount % 5 != 0) {
@@ -51,7 +44,6 @@ public final class Shields {
         }
     }
 
-    // a weapon held in both hands
     public static boolean twoHanded(ItemStack weapon) {
         int style = CombatData.weapon(weapon).style();
         return CombatData.isWeapon(weapon) && (style == WeaponStats.LONGSWORD || style == WeaponStats.POLEARM);
@@ -65,11 +57,10 @@ public final class Shields {
             return;
         }
         if (event.getHand() == InteractionHand.MAIN_HAND && !twoHanded(main) && main.has(DataComponents.BLOCKS_ATTACKS)) {
-            // the weapon's own guard gives way to the shield in the other hand
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.PASS);
         } else if (event.getHand() == InteractionHand.OFF_HAND && twoHanded(main)) {
-            event.setCanceled(true);  // both hands on the weapon: no hand for the shield
+            event.setCanceled(true);
             event.setCancellationResult(InteractionResult.PASS);
         }
     }

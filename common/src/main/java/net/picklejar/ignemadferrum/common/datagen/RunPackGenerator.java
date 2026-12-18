@@ -18,9 +18,6 @@ import net.picklejar.ignemadferrum.common.catalog.items.MetalData;
 public final class RunPackGenerator {
     private RunPackGenerator() {}
 
-    // the optional datapack with everything IAF changes in vanilla: its ore smelting, tool / weapon / armour recipes
-    // and the crafting table switched off, vanilla gear taken out of loot. the mod adds it (always on) unless
-    // gameplay.yml says vanilla_changes: false - so a modpack can keep vanilla's stuff
     static void vanillaChanges(Path resources) throws IOException {
         Path pack = resources.resolve("packs/iaf_vanilla_changes");
         if (Files.exists(pack)) {
@@ -46,7 +43,6 @@ public final class RunPackGenerator {
         IgnemAdFerrumCatalogs.bootstrap();
         CatalogValidator.validate(BlockRegistry.all(), ItemRegistry.all());
         PackGenerator.main(args);
-        // the metals' parts: anvil work, tool modules, the list the texture scripts colour by
         for (int i = 0; i < args.length - 1; i++) {
             if (args[i].equals("--output")) {
                 MetalData.generate(Path.of(args[i + 1]));

@@ -9,12 +9,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 
-/**
- * Something worn in one place of the layered equipment: clothing, under-armour, armour or an accessory. How it
- * protects is in the combat data (like any armour); here is how warm it is and what it weighs.
- */
 public final class EquipmentItem extends Item {
-    // how warm it keeps its wearer and what it weighs (kg); its protection is in the combat data
     public record Stats(double warmth, double weight) {
         public static final Stats NONE = new Stats(0, 0);
 

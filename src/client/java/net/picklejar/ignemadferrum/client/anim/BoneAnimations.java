@@ -16,7 +16,6 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-
 public final class BoneAnimations {
     private static final Logger LOGGER = LoggerFactory.getLogger("iaf/animations");
     private static Map<String, Animation> animations;
@@ -179,7 +178,7 @@ public final class BoneAnimations {
                 try {
                     out[i] = array.get(i).getAsFloat();
                 } catch (RuntimeException molang) {
-                    out[i] = 0;  // expressions are not used by these animations
+                    out[i] = 0;
                 }
             }
         }

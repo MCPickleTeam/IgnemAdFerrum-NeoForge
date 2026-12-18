@@ -12,7 +12,6 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.equipment.Carrying;
 import net.picklejar.ignemadferrum.settings.Features;
 
-/** Server → client: the server's gameplay settings: how much a body carries (Carrying.Preset) and which systems are on. */
 public record InventoryPresetS2C(String preset, Map<String, Boolean> features) implements CustomPacketPayload {
     public static final Type<InventoryPresetS2C> TYPE =
             new Type<>(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "inventory_preset"));

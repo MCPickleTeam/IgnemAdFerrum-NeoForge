@@ -2,10 +2,6 @@ package net.picklejar.ignemadferrum.common.catalog;
 
 import java.util.List;
 
-/**
- * No ore is smelted in a furnace or a blast furnace: metal comes out of ore only through the bloomery and the anvil
- * (smithing, docs/SMITHING.md). The vanilla recipes that smelt ore (raw ore and ore blocks, every kind) are disabled.
- */
 public final class OreSmelting {
     private static final List<String> RECIPES = List.of(
             "minecraft:coal_from_blasting_coal_ore",
@@ -54,12 +50,10 @@ public final class OreSmelting {
     private OreSmelting() {
     }
 
-    // the recipes switched off: they go into the optional iaf_vanilla_changes datapack (RunPackGenerator), not the mod's own data
     public static List<String> recipes() {
         return RECIPES;
     }
 
     public static void contribute() {
-        // nothing in the mod's own data: the switched-off smelting lives in the iaf_vanilla_changes pack
     }
 }

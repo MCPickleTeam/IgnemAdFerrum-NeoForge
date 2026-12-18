@@ -5,10 +5,6 @@ import dev.theroer.datacraft.common.spec.BlockEntry;
 import dev.theroer.datacraft.common.spec.ToolTier;
 import net.picklejar.ignemadferrum.common.catalog.CatalogTabs;
 
-/**
- * Blocks of stony ore: the large size of ore as it is mined, broken by hammer blows into stony ore (smithing/crush).
- * Textures by tools/texgen/ores.ps1.
- */
 public final class StonyOreBlocks {
     private StonyOreBlocks() {
     }

@@ -49,13 +49,11 @@ public class FullMapScreen extends Screen {
     private static int mapWidth;
     private static int mapHeight;
     private static String loadError;
-    // biome pack of every map pixel (index into packNames, -1 for an unnamed colour) and each pack's centre
     private static short[] pixelPack;
     private static String[] packNames = new String[0];
     private static int[] packCentreX = new int[0];
     private static int[] packCentreZ = new int[0];
     private static final double PACK_LABEL_MIN_ZOOM = 1.0;
-    // the clean map (ARGB), the texture the fogged map is drawn into, and which fog state it shows
     private static int[] mapPixels;
     private static DynamicTexture mapTexture;
     private static int paintedFogVersion = Integer.MIN_VALUE;
@@ -63,7 +61,6 @@ public class FullMapScreen extends Screen {
     private static final int NO_FOG = Integer.MIN_VALUE + 1;
     private static final long FOG_REPAINT_INTERVAL_MS = 2000;
 
-    // zoom is counted from the base view: three times the whole-map view, and never less
     private static final double BASE_SCALE_OF_WHOLE_MAP = 3.0;
     private static final double MIN_ZOOM = 1.0;
     private static final double MAX_ZOOM = 5.0;
@@ -75,7 +72,6 @@ public class FullMapScreen extends Screen {
     private static final int MARKER_PLAYER = 0;
     private static final int MARKER_FLAG = 1;
     private static final int MARKER_TARGET = 2;
-    // sheet margins round the map: icon columns at the sides, the title above, the footer below
     private static final int MARGIN_SIDE = 26;
     private static final int MARGIN_TOP = 22;
     private static final int MARGIN_BOTTOM = 28;
@@ -118,7 +114,6 @@ public class FullMapScreen extends Screen {
         CENTER_PLAYER, CLOSE, CYCLE_FOG_THEME
     }
 
-    // a control glyph in the left (column -1) or right (1) margin, row from the top
     private record MapControl(MapAction action, int column, int row, int icon, String tooltipKey) {}
 
     private record MapWaypoint(int pixelX, int pixelZ, String name, boolean hidden) {
@@ -142,7 +137,6 @@ public class FullMapScreen extends Screen {
         loadMap(minecraft);
         calculateMapBounds();
         controls.clear();
-        // left margin: the view; right margin: what is shown and the waypoints (icon = glyph in icons.png)
         controls.add(new MapControl(MapAction.ZOOM_IN, -1, 0, 0, "map.iaf.zoom_in"));
         controls.add(new MapControl(MapAction.ZOOM_OUT, -1, 1, 1, "map.iaf.zoom_out"));
         controls.add(new MapControl(MapAction.FIT, -1, 2, 2, "map.iaf.fit"));
@@ -219,8 +213,6 @@ public class FullMapScreen extends Screen {
         }
     }
 
-    // reads the biome pack names (color_names of the map descriptor) and notes, for every map pixel, which
-    // pack it shows, plus the centre of each pack (for its label). A pack colour missing from the names stays blank
     private static void readPackNames(Minecraft minecraft, NativeImage image, int width, int height) {
         try {
             var resource = minecraft.getResourceManager().getResource(
@@ -250,7 +242,6 @@ public class FullMapScreen extends Screen {
                     int argb = image.getPixel(x, z);
                     Integer index = indexByColor.get(argb & 0xFFFFFF);
                     if (index == null) {
-                        // the image may hold ABGR: try the swapped channels
                         int abgr = (argb & 0xFF00FF00) | ((argb & 0xFF) << 16) | ((argb >> 16) & 0xFF);
                         index = indexByColor.get(abgr & 0xFFFFFF);
                     }
@@ -286,7 +277,6 @@ public class FullMapScreen extends Screen {
         return pack < 0 || !MapFog.packSeen(pack) ? null : packNames[pack];
     }
 
-    // redraws the map texture when the explored area or the fog style changed (at most every two seconds)
     private static void refreshFog() {
         if (mapTexture == null || mapPixels == null) {
             return;
@@ -324,7 +314,6 @@ public class FullMapScreen extends Screen {
     }
 
     private void calculateMapBounds() {
-        // the sheet fills the screen (or lies smaller on the table in the compact view); the map sits inside its margins
         int insetX = compactView ? Math.max(SHEET_INSET, width / 8) : SHEET_INSET;
         int insetY = compactView ? Math.max(SHEET_INSET, height / 10) : SHEET_INSET;
         sheetLeft = insetX;
@@ -344,7 +333,6 @@ public class FullMapScreen extends Screen {
     }
 
     private void updateMapDimensions() {
-        // the base (100%) is three times the whole-map view, and always covers the view (no bare paper beside the map)
         double whole = Math.min(viewportWidth / (double) mapWidth, viewportHeight / (double) mapHeight);
         double cover = Math.max(viewportWidth / (double) mapWidth, viewportHeight / (double) mapHeight);
         double fitScale = Math.max(whole * BASE_SCALE_OF_WHOLE_MAP, cover);
@@ -463,7 +451,6 @@ public class FullMapScreen extends Screen {
                     viewportX, viewportY, viewportX + viewportWidth, viewportY + viewportHeight);
         }
 
-        // biome pack names at the centre of each pack, once zoomed in enough to read them
         if (ClientSettings.showLabels && zoom >= PACK_LABEL_MIN_ZOOM && pixelPack != null) {
             for (int pack = 0; pack < packNames.length; pack++) {
                 if (packCentreX[pack] < 0 || !MapFog.packSeen(pack)) {
@@ -580,7 +567,6 @@ public class FullMapScreen extends Screen {
         drawControls(graphics, mouseX, mouseY, style);
     }
 
-    // the dark wooden table the sheet lies on
     private void drawTable(GuiGraphicsExtractor graphics) {
         for (int y = 0; y < height; y += TABLE_TILE) {
             for (int x = 0; x < width; x += TABLE_TILE) {
@@ -590,12 +576,10 @@ public class FullMapScreen extends Screen {
         }
     }
 
-    // the torn paper sheet (rebuilt when the screen size, the layout or the paper style changes)
     private void drawSheet(GuiGraphicsExtractor graphics, MapFog.Theme style) {
         PaperUi.sheet(graphics, "map", sheetLeft, sheetTop, sheetRight, sheetBottom);
     }
 
-    // a double ink rule round the map with a small diamond at each corner
     private void drawMapRule(GuiGraphicsExtractor graphics, MapFog.Theme style) {
         int ink = 0xFF000000 | style.ink;
         int left = viewportX - 2;
@@ -613,7 +597,6 @@ public class FullMapScreen extends Screen {
         }
     }
 
-    // the title in the sheet's top margin, between two ink rules
     private void drawTitle(GuiGraphicsExtractor graphics, MapFog.Theme style) {
         String text = title.getString();
         int textWidth = font.width(text);
@@ -625,7 +608,6 @@ public class FullMapScreen extends Screen {
         graphics.fill(width / 2 + textWidth / 2 + 8, ruleY, viewportX + viewportWidth - 12, ruleY + 1, ink);
     }
 
-    // a small note of lighter paper with an ink border
     private static void drawNote(GuiGraphicsExtractor graphics, int left, int top, int right, int bottom,
                                  MapFog.Theme style) {
         graphics.fill(left + 2, top + 2, right + 2, bottom + 2, 0x50000000);
@@ -633,7 +615,6 @@ public class FullMapScreen extends Screen {
         graphics.outline(left, top, right - left, bottom - top, 0xFF000000 | style.ink);
     }
 
-    // text in ink with a thin halo of paper, so it reads over the map
     private void inkText(GuiGraphicsExtractor graphics, String text, int x, int y, int colour, MapFog.Theme style) {
         int halo = 0xFF000000 | lighten(style.paper, 0.2);
         graphics.text(font, text, x - 1, y, halo, false);
@@ -743,7 +724,6 @@ public class FullMapScreen extends Screen {
         return true;
     }
 
-    // toggles that are off are drawn faded
     private boolean controlOff(MapControl control) {
         return switch (control.action()) {
             case TOGGLE_PLAYER -> !ClientSettings.showPlayerMarker;
@@ -823,7 +803,6 @@ public class FullMapScreen extends Screen {
         return projection.pixelToBlockZ(targetPixelZ) + projection.getScale() / 2;
     }
 
-
     private void beginWaypointName(boolean rename) {
         if (rename && (selectedWaypoint < 0 || selectedWaypoint >= waypoints.size())) {
             return;
@@ -891,7 +870,6 @@ public class FullMapScreen extends Screen {
         return super.keyPressed(event);
     }
 
-    // only players who may use /tp; the server checks again
     private static boolean canTeleport() {
         var player = Minecraft.getInstance().player;
         return projection != null && player != null

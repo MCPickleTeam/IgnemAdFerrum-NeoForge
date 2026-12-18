@@ -47,11 +47,6 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.equipment.EquipmentItem;
 import net.picklejar.ignemadferrum.handler.ServerState;
 
-/**
- * Smithing in the world, as in Kingdom Come (see docs/SMITHING.md): the forge and its bellows, tongs, the anvil and the
- * hammer, metal that is hot and cools, and how well it was worked. The blocks and the tongs are in the catalog
- * (common: SmithingBlocks, SpecialItems), made by the factories here; metals and what the anvil makes are data.
- */
 public final class Smithing {
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, IgnemAdFerrum.MODID);
@@ -59,14 +54,12 @@ public final class Smithing {
             COMPONENTS.registerComponentType("heat", b -> b.persistent(Heat.CODEC).networkSynchronized(Heat.STREAM_CODEC));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> QUALITY =
             COMPONENTS.registerComponentType("quality", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
-    // anvil progress
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Float>> WORK =
             COMPONENTS.registerComponentType("work", b -> b.persistent(Codec.FLOAT).networkSynchronized(ByteBufCodecs.FLOAT));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemContainerContents>> TONGS_HELD =
             COMPONENTS.registerComponentType("tongs_held", b -> b.persistent(ItemContainerContents.CODEC)
                     .networkSynchronized(ItemContainerContents.STREAM_CODEC));
 
-    // crucible: contents, molten, cementation
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemContainerContents>> CHARGE =
             COMPONENTS.registerComponentType("charge", b -> b.persistent(ItemContainerContents.CODEC)
                     .networkSynchronized(ItemContainerContents.STREAM_CODEC));
@@ -75,28 +68,21 @@ public final class Smithing {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Float>> CEMENTED =
             COMPONENTS.registerComponentType("cemented", b -> b.persistent(Codec.FLOAT).networkSynchronized(ByteBufCodecs.FLOAT));
 
-    // form picked (AnvilWork)
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> FORM =
             COMPONENTS.registerComponentType("form", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
 
-    // mail metal
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> METAL =
             COMPONENTS.registerComponentType("metal", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
-    // rows woven
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> WOVEN =
             COMPONENTS.registerComponentType("woven", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
-    // head off a worn tool: wear 0..1, reforge clears
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Float>> WEAR =
             COMPONENTS.registerComponentType("wear", b -> b.persistent(Codec.FLOAT).networkSynchronized(ByteBufCodecs.FLOAT));
-    // plate made "shaped" (anvil parts) or "riveted" (plates on leather)
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> CONSTRUCTION =
             COMPONENTS.registerComponentType("construction", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
-    // nail metal and mail at joints
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> NAILS =
             COMPONENTS.registerComponentType("nails", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> CHAINED =
             COMPONENTS.registerComponentType("chained", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
-    // lining (wool) and edging (leather)
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> LINING =
             COMPONENTS.registerComponentType("lining", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> EDGING =
@@ -113,7 +99,6 @@ public final class Smithing {
             COMPONENTS.registerComponentType("handle", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> WRAP =
             COMPONENTS.registerComponentType("wrap", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
-    // rust on blade/head/guard: looks it, wears faster, hits softer. reforge removes
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> RUSTED =
             COMPONENTS.registerComponentType("rusted", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> HEAD_RUST =
@@ -121,7 +106,6 @@ public final class Smithing {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> GUARD_RUST =
             COMPONENTS.registerComponentType("guard_rust", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
 
-    // fittings taken off (Salvage)
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> STRIPPED =
             COMPONENTS.registerComponentType("stripped", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> GUARD =
@@ -151,16 +135,13 @@ public final class Smithing {
             BLOCK_ENTITIES.register("fiber_rack", () -> new BlockEntityType<>(FiberRackBlockEntity::new, Set.of(block("fiber_rack"))));
     private static final DeferredRegister<MenuType<?>> MENUS =
             DeferredRegister.create(Registries.MENU, IgnemAdFerrum.MODID);
-    // crate slots over the smiths stuff
     public static final Supplier<MenuType<CrateMenu>> CRATE_MENU = MENUS.register("bench_crate",
             () -> IMenuTypeExtension.create((id, inventory, buffer) -> new CrateMenu(id, inventory)));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MouldBlockEntity>> MOULD_ENTITY =
             BLOCK_ENTITIES.register("ingot_mould", () -> new BlockEntityType<>(MouldBlockEntity::new, Set.of(block("ingot_mould"))));
 
-    // client only, nothing on server
     public static Consumer<BlockPos> openStation = pos -> { };
 
-    // client time for tooltips
     public static volatile long clientNow;
 
     private Smithing() {
@@ -205,7 +186,6 @@ public final class Smithing {
         player.sendOverlayMessage(Component.translatable(key));
     }
 
-    // station each player works at, by the clients word (StationC2S)
     private static final Map<UUID, BlockPos> STATIONS = ServerState.perServer(new ConcurrentHashMap<>());
 
     public static void setStation(Player player, BlockPos station) {
@@ -226,7 +206,6 @@ public final class Smithing {
 
     public static volatile BlockPos clientStation;
 
-    // hot iron bare hand
     public static void burn(Player player) {
         if (player.level() instanceof ServerLevel server) {
             player.hurtServer(server, player.damageSources().hotFloor(), 2.0F);
@@ -234,7 +213,6 @@ public final class Smithing {
         player.level().playSound(null, player.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.5F, 1.4F);
     }
 
-    // hot metal without tongs burns and drops
     private static void onPlayerTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
         if (player.level().isClientSide() || player.tickCount % 10 != 0 || player.isCreative()) {
@@ -252,7 +230,6 @@ public final class Smithing {
         }
     }
 
-    // last station click per player and side, the item use right after gets skipped
     private static final Map<String, Long> STATION_CLICK = ServerState.perServer(new ConcurrentHashMap<>());
 
     private static boolean station(Block block) {
@@ -274,8 +251,6 @@ public final class Smithing {
         }
     }
 
-    // wearables used on a station get laid there not worn. station takes the click,
-    // the wear use mc tries after is skipped
     private static void onUseItemAtStation(PlayerInteractEvent.RightClickItem event) {
         var player = event.getEntity();
         ItemStack stack = event.getItemStack();
@@ -290,14 +265,12 @@ public final class Smithing {
         }
     }
 
-    // hot metal on the ground, no hands
     private static void onPickup(ItemEntityPickupEvent.Pre event) {
         var entity = event.getItemEntity();
         if (!Heat.burns(entity.getItem(), entity.level().getGameTime())) {
             return;
         }
         event.setCanPickup(TriState.FALSE);
-        // empty tongs pick it up
         Player player = event.getPlayer();
         for (ItemStack tongs : new ItemStack[] {player.getMainHandItem(), player.getOffhandItem()}) {
             if (tongs.getItem() instanceof TongsItem && TongsItem.held(tongs).isEmpty() && !entity.level().isClientSide()) {
@@ -311,7 +284,6 @@ public final class Smithing {
         }
     }
 
-    // cools faster on ground (1.5x), instantly in water with a hiss
     private static void onEntityTick(EntityTickEvent.Post event) {
         if (!(event.getEntity() instanceof ItemEntity entity) || entity.level().isClientSide()
                 || entity.tickCount % 10 != 0 || !entity.getItem().has(HEAT.get())) {
@@ -327,7 +299,7 @@ public final class Smithing {
             }
             ItemStack cooled = entity.getItem().copy();
             Heat.set(cooled, Heat.AIR, now);
-            entity.setItem(cooled);  // synced so the glow goes out
+            entity.setItem(cooled);
         } else {
             ItemStack cooled = entity.getItem().copy();
             Heat.set(cooled, Heat.AIR + (t - Heat.AIR) * (float) Math.exp(-20.0 / 4800.0), now);
@@ -335,7 +307,6 @@ public final class Smithing {
         }
     }
 
-    // tooltip: heat (stage by colour, 10 pips, degrees with advanced) and quality
     public static void describe(ItemStack stack, Consumer<Component> tooltip, boolean advanced) {
         MailWork.describe(stack, tooltip);
         if (stack.has(HEAT.get())) {

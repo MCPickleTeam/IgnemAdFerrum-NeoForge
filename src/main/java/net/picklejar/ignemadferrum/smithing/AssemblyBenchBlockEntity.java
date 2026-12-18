@@ -18,12 +18,7 @@ import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
-/**
- * The assembly bench (kept by its main half): the parts laid out on it in a row, to be put together into a weapon
- * (the assembling itself comes with the parts, stage D of docs/SMITHING.md).
- */
 public class AssemblyBenchBlockEntity extends BlockEntity {
-    // one place: the piece worked on (a tool, or the part it begins with)
     public static final int SLOTS = 1;
     private final NonNullList<ItemStack> parts = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
 
@@ -35,7 +30,6 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
         return parts;
     }
 
-    // lays a part on the bench, in the next free place; false if it is full
     public boolean lay(ItemStack part) {
         for (int i = 0; i < SLOTS; i++) {
             if (parts.get(i).isEmpty()) {
@@ -47,7 +41,6 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
         return false;
     }
 
-    // lays a part on a given place, if it is free
     public boolean layAt(int place, ItemStack part) {
         if (place < 0 || place >= SLOTS || !parts.get(place).isEmpty()) {
             return false;
@@ -59,7 +52,6 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
         return true;
     }
 
-    // takes what lies on a place, or nothing
     public ItemStack takeAt(int place) {
         if (place < 0 || place >= SLOTS || parts.get(place).isEmpty()) {
             return ItemStack.EMPTY;
@@ -72,7 +64,6 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
         return part;
     }
 
-    // takes the last part laid, or nothing
     public ItemStack takeLast() {
         for (int i = SLOTS - 1; i >= 0; i--) {
             if (!parts.get(i).isEmpty()) {
@@ -85,8 +76,6 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
         return ItemStack.EMPTY;
     }
 
-    // the work, as in Tetra: a slot of the piece picked in the book and what goes into it (a part in the
-    // smith's things, by its item id; "" to take the module off), then done with a held right click (timed)
     private String slot = "";
     private String part = "";
 
@@ -94,7 +83,6 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
         return parts.get(0);
     }
 
-    // the slot picked to work on ("" none) and the part for it ("" to take off what is there)
     public String plannedSlot() {
         return slot;
     }
@@ -103,7 +91,6 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
         return part;
     }
 
-    // picks what to do (picking the same again puts it away)
     public void plan(String slot, String part) {
         boolean same = this.slot.equals(slot) && this.part.equals(part);
         this.slot = same ? "" : slot;
@@ -111,17 +98,14 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
         changed();
     }
 
-    // whether the bench can work this thing: a tool or a part of one, or mail (rings, a sheet, a garment)
     public static boolean workable(ItemStack stack) {
         return ModularTools.workable(stack) || MailWork.workable(stack);
     }
 
-    // whether the plan is a piece of mail work ("work" and the option's id) rather than a tool's slot
     private boolean mailPlan() {
         return slot.equals("work") && MailWork.workable(piece());
     }
 
-    // what kind the planned work is (for its time): head, handle, wrap, remove, or weave, garment, sew, mend; or null
     public String planned() {
         if (slot.isEmpty() || piece().isEmpty()) {
             return null;
@@ -139,13 +123,11 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
         return slot;
     }
 
-    // the planned part, found among what the smith can reach (their things, the shelf, the crates near), or null
     private ItemStack findPart(Stock stock) {
         return stock.find(stack -> BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals(part)
                 && ModularTools.fits(ModularTools.asTool(piece()), slot, stack));
     }
 
-    // whether the planned work can be done by this smith now (what it needs within reach)
     public boolean canWork(Player player) {
         String kind = planned();
         if (kind == null) {
@@ -156,12 +138,11 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
             return MailWork.can(stock, piece(), part);
         }
         if (!part.isEmpty() && !ModularTools.open(ModularTools.asTool(piece()), slot)) {
-            return false;  // what it rests on is not there (a wrap wants a handle, a guard a short grip)
+            return false;
         }
         return kind.equals("remove") || findPart(stock) != null;
     }
 
-    // does the planned work: a part goes in (the one there comes out to the smith), a module comes off, mail is worked
     public boolean work(Player player) {
         if (!canWork(player)) {
             return false;
@@ -170,7 +151,6 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
         if (mailPlan()) {
             ItemStack after = MailWork.perform(player, stock, piece(), part);
             parts.set(0, after);
-            // weaving goes on row after row: the plan stays while the sheet is not whole
             if (!(part.equals("row") && MailWork.isSheet(after) && MailWork.woven(after) < MailWork.ROWS) && !part.equals("begin")) {
                 slot = "";
                 part = "";
@@ -197,18 +177,15 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
         return true;
     }
 
-    // the shelf under the top: twelve places, eight of a thing in each, reached by the bench's work
     public static final int SHELF = 12;
     public static final int SHELF_STACK = 8;
     private final NonNullList<ItemStack> shelf = NonNullList.withSize(SHELF, ItemStack.EMPTY);
-    // client time (ms) each shelf place was last filled (things drop onto it)
     public final long[] shelvedAt = new long[SHELF];
 
     public NonNullList<ItemStack> shelf() {
         return shelf;
     }
 
-    // puts what it can of this on a shelf place (up to eight, of one kind); the rest stays in the stack given
     public boolean shelve(int place, ItemStack stack) {
         if (place < 0 || place >= SHELF || stack.isEmpty()) {
             return false;
@@ -232,7 +209,6 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
         return true;
     }
 
-    // takes all that lies on a shelf place
     public ItemStack unshelve(int place) {
         if (place < 0 || place >= SHELF) {
             return ItemStack.EMPTY;
@@ -243,7 +219,6 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
         return there;
     }
 
-
     private void changed() {
         setChanged();
         if (level != null) {
@@ -251,7 +226,6 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
         }
     }
 
-    // client time (ms) each place was last filled, so a thing laid there drops and settles (0: long ago)
     public final long[] laidAt = new long[SLOTS];
     private boolean synced;
 
@@ -272,7 +246,7 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
         ContainerHelper.loadAllItems(input.childOrEmpty("Shelf"), shelf);
         for (int i = 0; i < SHELF; i++) {
             if (synced && shelfEmpty[i] && !shelf.get(i).isEmpty()) {
-                shelvedAt[i] = System.currentTimeMillis();  // a thing dropped onto the shelf
+                shelvedAt[i] = System.currentTimeMillis();
             }
         }
         slot = input.getStringOr("plan_slot", "");

@@ -1,4 +1,3 @@
-# the bog cancer n the bolotnyk: spawn eggs (vanilla spider egg recoloured), n the bolotnyk skin from the cancers
 param([string]$jar = (Get-ChildItem "$PSScriptRoot\..\..\build\moddev\artifacts\minecraft-patched-*-merged.jar" | Select-Object -First 1).FullName)
 Add-Type -AssemblyName System.Drawing
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -12,7 +11,6 @@ $out = New-Object System.Drawing.Bitmap($egg.Width, $egg.Height, [System.Drawing
 for ($y = 0; $y -lt $egg.Height; $y++) { for ($x = 0; $x -lt $egg.Width; $x++) {
   $c = $egg.GetPixel($x, $y); if ($c.A -eq 0) { continue }
   $l = ($c.R * 0.3 + $c.G * 0.59 + $c.B * 0.11) / 255.0
-  # the spider egg's red eyes become the cancer's orange ones, the rest its dark reddish shell
   $spot = $c.R -gt $c.G + 30
   $t = if ($spot) { C "#FFA100" } else { C "#5A1A12" }
   $k = if ($spot) { 1.3 } else { 1.9 }
@@ -20,7 +18,6 @@ for ($y = 0; $y -lt $egg.Height; $y++) { for ($x = 0; $x -lt $egg.Width; $x++) {
 } }
 $out.Save("$tex\item\cancer_spawn_egg.png", [System.Drawing.Imaging.ImageFormat]::Png)
 
-# the bolotnyk: the cancers own texture, shell gone mossy bog green w/ moss specks, the orange eyes a sick red
 function Hash($x, $y, $s) { $h = (($x * 73856093) -bxor ($y * 19349663) -bxor ($s * 83492791)) -band 0x7FFFFFFF; return ($h % 1000) / 1000.0 }
 $src = [System.Drawing.Bitmap]::FromFile("$tex\entity\cancer.png")
 $bol = New-Object System.Drawing.Bitmap($src.Width, $src.Height, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
@@ -35,7 +32,6 @@ for ($y = 0; $y -lt $src.Height; $y++) { for ($x = 0; $x -lt $src.Width; $x++) {
 $src.Dispose()
 $bol.Save("$tex\entity\bolotnyk.png", [System.Drawing.Imaging.ImageFormat]::Png)
 
-# its egg: the spider egg again, moss n red
 $out2 = New-Object System.Drawing.Bitmap($egg.Width, $egg.Height, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
 for ($y = 0; $y -lt $egg.Height; $y++) { for ($x = 0; $x -lt $egg.Width; $x++) {
   $c = $egg.GetPixel($x, $y); if ($c.A -eq 0) { continue }

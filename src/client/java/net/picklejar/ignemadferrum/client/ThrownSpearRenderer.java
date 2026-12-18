@@ -15,9 +15,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.picklejar.ignemadferrum.entity.ModEntities;
 import net.picklejar.ignemadferrum.entity.ThrownSpear;
 
-/** A thrown spear: its own long model laid along its flight, point first. */
 public class ThrownSpearRenderer extends EntityRenderer<ThrownSpear, ThrownSpearRenderer.State> {
-    // how long it looks (its model is drawn corner to corner)
     private static final float SCALE = 1.6F;
     private final ItemModelResolver itemModelResolver;
 
@@ -41,7 +39,6 @@ public class ThrownSpearRenderer extends EntityRenderer<ThrownSpear, ThrownSpear
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(state.yRot - 90.0F));
         poseStack.mulPose(Axis.ZP.rotationDegrees(state.xRot));
-        // the model's point is its upper right corner: turned so it leads along the flight
         poseStack.mulPose(Axis.ZP.rotationDegrees(-45.0F));
         poseStack.scale(SCALE, SCALE, SCALE);
         state.item.submit(poseStack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);

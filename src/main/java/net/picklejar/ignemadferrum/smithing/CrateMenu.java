@@ -8,9 +8,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-/** A crate's places (6 by 6) over the smith's own things. */
 public class CrateMenu extends AbstractContainerMenu {
-    // where the crate's places and the smith's rows stand on the screen
     public static final int CRATE_X = 35;
     public static final int CRATE_Y = 22;
     public static final int PLAYER_X = 8;

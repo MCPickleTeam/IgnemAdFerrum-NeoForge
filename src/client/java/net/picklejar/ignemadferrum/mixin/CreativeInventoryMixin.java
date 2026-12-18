@@ -12,10 +12,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * The creative screen's own inventory tab (vanilla armour places) gives way to the layered inventory, as in survival:
- * picking it opens the mod's inventory; reopening the creative screen on it shows the first item tab instead.
- */
 @Mixin(CreativeModeInventoryScreen.class)
 public abstract class CreativeInventoryMixin {
     private boolean iaf$ready;

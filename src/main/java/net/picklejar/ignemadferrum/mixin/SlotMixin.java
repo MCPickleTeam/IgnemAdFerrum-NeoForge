@@ -12,7 +12,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** In every screen, the player's shut inventory places ({@link Carrying}) are hidden and take nothing. */
 @Mixin(Slot.class)
 public abstract class SlotMixin {
     @Shadow

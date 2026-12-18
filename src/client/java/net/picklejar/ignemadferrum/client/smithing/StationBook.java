@@ -30,15 +30,6 @@ import net.picklejar.ignemadferrum.smithing.Quality;
 import net.picklejar.ignemadferrum.smithing.Smithing;
 import net.picklejar.ignemadferrum.smithing.Stock;
 
-/**
- * The station's book, lying at the left over the game while one works at a station, drawn in pictures as much as
- * words. On an anvil: the piece, what is welded in and what it becomes (as a picture: piece + plate → head), the state
- * of its heat, what is lacking (in red: the skill, more pieces, the plate to lay on), how far the work is and the grade
- * it has now; the forms it may take, each with its picture. On the assembly bench, as Tetra's workbench: the piece and
- * its slots (head, handle, guard, binding, wrap), each with the part in it; a slot opened shows the parts within reach
- * that fit it and why it is closed if it is; mail and carving show what each work needs, with what is at hand. The
- * mouse wheel marks a row, a left click at the bench takes it.
- */
 public final class StationBook {
     private static final int LEFT = 8;
     private static final int TOP = 20;
@@ -46,11 +37,8 @@ public final class StationBook {
     private static final int GOOD = 0x3A6B2A;
     private static final int BAD = 0x8A2A20;
     private static final int WARM = 0x9A6A20;
-    // the slot opened in the bench's book (client only), or null
     private static String openSlot;
 
-    // a line of the book: pictures (items, and words between them: "+", "→") then text; if it can be clicked, what it
-    // asks (action, value); its colour (0: the usual)
     private record Entry(List<Object> pictures, Component text, String action, String value, int indent, int colour) {
         static Entry line(Component text) {
             return new Entry(List.of(), text, null, null, 0, 0);
@@ -69,14 +57,11 @@ public final class StationBook {
         }
     }
 
-    // a row to click this frame: where it stands and what it asks
     private record Row(int y, String action, String value) {
     }
 
     private static final List<Row> ROWS = new ArrayList<>();
-    // the row marked (by the mouse wheel)
     private static int selected;
-    // the anvil the mark was last put on the picked form at (it is put there once, on coming to it)
     private static BlockPos snapped;
     private static Component footer;
 
@@ -96,8 +81,6 @@ public final class StationBook {
         if (title == null) {
             return;
         }
-        // the mark: coming to an anvil it stands on the form picked for the piece (once it is known); then the wheel
-        // moves it freely
         long rowCount = entries.stream().filter(entry -> entry.action() != null).count();
         if (StationView.isAnvil() && !StationView.station().equals(snapped)) {
             int i = 0;
@@ -112,8 +95,6 @@ public final class StationBook {
             }
         }
         selected = rowCount == 0 ? 0 : (int) Math.min(selected, rowCount - 1);
-        // a long list does not run off the screen: the rows to click are shown in a window round the mark, the rest
-        // stand as "⋮" (the wheel brings them in)
         int room = mc.getWindow().getGuiScaledHeight() - TOP - 8 - 42;
         int fixed = 0;
         List<Integer> actionHeights = new ArrayList<>();
@@ -130,7 +111,7 @@ public final class StationBook {
         if (fixed + used > room && !actionHeights.isEmpty()) {
             from = selected;
             to = selected;
-            used = actionHeights.get(selected) + 20;  // the two "⋮"
+            used = actionHeights.get(selected) + 20;
             while (true) {
                 boolean grew = false;
                 if (to + 1 < actionHeights.size() && fixed + used + actionHeights.get(to + 1) <= room) {
@@ -180,7 +161,6 @@ public final class StationBook {
             int colour = marked ? PaperUi.accent() : entry.colour() != 0 ? entry.colour() | 0xFF000000
                     : entry.action() != null ? PaperUi.ink() : PaperUi.faded(0xC0);
             if (entry.pictured()) {
-                // the pictures, then the text beside them
                 for (Object picture : entry.pictures()) {
                     if (picture instanceof ItemStack stack) {
                         if (!stack.isEmpty()) {
@@ -216,7 +196,6 @@ public final class StationBook {
         graphics.text(font, footer, LEFT + 8, TOP + height - 14, PaperUi.faded(0x90), false);
     }
 
-    // a line cut to the width it has, with "…" if it is longer (its colours kept while it fits)
     private static Component fit(Font font, Component text, int width) {
         if (font.width(text) <= width) {
             return text;
@@ -250,7 +229,6 @@ public final class StationBook {
         }
         ItemStack piece = anvil.piece();
         AnvilWork.Work picked = AnvilWork.of(piece);
-        // the recipe as a picture: the piece (as many as it takes) + what is welded in → what it becomes
         List<Object> recipe = new ArrayList<>();
         if (picked != null) {
             recipe.add(piece.copyWithCount(picked.inputCount()));
@@ -268,7 +246,6 @@ public final class StationBook {
         }
         if (picked != null) {
             int smithLevel = Skills.level(player, Skill.SMITHING);
-            // what is lacking, in red, and the heat, by its colour
             if (piece.getCount() < picked.inputCount()) {
                 entries.add(Entry.picture(List.of(piece.copyWithCount(picked.inputCount() - piece.getCount())),
                         Component.translatable("smithing.iaf.book_need_more"), BAD));
@@ -322,12 +299,11 @@ public final class StationBook {
         }
         if (works.size() <= 4) {
             entries.add(Entry.line(Component.empty()));
-            entries.add(Entry.line(Component.translatable("smithing.iaf.anvil_hint")));  // a long list of forms leaves no room for it
+            entries.add(Entry.line(Component.translatable("smithing.iaf.anvil_hint")));
         }
         return "smithing.iaf.anvil_book";
     }
 
-    // what a work is called in the book: its result, or for re-forging the piece re-forged (it stays itself, made better)
     private static Component label(AnvilWork.Work work) {
         return work.form().equals("reforge") ? Component.translatable("smithing.iaf.reforge_form", work.make().getHoverName())
                 : work.make().getHoverName().copy();
@@ -363,7 +339,6 @@ public final class StationBook {
         boolean hasHead = ModularTools.in(tool, "head") != null;
         entries.add(Entry.line(now != null ? statsLine(now)
                 : Component.translatable(hasHead ? "smithing.iaf.tool_part" : "smithing.iaf.tool_unfinished")));
-        // the slots, each with the part in it, to open; under the open one what may go into it (or come off it)
         for (ToolSlots.Slot rules : ToolSlots.all()) {
             String slot = rules.id();
             String there = ModularTools.in(tool, slot);
@@ -386,7 +361,6 @@ public final class StationBook {
                 continue;
             }
             Map<String, ItemStack> fitting = new LinkedHashMap<>();
-            // what fits, from all the smith can reach: their things, the bench's shelf, the crates near it
             for (ItemStack stack : Stock.of(player, bench).kinds(s -> ModularTools.fits(tool, slot, s))) {
                 fitting.putIfAbsent(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(), stack);
             }
@@ -407,7 +381,6 @@ public final class StationBook {
                 entries.add(new Entry(List.of(), Component.translatable(rules.lang("slot_nothing")), null, null, 8, WARM));
             }
         }
-        // the work picked: what it will make of the tool, and how to do it
         String kind = bench.planned();
         if (kind != null) {
             entries.add(Entry.line(Component.empty()));
@@ -433,7 +406,6 @@ public final class StationBook {
         return "smithing.iaf.bench_book";
     }
 
-    // mail, carving and the like on the bench: what it is, then each work it offers with its picture and needs
     private static void mail(List<Entry> entries, AssemblyBenchBlockEntity bench, Player player) {
         ItemStack piece = bench.piece();
         entries.add(Entry.picture(List.of(piece.copyWithCount(1)), piece.getHoverName(), PaperUi.ink()));
@@ -470,8 +442,6 @@ public final class StationBook {
                 : can ? "smithing.iaf.bench_work" : "smithing.iaf.bench_no_part"), bench.planned() == null ? 0 : can ? GOOD : BAD));
     }
 
-    // the wheel turned: the mark goes to the next row or the one before. On an anvil the form marked is taken at once
-    // (the left click there is the hammer's); on the bench a left click takes it (activate())
     public static void scroll(int by) {
         if (ROWS.isEmpty()) {
             return;
@@ -479,12 +449,10 @@ public final class StationBook {
         selected = Math.floorMod(selected + by, ROWS.size());
     }
 
-    // away from the station: the mark is put on the picked form again on coming back
     public static void forget() {
         snapped = null;
     }
 
-    // the row marked is done: a slot opened or closed here, anything else asked of the station
     public static void activate() {
         if (selected < 0 || selected >= ROWS.size()) {
             return;

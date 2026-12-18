@@ -8,21 +8,12 @@ import java.util.List;
 import java.util.Locale;
 import net.picklejar.ignemadferrum.common.catalog.CatalogTabs;
 
-/**
- * Everything worn, layer by layer: one line each. From a line DataCraft registers the item (of the mod's equipment
- * class, through the {@code iaf:equipment} factory), and generates its model, its recipe, its dye recipe and tint if it
- * is cloth or leather, and its names. An addon adds clothing or armour the same way: a line like these, a texture for
- * the icon ({@code textures/item/<id>.png}) and one for the body ({@code textures/entity/worn/<id>.png}), and its
- * protection in the combat data.
- */
 public final class GearItems {
     private GearItems() {
     }
 
-    // the factory the mod registers for worn things
     public static final String FACTORY = "iaf:equipment";
 
-    // wear: cloth and leather soon, mail slower, plate slowest; small things do not wear
     private static final int CLOTH = 90;
     private static final int MAIL = 260;
     private static final int PLATE = 420;
@@ -103,9 +94,6 @@ public final class GearItems {
         }
     }
 
-    // the entry of a worn thing (for addons too): stacks to one, wears, can be dyed if cloth or leather, sits in the
-    // clothing and armour tab, and is equippable in the vanilla armour slot its place stands for (helmet, cuirass,
-    // greaves, boots), drawn by the worn layer rather than by vanilla
     public static ItemEntry entry(String id, GearSpec gear, int durability, boolean dyeable, CraftingRecipeSpec recipe,
             String english, String ukrainian) {
         ItemEntry.Builder builder = ItemEntry.builder(id)
@@ -125,7 +113,7 @@ public final class GearItems {
             default -> null;
         };
         if (vanilla != null) {
-            boolean metal = !dyeable;  // metal pieces clank on, cloth and leather rustle
+            boolean metal = !dyeable;
             builder.equip(vanilla, "iaf:worn", metal ? "minecraft:item.armor.equip_iron" : "minecraft:item.armor.equip_leather");
         }
         if (recipe != null) {

@@ -22,8 +22,6 @@ public final class QuagmirePatchFeature extends DiskFeature {
         BlockPos placement = context.origin();
         int x = placement.getX();
         int z = placement.getZ();
-        // The first block above the ground must be water with water beside it. The disk then turns the bed
-        // under the water into quagmire; the quagmire on dry land is the marsh rim of the surface rule instead.
         int waterY = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
         if (!isWater(level, new BlockPos(x, waterY, z)) || !hasAdjacentWater(level, new BlockPos(x, waterY, z))) {
             return false;
@@ -37,7 +35,6 @@ public final class QuagmirePatchFeature extends DiskFeature {
     @Override
     protected boolean placeColumn(DiskConfiguration config, WorldGenLevel level, RandomSource random,
                                   int top, int bottom, BlockPos.MutableBlockPos pos) {
-        // only columns under water, and only below their bed
         int waterY = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, pos.getX(), pos.getZ());
         if (!isWater(level, new BlockPos(pos.getX(), waterY, pos.getZ()))) {
             return false;

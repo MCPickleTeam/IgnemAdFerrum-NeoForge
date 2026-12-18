@@ -2,8 +2,6 @@ using System;
 using System.Drawing;
 using System.Drawing.Imaging;
 
-// IAF interface textures: a campaign map on a dark wooden table, drawn in ink on paper. Glyphs are white so the
-// game can tint them (ink, oxblood, faded); paper pieces are drawn in their own colours.
 public static class UiGen {
     static uint Hash(uint x) { x ^= x >> 16; x *= 0x7feb352d; x ^= x >> 15; x *= 0x846ca68b; x ^= x >> 16; return x; }
     static double R(int seed, int a, int b) { return (Hash((uint)(seed * 73856093) ^ Hash((uint)(a * 19349663) ^ (uint)(b * 83492791))) & 0xFFFFFF) / (double)0x1000000; }
@@ -12,7 +10,6 @@ public static class UiGen {
     static int Clamp(int v) { return Math.Max(0, Math.Min(255, v)); }
     static Color C(string hex) { return ColorTranslator.FromHtml(hex); }
 
-    // Tileable value noise over a size-px tile on a grid of cx by cy cells.
     static double Noise(int seed, double x, double y, int cx, int cy, int size) {
         double fx = x / size * cx, fy = y / size * cy;
         int x0 = (int)Math.Floor(fx), y0 = (int)Math.Floor(fy);
@@ -39,7 +36,6 @@ public static class UiGen {
         return b;
     }
 
-    // Table: 64 px tile of dark stained boards running across, long grain, dark seams, a knot here and there.
     public static Bitmap Table(int seed) {
         Color[] wood = { C("#140D08"), C("#1F150E"), C("#2A1C13"), C("#362519"), C("#432E20") };
         var b = New(64, 64);
@@ -56,7 +52,6 @@ public static class UiGen {
         return b;
     }
 
-    // White glyphs of 10x10 from rows of '#' (solid) and '+' (half), laid side by side on a 256x16 sheet.
     public static Bitmap Glyphs(string[] icons) {
         var b = New(256, 16);
         for (int i = 0; i < icons.Length; i++) {
@@ -70,7 +65,6 @@ public static class UiGen {
         return b;
     }
 
-    // Compass rose, 32x32, as two white layers side by side: the rose (to tint ink) and its north point (oxblood).
     public static Bitmap Compass() {
         var b = New(64, 32);
         double cx = 15.5, cy = 15.5;
@@ -78,7 +72,6 @@ public static class UiGen {
             double dx = x - cx, dy = y - cy, d = Math.Sqrt(dx * dx + dy * dy);
             double ang = Math.Atan2(dy, dx);
             bool ring = Math.Abs(d - 9.5) < 0.55 && ((int)Math.Round((ang + Math.PI) * 12 / Math.PI)) % 2 == 0;
-            // star: long rays on the axes, short ones on the diagonals; a ray is a thin diamond
             double best = 99;
             for (int k = 0; k < 8; k++) {
                 double a = k * Math.PI / 4, len = k % 2 == 0 ? 15 : 8.5, wid = k % 2 == 0 ? 2.6 : 1.8;
@@ -87,14 +80,13 @@ public static class UiGen {
                 double half = wid * (1 - along / len);
                 if (Math.Abs(across) <= half) best = Math.Min(best, k);
             }
-            bool north = best == 6;                            // the ray pointing up (angle -90 degrees)
+            bool north = best == 6;
             if (ring || (best < 99 && !north) || d < 1.3) b.SetPixel(x, y, Color.White);
             if (north) b.SetPixel(32 + x, y, Color.White);
         }
         return b;
     }
 
-    // Markers, 12x12, three pairs of layers (outline to tint ink, fill to tint a colour): the player, a waypoint, the target.
     public static Bitmap Markers(string[] shapes) {
         var b = New(72, 12);
         for (int s = 0; s < shapes.Length; s++) {
@@ -107,8 +99,6 @@ public static class UiGen {
         return b;
     }
 
-    // Menu icons without their dark tiles: each 32x32 cell loses its border and every pixel close to the tile colour,
-    // so the icon can lie on paper. Only the first row (the plain icons) is kept.
     public static Bitmap StripTiles(string path) {
         var src = new Bitmap(path);
         var b = New(src.Width, 32);

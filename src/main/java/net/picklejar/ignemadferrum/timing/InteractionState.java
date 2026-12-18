@@ -10,30 +10,21 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.picklejar.ignemadferrum.timing.model.InteractionContext;
 import net.picklejar.ignemadferrum.timing.model.TimerClass;
 
-/**
- * Server-side state for an active timed interaction.
- * Stores the full context needed to replay the vanilla interaction on completion.
- */
 public class InteractionState {
-
     private final long startTick;
     private final int durationTicks;
     private final InteractionContext.Kind kind;
     private final TimerClass timerClass;
 
-    // Block-specific fields
     private final BlockPos targetPos;
     private final BlockHitResult hitVec;
 
-    // Entity-specific fields
     private final Identifier targetEntityId;
-    private final int targetEntityIdNum; // numeric entity ID for lookup
+    private final int targetEntityIdNum;
 
-    // Common fields
     private final InteractionHand hand;
     private final ItemStack itemInHand;
 
-    // create from InteractionContext
     public InteractionState(long startTick, int durationTicks, InteractionContext context, TimerClass timerClass) {
         this.startTick = startTick;
         this.durationTicks = durationTicks;
@@ -57,7 +48,6 @@ public class InteractionState {
         return progress(currentTick) >= 1.0f;
     }
 
-    // Getters
     public long getStartTick() { return startTick; }
     public int getDurationTicks() { return durationTicks; }
     public InteractionContext.Kind getKind() { return kind; }

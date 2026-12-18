@@ -1,6 +1,3 @@
-# The stone hammer's icon: its handle under its stone head, as the modular tools are drawn. And its bloodied twin, the
-# blood only on the head.
-# Usage: powershell -NoProfile -File tools/texgen/stone_hammer.ps1
 Add-Type -AssemblyName System.Drawing
 $item = (Resolve-Path "$PSScriptRoot\..\..\src\main\resources\assets\iaf\textures\item").Path
 $clean = New-Object System.Drawing.Bitmap 16, 16

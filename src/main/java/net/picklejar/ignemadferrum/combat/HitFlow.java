@@ -5,17 +5,11 @@ import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.picklejar.ignemadferrum.network.HitFlowS2C;
 
-/**
- * The story of a blow, shown to both fighters as a strip: the kind of damage, what the armour, the under-armour and
- * the clothing each did to it (stopped it, gave way worn, were pierced, or were not there), and what reached the body
- * (nothing, a bruise, a cut, a broken bone).
- */
 public final class HitFlow {
     public static final int UNHURT = 0;
     public static final int BRUISE = 1;
     public static final int CUT = 2;
     public static final int BROKEN = 3;
-    // damage (of a 20-health body) above which a blunt blow breaks a bone
     private static final double BREAKS_AT = 7.0;
 
     private HitFlow() {

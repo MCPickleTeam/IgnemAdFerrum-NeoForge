@@ -24,26 +24,6 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.equipment.EquipmentSlotKind;
 import net.picklejar.ignemadferrum.equipment.Layering;
 
-/**
- * Recipes for human-shaped folk: every such creature (a bandit now; leaders, soldiers, villagers to come, and an
- * addon's own) is the same body put together by a recipe, {@code data/<namespace>/npc/<id>.json}: which faces it may
- * have, how tall it may be, what it may wear place by place (each place a chance and weighted choices, cloth in the
- * colours of a palette, worn things more or less worn), what it may carry, and what it may drop. So no two come out
- * alike, and a new kind of folk is a new file.
- * <pre>
- * {
- *   "faces": { "prefix": "iaf:textures/entity/npc/face_", "count": 16 },
- *   "height": [0.93, 1.04],
- *   "palettes": { "drab": ["#6B4A2B", "#4E5A3A"] },
- *   "outfit": [
- *     { "slot": "shirt", "options": [ { "item": "iaf:linen_shirt", "weight": 3, "palette": "drab" } ] },
- *   ],
- *   "offhand": { "chance": 0.25, "options": [ { "item": "iaf:wooden_round_shield" } ] },
- *   "drops": { "layers": [0.22, 0.16, 0.12, 0.2], "weapon": 0.3 }
- * }
- * </pre>
- * Things that cannot be worn without their base (a helmet without a coif, mail without a shirt) are left off.
- */
 public final class NpcRecipes {
     private static final Map<Identifier, Recipe> RECIPES = new HashMap<>();
 
@@ -61,20 +41,15 @@ public final class NpcRecipes {
     public record Spawn(net.minecraft.tags.TagKey<net.minecraft.world.level.biome.Biome> biomes, boolean sky, int maxNearby, int radius, int weight) {
     }
 
-    // one choice for a place: a thing, how likely against the others, its colours, how worn
     record Option(String item, String arms, int weight, String palette, float wornMin, float wornMax) {
     }
 
-    // a place: how likely it is filled at all, and the choices
     record Slot(EquipmentSlotKind kind, float chance, List<Option> options) {
     }
 
-    // a recipe: faces, height, colours, the outfit place by place, weapons, drops
     public record Recipe(List<Identifier> faces, float heightMin, float heightMax, Map<String, List<Integer>> palettes,
             List<Slot> outfit, List<Option> weapons, float offhandChance, List<Option> offhand, float[] layerDrops,
             float weaponDrop, boolean hostile, boolean novice, double health, double speed, Spawn spawn) {
-
-        // who comes out of it this time
         public Person roll(RandomSource random) {
             Identifier face = faces.isEmpty() ? null : faces.get(random.nextInt(faces.size()));
             float height = heightMin + random.nextFloat() * (heightMax - heightMin);
@@ -87,7 +62,6 @@ public final class NpcRecipes {
                     }
                 }
             }
-            // nothing without its base, from the skin out (a helmet with no coif under it is left off)
             for (int layer = 0; layer <= 3; layer++) {
                 for (EquipmentSlotKind kind : EquipmentSlotKind.values()) {
                     ItemStack stack = worn.get(kind);
@@ -138,7 +112,6 @@ public final class NpcRecipes {
         }
     }
 
-    // one person as rolled: face, height (1 = a player's), what is worn where, the weapon
     public record Person(Identifier face, float height, Map<EquipmentSlotKind, ItemStack> worn, ItemStack weapon,
             ItemStack offhand) {
     }
@@ -178,7 +151,6 @@ public final class NpcRecipes {
             }
         }
         List<Option> weapons = json.has("weapons") ? options(json.getAsJsonArray("weapons")) : List.of();
-        // the other hand (a shield): a chance, and the choices
         float offhandChance = 0;
         List<Option> offhand = List.of();
         if (json.has("offhand")) {
@@ -229,7 +201,6 @@ public final class NpcRecipes {
         return options;
     }
 
-    // reads every recipe from the data packs (data/<namespace>/npc/<id>.json)
     public static final class Loader extends SimplePreparableReloadListener<Map<Identifier, Recipe>> {
         public static final Identifier ID = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "npc_recipes");
 

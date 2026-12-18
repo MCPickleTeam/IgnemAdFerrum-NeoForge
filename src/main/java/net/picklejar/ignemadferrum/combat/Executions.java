@@ -22,17 +22,10 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.picklejar.ignemadferrum.handler.ServerState;
 import net.picklejar.ignemadferrum.network.SwingS2C;
 
-/**
- * Finishing blows, as in Kingdom Come: a humanoid foe (or another player) that is badly hurt and off balance, or
- * barely standing, in front of the player is finished instead of struck. The two are set face to face at arm's
- * length, both held still, both play the finishing animations, and the foe falls when the blade goes in.
- */
 public final class Executions {
     private static final double HURT_SHARE = 0.35;
     private static final double BARELY_SHARE = 0.15;
-    // reach beyond the weapon's own: a finishing blow is made stepping in
     private static final double STEP_IN = 0.5;
-    // how far apart the two stand for the finishing animations (blocks, centre to centre)
     private static final double APART = 1.3;
     private static final int STRIKER_TICKS = 37;
     private static final int FOE_TICKS = 31;
@@ -50,19 +43,16 @@ public final class Executions {
         NeoForge.EVENT_BUS.addListener(Executions::onTick);
     }
 
-    // whether the player is busy finishing someone (no swings meanwhile)
     static boolean busy(ServerPlayer player) {
         return player.level().getGameTime() < BUSY_UNTIL.getOrDefault(player.getUUID(), Long.MIN_VALUE);
     }
 
-    // whether a fighter could be finished now: badly hurt and off balance, or barely standing
     public static boolean ready(LivingEntity foe) {
         double share = foe.getHealth() / Math.max(1.0F, foe.getMaxHealth());
         boolean staggered = Guard.staggered(foe) || foe instanceof Mob mob && MobGuard.isStaggered(mob);
         return share <= BARELY_SHARE || share <= HURT_SHARE && staggered;
     }
 
-    // a click to swing: if a foe in front can be finished, the finishing blow starts instead
     static boolean tryStart(ServerPlayer player) {
         if (busy(player)) {
             return true;
@@ -97,8 +87,6 @@ public final class Executions {
         return true;
     }
 
-    // sets the two face to face at arm's length: the foe is brought to stand right in front of the striker (if the
-    // ground there is clear), and both turn to each other
     private static void setFaceToFace(ServerPlayer striker, LivingEntity victim) {
         Vec3 dir = victim.position().subtract(striker.position()).multiply(1, 0, 1);
         dir = dir.lengthSqr() < 1.0E-4 ? striker.getViewVector(1.0F).multiply(1, 0, 1).normalize() : dir.normalize();
@@ -110,7 +98,7 @@ public final class Executions {
         if (!clear) {
             spot = victim.position();
         }
-        float victimYaw = (float) Math.toDegrees(Math.atan2(dir.x, -dir.z));  // looking back at the striker
+        float victimYaw = (float) Math.toDegrees(Math.atan2(dir.x, -dir.z));
         float strikerYaw = (float) Math.toDegrees(Math.atan2(-dir.x, dir.z));
         if (victim instanceof ServerPlayer other) {
             other.connection.teleport(spot.x, spot.y, spot.z, victimYaw, 0);
@@ -122,7 +110,6 @@ public final class Executions {
         striker.connection.teleport(striker.getX(), striker.getY(), striker.getZ(), strikerYaw, 0);
     }
 
-    // holds a body still for the finishing animations
     private static void hold(LivingEntity entity, int ticks) {
         entity.setDeltaMovement(Vec3.ZERO);
         if (entity instanceof Mob mob) {

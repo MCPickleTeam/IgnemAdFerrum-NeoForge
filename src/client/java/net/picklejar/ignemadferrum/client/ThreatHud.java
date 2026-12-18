@@ -5,13 +5,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.picklejar.ignemadferrum.network.ThreatS2C;
 
-/**
- * The danger sign at the top of the screen, as in Kingdom Come: an eye when a foe has noticed the player and is coming
- * (even unseen, from behind), red and pulsing when one is on them; a small mark round it points to where the nearest
- * comes from, and a word says it the moment it changes ("You have been noticed", "You are attacked").
- */
 public final class ThreatHud {
-
     private static int level;
     private static int foes;
     private static float bearing;
@@ -38,7 +32,6 @@ public final class ThreatHud {
         }
         long now = System.currentTimeMillis();
         int cx = graphics.guiWidth() / 2;
-        // under the locked foe's name and bars when there is one
         int top = LockOn.active() ? 34 : 6;
         boolean attacked = level == ThreatS2C.ATTACKED;
         boolean pulse = attacked && (now / 250) % 2 == 0;
@@ -47,7 +40,6 @@ public final class ThreatHud {
         if (pulse) {
             graphics.fill(x - 1, top - 1, x + 17, top + 17, 0x40FF4030);
         }
-        // where the nearest comes from: a mark on a ring round the eye (up = ahead)
         double angle = Math.toRadians(bearing);
         int mx = (int) Math.round(cx + Math.sin(angle) * 13);
         int my = (int) Math.round(top + 8 - Math.cos(angle) * 13);

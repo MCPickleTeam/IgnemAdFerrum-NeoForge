@@ -14,11 +14,6 @@ import net.picklejar.ignemadferrum.network.DodgeC2S;
 import net.picklejar.ignemadferrum.skills.Skills;
 import org.lwjgl.glfw.GLFW;
 
-/**
- * The dodge key (C by default): in a fight (locked on a foe), on the ground, with breath to spare, it throws the body
- * the way the movement keys point (aside, or back when none or forward is held); the server makes close blows miss
- * for a moment.
- */
 public final class DodgeInput {
     public static final KeyMapping DODGE_KEY = new KeyMapping("key.iaf.dodge", GLFW.GLFW_KEY_C, IgnemAdFerrumClient.KEYS);
     private static final double PUSH = 0.85;
@@ -42,7 +37,6 @@ public final class DodgeInput {
         }
         lastMs = System.currentTimeMillis();
         Vec2 move = player.input.getMoveVector();
-        // x: left (+) / right (-); y: forward (+) / back (-)
         double side = Math.abs(move.x) > 0.1F ? Math.signum(move.x) : 0;
         double back = side == 0 || move.y < -0.1F ? -1 : 0;
         float yaw = player.getYRot() * Mth.DEG_TO_RAD;

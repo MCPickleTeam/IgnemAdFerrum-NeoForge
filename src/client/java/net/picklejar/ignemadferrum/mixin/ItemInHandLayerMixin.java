@@ -14,7 +14,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Turns the weapon in the main hand as the combat animations' "item" bone has it, just before it is drawn. */
 @Mixin(ItemInHandLayer.class)
 public abstract class ItemInHandLayerMixin {
     @Inject(method = "submitArmWithItem", at = @At(value = "INVOKE",

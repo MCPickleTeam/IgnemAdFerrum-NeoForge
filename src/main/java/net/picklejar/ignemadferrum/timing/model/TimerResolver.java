@@ -16,19 +16,6 @@ import net.minecraft.world.level.block.Block;
 import net.picklejar.ignemadferrum.common.config.ModConfigs;
 import org.slf4j.LoggerFactory;
 
-/**
- * Resolves timer bindings for interaction contexts.
- * Shared between server and client to avoid duplicate classification logic.
- *
- * Resolution order:
- * 1. Exemption (-1) for block/item/entity id or tag → null (vanilla behavior)
- * 2. Exact id match → binding
- * 3. Tag match → binding
- * 4. Item ability + target filter → binding
- * 5. No match → null (vanilla behavior)
- *
- * Duration formula: round(baseTicks × binding.multiplier × configClassMultiplier × configTargetMultiplier × globalMultiplier)
- */
 public class TimerResolver {
     private static TimerResolver instance;
 
@@ -57,15 +44,12 @@ public class TimerResolver {
         bindings.add(binding);
     }
 
-    // tried before the rest (narrow case beats a broad one)
     public void addBindingFirst(TimerBinding binding) {
         priority.add(binding);
     }
 
-    // before everything incl exemptions
     private final List<TimerBinding> priority = new ArrayList<>();
 
-    // block tag binding, main way for addons via datapacks
     public void addBindingByBlockTag(TagKey<Block> tag, TimerClass timerClass, double multiplier) {
         addBinding(TimerBinding.builder().target(timerClass)
                 .blockTag(tag).multiplier(multiplier).build());
@@ -97,7 +81,6 @@ public class TimerResolver {
         exemptItemTags.add(tag);
     }
 
-    // exempt by predicate (getUseDuration and such)
     public void exemptItemPredicate(BiPredicate<ItemStack, Player> predicate) {
         exemptItemPredicates.add(predicate);
     }
@@ -114,7 +97,6 @@ public class TimerResolver {
         configClassMultipliers.put(className, multiplier);
     }
 
-    // by target id
     public void setTargetMultiplier(String targetId, double multiplier) {
         configTargetMultipliers.put(targetId, multiplier);
     }
@@ -135,7 +117,6 @@ public class TimerResolver {
         return globalMultiplier;
     }
 
-    // null = vanilla. order: exemption, config timedItems, addon tags (iaf:timer/<class>), builtin bindings, nothing
     public TimerResolution resolve(InteractionContext context) {
         for (TimerBinding binding : priority) {
             if (binding.matches(context)) {
@@ -152,11 +133,9 @@ public class TimerResolver {
             return null;
         }
 
-        // timedItems (armor stand, bone meal)
         TimerResolution configResult = resolveByConfigTimedItem(context);
         if (configResult != null) return configResult;
 
-        // addon tags
         TimerResolution tagResult = resolveByTag(context);
         if (tagResult != null) return tagResult;
 
@@ -165,7 +144,6 @@ public class TimerResolver {
                 TimerClass timerClass = binding.getTimerClass();
                 int baseTicks = timerClass.getBaseTicks();
 
-                // multipliers
                 double multiplier = binding.getMultiplier();
                 String className = timerClass.getId().getPath();
                 Double classMult = configClassMultipliers.get(className);
@@ -179,10 +157,9 @@ public class TimerResolver {
             }
         }
 
-        return null;  // vanilla
+        return null;
     }
 
-    // item in config timedItems = timed on any useOn whatever the target
     private TimerResolution resolveByConfigTimedItem(InteractionContext context) {
         if (context.stack().isEmpty()) return null;
 
@@ -204,7 +181,6 @@ public class TimerResolver {
         return createResolution(timerClass, 1.0);
     }
 
-    // in any iaf:timer/<class> tag? main thing for addons
     private TimerResolution resolveByTag(InteractionContext context) {
         for (TimerClass timerClass : TimerClass.values()) {
             if (context.hasBlockTarget()) {

@@ -23,18 +23,10 @@ import net.picklejar.ignemadferrum.network.SwingS2C;
 import net.picklejar.ignemadferrum.settings.Features;
 import org.lwjgl.glfw.GLFW;
 
-/**
- * The combat rose around the crosshair, as in Kingdom Come. While a weapon is in hand, the way the mouse moves picks
- * the direction of the next blow: up for an overhead blow, left or right for a blow from that side, down for a thrust.
- * A click with the weapon then swings it that way (not at blocks: those are still mined). The picked direction is
- * lit on the rose and sent to the server, which uses it for the blow.
- */
 public final class CombatRose {
-    // combat readiness (R by default): the weapon or fists come up in a stance, with the rose, even with no foe picked
     public static final KeyMapping READY_KEY = new KeyMapping("key.iaf.ready", GLFW.GLFW_KEY_R, IgnemAdFerrumClient.KEYS);
     private static boolean ready;
 
-    // in a fight: a foe picked (locked on), or ready for one
     public static boolean inFight() {
         return LockOn.active() || ready;
     }
@@ -43,7 +35,6 @@ public final class CombatRose {
         return ready;
     }
 
-    // how far (in degrees, smoothed) the view must swing to pick a new direction
     private static final float PICK_THRESHOLD = 2.5F;
     private static final int RADIUS = 13;
     private static final int LIT = 0xFFE8D5B0;
@@ -61,7 +52,6 @@ public final class CombatRose {
     private CombatRose() {
     }
 
-    // mouse movement handed over while locked on a foe (the view does not turn then)
     public static void feed(float yaw, float pitchUp) {
         swingX += yaw;
         swingY += pitchUp;
@@ -72,7 +62,6 @@ public final class CombatRose {
         reset();
     }
 
-    // back to the plain blow from the right (when the fight is over)
     public static void reset() {
         chosen = AttackDirection.RIGHT;
         swingX = 0;
@@ -83,7 +72,6 @@ public final class CombatRose {
         return chosen;
     }
 
-    // a click to attack with a weapon in hand (not at a block) swings it instead of the vanilla jab
     public static void onInteraction(InputEvent.InteractionKeyMappingTriggered event) {
         Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
@@ -91,7 +79,6 @@ public final class CombatRose {
                 || minecraft.hitResult != null && minecraft.hitResult.getType() == HitResult.Type.BLOCK) {
             return;
         }
-        // a thing that is not alive (a frame, a boat, a cart, an armour stand) is struck the vanilla way, to break it
         if (minecraft.hitResult instanceof EntityHitResult hit
                 && (!(hit.getEntity() instanceof LivingEntity)
                         || hit.getEntity() instanceof ArmorStand)) {
@@ -99,11 +86,10 @@ public final class CombatRose {
         }
         if (minecraft.getConnection() == null || !minecraft.getConnection().hasChannel(
                 AttackStartC2S.TYPE)) {
-            return;  // a server without the mod: vanilla attacks
+            return;
         }
         event.setCanceled(true);
         event.setSwingHand(false);
-        // striking first at someone starts the fight with them
         if (!LockOn.active() && minecraft.crosshairPickEntity instanceof LivingEntity foe) {
             LockOn.lockOnto(foe);
         }
@@ -118,7 +104,6 @@ public final class CombatRose {
                 Swing.style(player.getMainHandItem()));
     }
 
-    // whatever is in hand fights: a weapon as itself, anything else (or nothing) as fists
     private static boolean armed(Player player) {
         return true;
     }
@@ -132,7 +117,6 @@ public final class CombatRose {
         }
         if (toggled && player != null) {
             if (LockOn.active()) {
-                // locked on: R moves to the next foe; with none left, it lets go
                 LockOn.switchTarget();
             } else {
                 ready = !ready;
@@ -145,8 +129,6 @@ public final class CombatRose {
         }
         float yaw = player.getYRot();
         float pitch = player.getXRot();
-        // the mouse picks a direction in a fight: locked on a foe (LockOn hands its movement over by feed), or ready
-        // with no foe picked, when the view turns as usual and its turning is read too
         if (LockOn.active() && minecraft.screen == null) {
             swingX *= 0.6F;
             swingY *= 0.6F;
@@ -162,7 +144,7 @@ public final class CombatRose {
 
         AttackDirection picked = chosen;
         if (swingX * swingX + swingY * swingY > PICK_THRESHOLD * PICK_THRESHOLD) {
-            double angle = Math.toDegrees(Math.atan2(swingY, swingX));  // 0 right, 90 up
+            double angle = Math.toDegrees(Math.atan2(swingY, swingX));
             if (angle < 0) {
                 angle += 360;
             }
@@ -188,7 +170,7 @@ public final class CombatRose {
 
     public static void render(GuiGraphicsExtractor graphics) {
         if (!Features.on(Features.Feature.DIRECTIONAL_COMBAT)) {
-            return;  // no rose when directional combat is off
+            return;
         }
         Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
@@ -198,7 +180,6 @@ public final class CombatRose {
         }
         int x = graphics.guiWidth() / 2;
         int y = graphics.guiHeight() / 2;
-        // the side the locked foe guards: a blow from there will be blocked
         AttackDirection guarded = LockOn.target() == null ? null
                 : CombatAnimator.guardOf(LockOn.target().getId());
         if (guarded != null) {
@@ -221,7 +202,6 @@ public final class CombatRose {
         mark(graphics, x, y, 270, AttackDirection.THRUST);
     }
 
-    // a mark of the rose: a small bar across its ray, lit and larger when picked (it swells for a moment)
     private static void mark(GuiGraphicsExtractor graphics, int cx, int cy, double degrees, AttackDirection direction) {
         boolean lit = direction == chosen;
         double angle = Math.toRadians(degrees);
@@ -232,10 +212,9 @@ public final class CombatRose {
         double px = -oy;
         double py = ox;
         int half = lit ? 3 : 2;
-        // outlines first, so the lit pixels are not covered by their neighbours' outlines
         for (int pass = lit ? 0 : 1; pass < 2; pass++) {
             for (int i = -half; i <= half + (lit ? 1 : 0); i++) {
-                boolean tip = i > half;  // a point toward the centre: the blow comes from here
+                boolean tip = i > half;
                 double along = tip ? radius - 2 : radius;
                 double across = tip ? 0 : i;
                 int mx = (int) Math.round(cx + ox * along + px * across);

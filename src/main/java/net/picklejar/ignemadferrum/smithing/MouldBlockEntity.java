@@ -13,10 +13,8 @@ import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
-/** A clay ingot mould with the ingot poured into it, glowing as it sets and cools. */
 public class MouldBlockEntity extends BlockEntity {
     private ItemStack ingot = ItemStack.EMPTY;
-    // client time (ms) it was poured, for the pour to settle
     public long laidAt;
     private boolean loadedOnce;
 

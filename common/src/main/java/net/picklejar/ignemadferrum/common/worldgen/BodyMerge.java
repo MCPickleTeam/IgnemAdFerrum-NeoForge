@@ -5,10 +5,6 @@ import com.google.gson.JsonObject;
 
 import java.util.Map;
 
-/**
- * The single merge rule for biome bodies: maps merge by key, any other value replaces, {@code null} removes.
- * Lists are values, so a list replaces the whole list below it.
- */
 public final class BodyMerge {
     private BodyMerge() {
     }

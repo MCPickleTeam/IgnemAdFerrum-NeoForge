@@ -13,10 +13,6 @@ import net.picklejar.ignemadferrum.equipment.Soiling;
 import net.picklejar.ignemadferrum.handler.ServerState;
 import net.picklejar.ignemadferrum.skills.Skills;
 
-/**
- * Dodging, as in Kingdom Come: in a fight (locked on a foe) the dodge key throws the body aside or back (the client
- * moves it); for a moment blows in close combat miss. It costs stamina and cannot be done winded.
- */
 public final class Dodge {
     public static final double COST = 15.0;
     private static final int EVADE_TICKS = 8;
@@ -27,7 +23,6 @@ public final class Dodge {
     private Dodge() {
     }
 
-    // a player dodges (told by their client, which has already moved them)
     public static void dodge(ServerPlayer player) {
         long now = player.level().getGameTime();
         if (player.isSpectator() || Stamina.winded(player) || Wounds.legBroken(player)
@@ -37,7 +32,7 @@ public final class Dodge {
         LAST.put(player.getUUID(), now);
         Stamina.spend(player, COST * (1 + Stamina.armourCostIncrease(player))
                 * Skills.dodgeCost(player)
-                * CombatData.shield(player.getOffhandItem()).dodgeStaminaCost()); // a heavy shield is a burden to throw aside
+                * CombatData.shield(player.getOffhandItem()).dodgeStaminaCost());
         EVADING_UNTIL.put(player.getUUID(), now + EVADE_TICKS);
         Guide.did(player, "dodged");
         Soiling.add(Soiling.outer(player, Wounds.FEET),
@@ -50,7 +45,6 @@ public final class Dodge {
         }
     }
 
-    // whether a blow in close combat misses this body now (it is in the middle of a dodge)
     public static boolean evading(Player player) {
         return player.level().getGameTime() <= EVADING_UNTIL.getOrDefault(player.getUUID(), Long.MIN_VALUE);
     }

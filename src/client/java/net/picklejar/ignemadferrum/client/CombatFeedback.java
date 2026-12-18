@@ -7,12 +7,6 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.picklejar.ignemadferrum.client.anim.CombatAnimator;
 import net.picklejar.ignemadferrum.combat.AttackDirection;
 
-/**
- * How a blow feels, after Kingdom Come Combat (MIT): a blow that lands stops the swing for a breath (hit stop) and
- * kicks the view the way the blade went; a blow taken rolls the view away from the side it came from and reddens the
- * edges of the sight, more when it got through the armour; a dodge rolls and dips the view towards the side of the
- * throw. All of it short and fading.
- */
 public final class CombatFeedback {
     private static final float SHAKE_TICKS = 12;
     private static final float RECOIL_TICKS = 10;
@@ -32,7 +26,6 @@ public final class CombatFeedback {
     private CombatFeedback() {
     }
 
-    // the player's own blow landed
     public static void landed(AttackDirection blow, float damage) {
         direction = blow;
         strength = Math.min(1.2F, 0.45F + damage * 0.08F);
@@ -41,7 +34,6 @@ public final class CombatFeedback {
         CombatAnimator.hitStop(Minecraft.getInstance().player, 70);
     }
 
-    // a blow was taken; it came from the last foe's swing seen aimed at the player, if recent
     public static void taken(float damage, boolean throughArmour) {
         direction = System.currentTimeMillis() - incomingMs < 1500 ? incoming : AttackDirection.RIGHT;
         strength = Math.min(1.6F, (throughArmour ? 0.9F : 0.5F) + damage * 0.06F);
@@ -52,13 +44,11 @@ public final class CombatFeedback {
         }
     }
 
-    // a foe's swing aimed at the player, from this side
     public static void incoming(AttackDirection side) {
         incoming = side;
         incomingMs = System.currentTimeMillis();
     }
 
-    // the player threw themselves aside (+1 left, -1 right) or back (0)
     public static void dodged(int side) {
         dodgeSide = side;
         dodge = DODGE_TICKS;
@@ -112,7 +102,6 @@ public final class CombatFeedback {
         }
     }
 
-    // the reddened edges of sight after a wounding blow
     public static void render(GuiGraphicsExtractor graphics) {
         if (red <= 0 || Minecraft.getInstance().options.hideGui) {
             return;

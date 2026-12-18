@@ -32,14 +32,8 @@ import net.picklejar.ignemadferrum.settings.Features;
 import net.picklejar.ignemadferrum.skills.Skill;
 import net.picklejar.ignemadferrum.skills.Skills;
 
-/**
- * Hammer blows at the anvil: a left click raises the hammer, the blow lands a moment later. How work and quality are
- * counted is in docs/SMITHING.md (hammer blow section).
- */
 public final class Strikes {
-    // ticks from raise to blow
     private static final int WINDUP = 9;
-    // breath per blow for a beginner (master pays half)
     private static final double COST = 10.0;
     private static final Map<UUID, Pending> PENDING = ServerState.perServer(new HashMap<>());
 
@@ -51,11 +45,9 @@ public final class Strikes {
 
     private static final ThreadLocal<Boolean> PROBING = ThreadLocal.withInitial(() -> false);
 
-    // claim mods (FTB Chunks, OPAC) block via the left click event, our blows come by packet so ask them the same way.
-    // the blow IS a left click, client just doesn't send it as one
     public static boolean mayWork(ServerPlayer player, BlockPos pos) {
         if (!player.level().mayInteract(player, pos)) {
-            return false;  // spawn protection
+            return false;
         }
         PROBING.set(true);
         try {
@@ -71,14 +63,12 @@ public final class Strikes {
         NeoForge.EVENT_BUS.addListener(Strikes::onLeftClick);
     }
 
-    // hammer doesn't mine, left click = blow (client sends HammerStrikeC2S), mining stopped both sides
     private static void onLeftClick(PlayerInteractEvent.LeftClickBlock event) {
         if (!PROBING.get() && Hammers.is(event.getEntity().getMainHandItem())) {
             event.setCanceled(true);
         }
     }
 
-    // raised, blow lands a bit later
     public static void raise(ServerPlayer player, BlockPos anvil, Vec3 hit) {
         if (PENDING.containsKey(player.getUUID()) || !Hammers.is(player.getMainHandItem())
                 || player.distanceToSqr(anvil.getCenter()) > 30 || !mayWork(player, anvil)) {
@@ -88,13 +78,10 @@ public final class Strikes {
             return;
         }
         hit = checked(player, anvil, hit);
-        // overhead swing animation
         Swing.broadcast(player, SwingS2C.ATTACK, AttackDirection.TOP, WINDUP + 4, Swing.style(player.getMainHandItem()));
         PENDING.put(player.getUUID(), new Pending(anvil.immutable(), hit, player.level().getGameTime() + WINDUP));
     }
 
-    // don't trust the client point. we get our own from the eyes and from the leaned-in view (client can be anywhere between
-    // or not lean), take the clients only if its on that line close enough, else ours
     private static Vec3 checked(ServerPlayer player, BlockPos anvil, Vec3 claimed) {
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getViewVector(1.0F);
@@ -108,12 +95,11 @@ public final class Strikes {
         Vec3 plain = onFace(eye, look, face);
         Vec3 leaned = onFace(eye.add(lean), look, face);
         if (plain == null) {
-            return claimed;  // looking up, misses anyway
+            return claimed;
         }
         if (leaned == null) {
             leaned = plain;
         }
-        // claimed point vs segment plain..leaned
         Vec3 seg = leaned.subtract(plain);
         double t = seg.lengthSqr() < 1e-9 ? 0 : Math.clamp(claimed.subtract(plain).dot(seg) / seg.lengthSqr(), 0, 1);
         Vec3 nearest = plain.add(seg.scale(t));
@@ -145,9 +131,8 @@ public final class Strikes {
                 if (player.level().getBlockEntity(pos) instanceof AnvilBlockEntity anvil) {
                     land(player, (ServerLevel) player.level(), pos, anvil, entry.getValue().hit());
                 } else if (player.level().getBlockEntity(pos) instanceof BloomeryBlockEntity bloomery) {
-                    bloomery.strike(player);  // done bloomery gets broken open
+                    bloomery.strike(player);
                 } else if (!Crushing.blow(player, (ServerLevel) player.level(), pos, player.level().getBlockState(pos))) {
-                    // other blocks get a dull hit (stony ore breaks, see Crushing)
                     var state = player.level().getBlockState(pos);
                     player.level().playSound(null, pos, state.getSoundType(player.level(), pos, player).getHitSound(), SoundSource.BLOCKS, 0.8F, 0.7F);
                     ((ServerLevel) player.level()).sendParticles(new BlockParticleOption(
@@ -168,18 +153,17 @@ public final class Strikes {
         double y = pos.getY() + 0.95;
         double z = pos.getZ() + 0.5;
         if (piece.isEmpty() || work == null || (metal == null && !work.cold())) {
-            level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.3F, 1.6F);  // bare anvil rings
+            level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.3F, 1.6F);
             return;
         }
         if (work.cold()) {
-            // cold work (charcoal to dust), hit until it gives
             float skill = (Skills.level(player, Skill.SMITHING) - 1) / 19.0F;
             float progress = piece.getOrDefault(Smithing.WORK.get(), 0.0F) + (0.8F + 0.4F * skill) * (0.9F + random.nextFloat() * 0.2F);
             if (work.result().contains("dust")) {
                 level.playSound(null, pos, SoundEvents.BASALT_HIT, SoundSource.BLOCKS, 0.8F, 1.2F);
-                level.sendParticles(ParticleTypes.SMOKE, hit.x, y, hit.z, 6, 0.1, 0.05, 0.1, 0.02);  // black dust
+                level.sendParticles(ParticleTypes.SMOKE, hit.x, y, hit.z, 6, 0.1, 0.05, 0.1, 0.02);
             } else {
-                level.playSound(null, pos, SoundEvents.CHAIN_HIT, SoundSource.BLOCKS, 0.9F, 1.3F);  // wire to rings
+                level.playSound(null, pos, SoundEvents.CHAIN_HIT, SoundSource.BLOCKS, 0.9F, 1.3F);
             }
             level.blockEvent(pos, anvil.getBlockState().getBlock(), 1, 0);
             Skills.gain(player, Skill.SMITHING, 0.5);
@@ -204,44 +188,39 @@ public final class Strikes {
         player.getMainHandItem().hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
         Skills.gain(player, Skill.SMITHING, 2.0);
         if (t < metal.workMin() * 0.55F) {
-            // cold iron, piece suffers
             Quality.add(piece, -2);
             level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.5F, 1.4F);
             anvil.setPiece(piece);
             return;
         }
         boolean working = t >= metal.workMin() && t <= metal.workMax();
-        // how close to the mark decides most, a bit of luck stays
         float aim = anvil.accuracy(hit);
         float roll = 0.9F + random.nextFloat() * 0.2F;
         float done = roll * (0.45F + 0.75F * aim) * (0.8F + 0.5F * skill) * (working ? 1.0F : 0.55F)
                 / Math.max(0.2F, metal.hardness());
-        // grade follows the hand not the level: only true blows raise it and the finer the piece the truer they gotta be.
-        // rhythm raises faster, a miss breaks it. sloppy blows ruin it at any level, even a master hammering anywhere makes junk.
-        // level only caps how far you can carry it, past that a true blow helps only now and then
         if (!Features.on(Features.Feature.SMITHING_AIM)) {
-            aim = 1.0F;  // aim off: every blow true, skill still caps
+            aim = 1.0F;
         }
         int was = Quality.of(piece);
-        float needed = 0.55F + 0.35F * Math.min(1, was / 100.0F);  // fair wants near, legendary dead on
+        float needed = 0.55F + 0.35F * Math.min(1, was / 100.0F);
         int quality;
         if (t > metal.burns()) {
             quality = -4;
             anvil.streak = 0;
         } else if (!working) {
-            quality = -2;  // too cold, cracks and laps
+            quality = -2;
             anvil.streak = 0;
         } else if (aim >= needed) {
             anvil.streak++;
             int smithLevel = Skills.level(player, Skill.SMITHING);
-            float reach = 35 + 3.2F * smithLevel;  // lvl1 ~38, lvl4 ~48, lvl20 ~99
+            float reach = 35 + 3.2F * smithLevel;
             float chance = was < reach ? 1.0F : (float) Math.exp(-(was - reach) / 6.0);
             quality = random.nextFloat() < chance ? 1 + Math.min(2, (anvil.streak - 1) / 3) : 0;
         } else if (aim >= 0.3F) {
-            quality = was > 40 && random.nextFloat() < 0.5F ? -1 : 0;  // close but not true, fine piece suffers
+            quality = was > 40 && random.nextFloat() < 0.5F ? -1 : 0;
             anvil.streak = 0;
         } else {
-            quality = aim <= 0.0F ? -3 : -2;  // astray: dent, cold shut
+            quality = aim <= 0.0F ? -3 : -2;
             anvil.streak = 0;
         }
         Quality.set(piece, Math.max(0, Math.min(100, was + quality)));
@@ -250,12 +229,10 @@ public final class Strikes {
         level.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.45F + 0.25F * aim, 0.85F + random.nextFloat() * 0.35F);
         level.sendParticles(ParticleTypes.SMALL_FLAME, hit.x, y, hit.z, 4 + (int) (aim * 8), 0.1, 0.05, 0.1, 0.07);
         level.sendParticles(ParticleTypes.LAVA, hit.x, y, hit.z, aim > 0.7F ? 3 : 1, 0.08, 0.02, 0.08, 0);
-        level.blockEvent(pos, anvil.getBlockState().getBlock(), 1, 0);  // piece jumps
+        level.blockEvent(pos, anvil.getBlockState().getBlock(), 1, 0);
         anvil.newMark(random);
-        // welded in on finish (plate on ingot, nuggets on blade): from the anvil or the smiths stuff
         boolean welded = work.with() != null && anvil.extra().getCount() >= work.withCount();
         if (progress >= work.strikes() * (1.5F - 0.6F * skill) && work.with() != null && !welded && !takeWith(player, work.with(), work.withCount())) {
-            // massive head wants its 2nd piece on at the end, none here
             piece.set(Smithing.WORK.get(), progress);
             anvil.setPiece(piece);
             player.sendOverlayMessage(Component.translatable("smithing.iaf.need_with",
@@ -265,15 +242,15 @@ public final class Strikes {
         }
         if (progress >= work.strikes() * (1.5F - 0.6F * skill)) {
             if (welded) {
-                anvil.takeExtra();  // welded in
+                anvil.takeExtra();
             }
             ItemStack result = work.make(random);
             Heat.set(result, Heat.of(piece, now), now);
             Quality.set(result, Quality.of(piece));
             if (anvil.streak >= 3) {
-                Quality.roll(result, skill, random);  // in rhythm, good hand may lift a grade
+                Quality.roll(result, skill, random);
             }
-            result.remove(Smithing.WEAR.get());  // forged anew, wear gone
+            result.remove(Smithing.WEAR.get());
             NeoForge.EVENT_BUS.post(new IafEvents.Forged(player, result, work.form()));
             anvil.setPiece(result);
             level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.4F, 1.1F);
@@ -284,7 +261,6 @@ public final class Strikes {
         }
     }
 
-    // takes one from the smiths stuff (2nd piece of a massive head), false if none
     private static boolean takeWith(Player player, String id, int count) {
         var item = BuiltInRegistries.ITEM.getValue(Identifier.parse(id));
         var inventory = player.getInventory();

@@ -6,10 +6,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
-/**
- * A note of paper that slides in at the right side of the screen when the player sets foot in a territory for the
- * first time: "New territory on the map" in oxblood over the territory's name in ink. Several in a row wait their turn.
- */
 public final class TerritoryToast {
     private static final long SHOW_MS = 5000;
     private static final long SLIDE_MS = 350;

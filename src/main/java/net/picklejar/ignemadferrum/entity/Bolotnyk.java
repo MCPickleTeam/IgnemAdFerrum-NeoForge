@@ -24,11 +24,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 
-/**
- * bolotnyk: the cancers big mean cousin. same crab-beetle, twice the size, goes for you on sight. bogs only.
- * hit a cancer near one and it joins in, hit it and the cancers join. the only monster terrumbra has so far,
- * so its spawn rule keeps it thin (no other one close, a roll)
- */
 public class Bolotnyk extends Cancer implements Enemy {
     public Bolotnyk(EntityType<? extends Bolotnyk> type, Level level) {
         super(type, level);
@@ -45,7 +40,6 @@ public class Bolotnyk extends Cancer implements Enemy {
                 .add(Attributes.FOLLOW_RANGE, 24.0);
     }
 
-    // in a bog on solid ground, not on peaceful, and thin: one in 5 tries, none other within 32 blocks
     public static boolean checkBolotnykSpawnRules(EntityType<Bolotnyk> type, LevelAccessor level, EntitySpawnReason reason,
             BlockPos pos, RandomSource random) {
         if (level.getDifficulty() == Difficulty.PEACEFUL || !level.getBlockState(pos.below()).isSolid()) {
@@ -74,7 +68,6 @@ public class Bolotnyk extends Cancer implements Enemy {
         return false;
     }
 
-    // same noises, lower and louder
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
         return SoundEvents.SPIDER_HURT;

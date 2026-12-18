@@ -17,18 +17,12 @@ import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
-/**
- * a drying rack on the wall: three pegs, a bunch of green fiber on each. it dries in a few minutes (not while rain
- * falls on it, quicker in a dry hot place), then you take it off and twist it into twine.
- */
 public class FiberRackBlockEntity extends BlockEntity {
     public static final int PEGS = 3;
-    // how long a bunch takes to dry, ticks (3 min)
     public static final int DRY_TICKS = 3600;
 
     private final NonNullList<ItemStack> hung = NonNullList.withSize(PEGS, ItemStack.EMPTY);
     private final int[] drying = new int[PEGS];
-    // client time (ms) each peg was last hung on (the bunch swings a bit)
     public final long[] hungAt = new long[PEGS];
     private boolean synced;
 
@@ -48,7 +42,6 @@ public class FiberRackBlockEntity extends BlockEntity {
         return stack.is(item("plant_fiber").getItem());
     }
 
-    // hangs one bunch of green fiber on the first free peg; false if they're all taken
     public boolean hang(ItemStack fiber) {
         for (int i = 0; i < PEGS; i++) {
             if (hung.get(i).isEmpty()) {
@@ -61,7 +54,6 @@ public class FiberRackBlockEntity extends BlockEntity {
         return false;
     }
 
-    // takes the last bunch hung (dry or not), or empty
     public ItemStack take() {
         for (int i = PEGS - 1; i >= 0; i--) {
             if (!hung.get(i).isEmpty()) {
@@ -87,9 +79,9 @@ public class FiberRackBlockEntity extends BlockEntity {
             return;
         }
         if (level.isRainingAt(pos) || level.isRainingAt(pos.above())) {
-            return;  // rained on: it won't dry
+            return;
         }
-        int step = 20 * (level.getBiome(pos).value().getBaseTemperature() > 1.0F ? 2 : 1);  // hot and dry: twice as quick
+        int step = 20 * (level.getBiome(pos).value().getBaseTemperature() > 1.0F ? 2 : 1);
         for (int i = 0; i < PEGS; i++) {
             if (!green(rack.hung.get(i))) {
                 continue;

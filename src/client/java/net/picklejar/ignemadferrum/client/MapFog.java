@@ -26,12 +26,6 @@ import net.picklejar.ignemadferrum.map.MapPackInfo;
 import net.picklejar.ignemadferrum.network.MapExploredS2C;
 import net.picklejar.ignemadferrum.settings.Features;
 
-/**
- * Fog of war over the world map, in the manner of a hand-drawn campaign map: the places the player has walked are
- * drawn in full; the rest of a region they have set foot in shows only its outline, faintly; the unknown is bare
- * paper with a torn, inked edge and clouds drifting over it. The paper and clouds come in three styles the player
- * picks (parchment, ash, blood).
- */
 public final class MapFog {
     public enum Theme {
         PARCHMENT("parchment", 0xE0D3B8, 0x3A2A22, 0x7A1E1A),
@@ -43,7 +37,6 @@ public final class MapFog {
         final String id;
         final int paper;
         final int ink;
-        // headings, selected and hovered: oxblood (bone on blood paper)
         final int accent;
         final Identifier clouds;
 
@@ -60,21 +53,17 @@ public final class MapFog {
         }
     }
 
-    // cloud sprite 0 big 1 mid 2 small
     private record Sprite(int u, int v, int width, int height, int kind) {}
 
     private record Cloud(int pixelX, int pixelZ, Sprite sprite, double scale, double phase) {}
 
     private static final int CLOUD_TEXTURE_WIDTH = 256;
     private static final int CLOUD_TEXTURE_HEIGHT = 137;
-    // cloud grid, map px
     private static final int GRID = 16;
-    // walk this share and the whole region opens
     private static final double COMPLETE_SHARE = 0.75;
 
     private static final IntOpenHashSet explored = new IntOpenHashSet();
     private static final Set<String> charted = new HashSet<>();
-    // in order found (for the chronicle)
     private static final List<String> discovered = new ArrayList<>();
     private static boolean received;
     private static int version;
@@ -124,14 +113,12 @@ public final class MapFog {
         return List.copyOf(discovered);
     }
 
-    // always true without fog
     public static boolean packSeen(int pack) {
         return !received || (pack >= 0 && pack < seenPacks.length && seenPacks[pack]);
     }
 
-    // only after the server told us what's explored (server without the mod = whole map)
     public static boolean active() {
-        return received && Features.on(Features.Feature.MAP_FOG);  // fog off on server
+        return received && Features.on(Features.Feature.MAP_FOG);
     }
 
     public static int version() {
@@ -161,8 +148,6 @@ public final class MapFog {
         ClientSettings.save();
     }
 
-    // fogged map from the clean one: explored px as is with a torn ink rim, rest of a visited region faint outline,
-    // everything else paper. clouds over the unknown
     public static void paint(int[] source, int[] target, short[] pixelPack, String[] packNames, int width, int height) {
         Theme style = theme();
         int cellsWide = (width + MapCells.CELL_PIXELS - 1) / MapCells.CELL_PIXELS;
@@ -176,7 +161,6 @@ public final class MapFog {
             }
         }
 
-        // known px: cell under it nudged by noise so the edge looks torn
         int packCount = packNames == null ? 0 : packNames.length;
         boolean[] known = new boolean[width * height];
         int[] packPixels = new int[Math.max(1, packCount)];
@@ -185,7 +169,6 @@ public final class MapFog {
             for (int x = 0; x < width; x++) {
                 int cell = cellAt(cellKnown, cellsWide, width, height, x, z);
                 boolean k;
-                // noise only near the edge (both kinds within 2px), saves time
                 if (cell == cellAt(cellKnown, cellsWide, width, height, x - 2, z - 2)
                         && cell == cellAt(cellKnown, cellsWide, width, height, x + 2, z - 2)
                         && cell == cellAt(cellKnown, cellsWide, width, height, x - 2, z + 2)
@@ -209,7 +192,6 @@ public final class MapFog {
             }
         }
 
-        // 3/4 walked = whole region. land region visited or charted from a scroll shows outline (water only where you went)
         boolean[] complete = new boolean[Math.max(1, packCount)];
         boolean[] packSeen = new boolean[Math.max(1, packCount)];
         boolean[] packCharted = new boolean[Math.max(1, packCount)];
@@ -261,14 +243,12 @@ public final class MapFog {
         clouds = scatterClouds(known, width, height, pixelPack, packCharted);
     }
 
-    // 1 explored 0 not (clamped)
     private static int cellAt(boolean[] cellKnown, int cellsWide, int width, int height, int x, int z) {
         int cx = Math.clamp(x, 0, width - 1) / MapCells.CELL_PIXELS;
         int cz = Math.clamp(z, 0, height - 1) / MapCells.CELL_PIXELS;
         return cellKnown[cz * cellsWide + cx] ? 1 : 0;
     }
 
-    // 1 if a 4-neighbour unknown, 2 if 2px away, else 0
     private static int distanceToUnknown(boolean[] known, int width, int height, int x, int z) {
         for (int d = 1; d <= 2; d++) {
             if (!knownAt(known, width, height, x - d, z) || !knownAt(known, width, height, x + d, z)
@@ -292,8 +272,6 @@ public final class MapFog {
         return (x > 0 && pixelPack[z * width + x - 1] != pack) || (z > 0 && pixelPack[(z - 1) * width + x] != pack);
     }
 
-    // clouds over the unknown, 3 passes on a coarse grid: big everywhere, mid toward explored, small at the edge.
-    // core never on explored/charted land, rim can lap over
     private static List<Cloud> scatterClouds(boolean[] known, int width, int height, short[] pixelPack,
                                              boolean[] packCharted) {
         List<Sprite> all = sprites();
@@ -318,7 +296,6 @@ public final class MapFog {
                 }
             }
         }
-        // grid distance from explored, keeps small ones near the edge
         while (!queue.isEmpty()) {
             int c = queue.poll();
             int cx = c % gw;
@@ -340,15 +317,13 @@ public final class MapFog {
                 int pz = Math.min(height - 1, (c / gw) * GRID + GRID / 2);
                 int pack = pixelPack[pz * width + px];
                 if (pack >= 0 && pack < packCharted.length && packCharted[pack]) {
-                    blocked[c] = true;  // scroll cleared it
+                    blocked[c] = true;
                 }
             }
         }
-        // rows of overlapping clouds, staggered so no paper peeks through
         int[] cover = new int[gw * gh];
         List<Cloud> result = new ArrayList<>();
         int[][] passes = {
-                // kind, spacing x, spacing y (px), max dist from explored (cells, 0 any)
                 {0, 230, 120, 0},
                 {1, 120, 66, 30},
                 {2, 52, 32, 7}};
@@ -374,12 +349,11 @@ public final class MapFog {
                         continue;
                     }
                     if (kind > 0 && cover[centre] >= 2) {
-                        continue;  // big ones cover it already
+                        continue;
                     }
                     Sprite sprite = kindSprites.get((int) ((h >>> 30) % kindSprites.size()));
                     int halfW = (int) (sprite.width() * mapScale[kind] / 2);
                     int halfH = (int) (sprite.height() * mapScale[kind] / 2);
-                    // core off explored, rim may lap
                     if (!clear(blocked, gw, gh, x, z, (int) (halfW * 0.62), (int) (halfH * 0.62))) {
                         continue;
                     }
@@ -388,7 +362,6 @@ public final class MapFog {
                 }
             }
         }
-        // top down so lower ones lie over
         result.sort(Comparator.comparingInt(Cloud::pixelZ));
         return result;
     }
@@ -412,12 +385,10 @@ public final class MapFog {
         }
     }
 
-    // drifting a bit. scale = screen px per map px
     public static void drawClouds(GuiGraphicsExtractor graphics, int mapX, int mapY, double scale,
                                   int clipLeft, int clipTop, int clipRight, int clipBottom) {
         double time = (System.currentTimeMillis() % 3_600_000L) / 1000.0;
         Identifier texture = theme().clouds;
-        // in real screen px, each sprite px a whole number (1..14) of them, finer than gui and never uneven
         float gui = (float) Minecraft.getInstance().getWindow().getGuiScale();
         graphics.pose().pushMatrix();
         graphics.pose().scale(1.0F / gui, 1.0F / gui);
@@ -455,7 +426,6 @@ public final class MapFog {
                     }
                 }
             } catch (IOException | RuntimeException ignored) {
-                // no clouds
             }
         }
         return sprites;
@@ -469,7 +439,6 @@ public final class MapFog {
         return h & Long.MAX_VALUE;
     }
 
-    // value noise 0..1 on a cell grid
     private static double valueNoise(int x, int z, int cell, int salt) {
         int x0 = Math.floorDiv(x, cell);
         int z0 = Math.floorDiv(z, cell);

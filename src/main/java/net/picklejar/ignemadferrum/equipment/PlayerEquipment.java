@@ -21,17 +21,11 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
-/**
- * What a player wears in the places vanilla has no slot for ({@link EquipmentSlotKind#KEPT}): kept with the player,
- * dropped on death unless the world keeps inventories. How it protects is worked out by the combat rule.
- */
 public final class PlayerEquipment implements Container {
-
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES =
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, IgnemAdFerrum.MODID);
     public static final Supplier<AttachmentType<PlayerEquipment>> EQUIPMENT = ATTACHMENT_TYPES.register("equipment",
             () -> AttachmentType.builder(PlayerEquipment::new).serialize(PlayerEquipment.CODEC).copyOnDeath()
-                    // the wearer's client knows what is worn and how worn it is (the condition screen, the inventory)
                     .sync((holder, to) -> holder == to, PlayerEquipment.STREAM_CODEC).build());
 
     static final StreamCodec<RegistryFriendlyByteBuf, PlayerEquipment>
@@ -56,7 +50,6 @@ public final class PlayerEquipment implements Container {
             equipment -> List.copyOf(equipment.items));
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(EquipmentSlotKind.KEPT.length, ItemStack.EMPTY);
-    // the player wearing it, once known (to update their armour when something changes)
     private Player owner;
 
     public static void register(IEventBus modEventBus) {
@@ -76,7 +69,7 @@ public final class PlayerEquipment implements Container {
             return;
         }
         PlayerEquipment equipment = of(player);
-        equipment.bagLeaving(BAG);  // the bag falls with what is in it
+        equipment.bagLeaving(BAG);
         for (int i = 0; i < equipment.items.size(); i++) {
             ItemStack stack = equipment.items.get(i);
             if (!stack.isEmpty()) {
@@ -86,7 +79,6 @@ public final class PlayerEquipment implements Container {
         }
     }
 
-    // the item worn in a place the mod keeps
     public ItemStack get(EquipmentSlotKind kind) {
         int index = kind.keptIndex();
         return index < 0 ? ItemStack.EMPTY : items.get(index);
@@ -109,7 +101,6 @@ public final class PlayerEquipment implements Container {
 
     private static final int BAG = EquipmentSlotKind.BAG.keptIndex();
 
-    // the bag leaves its place: what lies in its places goes into it first
     private void bagLeaving(int slot) {
         if (slot == BAG && owner instanceof ServerPlayer && !items.get(slot).isEmpty()) {
             Carrying.pack(owner, items.get(slot));
@@ -132,13 +123,11 @@ public final class PlayerEquipment implements Container {
 
     @Override
     public void setItem(int slot, ItemStack stack) {
-        // the server alone packs and unpacks bags (the client is told the result); the same bag set again (a sync)
-        // changes nothing
         if (stack != items.get(slot) && !ItemStack.matches(stack, items.get(slot))) {
             bagLeaving(slot);
             items.set(slot, stack);
             if (slot == BAG && owner instanceof ServerPlayer) {
-                Carrying.unpack(owner, stack);  // the bag put on lays out what it holds
+                Carrying.unpack(owner, stack);
             }
         }
         setChanged();
@@ -151,7 +140,6 @@ public final class PlayerEquipment implements Container {
 
     @Override
     public void setChanged() {
-        // saved with the player; the combat rule reads the layers directly; the wearer's client is told
         if (owner instanceof ServerPlayer player) {
             player.syncData(EQUIPMENT);
         }

@@ -8,13 +8,7 @@ import net.minecraft.world.entity.player.Player;
 import net.picklejar.ignemadferrum.combat.AttackDirection;
 import net.picklejar.ignemadferrum.network.SwingS2C;
 
-/**
- * The weapon in first person: held in the guard of the picked direction, swung through a wind-up, the blow and the
- * recovery when the player attacks, raised across the view while blocking, jolted when a blow is blocked or the
- * player is staggered. The whole arm turns about the eye, so a swing sweeps across the view.
- */
 public final class FirstPersonSwing {
-    // a pose about the eye: turn left (+), raise (+), tilt anticlockwise (+), in degrees; push away (-z)
     private record Pose(float yaw, float pitch, float roll, float z) {
         static final Pose REST = new Pose(0, 0, 0, 0);
 
@@ -102,7 +96,6 @@ public final class FirstPersonSwing {
         return stance;
     }
 
-    // before the main hand is drawn: turn it about the eye to its pose (the caller pops the pose after)
     public static void apply(PoseStack poseStack, InteractionHand hand) {
         Player player = Minecraft.getInstance().player;
         if (player == null || hand != InteractionHand.MAIN_HAND) {
@@ -114,7 +107,6 @@ public final class FirstPersonSwing {
         Pose target = target(player);
         CombatAnimator.Action working = CombatAnimator.action(player.getId());
         boolean swinging = CombatAnimator.swinging(player.getId()) || working != null && working.kind() == SwingS2C.WORK;
-        // during a swing the pose follows exactly; otherwise it settles smoothly
         shown = swinging ? target : shown.lerp(target, Math.min(1, frame * 14));
         poseStack.translate(0, 0, shown.z);
         poseStack.mulPose(Axis.YP.rotationDegrees(shown.yaw));

@@ -71,17 +71,14 @@ import net.picklejar.ignemadferrum.network.GuideS2C;
 import net.picklejar.ignemadferrum.smithing.Smithing;
 import org.lwjgl.glfw.GLFW;
 
-// This class will not load on dedicated servers. Accessing client side code from here is safe.
 @Mod(value = IgnemAdFerrum.MODID, dist = Dist.CLIENT)
 public class IgnemAdFerrumClient {
-    // IAF's own group in Options → Controls (registered in registerKeyMappings)
     public static final KeyMapping.Category KEYS =
             new KeyMapping.Category(Identifier.fromNamespaceAndPath("iaf", "iaf"));
     public static final KeyMapping OPEN_MENU_KEY = new KeyMapping(
             "key.iaf.open_menu", GLFW.GLFW_KEY_N, IgnemAdFerrumClient.KEYS);
     public static final KeyMapping OPEN_MAP_KEY = new KeyMapping(
             "key.iaf.open_map", GLFW.GLFW_KEY_M, IgnemAdFerrumClient.KEYS);
-    // only on the map screen (GUI), so it doesn't clash with chat on T
     public static final KeyMapping MAP_TELEPORT_KEY = new KeyMapping("key.iaf.map_teleport",
             net.neoforged.neoforge.client.settings.KeyConflictContext.GUI, com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_T, IgnemAdFerrumClient.KEYS);
@@ -93,11 +90,8 @@ public class IgnemAdFerrumClient {
             "key.iaf.show_quest", GLFW.GLFW_KEY_H, IgnemAdFerrumClient.KEYS);
 
     public IgnemAdFerrumClient(IEventBus modEventBus, ModContainer container) {
-        // Register client-side interaction timing handler on the game event bus
-        // (RightClickBlock, ClientTick, PlayerLoggedOut - all game bus events)
         NeoForge.EVENT_BUS.register(InteractionProgressBarRenderer.class);
 
-        // Register S2C packet handlers on the mod event bus (client-side)
         InteractionTimingClientHandler.install();
         LockOn.installFoeStamina();
         ThreatHud.install();
@@ -112,9 +106,7 @@ public class IgnemAdFerrumClient {
         NeoForge.EVENT_BUS.addListener(this::onScreenOpening);
         NeoForge.EVENT_BUS.addListener(IafMenuScreens::onScreenBackground);
 
-        // fog of war of the world map: explored cells come from the server, forgotten on leaving it
         MapFog.install();
-        // the inventory with the layered equipment replaces the vanilla one
         modEventBus.addListener(IafInventoryScreens::registerScreens);
         NeoForge.EVENT_BUS.addListener(IafInventoryScreens::onScreenOpening);
         NeoForge.EVENT_BUS.addListener(IafInventoryScreens::onForeground);
@@ -131,19 +123,15 @@ public class IgnemAdFerrumClient {
         NeoForge.EVENT_BUS.addListener(StationView::onMouseButton);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, StationView::onScroll);
         Smithing.openStation = StationView::enter;
-        // a hammer blow at a block: told even though the click is stopped (a hammer does not mine)
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, true,
                 SmithingClient::onLeftClick);
         NeoForge.EVENT_BUS.addListener(CombatFeedback::onCameraAngles);
         NeoForge.EVENT_BUS.addListener(SwingTrail::onRenderLevel);
         NeoForge.EVENT_BUS.addListener(LockOn::onRenderLevel);
-        // combat values (damage kinds, defense, cover) in item tooltips
         NeoForge.EVENT_BUS.addListener(CombatTooltips::onTooltip);
-        // health, stamina and hunger hud in place of hearts and the hunger bar
         StaminaHud.install();
         NeoForge.EVENT_BUS.addListener(StaminaHud::onClientTick);
         NeoForge.EVENT_BUS.addListener(StaminaHud::onRenderLayer);
-        // combat rose: the mouse picks the direction of the next blow
         NeoForge.EVENT_BUS.addListener(CombatRose::onClientTick);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, BreakingClient::onInteraction);
         NeoForge.EVENT_BUS.addListener(BreakingClient::onClientTick);
@@ -154,13 +142,11 @@ public class IgnemAdFerrumClient {
         NeoForge.EVENT_BUS.addListener(CraftingClient::onClose);
         NeoForge.EVENT_BUS.addListener(CraftingClient::onRender);
         NeoForge.EVENT_BUS.addListener(CombatRose::onInteraction);
-        // arms holding the weapon in first person; locking onto a foe
         NeoForge.EVENT_BUS.addListener(FirstPersonBody::onRenderHand);
         NeoForge.EVENT_BUS.addListener(LockOn::onClientTick);
         NeoForge.EVENT_BUS.addListener(DodgeInput::onClientTick);
         HitFlowHud.install();
         StatusHud.install();
-        // clothing and armour drawn on players
         WornLayer.install();
         modEventBus.addListener(BodyBlood::addLayers);
         modEventBus.addListener(PersonRenderer::registerLayers);
@@ -174,12 +160,9 @@ public class IgnemAdFerrumClient {
         modEventBus.addListener((EntityRenderersEvent.AddLayers event) -> WornLayer.addLayers(event));
         LockOn.install();
         NeoForge.EVENT_BUS.addListener(LockOn::onCameraAngles);
-        // bows: no crosshair while drawing, a swaying aim
         NeoForge.EVENT_BUS.addListener(BowAim::onRenderLayer);
         NeoForge.EVENT_BUS.addListener(BowAim::onCameraAngles);
-        // the view jolts with blows; incoming blows are marked by the crosshair
         NeoForge.EVENT_BUS.addListener(CameraShake::onCameraAngles);
-        // combat animations on players' bodies and of the weapon in first person
         CombatAnimator.install();
         LoreBookItem.openOnClient = () -> Minecraft.getInstance()
                 .setScreen(new LoreBookScreen(null));
@@ -187,7 +170,6 @@ public class IgnemAdFerrumClient {
                 .setScreen(new net.picklejar.ignemadferrum.client.InfoScreen(null, book, null));
         modEventBus.addListener((net.neoforged.neoforge.client.event.AddClientReloadListenersEvent event) ->
                 event.addListener(net.picklejar.ignemadferrum.client.InfoChapters.ID, new net.picklejar.ignemadferrum.client.InfoChapters.Loader()));
-        // the mod's own settings, also from the mods list
         container.registerExtensionPoint(IConfigScreenFactory.class,
                 (mod, parent) -> new IafSettingsScreen(parent));
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
@@ -262,7 +244,6 @@ public class IgnemAdFerrumClient {
     public void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
         Identifier layerId = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "interaction_progress");
         event.registerAboveAll(layerId, (gui, deltaTracker) -> InteractionProgressBarRenderer.renderProgressBar(gui, deltaTracker));
-        // "new territory on the map" note at the side of the screen
         event.registerAboveAll(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "territory_toast"),
                 (gui, deltaTracker) -> TerritoryToast.render(gui));
         event.registerAboveAll(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "breaking"), BreakingClient::render);

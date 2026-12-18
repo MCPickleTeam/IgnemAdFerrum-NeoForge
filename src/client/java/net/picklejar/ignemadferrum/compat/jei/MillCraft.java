@@ -25,7 +25,6 @@ final class MillCraft extends Craft<Milling.Grind> {
     @Override
     public void draw(Milling.Grind grind, IRecipeSlotsView slots, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
         item(graphics, station, 60, 30, 2.4F, 0);
-        // dust thrown off around the turning stone
         var dust = stack(grind.results().getFirst().item(), 1);
         for (int i = 0; i < 4; i++) {
             float angle = (cycle(2400) + i / 4.0F) * Mth.TWO_PI;

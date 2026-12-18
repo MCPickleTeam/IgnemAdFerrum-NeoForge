@@ -1,5 +1,4 @@
 {
-  "comment": "The arm harness: a plain plate over each shoulder, couters on the outside of the elbows, two leather straps round each forearm.",
   "texture_size": [64, 32],
   "cubes": [
     { "part": "right_arm", "from": [-4, -3, -3], "size": [5, 3, 6], "grow": [0.1, -0.2, 0.1], "uv": [0, 16], "material": "plate" },

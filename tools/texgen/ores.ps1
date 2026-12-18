@@ -1,9 +1,3 @@
-# Stage B smithing textures, drawn from the vanilla ore textures and ours so they sit with them: stony ore (small,
-# middling, the large block) is the cleaned ore's own shape and shading in grey stone, its ore showing in patches;
-# blooms are the vanilla charcoal (porous, spongy) in the tones of their metal; slag is the vanilla raw ore shape
-# dark and glassy. And the bloomery's mouth by its stage.
-# Cleaned ore is the vanilla raw ore and ours (raw_tin, raw_silver; small: raw_poor_*): nothing new is drawn for it.
-# Usage: powershell -NoProfile -File tools/texgen/ores.ps1
 param([string]$jar = (Get-ChildItem "$PSScriptRoot\..\..\build\moddev\artifacts\minecraft-patched-*.jar" | Where-Object { $_.Name -notmatch 'sources|merged' } | Select-Object -First 1).FullName)
 Add-Type -AssemblyName System.Drawing
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -18,8 +12,6 @@ function Vanilla($path) {
 function Ours($path) { return New-Object System.Drawing.Bitmap((New-Object System.Drawing.Bitmap("$root\$path.png"))) }
 function Lum($c) { return (0.3 * $c.R + 0.59 * $c.G + 0.11 * $c.B) / 255.0 }
 
-# recolours a texture by the lightness of each pixel into a palette of four (dark .. light), the lightness taken
-# relative to the texture's own range, so its shading stays; $keep: a scriptblock (x, y) for pixels left as they are
 function Recolour($src, $palette, $keep, $extra) {
   $min = 1.0; $max = 0.0
   for ($y = 0; $y -lt $src.Height; $y++) { for ($x = 0; $x -lt $src.Width; $x++) {
@@ -39,10 +31,8 @@ function Recolour($src, $palette, $keep, $extra) {
 }
 
 $stone = @("#4A4A4A", "#626262", "#7A7A7A", "#949494")
-# ore shows in patches (two-pixel cells), about two in five
 $patches = { param($x, $y) (Hash ([int][Math]::Floor($x / 2)) ([int][Math]::Floor($y / 2)) 11) -lt 0.4 }
 
-# a bloom: the vanilla charcoal (porous, spongy, as a bloom is) in seven tones of its metal, dark to light
 $bloomTones = @{
   iron   = @("#1A1614", "#241F1C", "#36302C", "#4A433E", "#625A53", "#7E756C", "#A0968A")
   copper = @("#1E0E06", "#2A140A", "#44220F", "#5E3018", "#7C4224", "#9E5A34", "#C47E52")
@@ -82,27 +72,21 @@ foreach ($m in $metals.Keys) {
   $pal = $d.bloom
   Bloom $m
 }
-# steel blooms (from the cementation crucible), and charcoal beaten to dust: the vanilla gunpowder in black
 Bloom "steel"
 (Recolour (Vanilla "item/gunpowder") @("#121010", "#1E1B1A", "#2C2826", "#3C3734") $null $null).Save("$root\item\charcoal_dust.png", [System.Drawing.Imaging.ImageFormat]::Png)
-# ash: what burnt coal leaves in the forge (the item from gunpowder as the charcoal dust; the bed from gravel)
 (Recolour (Vanilla "item/gunpowder") @("#5E5A56", "#78736E", "#938E88", "#AEA9A2") $null $null).Save((Join-Path $root "item/ash.png"), [System.Drawing.Imaging.ImageFormat]::Png)
-# plant fiber: vanilla string's strands in grass greens (fresh) n straw (dried on the rack)
 (Recolour (Vanilla "item/string") @("#2E4A1E", "#3F6428", "#58823A", "#7AA04E") $null $null).Save((Join-Path $root "item/plant_fiber.png"), [System.Drawing.Imaging.ImageFormat]::Png)
 (Recolour (Vanilla "item/string") @("#6E5A34", "#8C7444", "#A88E58", "#C4AA70") $null $null).Save((Join-Path $root "item/dried_fiber.png"), [System.Drawing.Imaging.ImageFormat]::Png)
-# green-wood tongs: our iron tongs in the stick's wood; holding a piece, the glowing piece kept
 $woodPal = @("#3E2A16", "#5E4222", "#7E5C30", "#9C7840")
 (Recolour (Ours "item/tongs") $woodPal $null $null).Save((Join-Path $root "item/wooden_tongs.png"), [System.Drawing.Imaging.ImageFormat]::Png)
 $srcT = Ours "item/tongs_holding"
 $hot = { param($x, $y) $p = $srcT.GetPixel($x, $y); ([Math]::Max($p.R, [Math]::Max($p.G, $p.B)) - [Math]::Min($p.R, [Math]::Min($p.G, $p.B))) -gt 40 }
 (Recolour $srcT $woodPal $hot $null).Save((Join-Path $root "item/wooden_tongs_holding.png"), [System.Drawing.Imaging.ImageFormat]::Png)
-# a raw clay crucible: the fired one's wall in raw clay's greys
 (Recolour (Ours "item/crucible_fireclay") @("#7E8290", "#949AA8", "#A8AEBC", "#BCC2CE") $null $null).Save((Join-Path $root "item/crucible_raw_clay.png"), [System.Drawing.Imaging.ImageFormat]::Png)
 (Recolour (Vanilla "block/gravel") @("#55514D", "#6C6863", "#86817B", "#A09A93") $null $null).Save((Join-Path $root "block/forge_ash.png"), [System.Drawing.Imaging.ImageFormat]::Png)
 $glass = { param($x, $y, $n) if ((Hash $x $y 29) -gt 0.88) { return C "#6A6E82" }; return $n }
 (Recolour (Vanilla "item/raw_iron") @("#141214", "#221E24", "#322C36", "#463F4C") $null $glass).Save("$root\item\slag.png", [System.Drawing.Imaging.ImageFormat]::Png)
 
-# the bloomery's mouth: a dark hole (0), the red glow of ore reacting (1), the white glow of blooms done (2)
 $mouth = @(@("#1A1412", "#241C18"), @("#8E2A0E", "#C8501A"), @("#FFC060", "#FFF0C0"))
 for ($s = 0; $s -le 2; $s++) {
   $b = New-Object System.Drawing.Bitmap(16, 16, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)

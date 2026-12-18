@@ -24,14 +24,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 
-/**
- * cancer: a crab-beetle of the bogs. leaves you alone until you hit one, then every cancer around (and bolotnyk) gets mad
- * at you for a while, like zombified piglins. small bites, a hard shell. lots of them in bogs, annoying
- */
 public class Cancer extends PathfinderMob {
-    // how far a hit one calls the others
     private static final double ALERT_RANGE = 16.0;
-    // ticks of anger left (a cancer cools down after, a bolotnyk never does)
     private int anger;
 
     public Cancer(EntityType<? extends Cancer> type, Level level) {
@@ -43,11 +37,10 @@ public class Cancer extends PathfinderMob {
                 .add(Attributes.MAX_HEALTH, 10.0)
                 .add(Attributes.ATTACK_DAMAGE, 2.0)
                 .add(Attributes.MOVEMENT_SPEED, 0.27)
-                .add(Attributes.ARMOR, 4.0)  // the shell
+                .add(Attributes.ARMOR, 4.0)
                 .add(Attributes.FOLLOW_RANGE, 20.0);
     }
 
-    // anywhere solid in a bog, day or night
     public static boolean checkSpawnRules(EntityType<Cancer> type, LevelAccessor level, EntitySpawnReason reason,
             BlockPos pos, RandomSource random) {
         return level.getBlockState(pos.below()).isSolid();
@@ -68,7 +61,6 @@ public class Cancer extends PathfinderMob {
         boolean hurt = super.hurtServer(level, source, amount);
         if (hurt && source.getEntity() instanceof LivingEntity attacker && !(attacker instanceof Cancer)
                 && !(attacker instanceof Player player && player.getAbilities().invulnerable)) {
-            // the whole lot nearby goes for whoever did it
             for (Cancer other : level.getEntitiesOfClass(Cancer.class, getBoundingBox().inflate(ALERT_RANGE))) {
                 other.angerAt(attacker);
             }
@@ -78,7 +70,7 @@ public class Cancer extends PathfinderMob {
 
     void angerAt(LivingEntity who) {
         setTarget(who);
-        anger = 400 + random.nextInt(380);  // 20-39 s like zombified piglins
+        anger = 400 + random.nextInt(380);
     }
 
     @Override
@@ -86,16 +78,14 @@ public class Cancer extends PathfinderMob {
         super.customServerAiStep(level);
         if (anger > 0 && --anger == 0 && forgets() && getTarget() != null
                 && tickCount - getLastHurtByMobTimestamp() > 100) {
-            setTarget(null);  // cooled down
+            setTarget(null);
         }
     }
 
-    // a cancer cools down; a bolotnyk doesn't
     protected boolean forgets() {
         return true;
     }
 
-    // beetle and spider noises, higher - its small
     @Override
     protected SoundEvent getAmbientSound() {
         return SoundEvents.SPIDER_AMBIENT;

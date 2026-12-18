@@ -17,17 +17,6 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.ItemStack;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
-/**
- * What hammering a piece on the anvil makes of it, from the data packs
- * ({@code data/<namespace>/smithing/anvil/<id>.json}): the piece (an item, or a #tag), what it becomes, and how many
- * good blows it takes (for a metal of hardness 1, by a fair hand); "cold": true for work done without heat. One
- * piece may be made into several forms (an ingot into a pick half or an axe blade): the smith picks the form in the
- * anvil's book, and it is kept on the piece.
- * <pre>
- * { "input": "minecraft:iron_ingot", "form": "pick_half", "result": "iaf:iron_pick_half", "count": 1, "strikes": 10 }
- * { "input": "minecraft:iron_ingot", "with": "iaf:iron_plate", ... }   (a massive head: the plate is taken from the smith's things as it is done)
- * </pre>
- */
 public final class AnvilWork {
     private static final Map<String, List<Work>> WORKS = new LinkedHashMap<>();
 
@@ -38,20 +27,17 @@ public final class AnvilWork {
     private AnvilWork() {
     }
 
-    // what hammering makes of a piece: from inputCount of the input, count (to countMax) of the result
     public record Work(String input, String form, int inputCount, String result, int count, int countMax, float strikes, boolean cold,
             String with, int withCount) {
         public ItemStack make() {
             return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(result)), count);
         }
 
-        // the result, its count by chance between the least and the most
         public ItemStack make(RandomSource random) {
             return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(result)), count + random.nextInt(countMax - count + 1));
         }
     }
 
-    // every form a piece can be hammered into (by its own id, or by a tag it is in)
     public static List<Work> all(ItemStack stack) {
         List<Work> works = data(stack);
         Work reforge = reforge(stack);
@@ -63,11 +49,7 @@ public final class AnvilWork {
         return all;
     }
 
-    // re-forging: a forged head (a blade, an axe or hammer head) heated and beaten again with two or three nuggets of
-    // its metal worked in at the end: its wear is gone, its grade starts from its own and may fall, stay or rise
     private static Work reforge(ItemStack stack) {
-        // any forged part: a plate, a rod, an armour part shaped on the anvil, a head or a blade (not an ingot, nuggets,
-        // nails, wire or chains: those are forged anew from the ingot)
         var metal = MailWork.metalOf(stack);
         if (metal == null || !metal.kind.forge) {
             return null;
@@ -104,7 +86,6 @@ public final class AnvilWork {
         return List.of();
     }
 
-    // what a piece will be hammered into: the form picked for it, or the first; null if nothing
     public static Work of(ItemStack stack) {
         List<Work> works = all(stack);
         if (works.isEmpty()) {

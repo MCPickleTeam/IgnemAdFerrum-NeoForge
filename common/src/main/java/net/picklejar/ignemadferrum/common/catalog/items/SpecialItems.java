@@ -7,14 +7,9 @@ import dev.theroer.datacraft.common.spec.ToolTier;
 import dev.theroer.datacraft.common.spec.WeaponForm;
 import net.picklejar.ignemadferrum.common.catalog.CatalogTabs;
 
-/**
- * The mod's items with a behaviour of their own (each made by a factory the mod registers): the linen bandage, the
- * fencing manuals (one per combo they teach), the bandit's spawn egg, the chronicle and the map scroll.
- */
 public final class SpecialItems {
     private SpecialItems() {
     }
-
 
     public enum Entry implements ItemDefinition {
         LINEN_BANDAGE(ItemEntry.builder("linen_bandage").factory("iaf:bandage").stack(16)
@@ -31,12 +26,10 @@ public final class SpecialItems {
                 .name("en_us", "Cancer Spawn Egg").name("uk_ua", "Яйце виклику жука-рака")),
         BOLOTNYK_SPAWN_EGG(ItemEntry.builder("bolotnyk_spawn_egg").factory("iaf:spawn_egg", "iaf:bolotnyk").tab(CatalogTabs.CREATURES_IAF)
                 .name("en_us", "Bolotnyk Spawn Egg").name("uk_ua", "Яйце виклику болотника")),
-        // smith's tongs: hold a piece of hot metal (smithing/TongsItem); another model while they hold one
         TONGS(ItemEntry.builder("tongs").factory("iaf:tongs").handheld().stack(1).durability(400)
                 .modelWhen("iaf:tongs_holding", "tongs_holding")
                 .tab(CatalogTabs.WEAPONS_IAF)
                 .name("en_us", "Tongs").name("uk_ua", "Ковальські кліщі")),
-        // green-wood tongs: the first ones, before there's iron. hot metal chars them, they don't last
         WOODEN_TONGS(ItemEntry.builder("wooden_tongs").factory("iaf:tongs").handheld().stack(1).durability(24)
                 .modelWhen("iaf:tongs_holding", "wooden_tongs_holding")
                 .tab(CatalogTabs.WEAPONS_IAF)
@@ -55,7 +48,6 @@ public final class SpecialItems {
         LORE_BOOK(ItemEntry.builder("lore_book").factory("iaf:lore_book").stack(1)
                 .tab(CatalogTabs.TRAVEL_IAF)
                 .name("en_us", "Chronicle of Terrumbra").name("uk_ua", "Хроніки Терумбри")),
-        // no tab here: the mod lists one scroll for every territory itself
         MAP_SCROLL(ItemEntry.builder("map_scroll").factory("iaf:map_scroll").stack(16)
                 .name("en_us", "Map Scroll").name("uk_ua", "Свиток-мапа"));
 
@@ -71,7 +63,6 @@ public final class SpecialItems {
         }
     }
 
-    // a fencing manual: teaches one combo (its id is the payload), all share one look
     private static ItemEntry.Builder manual(String combo, String english, String ukrainian) {
         return ItemEntry.builder("fencing_manual_" + combo).texture("fencing_manual").factory("iaf:fencing_manual", combo)
                 .stack(1).tab(CatalogTabs.EQUIPMENT_IAF)

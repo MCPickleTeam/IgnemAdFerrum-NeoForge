@@ -43,20 +43,6 @@ import net.picklejar.ignemadferrum.network.StatusS2C;
 import net.picklejar.ignemadferrum.settings.Features;
 import net.picklejar.ignemadferrum.skills.Skills;
 
-/**
- * Wounds and the wear of what is worn, as in Kingdom Come (the layers-and-penetration rules of the condition screen).
- *
- * <p>What a blow does to the body stays on its zone (head, torso, arms, legs, feet): a blunt blow leaves a bruise, a
- * cutting or stabbing one a cut (and, if hard, bleeding), a crushing one a broken bone. Bleeding drains health until
- * it clots (a light one by itself) or is bandaged; a broken leg slows and stops running, a broken arm weakens and
- * slows blows; bruises tire, cuts weaken. Bruises and cuts mend with time, a night's sleep mends more, and sets
- * bones.
- *
- * <p>Each worn layer the blow met wears: a little when it stopped it, more when it gave way, most when pierced. Worn
- * layers protect less (see {@code CombatDamage.WornLayer#condition}). Broken things stay on, protecting little.
- *
- * <p>The player's state is sent to their client for the status icons, the paper doll and the condition screen.
- */
 public final class Wounds {
     public static final int ZONES = 5;
     public static final int HEAD = 0;
@@ -70,7 +56,6 @@ public final class Wounds {
     private static final int CLOT_TICKS = 20 * 45;
     private static final Identifier LEG_FRACTURE = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "broken_leg");
     private static final Identifier BURDEN = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "burden");
-    // kg worn: burdened, heavily burdened
     public static final double BURDEN_AT = 28;
     public static final double HEAVY_BURDEN_AT = 38;
 
@@ -79,7 +64,6 @@ public final class Wounds {
     private static final Supplier<AttachmentType<State>> STATE = ATTACHMENT_TYPES.register("wounds",
             () -> AttachmentType.builder(() -> new State()).serialize(State.CODEC).build());
 
-    // wounds per zone: bruises cuts 0..3, broken bones, bleeding 0..3. saved
     public static final class State {
         static final MapCodec<State> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Codec.INT.listOf().fieldOf("bruises").forGetter(state -> toList(state.bruises)),
@@ -130,10 +114,8 @@ public final class Wounds {
         NeoForge.EVENT_BUS.addListener(Wounds::onMobTick);
     }
 
-    // foes only bleed (0..3) and since when, nothing else
     private static final Map<LivingEntity, long[]> MOB_BLEEDING = ServerState.perServer(new WeakHashMap<>());
 
-    // ticks per hp lost by bleed level
     private static int bleedInterval(int level) {
         return switch (level) {
             case 1 -> 120;
@@ -142,7 +124,6 @@ public final class Wounds {
         };
     }
 
-    // bleed drains quietly, not a hit (no flinch no breath no xp). never kills a player alone, a foe it can
     private static void drain(LivingEntity body) {
         if (body.getHealth() > 1.0F) {
             body.setHealth(body.getHealth() - 1.0F);
@@ -151,7 +132,6 @@ public final class Wounds {
         }
     }
 
-    // foes bleed from cuts too, light bleeding clots
     private static void onMobTick(EntityTickEvent.Post event) {
         if (!(event.getEntity() instanceof LivingEntity body) || body instanceof Player || body.level().isClientSide()) {
             return;
@@ -188,7 +168,6 @@ public final class Wounds {
         };
     }
 
-    // after a hit: wear what it met, wound if it got through
     static void afterHit(LivingEntity target, CombatDamage.Hit hit) {
         bleed(target, hit);
         for (CombatDamage.LayerHit layer : hit.worn()) {
@@ -202,7 +181,6 @@ public final class Wounds {
             }
         }
         if (!(target instanceof Player player)) {
-            // foe: deep cut bleeds
             if (HitFlow.wound(hit) == HitFlow.CUT && (hit.damage() >= 2.5 || target.getRandom().nextFloat() < 0.35F)) {
                 long[] bleeding = MOB_BLEEDING.computeIfAbsent(target, t -> new long[]{0, t.level().getGameTime()});
                 bleeding[0] = Math.min(MAX_LEVEL, bleeding[0] + (hit.damage() >= 6 ? 2 : 1));
@@ -225,7 +203,7 @@ public final class Wounds {
         };
         if (woundKind != null && NeoForge.EVENT_BUS.post(new IafEvents.Wounded(player, woundKind,
                 new String[] {"head", "torso", "arms", "legs", "feet"}[Math.clamp(zone, 0, 4)])).isCanceled()) {
-            return;  // other mod said no
+            return;
         }
         int bled = state.bleeding;
         switch (HitFlow.wound(hit)) {
@@ -263,7 +241,6 @@ public final class Wounds {
         state.bruises[zone] = Math.min(MAX_LEVEL, state.bruises[zone] + 1);
     }
 
-    // cut or stab that got through spills blood, hard one more
     private static void bleed(LivingEntity target, CombatDamage.Hit hit) {
         if (hit.damage() < 0.5 || hit.kind() == CombatDamage.STRIKE
                 || !(target.level() instanceof ServerLevel level)) {
@@ -278,7 +255,6 @@ public final class Wounds {
         int count = (int) Math.min(24, 4 + hit.damage() * 2.5);
         level.sendParticles(new DustParticleOptions(0x7A0C0C, 1.1F), target.getX(),
                 target.getY() + target.getBbHeight() * height, target.getZ(), count, 0.18, 0.12, 0.18, 0.02);
-        // drops and mist
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,
                         Blocks.NETHER_WART_BLOCK.defaultBlockState()), target.getX(),
                 target.getY() + target.getBbHeight() * height, target.getZ(), count / 2 + 2, 0.15, 0.1, 0.15, 0.15);
@@ -295,13 +271,11 @@ public final class Wounds {
         return !before && EquipmentItem.broken(stack);
     }
 
-    // anything a bandage helps (bleed or cut)
     public static boolean needsBandage(Player player) {
         State state = of(player);
         return state.bleeding > 0 || state.total(state.cuts) > 0;
     }
 
-    // bandage: less bleeding, worst cut closes a bit. true if there was something
     public static boolean bandage(Player player) {
         State state = of(player);
         int worst = -1;
@@ -321,7 +295,6 @@ public final class Wounds {
         return true;
     }
 
-    // broken arm weakens hits, arm cuts a bit
     public static double attackMultiplier(LivingEntity entity) {
         if (!(entity instanceof Player player)) {
             return 1.0;
@@ -330,12 +303,10 @@ public final class Wounds {
         return (state.fractures[ARMS] > 0 ? 0.65 : 1.0) * (1 - 0.06 * state.cuts[ARMS]);
     }
 
-    // broken arm = slower swings
     public static double swingSlowdown(LivingEntity entity) {
         return entity instanceof Player player && of(player).fractures[ARMS] > 0 ? 1.3 : 1.0;
     }
 
-    // max stamina loss: bruises tire, cuts and broken rib weaken
     public static double staminaPenalty(Player player) {
         State state = of(player);
         return state.total(state.bruises) * 2 + state.total(state.cuts) * 3 + state.fractures[TORSO] * 15;
@@ -346,12 +317,10 @@ public final class Wounds {
         return state.fractures[LEGS] > 0 || state.fractures[FEET] > 0;
     }
 
-    // everything worn (armour slots for outer head body legs feet)
     public static ItemStack worn(Player player, EquipmentSlotKind kind) {
         return kind.vanilla != null ? player.getItemBySlot(kind.vanilla) : PlayerEquipment.of(player).get(kind);
     }
 
-    // weight kg and warmth
     public static EquipmentItem.Stats wornStats(Player player) {
         EquipmentItem.Stats total = EquipmentItem.Stats.NONE;
         for (EquipmentSlotKind kind : EquipmentSlotKind.values()) {
@@ -373,14 +342,13 @@ public final class Wounds {
         State state = of(player);
         if (!player.isCreative() && state.bleeding > 0) {
             if (now % bleedInterval(state.bleeding) == 0 && player.getHealth() > 1.0F) {
-                drain(player);  // quietly
+                drain(player);
                 for (int zone = 0; zone < ZONES; zone++) {
                     if (state.cuts[zone] > 0) {
                         Soiling.bleeding(player, zone, state.bleeding);
                     }
                 }
             }
-            // light bleed clots
             if (state.bleeding == 1 && now - state.bleedingSince > CLOT_TICKS) {
                 state.bleeding = 0;
             }
@@ -406,7 +374,6 @@ public final class Wounds {
         }
     }
 
-    // broken leg slows and no sprint, heavy load slows
     private static void applyEffects(ServerPlayer player, State state) {
         boolean broken = legBroken(player) && !player.isCreative();
         setModifier(player.getAttribute(Attributes.MOVEMENT_SPEED), LEG_FRACTURE, broken ? -0.25 : 0);
@@ -414,7 +381,7 @@ public final class Wounds {
             player.setSprinting(false);
         }
         double weight = wornStats(player).weight();
-        double carry = Skills.carryFactor(player);  // strong carry more
+        double carry = Skills.carryFactor(player);
         double burden = player.isCreative() ? 0 : weight > HEAVY_BURDEN_AT * carry ? -0.18 : weight > BURDEN_AT * carry ? -0.08 : 0;
         setModifier(player.getAttribute(Attributes.MOVEMENT_SPEED), BURDEN, burden);
     }
@@ -433,7 +400,6 @@ public final class Wounds {
         }
     }
 
-    // sleep: bruises gone, cuts close a bit, bones set
     private static void onWakeUp(PlayerWakeUpEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || event.wakeImmediately()) {
             return;
@@ -446,9 +412,6 @@ public final class Wounds {
         }
     }
 
-    // for the client
-
-    // pips: 0 none 1 whole 2 worn 3 damaged 4 broken
     public static int condition(ItemStack stack) {
         if (stack.isEmpty()) {
             return 0;
@@ -478,11 +441,9 @@ public final class Wounds {
         }
     }
 
-    // status icons (StatusS2C bits)
     private static int statusFlags(ServerPlayer player, EquipmentItem.Stats stats) {
         int flags = 0;
         BlockPos pos = player.blockPosition();
-        // dirty bloody wet from the clothes
         double wet = Soiling.wetness(player);
         if (player.isInWaterOrRain() || wet >= Soiling.WET_AT) {
             flags |= StatusS2C.WET;
@@ -500,7 +461,7 @@ public final class Wounds {
             temperature -= 0.2F;
         }
         if (player.isInWaterOrRain() || wet >= 0.5) {
-            temperature -= 0.2F;  // wet clothes chill
+            temperature -= 0.2F;
         }
         double needed = temperature < 0.0F ? 5 : temperature < 0.3F ? 3 : temperature < 0.6F ? 1 : 0;
         if (stats.warmth() < needed) {
@@ -518,7 +479,6 @@ public final class Wounds {
         } else if (Stamina.ratio(player) < 0.35) {
             flags |= StatusS2C.EXHAUSTED;
         }
-        // mail and plate clink
         for (EquipmentSlotKind kind : EquipmentSlotKind.values()) {
             if (kind.layer >= 1 && kind.layer <= 2 && kind.zone < ZONES && worn(player, kind).getItem() instanceof EquipmentItem item
                     && item.stats().weight() >= 2 && item.stats().warmth() <= 1) {

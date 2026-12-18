@@ -16,7 +16,6 @@ final class CrucibleCraft extends Craft<CrucibleCraft.Pour> {
     private static final Map<String, Integer> COLOURS = Map.of("copper", 0xC8703C, "gold", 0xE8B830, "silver", 0xC8D2DA,
             "tin", 0xA9B0A4, "iron", 0xD8D8D8, "steel", 0x8A929C);
 
-    // share: the least and the most of the metal in the alloy, null for a plain melt
     record Part(String item, int count, float[] share) {
     }
 

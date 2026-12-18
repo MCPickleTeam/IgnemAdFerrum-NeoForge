@@ -1,10 +1,3 @@
-# The forge's and the bloomery's block models, from one shape each (their variants differ only in a texture: the coal
-# bed's heat, the bloomery mouth's glow), in vanilla blocks' textures: no texture of its own but the coals and the mouth.
-#   forge: a stone-brick plinth, a brick body with iron angles at its corners, a smooth stone rim round a sunken coal
-#          bed (its top at 14 px, where the pieces lie on it)
-#   bloomery: a clay shaft narrowing upward in steps, darker clay bands, a framed mouth in front, a clay tuyere at the
-#          side for the bellows, a rim at the top (23 px, where the charge shows)
-# Usage: powershell -NoProfile -File tools/texgen/smithy_models.ps1
 $models = (Resolve-Path "$PSScriptRoot\..\..\src\main\resources\assets\iaf\models\block").Path
 function Box($from, $to, $tex, $faces = "north,south,east,west,up,down", $up = $null) {
   $f = @()
@@ -22,8 +15,6 @@ function Write-Model($name, $textures, $boxes) {
   Set-Content -Path "$models\$name.json" -Encoding ascii -Value "{ `"parent`": `"minecraft:block/block`", `"textures`": { $tex },`n  `"elements`": [`n$($boxes -join ",`n")`n  ] }"
 }
 
-# the forge: a shell (a whole lower half, a hearth hollow in the upper half), and the bed lying in the hollow, layer
-# by layer (1..8 px), coal glowing by the fire's heat or ash on top: the blockstate puts them together
 $forge = @(
   (Box @(0, 0, 0) @(16, 2, 16) "base"),
   (Box @(0.5, 2, 0.5) @(15.5, 8, 15.5) "brick" "north,south,east,west,up" "floor"),
@@ -50,7 +41,6 @@ for ($n = 1; $n -le 8; $n++) {
 }
 Set-Content -Path "$models\..\..\blockstates\forge.json" -Encoding ascii -Value "{ `"multipart`": [`n$($parts -join ",`n")`n] }"
 
-# the bloomery (its front, the mouth, faces north)
 $bloomery = @(
   (Box @(0.5, 0, 0.5) @(15.5, 3, 15.5) "band"),
   (Box @(1.5, 3, 1.5) @(14.5, 10, 14.5) "clay" "north,south,east,west"),

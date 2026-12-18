@@ -69,7 +69,6 @@ public final class TerrumbraSurfaceChunkGenerator extends NoiseBasedChunkGenerat
             for (int localZ = 0; localZ < 16; localZ++) {
                 int blockX = chunkPos.getMinBlockX() + localX;
                 int blockZ = chunkPos.getMinBlockZ() + localZ;
-                // getHeight already returns the y of the top block
                 int surfaceY = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, localX, localZ);
                 if (!chunk.getHeightAccessorForGeneration().isInsideBuildHeight(surfaceY)) {
                     continue;
@@ -112,8 +111,6 @@ public final class TerrumbraSurfaceChunkGenerator extends NoiseBasedChunkGenerat
         }
     }
 
-    // horizontal rock beds (canyon walls): every block of the default rock in the column, from just under the
-    // surface down to the bottom of the strata, becomes the bed of its height. Top and under blocks stay as they are
     private void applyStrata(ChunkAccess chunk, TerrumbraMapData.Strata strata, int blockX, int surfaceY, int blockZ,
                              Map<Identifier, BlockState> blocks) {
         BlockState rock = this.generatorSettings().value().defaultBlock();
@@ -177,7 +174,6 @@ public final class TerrumbraSurfaceChunkGenerator extends NoiseBasedChunkGenerat
                     || (patch.maxNeighborHeightDifference() != null
                     && !ColumnSlope.isWithinNeighborHeightDifference(blockX, blockZ, surfaceY + 1.0,
                     patch.maxNeighborHeightDifference(), surfaceHeight::heightAt))
-                    // steep-only patches (rocky scarps): skip where every neighbour is close in height
                     || (patch.minNeighborHeightDifference() != null
                     && ColumnSlope.isWithinNeighborHeightDifference(blockX, blockZ, surfaceY + 1.0,
                     patch.minNeighborHeightDifference(), surfaceHeight::heightAt))) {

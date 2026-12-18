@@ -1,5 +1,3 @@
-# Adds the "bloody clothes" status icon (cell 12 of gui/hud/status_icons.png, calm and alarm rows): a linen shirt
-# with blood on it, on a background drawn from the same cell row's own noise (cell 6) so it matches the others.
 Add-Type -AssemblyName System.Drawing
 $path = (Resolve-Path "$PSScriptRoot\..\..\src\main\resources\assets\iaf\textures\gui\hud\status_icons.png").Path
 $src = [System.Drawing.Bitmap]::FromFile($path)

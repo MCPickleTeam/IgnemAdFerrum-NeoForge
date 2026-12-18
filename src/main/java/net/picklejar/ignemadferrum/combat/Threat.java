@@ -14,11 +14,6 @@ import net.picklejar.ignemadferrum.guide.Guide;
 import net.picklejar.ignemadferrum.handler.ServerState;
 import net.picklejar.ignemadferrum.network.ThreatS2C;
 
-/**
- * Whether the player is being hunted, as the danger sign of Kingdom Come shows: a foe that has the player as its target
- * (even one far off, behind them) makes them "noticed"; a foe close by, or one swinging at them, makes them
- * "attacked". The player is told when it changes, with how many and from which way the nearest comes.
- */
 public final class Threat {
     private static final double NOTICE_RANGE = 48;
     private static final double ATTACK_RANGE = 5;
@@ -60,7 +55,6 @@ public final class Threat {
             float yawTo = (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90.0F;
             bearing = Mth.wrapDegrees(yawTo - player.getYRot());
         }
-        // tell only when the picture changes (the bearing by a sixth of a turn)
         String key = level + "/" + Math.min(foes, 9) + "/" + Math.round(bearing / 60);
         if (!key.equals(LAST.get(player.getUUID()))) {
             LAST.put(player.getUUID(), key);

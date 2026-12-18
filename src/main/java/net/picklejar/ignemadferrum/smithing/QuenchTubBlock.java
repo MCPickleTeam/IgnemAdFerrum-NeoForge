@@ -22,11 +22,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/**
- * A quench tub: a wooden tub of water by the anvil. A bucket fills it; a hot piece held in tongs is plunged into it
- * with a right click and comes out cold, in a hiss of steam, and the water slowly boils away (LEVEL 3 full .. 0
- * empty). When blades are forged (stage C), the plunge hardens them, by how hot they were.
- */
 public class QuenchTubBlock extends Block {
     public static final MapCodec<QuenchTubBlock> CODEC = simpleCodec(QuenchTubBlock::new);
     public static final IntegerProperty LEVEL = IntegerProperty.create("level", 0, 3);
@@ -83,7 +78,7 @@ public class QuenchTubBlock extends Block {
                         0.2, 0.1, 0.2, 0.03);
                 server.sendParticles(ParticleTypes.SPLASH, pos.getX() + 0.5, pos.getY() + 0.7, pos.getZ() + 0.5, 8, 0.2, 0.05, 0.2, 0.1);
                 if (server.getRandom().nextFloat() < Math.min(0.4F, t / 3000)) {
-                    level.setBlock(pos, state.setValue(LEVEL, water - 1), 3);  // boiled away
+                    level.setBlock(pos, state.setValue(LEVEL, water - 1), 3);
                 }
             } else {
                 server.playSound(null, pos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.5F, 1.2F);

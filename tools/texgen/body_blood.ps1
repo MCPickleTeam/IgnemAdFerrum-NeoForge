@@ -1,9 +1,6 @@
-# The blood mask laid over bodies that bleed (players and humanoid foes, the 64 x 64 skin layout): blotches and
-# runs of dark red on the head, body, arms and legs, thickest on the torso; alpha is how soon a pixel shows.
 Add-Type -AssemblyName System.Drawing
 $out = (Resolve-Path "$PSScriptRoot\..\..\src\main\resources\assets\iaf\textures\entity").Path + "\body_blood.png"
 $b = New-Object System.Drawing.Bitmap(64, 64, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
-# regions of the skin (x, y, w, h, weight): head, body, right arm, right leg, left leg, left arm
 $regions = @(@(0, 0, 32, 16, 0.85), @(16, 16, 24, 16, 1.0), @(40, 16, 16, 16, 0.95), @(0, 16, 16, 16, 0.8),
   @(16, 48, 16, 16, 0.8), @(32, 48, 16, 16, 0.95))
 $rnd = New-Object System.Random 77

@@ -9,7 +9,6 @@ import net.minecraft.world.level.levelgen.placement.PlacementContext;
 import net.minecraft.world.level.levelgen.placement.PlacementFilter;
 import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
 
-/** Places a feature only between two absolute heights, inclusive (e.g. only on gorge floors, only by the river). */
 public final class YRangeFilter extends PlacementFilter {
     public static final MapCodec<YRangeFilter> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Codec.INT.fieldOf("min").forGetter(filter -> filter.min),

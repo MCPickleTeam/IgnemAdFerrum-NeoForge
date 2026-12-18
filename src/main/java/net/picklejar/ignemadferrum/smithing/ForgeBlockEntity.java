@@ -25,32 +25,21 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * A forge: charcoal (or coal) burning, up to four pieces lying in it. A fire just lit is about 450 °C and fades:
- * left alone it sinks to embers (250 °C) within a minute and then dies. The bellows keep it alive and blow it hotter,
- * up to about 1400 °C, and it sinks back as the air dies down; so a smith pumps them now and then. The pieces come to its heat; a
- * piece left long in a fire hotter than its metal bears is burnt (its quality falls).
- */
 public class ForgeBlockEntity extends BlockEntity {
     public static final int SLOTS = 4;
     public static final int MAX_FUEL = 16;
-    // ticks per coal (faster with air)
     private static final int BURN_TICKS = 1600;
-    // embers base + what a lively fire adds, bellows add more
-    private static final float EMBERS = 450.0F;  // no air, glows dull red and burns down
+    private static final float EMBERS = 450.0F;
     private static final float LIVELY = 400.0F;
     private static final float BLOWN = 750.0F;
-    // life lost without air per tick (~a minute to embers)
     private static final float FADING = 1.0F / 1200;
 
     private final NonNullList<ItemStack> pieces = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
     private int fuel;
-    // ash, one per coal burnt
     private int ash;
     private int burn;
     private float temperature = Heat.AIR;
     private float air;
-    // 0 embers 1 roaring, bellows keep it up
     private float vigour;
     private int synced = -1;
 
@@ -74,7 +63,6 @@ public class ForgeBlockEntity extends BlockEntity {
         return fuel;
     }
 
-    // bellows pump
     public void blow() {
         air = Math.min(1.0F, air + 0.16F);
         vigour = Math.min(1.0F, vigour + 0.06F);
@@ -85,16 +73,14 @@ public class ForgeBlockEntity extends BlockEntity {
         return ash;
     }
 
-    // coal + burning one + ash
     private int bed() {
         return fuel + ash + (burn > 0 ? 1 : 0);
     }
 
-    // shovel digs top layer: coal if on top (not while burning), then ash. empty if nothing
     public ItemStack dig() {
         if (fuel > 0) {
             if (burn > 0) {
-                return ItemStack.EMPTY;  // not while its burning
+                return ItemStack.EMPTY;
             }
             int n = Math.min(2, fuel);
             fuel -= n;
@@ -111,7 +97,6 @@ public class ForgeBlockEntity extends BlockEntity {
         return ItemStack.EMPTY;
     }
 
-    // height in layers and ash on top
     void showBed() {
         if (level == null) {
             return;
@@ -133,7 +118,6 @@ public class ForgeBlockEntity extends BlockEntity {
         return true;
     }
 
-    // needs fuel
     public boolean light() {
         if (burn > 0 || fuel <= 0) {
             return false;
@@ -145,12 +129,10 @@ public class ForgeBlockEntity extends BlockEntity {
         return true;
     }
 
-    // false if full
     public boolean put(ItemStack piece) {
         return put(piece, -1);
     }
 
-    // in the looked-at quarter if free else first free, false if full
     public boolean put(ItemStack piece, int quarter) {
         if (quarter >= 0 && quarter < SLOTS && pieces.get(quarter).isEmpty()) {
             pieces.set(quarter, piece);
@@ -167,7 +149,6 @@ public class ForgeBlockEntity extends BlockEntity {
         return false;
     }
 
-    // looked-at quarter or nearest, or nothing
     public ItemStack take(int quarter) {
         int best = -1;
         if (quarter >= 0 && quarter < SLOTS && !pieces.get(quarter).isEmpty()) {
@@ -192,12 +173,10 @@ public class ForgeBlockEntity extends BlockEntity {
         return quarter >= 0 && quarter < SLOTS ? pieces.get(quarter) : ItemStack.EMPTY;
     }
 
-    // changed (crucible filled), sync
     public void touch() {
         changed();
     }
 
-    // quarter for a world point (see renderer)
     public int quarterAt(Vec3 hit) {
         double x = hit.x - worldPosition.getX();
         double z = hit.z - worldPosition.getZ();
@@ -216,7 +195,7 @@ public class ForgeBlockEntity extends BlockEntity {
         if (forge.burn > 0) {
             forge.burn -= 1 + (int) (forge.air * 1.5F);
             if (forge.burn <= 0) {
-                forge.ash++;  // burnt = ash
+                forge.ash++;
                 if (forge.fuel > 0) {
                     forge.fuel--;
                     forge.burn += BURN_TICKS;
@@ -225,7 +204,6 @@ public class ForgeBlockEntity extends BlockEntity {
             }
         }
         if (forge.burn > 0) {
-            // no air sinks to embers, slower with a deep bed. doesn't go out, smoulders coal to ash
             forge.vigour = Math.max(0, forge.vigour - FADING / (1 + forge.fuel / 4.0F));
         }
         float target = forge.burn > 0 ? EMBERS + forge.vigour * LIVELY + forge.air * BLOWN : Heat.AIR;
@@ -240,7 +218,7 @@ public class ForgeBlockEntity extends BlockEntity {
                 float t = Heat.of(piece, now);
                 t += (forge.temperature - t) * 0.02F;
                 Heat.set(piece, t, now);
-                Crucibles.heat(piece, t, 10);  // crucible: melt and cement
+                Crucibles.heat(piece, t, 10);
                 var rusted = MailWork.metalOf(piece);
                 if (rusted != null && rusted.rustedFrom != null && BuiltInRegistries.ITEM.getKey(piece.getItem()).toString().equals(rusted.ingot) && t >= 800) {
                     float baked = piece.getOrDefault(Smithing.WORK.get(), 0.0F) + 10;
@@ -256,7 +234,6 @@ public class ForgeBlockEntity extends BlockEntity {
                     }
                     piece.set(Smithing.WORK.get(), baked);
                 }
-                // old armour: leather and cloth burn, shaped parts stay
                 var left = Salvage.burn(piece, t, 10, now, level.getRandom());
                 if (left != null) {
                     forge.pieces.set(i, left.get(0));
@@ -272,7 +249,7 @@ public class ForgeBlockEntity extends BlockEntity {
                 }
                 Metals.Metal metal = Metals.of(piece);
                 if (metal != null && t > metal.burns()) {
-                    Quality.add(piece, -1);  // burnt
+                    Quality.add(piece, -1);
                     ((ServerLevel) level).sendParticles(ParticleTypes.LAVA, pos.getX() + 0.5, pos.getY() + 1.0,
                             pos.getZ() + 0.5, 1, 0.2, 0.05, 0.2, 0);
                 }
@@ -292,7 +269,6 @@ public class ForgeBlockEntity extends BlockEntity {
         }
     }
 
-    // client ms each spot was filled, for the drop animation (0 long ago)
     public final long[] laidAt = new long[SLOTS];
     private boolean loadedOnce;
 

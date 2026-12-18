@@ -25,13 +25,6 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.common.catalog.items.MetalCatalog;
 import net.picklejar.ignemadferrum.common.catalog.items.MetalData;
 
-/**
- * Metals that addons bring (iaf_metals/ in their jar): their items are registered with iaf's, and at game start this
- * builds the rest for them into iaf/addon_metals/ in the game folder - the smithing data (heat, anvil, modules, alloys,
- * armour) and the looks (the grey base of each part tinted with the metal's colour, names in both languages) - and
- * adds it as a built-in pack, for data and for resources. Worn armour on the body and heads on an assembled tool
- * don't have looks for addon metals yet.
- */
 public final class AddonMetals {
     private AddonMetals() {
     }
@@ -76,7 +69,6 @@ public final class AddonMetals {
             int color = metal.tint == null ? 0xFFB0B0B0 : 0xFF000000 | Integer.parseInt(metal.tint.substring(1), 16);
             for (MetalCatalog.Part part : metal.parts()) {
                 String id = metal.itemId(part);
-                // the part's grey base, tinted with the metal's colour
                 JsonObject tint = new JsonObject();
                 tint.addProperty("type", "minecraft:constant");
                 tint.addProperty("value", color);

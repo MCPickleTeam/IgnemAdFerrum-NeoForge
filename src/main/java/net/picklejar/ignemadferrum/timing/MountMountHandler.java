@@ -17,24 +17,9 @@ import net.picklejar.ignemadferrum.timing.model.InteractionContext;
 import net.picklejar.ignemadferrum.timing.model.InteractionContextFactory;
 import net.picklejar.ignemadferrum.timing.model.TimerClass;
 
-/**
- * Listens for EntityMountEvent and intercepts mounting on mountable entities.
- *
- * When a player tries to mount an entity:
- * 1. Cancel the mount (event.setCanceled(true))
- * 2. Start a timer via InteractionTimer
- * 3. When the timer completes, call startRiding(true) to bypass the event again
- *
- * Uses a bypass set to prevent infinite loops: when we call startRiding(true)
- * after timer completion, the event fires again but we skip it because the
- * player is in the bypass set.
- */
 public class MountMountHandler {
-
     private static final Logger LOGGER = LoggerFactory.getLogger(MountMountHandler.class);
 
-    // players currently bypassing EntityMountEvent (after timer completion).
-    // Cleared after the event fires once
     private static final Set<UUID> bypassPlayers = ServerState.perServer(ConcurrentHashMap.newKeySet());
 
     @SubscribeEvent
@@ -47,14 +32,11 @@ public class MountMountHandler {
         if (mounting == null || beingMounted == null) return;
         if (!(mounting instanceof ServerPlayer player)) return;
 
-        // Bypass: we just called startRiding(true) after timer completion
         if (bypassPlayers.contains(player.getUUID())) {
             bypassPlayers.remove(player.getUUID());
             return;
         }
 
-        // Any entity that accepts a passenger is a mount - universal, no instanceof list.
-        // Build context and start timer with MOUNT class directly.
         InteractionContext context = InteractionContextFactory.forEntityClick(
                 player,
                 InteractionHand.MAIN_HAND,
@@ -64,7 +46,6 @@ public class MountMountHandler {
 
         int duration = TimerClass.MOUNT.getBaseTicks();
 
-        // Cancel the mount and start a timer
         event.setCanceled(true);
         LOGGER.debug("[{}] Mount cancelled: {} mounting on {} — timer {} ticks",
                 player.getScoreboardName(),
@@ -75,8 +56,6 @@ public class MountMountHandler {
         InteractionTimer.handleStart(context, duration, TimerClass.MOUNT);
     }
 
-    // called when a mount timer completes. Performs the actual mount by calling
-    // startRiding(true) to bypass the EntityMountEvent check
     public static void completeMount(ServerPlayer player, int targetEntityId) {
         Entity target = player.level().getEntity(targetEntityId);
         if (target == null || target.isRemoved()) {
@@ -85,7 +64,6 @@ public class MountMountHandler {
             return;
         }
 
-        // Add to bypass set so EntityMountEvent skips this player
         bypassPlayers.add(player.getUUID());
 
         boolean success = player.startRiding(target, true, false);

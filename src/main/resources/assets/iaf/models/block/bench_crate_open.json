@@ -10,7 +10,6 @@
                  },
     "elements":  [
                      {
-                         "comment":  "the body of boards",
                          "from":  [
                                       1,
                                       0,
@@ -43,7 +42,6 @@
                                    }
                      },
                      {
-                         "comment":  "corner posts",
                          "from":  [
                                       0,
                                       0,
@@ -172,7 +170,6 @@
                                    }
                      },
                      {
-                         "comment":  "bands round the body",
                          "from":  [
                                       0.5,
                                       2,
@@ -225,7 +222,6 @@
                                    }
                      },
                      {
-                         "comment":  "the lid",
                          "from":  [
                                       0.5,
                                       12,

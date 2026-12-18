@@ -25,11 +25,6 @@ import net.picklejar.ignemadferrum.combat.Stamina;
 import net.picklejar.ignemadferrum.skills.Skill;
 import net.picklejar.ignemadferrum.skills.Skills;
 
-/**
- * A hand millstone (quern): what can be ground goes in with a right click (up to 16 of a kind), an empty hand turns
- * its handle, each turn a little breath; ground through, each piece drops what it gives (charcoal: two or three of
- * dust). Crouching with an empty hand takes back what is in it. What it grinds is {@link Milling} (Create's form).
- */
 public class MillstoneBlock extends BaseEntityBlock {
     public static final MapCodec<MillstoneBlock> CODEC = simpleCodec(MillstoneBlock::new);
     private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 11, 15);

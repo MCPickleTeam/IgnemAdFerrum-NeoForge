@@ -1,10 +1,7 @@
-# Straw sandals out of the leather shoes: the same shape cut down to a sole and straps, in the colours of the dried
-# fibre. Item icon and the look on the body (with its dirt and blood).
 Add-Type -AssemblyName System.Drawing
 $tex = (Resolve-Path "$PSScriptRoot\..\..\src\main\resources\assets\iaf\textures").Path
 $clear = [System.Drawing.Color]::FromArgb(0, 0, 0, 0)
 
-# the fibre's colours, dark to light
 $fibre = New-Object System.Drawing.Bitmap "$tex\item\fiber_dried.png"
 $seen = @{}
 for ($y = 0; $y -lt 16; $y++) { for ($x = 0; $x -lt 16; $x++) { $c = $fibre.GetPixel($x, $y); if ($c.A -gt 128) { $seen[$c.ToArgb()] = $c } } }
@@ -22,7 +19,6 @@ foreach ($y in $rows.Keys) { for ($x = 0; $x -lt 16; $x++) {
 } }
 $icon.Save("$tex\item\straw_sandals.png")
 
-# on the leg: the band at the ankle, straps under it, the sole
 foreach ($suffix in "", "_dirt", "_blood") {
   $look = New-Object System.Drawing.Bitmap "$tex\entity\worn\leather_shoes$suffix.png"
   $out = New-Object System.Drawing.Bitmap $look.Width, $look.Height

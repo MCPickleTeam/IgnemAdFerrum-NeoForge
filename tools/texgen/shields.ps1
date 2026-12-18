@@ -1,18 +1,11 @@
-# IAF shields: for each, its face and back textures (32 x 32, one pixel to one unit of the model) and its model, built
-# from the same boxes so the shape and the picture always agree. The plate lies as Kingdom Come Combat's shield lies
-# (flat, face up, at y 14.5..15.5, the top of the shield towards +x, its width along z), so the hand positions and the
-# guard and stance animations made for it fit (the arm raises the shield; there is no separate raised model).
-# Usage: powershell -NoProfile -File tools/texgen/shields.ps1
 Add-Type -AssemblyName System.Drawing
 $root = (Resolve-Path "$PSScriptRoot\..\..\src\main\resources\assets\iaf").Path
 function C($h) { [System.Drawing.ColorTranslator]::FromHtml($h) }
 function Shade($c, $f) { [System.Drawing.Color]::FromArgb(255, [Math]::Min(255, [int]($c.R * $f)), [Math]::Min(255, [int]($c.G * $f)), [Math]::Min(255, [int]($c.B * $f))) }
 function Hash($x, $y, $s) { $h = (($x * 73856093) -bxor ($y * 19349663) -bxor ($s * 83492791)) -band 0x7FFFFFFF; return ($h % 1000) / 1000.0 }
 
-# hand positions of Kingdom Come Combat's shield (MIT), for which its stance and guard animations are made
 $display = '{"thirdperson_righthand":{"rotation":[180,0,-90],"translation":[-1.75,-4.25,1.75],"scale":[0.6,0.6,0.6]},"thirdperson_lefthand":{"rotation":[0,0,-90],"translation":[-1.75,-4.25,1.75],"scale":[0.6,0.6,0.6]},"firstperson_righthand":{"rotation":[-76,-91,-3],"translation":[4.25,-5.25,-1],"scale":[0.7,0.7,0.7]},"firstperson_lefthand":{"rotation":[-81,89,11],"translation":[3.75,-4,0.75],"scale":[0.7,0.7,0.7]},"ground":{"rotation":[0,0,53],"scale":[0.6,0.6,0.6]},"gui":{"rotation":[90,62,0],"translation":[-1,-1.75,0],"scale":[0.6,0.6,0.6]},"fixed":{"rotation":[-90,-90,0],"translation":[0,-2.75,6.25]}}'
 
-# a box is @(x1, x2, z1, z2) on the plate; texture pixel (px, py) is model (x = px - 2 .. px - 1, z = py - 2 .. py - 1)
 $O = 2
 function Inside($boxes, $px, $py) {
   $x = $px - $O + 0.5; $z = $py - $O + 0.5
@@ -52,7 +45,6 @@ function Shield($id, $boxes, $face, $back, $edge, $boss) {
     $bx = $boss[0]; $bz = $boss[1]
     $els += '{"from":[' + ($bx - 1) + ',15.5,' + ($bz - 1) + '],"to":[' + ($bx + 1) + ',16.2,' + ($bz + 1) + '],"faces":{"up":{"uv":' + (UV ($bx - 1) ($bz - 1) ($bx + 1) ($bz + 1)) + ',"texture":"#face"},"north":{"uv":' + (UV $bx $bz ($bx + 1) ($bz + 1)) + ',"texture":"#face"},"south":{"uv":' + (UV $bx $bz ($bx + 1) ($bz + 1)) + ',"texture":"#face"},"east":{"uv":' + (UV $bx $bz ($bx + 1) ($bz + 1)) + ',"texture":"#face"},"west":{"uv":' + (UV $bx $bz ($bx + 1) ($bz + 1)) + ',"texture":"#face"}}}'
   }
-  # the grip under the plate (towards the arm)
   $gx = $boxes[0][0] + ($boxes[0][1] - $boxes[0][0]) / 2; $gz = 8
   $els += '{"from":[' + ($gx - 2) + ',13.8,' + ($gz - 1) + '],"to":[' + ($gx + 2) + ',14.5,' + ($gz + 1) + '],"faces":{"down":{"uv":' + (UV ($gx - 2) ($gz - 1) ($gx + 2) ($gz + 1)) + ',"texture":"#back"},"north":{"uv":' + (UV $gx $gz ($gx + 1) ($gz + 1)) + ',"texture":"#back"},"south":{"uv":' + (UV $gx $gz ($gx + 1) ($gz + 1)) + ',"texture":"#back"},"east":{"uv":' + (UV $gx $gz ($gx + 1) ($gz + 1)) + ',"texture":"#back"},"west":{"uv":' + (UV $gx $gz ($gx + 1) ($gz + 1)) + ',"texture":"#back"}}}'
   $textures = '"textures":{"face":"iaf:item/' + $id + '","back":"iaf:item/' + $id + '_back","particle":"iaf:item/' + $id + '"}'
@@ -64,8 +56,6 @@ function Shield($id, $boxes, $face, $back, $edge, $boss) {
 New-Item -ItemType Directory -Force "$root\models\item" | Out-Null
 $boards = "#8A6A42", "#7A5C38", "#96764A", "#806240"
 
-# a round wooden shield (18 across, centred at x 10, z 8): boards running up and down it, a leather-bound rim with
-# nails, an iron boss
 $round = @(@(5, 15, -1, 17), @(3, 5, 0, 16), @(15, 17, 0, 16), @(2, 3, 1, 15), @(17, 18, 1, 15), @(1, 2, 3, 13), @(18, 19, 3, 13))
 Shield "wooden_round_shield" $round {
   param($px, $py, $e)

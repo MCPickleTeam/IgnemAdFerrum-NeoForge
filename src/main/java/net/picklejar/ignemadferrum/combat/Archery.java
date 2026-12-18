@@ -21,14 +21,7 @@ import net.picklejar.ignemadferrum.entity.ThrownSpear;
 import net.picklejar.ignemadferrum.skills.Perk;
 import net.picklejar.ignemadferrum.skills.Skills;
 
-/**
- * Shooting, as in Kingdom Come. Holding a bow drawn is hard work: it costs stamina, more once the draw is full, and a
- * winded archer cannot hold it (the arrow is let down). Arrows, bolts and thrown things wound through the armour
- * layers like blows: mostly a thrust, landing on the part of the body they actually struck; one the armour stops
- * entirely glances off. (The client side, no crosshair and the sway of a tiring arm, is in {@code BowAim}.)
- */
 public final class Archery {
-    // stamina a tick while drawing a bow, and once fully drawn (20 ticks)
     private static final double DRAW_COST = 0.15;
     private static final double HOLD_COST = 0.45;
     private static final int FULL_DRAW_TICKS = 20;
@@ -61,11 +54,10 @@ public final class Archery {
         boolean full = player.getTicksUsingItem() >= FULL_DRAW_TICKS && using.getItem() instanceof BowItem;
         Stamina.spend(player, (full ? HOLD_COST : DRAW_COST) * (Skills.has(player, Perk.Kind.BOW_ENDURANCE) ? 0.7 : 1.0));
         if (Stamina.winded(player)) {
-            player.stopUsingItem();  // the arm gives out: the string is let down
+            player.stopUsingItem();
         }
     }
 
-    // what kinds of damage a projectile does: arrows and bolts stab, thrown things bruise
     static DamageProfile panel(Projectile projectile) {
         String id = BuiltInRegistries.ENTITY_TYPE.getKey(projectile.getType()).getPath();
         return switch (id) {
@@ -85,7 +77,6 @@ public final class Archery {
                 : projectile.position().subtract(projectile.getDeltaMovement());
         BodyPart part = CombatDamage.partAt(target, projectile.position(), from);
         LivingEntity owner = projectile.getOwner() instanceof LivingEntity living ? living : null;
-        // the bow hand that loosed it: a newcomer's arrow flies weak
         boolean spear = projectile instanceof ThrownSpear;
         double base = event.getAmount() * (owner != null && !spear && projectile instanceof AbstractArrow
                 ? Skills.bowDamage(owner)
@@ -94,7 +85,6 @@ public final class Archery {
                 1 - Stamina.armourReduction(target), Stamina.winded(target));
         LivingEntity shooter = projectile.getOwner() instanceof LivingEntity living ? living : null;
         if (hit.damage() < base * GLANCE_BELOW && hit.layers()[2] == CombatDamage.BLOCKED) {
-            // the armour turned it: it glances off
             event.setCanceled(true);
             if (target.level() instanceof ServerLevel level) {
                 level.playSound(null, target.getX(), target.getEyeY(), target.getZ(), SoundEvents.ANVIL_LAND,

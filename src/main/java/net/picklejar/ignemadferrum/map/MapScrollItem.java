@@ -26,11 +26,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.item.ModCreativeModeTabs;
 
-/**
- * A map scroll of one biome pack (named in its {@link #PACK} component). Reading it charts the region on the
- * player's world map: the clouds over it clear and its outline shows, but the paper stays blank until walked.
- * The tooltip tells what the region is like: land or water, its climate and how varied its land is.
- */
 public final class MapScrollItem extends Item {
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, IgnemAdFerrum.MODID);
@@ -38,7 +33,6 @@ public final class MapScrollItem extends Item {
             COMPONENTS.registerComponentType("map_pack",
                     builder -> builder.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
 
-    // registered by DataCraft from the catalog (common: SpecialItems), made by the factory below
     public static final DeferredItem<MapScrollItem> MAP_SCROLL =
             DeferredItem.createItem(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "map_scroll"));
 
@@ -52,7 +46,6 @@ public final class MapScrollItem extends Item {
         modEventBus.addListener(MapScrollItem::fillCreativeTab);
     }
 
-    // a scroll of the given pack
     public static ItemStack of(String pack) {
         ItemStack stack = new ItemStack(MAP_SCROLL.get());
         stack.set(PACK.get(), pack);

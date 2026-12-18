@@ -19,12 +19,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
-/**
- * A fencing manual, as the skill books of Kingdom Come: read (right click), it teaches one combo and is used up. Its
- * tooltip tells the combo's blows, so a known one can still be looked up.
- */
 public final class FencingManualItem extends Item {
-    // the manuals, registered by DataCraft from the catalog (common: SpecialItems): one for each combo but the known one
     public static final List<DeferredItem<FencingManualItem>> MANUALS = new ArrayList<>();
 
     static {
@@ -48,7 +43,6 @@ public final class FencingManualItem extends Item {
     }
 
     public static void register(IEventBus modEventBus) {
-        // the combo a manual teaches is its catalog payload
         ItemFactories.register("iaf:fencing_manual",
                 (entry, properties) -> new FencingManualItem(properties, (String) entry.extras().payload()));
     }
@@ -77,7 +71,6 @@ public final class FencingManualItem extends Item {
         return InteractionResult.SUCCESS_SERVER;
     }
 
-    // a combo's blows in words: "right, left, then right"
     public static Component blows(Combos.Combo combo) {
         return Component.translatable("combat.iaf.manual.blows",
                 Component.translatable("combat.iaf.dir." + combo.opening().get(0).name().toLowerCase(Locale.ROOT)),

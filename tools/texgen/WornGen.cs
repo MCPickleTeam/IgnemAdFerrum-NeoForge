@@ -1,10 +1,6 @@
 using System;
 using System.Drawing;
 
-// Worn looks: the textures drawn on the body for each worn thing (64 x 32, the vanilla armour layout), made by editing
-// the vanilla armour textures (leather for cloth, chainmail, iron): the parts the thing covers are kept, recoloured
-// along a ramp by their brightness, and given a surface of their own (weave, quilting, rust). For each look also two
-// masks of the same shape for dirt and blood, which the game lays over it as they build up.
 public static class WornGen {
     static double R(int seed, int x, int y) {
         unchecked {
@@ -21,7 +17,6 @@ public static class WornGen {
         return Color.FromArgb(255, (int)(a.R + (b.R - a.R) * t), (int)(a.G + (b.G - a.G) * t), (int)(a.B + (b.B - a.B) * t));
     }
 
-    // regions: "x,y,w,h;x,y,w,h" in the 64 x 32 sheet
     static bool In(string regions, int x, int y) {
         foreach (string r in regions.Split(';')) {
             if (r.Length == 0) continue;
@@ -32,7 +27,6 @@ public static class WornGen {
         return false;
     }
 
-    // surface: "weave", "quilt", "felt", "mail", "plate", "leather", "wrap"
     public static Bitmap Look(Bitmap source, string regions, Color[] ramp, string surface, int seed, bool fill) {
         var b = new Bitmap(64, 32, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
         for (int y = 0; y < 32; y++) for (int x = 0; x < 64; x++) {
@@ -40,10 +34,10 @@ public static class WornGen {
             Color s = source.GetPixel(x, y);
             if (s.A < 10) {
                 if (!fill) continue;
-                s = Color.FromArgb(255, 150, 150, 150);       // vanilla sleeves are short: gloves and vambraces fill the arm
+                s = Color.FromArgb(255, 150, 150, 150);
             }
             double v = (s.R * 0.3 + s.G * 0.59 + s.B * 0.11) / 255.0;
-            v = 0.15 + (v - 0.35) * 1.1;                      // spread the vanilla shading over the ramp
+            v = 0.15 + (v - 0.35) * 1.1;
             switch (surface) {
                 case "weave": v += ((x + y) % 2 == 0 ? 0.025 : -0.015) + (R(seed, x, y) - 0.5) * 0.06; break;
                 case "quilt": v += ((x + y) % 4 == 0 || (x - y + 64) % 4 == 0 ? -0.16 : 0.04) + (R(seed, x, y) - 0.5) * 0.05; break;
@@ -55,15 +49,13 @@ public static class WornGen {
             }
             Color c = Lerp(ramp, v);
             if ((surface == "mail" || surface == "plate") && R(seed + 5, x, y) > 0.975) {
-                c = Color.FromArgb(255, (c.R * 3 + 0x8A) / 4, (c.G * 3 + 0x5A) / 4, (c.B * 3 + 0x3A) / 4);    // a faint fleck of rust
+                c = Color.FromArgb(255, (c.R * 3 + 0x8A) / 4, (c.G * 3 + 0x5A) / 4, (c.B * 3 + 0x3A) / 4);
             }
             b.SetPixel(x, y, Color.FromArgb(s.A, c));
         }
         return b;
     }
 
-    // a mask of dirt (brown, thicker low on each part) or blood (dark red blotches) over the look's own pixels;
-    // its alpha is how soon a pixel shows as the soiling builds up
     public static Bitmap Soil(Bitmap look, bool blood, int seed) {
         var b = new Bitmap(64, 32, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
         for (int y = 0; y < 32; y++) for (int x = 0; x < 64; x++) {
@@ -76,7 +68,7 @@ public static class WornGen {
                 c = n > 0.5 ? Color.FromArgb(0x6E, 0x14, 0x10) : Color.FromArgb(0x9A, 0x1E, 0x18);
                 n = 0.4 + blot * 0.6;
             } else {
-                double low = (y % 16) / 16.0;                   // the lower part of each piece gets dirty first
+                double low = (y % 16) / 16.0;
                 n = n * 0.6 + low * 0.5;
                 c = n > 0.7 ? Color.FromArgb(0x3E, 0x2C, 0x1C) : Color.FromArgb(0x5E, 0x46, 0x2E);
             }

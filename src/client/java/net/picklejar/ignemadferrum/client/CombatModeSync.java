@@ -6,7 +6,6 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.picklejar.ignemadferrum.combat.CombatMode;
 import net.picklejar.ignemadferrum.network.CombatModeC2S;
 
-/** Tells the server when the player goes into combat mode (locked on or ready) and out of it. */
 public final class CombatModeSync {
     private static Boolean sent;
 

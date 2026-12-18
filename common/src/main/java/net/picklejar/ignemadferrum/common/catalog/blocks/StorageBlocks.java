@@ -7,9 +7,6 @@ import dev.theroer.datacraft.common.spec.BlockEntry;
 import dev.theroer.datacraft.common.spec.CreativeTabEntry;
 import net.picklejar.ignemadferrum.common.catalog.CatalogTabs;
 
-/**
- * Catalog for storage/raw blocks.
- */
 public final class StorageBlocks {
     private static final CreativeTabEntry TAB_IAF_ORES = CatalogTabs.ORES_IAF;
 

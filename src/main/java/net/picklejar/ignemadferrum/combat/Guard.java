@@ -35,17 +35,9 @@ import net.picklejar.ignemadferrum.settings.Features;
 import net.picklejar.ignemadferrum.skills.Perk;
 import net.picklejar.ignemadferrum.skills.Skills;
 
-/**
- * Guarding with a weapon, as in Kingdom Come: held right click raises the weapon (the vanilla "blocks attacks"
- * component gives it the guard, against blows from the front). A guard raised just as the blow comes (the first
- * {@link #PERFECT_WINDOW_TICKS} ticks) is perfect: it stops the whole blow, costs little and staggers the attacker.
- * Otherwise the weapon stops its share of the blow ({@code block_impact_mitigation}) for stamina in proportion to the
- * blow's impact; without the stamina, the guard breaks and the defender staggers. Heavy blows that land stagger too.
- */
 public final class Guard {
     public static final int PERFECT_WINDOW_TICKS = 6;
     private static final double PERFECT_COST = 4.0;
-    // impact through armour that staggers
     private static final double STAGGER_IMPACT = 15.0;
 
     private Guard() {
@@ -71,7 +63,6 @@ public final class Guard {
         return ids;
     }
 
-    // guard: instant, front, damage to onBlock
     private static void addGuard(ModifyDefaultComponentsEvent event) {
         BlocksAttacks guard = new BlocksAttacks(0.0F, 1.0F,
                 List.of(new BlocksAttacks.DamageReduction(100.0F, Optional.empty(), 0.0F, 1.0F)),
@@ -88,20 +79,19 @@ public final class Guard {
         LivingEntity defender = event.getEntity();
         ItemStack guard = defender.getItemBlockingWith();
         if (SpearItem.drawing(defender)) {
-            event.setBlocked(false);  // spear drawn to throw, no guard
+            event.setBlocked(false);
             return;
         }
         boolean isShield = guard != null && CombatData.isShield(guard);
         if (!Features.on(Features.Feature.COMBAT) && guard != null && event.getBlocked()) {
-            event.setBlockedDamage(event.getOriginalBlockedDamage() * (isShield ? 0.8F : 0.5F));  // fight off, guard just softens
+            event.setBlockedDamage(event.getOriginalBlockedDamage() * (isShield ? 0.8F : 0.5F));
             return;
         }
         if (guard == null || !event.getBlocked() || !(isShield || CombatData.isWeapon(guard))) {
-            return;  // vanilla shield vanilla rules
+            return;
         }
         ShieldStats shield = isShield ? CombatData.shield(guard) : ShieldStats.NONE;
         if (Swing.isMasterStrike()) {
-            // master strike goes round the guard
             event.setBlocked(false);
             return;
         }
@@ -109,11 +99,10 @@ public final class Guard {
         LivingEntity attacker = event.getDamageSource().getEntity() instanceof LivingEntity living ? living : null;
         double impact = attacker == null ? 10 : CombatData.weapon(attacker.getMainHandItem()).baseImpact();
         WeaponStats weapon = CombatData.weapon(guard);
-        // weapon guards the rose side and parries only from there. shield covers its cone in front from any side
         boolean rightSide;
         if (isShield) {
             if (attacker != null && !withinShield(defender, attacker, shield)) {
-                event.setBlocked(false);  // round the edge
+                event.setBlocked(false);
                 return;
             }
             rightSide = true;
@@ -129,7 +118,7 @@ public final class Guard {
             Swing.openMasterStrike(defender);
             NeoForge.EVENT_BUS.post(new IafEvents.Guarded(defender, attacker, true, isShield));
             if (attacker != null) {
-                Stamina.spend(attacker, 15.0);  // thrown back, costs the striker
+                Stamina.spend(attacker, 15.0);
             }
             if (attacker != null) {
                 stagger(attacker, 20);
@@ -140,12 +129,10 @@ public final class Guard {
         }
         double cost = impact * (1.0 - guardMitigation * 0.5) * (1 + Stamina.armourCostIncrease(defender))
                 * Skills.blockCost(defender, weapon.style())
-                * (attacker != null && Skills.has(attacker, Perk.Kind.BRUTE) ? 1.25 : 1.0); // brute hits the guard harder
+                * (attacker != null && Skills.has(attacker, Perk.Kind.BRUTE) ? 1.25 : 1.0);
         if (!Stamina.spend(defender, cost)) {
-            // out of stamina, guard beaten down
             event.setBlockedDamage(0.0F);
             if (defender instanceof Player player) {
-                // big shield beaten down stays down a bit
                 player.getCooldowns().addCooldown(guard, Math.max(30, shield.exhaustedDisableTicks()));
                 player.stopUsingItem();
             }
@@ -153,12 +140,10 @@ public final class Guard {
             sound(defender, false);
             return;
         }
-        // wrong side still catches it, badly: half
         double mitigation = guardMitigation * (rightSide ? 1.0 : 0.5);
         event.setBlockedDamage((float) (damage * mitigation));
         Skills.guarded(defender, isShield ? WeaponStats.SHIELD : weapon.style(), false);
         if (attacker != null) {
-            // hitting a guard tires the striker too
             Stamina.spend(attacker, 6.0 + impact * 0.15);
         }
         Guide.did(defender, "blocked");
@@ -166,7 +151,6 @@ public final class Guard {
         NeoForge.EVENT_BUS.post(new IafEvents.Guarded(defender, attacker, false, isShield));
     }
 
-    // attacker in the shield cone (90 each way for a full one)?
     static boolean withinShield(LivingEntity defender, LivingEntity attacker, ShieldStats shield) {
         Vec3 look = defender.getViewVector(1.0F).multiply(1, 0, 1).normalize();
         Vec3 to = attacker.position().subtract(defender.position()).multiply(1, 0, 1);
@@ -177,15 +161,13 @@ public final class Guard {
         return to.normalize().dot(look) >= Math.cos(half);
     }
 
-    // guard on the side the blow comes from?
     public static boolean guardsSide(LivingEntity defender, LivingEntity attacker) {
         if (!Features.on(Features.Feature.DIRECTIONAL_COMBAT)) {
-            return true;  // no sides, front guard holds
+            return true;
         }
         return AttackDirection.of(defender) == AttackDirection.of(attacker).asSeenByDefender();
     }
 
-    // stagger if enough impact gets through
     public static void afterHit(LivingEntity attacker, LivingEntity target, CombatDamage.Hit hit) {
         double impact = CombatData.weapon(attacker.getMainHandItem()).baseImpact() * (1 - hit.impactMitigation());
         Stamina.spend(target, impact * 0.2);
@@ -194,7 +176,6 @@ public final class Guard {
         }
     }
 
-    // off balance: slowed and next swing restarts
     private static final Map<UUID, Long> STAGGERED_UNTIL = ServerState.perServer(new HashMap<>());
 
     public static boolean staggered(LivingEntity entity) {
@@ -225,7 +206,6 @@ public final class Guard {
         }
     }
 
-    // blade on blade, sparks in front of the guard (more on perfect)
     static void sparks(LivingEntity defender, boolean perfect) {
         if (defender.level() instanceof ServerLevel level) {
             Vec3 at = defender.getEyePosition().add(defender.getViewVector(1.0F).scale(0.7)).add(0, -0.35, 0);

@@ -17,22 +17,13 @@ import net.picklejar.ignemadferrum.common.catalog.items.MetalCatalog;
 import net.picklejar.ignemadferrum.skills.Skill;
 import net.picklejar.ignemadferrum.skills.Skills;
 
-/**
- * Mail, made at the assembly bench as it was made: rings (the chains, cut from drawn wire on the anvil) are woven into a sheet row
- * by row, each row a long, held piece of work; whole sheets are made into a coif (one), chausses (two) or a hauberk
- * (four); a garment is then lined with wool, edged with leather, and mended with rings of its metal when worn. What can
- * be done with the piece on the bench is offered in the bench's book, each with what it needs from the smith's things.
- */
 public final class MailWork {
-    // ring rows in a full sheet
     public static final int ROWS = 6;
 
     private MailWork() {
     }
 
-    // what a job needs: item or #tag and count
     public record Need(String item, int count) {
-        // look (tag = its first item) for the book
         public ItemStack icon() {
             if (item.startsWith("#")) {
                 var tag = ItemTags.create(Identifier.parse(item.substring(1)));
@@ -52,7 +43,6 @@ public final class MailWork {
         }
     }
 
-    // a job for the piece: id, kind (time), name, needs
     public record Option(String id, String kind, Component label, List<Need> needs) {
         public ItemStack result() {
             Carving.Carve carve = Carving.byOption(id);
@@ -65,7 +55,6 @@ public final class MailWork {
     }
 
     public static boolean isRings(ItemStack stack) {
-        // metals hard enough for mail (soft ones aren't, MetalCatalog)
         if (!id(stack).startsWith("iaf:") || !id(stack).endsWith("_chains")) {
             return false;
         }
@@ -77,7 +66,6 @@ public final class MailWork {
         return id(stack).endsWith("_mail_sheet");
     }
 
-    // metal by our item id (iaf:bronze_mail_hauberk -> bronze) or null
     public static MetalCatalog metalOf(ItemStack stack) {
         return MetalCatalog.ofItem(id(stack));
     }
@@ -98,13 +86,11 @@ public final class MailWork {
         };
     }
 
-    // plate armour is riveted from these
     public static boolean isArmorPlate(ItemStack stack) {
         return metalOf(stack) != null && (suffix(stack).equals("armor_plate") || suffix(stack).equals("moremian_armor_plate"))
                 && metalOf(stack).kind.armour;
     }
 
-    // plates that can go to wire
     public static boolean isPlate(ItemStack stack) {
         if (!id(stack).startsWith("iaf:") || !id(stack).endsWith("_plate") || id(stack).endsWith("_armor_plate")) {
             return false;
@@ -119,13 +105,11 @@ public final class MailWork {
                 || Salvage.isPlate(stack) || Salvage.isMail(stack));
     }
 
-    // carver skill + a bit of luck (grain)
     private static int carvedQuality(Player player) {
         float craft = (Skills.level(player, Skill.CRAFTSMANSHIP) - 1) / 19.0F;
         return Math.max(0, Math.min(100, Math.round(25 + 55 * craft + (player.getRandom().nextFloat() - 0.4F) * 30)));
     }
 
-    // iron unless said
     public static String metal(ItemStack stack) {
         var metal = metalOf(stack);
         return metal != null ? metal.id : stack.getOrDefault(Smithing.METAL.get(), "iron");
@@ -150,7 +134,6 @@ public final class MailWork {
             options.add(new Option(carve.option(), "carve", carve.result().getHoverName(),
                     carve.count() > 1 ? List.of(new Need(carve.from(), carve.count() - 1)) : List.of()));
         }
-        // salvage: fittings off, mail unpicked to sheets
         if (Salvage.hasFittings(piece)) {
             options.add(new Option("strip", "remove", Component.translatable("smithing.iaf.strip_fittings"), List.of()));
         }
@@ -158,17 +141,14 @@ public final class MailWork {
             options.add(new Option("unpick", "cut", Component.translatable("smithing.iaf.unpick_mail"), List.of()));
         }
         if (Salvage.rusty(piece) && (Salvage.isPlate(piece) || Salvage.isMail(piece))) {
-            return options;  // rusty = salvage only
+            return options;
         }
         if (isPlate(piece)) {
-            // plate -> strips -> wire
             options.add(new Option("wire", "cut", Component.translatable("smithing.iaf.cut_wire"), List.of()));
             var kind = MetalCatalog.byId(metal);
             if (kind != null && kind.kind.armour) {
-                // plate riveted on leather
                 options.add(new Option("armor_plate", "rivet", Component.translatable("smithing.iaf.make_armor_plate"),
                         List.of(new Need("minecraft:leather", 1), new Need("#iaf:nails", 2))));
-                // moremian way: cloth over, brass rivets, more work
                 options.add(new Option("moremian_armor_plate", "sew", Component.translatable("smithing.iaf.make_moremian_armor_plate"),
                         List.of(new Need("minecraft:leather", 1), new Need("#minecraft:wool", 1), new Need("iaf:brass_nails", 4))));
             }
@@ -182,12 +162,11 @@ public final class MailWork {
             options.add(new Option("chausses", "garment", Component.translatable("item.iaf." + metal + "_mail_chausses"), List.of(new Need(sheet(metal), 1))));
             options.add(new Option("hauberk", "garment", Component.translatable("item.iaf." + metal + "_mail_hauberk"), List.of(new Need(sheet(metal), 3))));
         } else if (isArmorPlate(piece)) {
-            // plates on leather with nails, mail at joints
             for (var entry : PLATE.entrySet()) {
                 PlateRecipe recipe = entry.getValue();
                 List<Need> needs = new ArrayList<>();
                 if (recipe.plates() > 1) {
-                    needs.add(new Need("iaf:" + metal + "_" + suffix(piece), recipe.plates() - 1));  // more of the same
+                    needs.add(new Need("iaf:" + metal + "_" + suffix(piece), recipe.plates() - 1));
                 }
                 needs.add(new Need("#iaf:nails", recipe.nails()));
                 needs.add(new Need("minecraft:leather", recipe.leather()));
@@ -197,7 +176,6 @@ public final class MailWork {
                 options.add(new Option(entry.getKey(), "garment", Component.translatable("smithing.iaf.plate." + entry.getKey()), needs));
             }
         } else if (isShapedPart(piece)) {
-            // shaped parts on straps
             for (String key : List.of("helmet", "cuirass", "vambraces", "greaves", "gauntlets")) {
                 ShapedRecipe recipe = SHAPED.get(suffix(piece)).get(key);
                 if (recipe == null) {
@@ -215,7 +193,6 @@ public final class MailWork {
                 options.add(new Option(key, "garment", Component.translatable("smithing.iaf.plate." + key), needs));
             }
         } else if (isPlateArmour(piece)) {
-            // fittings after: mail at joints (aventail, skirt, elbows, feet), padded lining
             String what = suffix(piece);
             if (!Boolean.TRUE.equals(piece.get(Smithing.CHAINED.get()))) {
                 int chains = switch (what) {
@@ -231,7 +208,6 @@ public final class MailWork {
                         List.of(new Need("#minecraft:wool", what.equals("cuirass") ? 2 : 1))));
             }
             if (piece.isDamaged()) {
-                // dent out + plate over the worst
                 options.add(new Option("mend_plate", "mend", Component.translatable("smithing.iaf.mail_mend_plate"),
                         List.of(new Need("iaf:" + metal + "_armor_plate", 1), new Need("#iaf:nails", 2))));
             }
@@ -252,7 +228,6 @@ public final class MailWork {
     public record Job(Need piece, String kind, List<Need> needs, ItemStack result) {
     }
 
-    /** every job that makes a new thing at the bench, whole (a mail sheet as all its rows) */
     public static List<Job> jobs() {
         List<Job> jobs = new ArrayList<>();
         for (Carving.Carve carve : Carving.all()) {
@@ -300,10 +275,9 @@ public final class MailWork {
         boolean item = need.item().startsWith("#")
                 ? stack.is(ItemTags.create(Identifier.parse(need.item().substring(1))))
                 : id(stack).equals(need.item());
-        return item && (!isSheet(stack) || woven(stack) >= ROWS);  // whole sheets only
+        return item && (!isSheet(stack) || woven(stack) >= ROWS);
     }
 
-    // what the smith can reach: own stuff, bench shelf, crates nearby
     public static int has(Stock stock, Need need) {
         return stock.count(stack -> matches(stack, need));
     }
@@ -321,35 +295,27 @@ public final class MailWork {
         return true;
     }
 
-    // takes it, returns id of first thing taken (which nails)
     private static String take(Stock stock, Need need) {
         ItemStack first = stock.take(stack -> matches(stack, need), need.count());
         return first == null ? null : id(first);
     }
 
-    // plates -> plate armour: piece, plates, nails, leather, chains (0 none)
     private record PlateRecipe(String piece, int plates, int nails, int leather, int chains) {
     }
 
-
     private static final Map<String, PlateRecipe> PLATE = new LinkedHashMap<>();
 
-    // other way: parts shaped on the anvil, fitted with straps and few rivets. less plates and nails, long anvil work,
-    // best protection. PLATE (riveted on leather) is the cheap one. option id -> piece, other part and count, leather, nails, chains
     private record ShapedRecipe(String piece, String other, int others, int leather, int nails, int chains) {
     }
 
     private static final Map<String, Map<String, ShapedRecipe>> SHAPED = new LinkedHashMap<>();
 
     static {
-        // each piece one way on the anvil (helmet = bowl raised from 2 plates, curved stuff never riveted).
-        // mail at joints and lining come after as fittings
         SHAPED.put("helmet_bowl", Map.of("helmet", new ShapedRecipe("helmet", null, 0, 1, 2, 0)));
         SHAPED.put("breastplate", Map.of("cuirass", new ShapedRecipe("cuirass", "backplate", 1, 2, 4, 0)));
         SHAPED.put("backplate", Map.of("cuirass", new ShapedRecipe("cuirass", "breastplate", 1, 2, 4, 0)));
         SHAPED.put("vambrace_tube", Map.of("vambraces", new ShapedRecipe("vambraces", "vambrace_tube", 1, 1, 2, 0)));
         SHAPED.put("greave_shell", Map.of("greaves", new ShapedRecipe("greaves", "greave_shell", 1, 2, 2, 0)));
-        // gauntlets: bent plates on straps and glove backs
         SHAPED.put("gauntlet_plates", Map.of("gauntlets", new ShapedRecipe("gauntlets", null, 0, 2, 4, 0)));
     }
 
@@ -358,11 +324,9 @@ public final class MailWork {
     }
 
     static {
-        // only a body works like this (brigandine). helmet vambraces greaves are curved, anvil only
         PLATE.put("brigandine", new PlateRecipe("cuirass", 4, 8, 2, 0));
     }
 
-    // takes the stuff, gives the result
     public static ItemStack perform(Player player, Stock stock, ItemStack piece, String id) {
         Option option = option(piece, id);
         if (option == null || !can(stock, piece, id)) {
@@ -378,19 +342,18 @@ public final class MailWork {
         PlateRecipe plate = PLATE.get(id);
         ShapedRecipe shaped = isShapedPart(piece) ? SHAPED.get(suffix(piece)).get(id) : null;
         if ((plate != null && isArmorPlate(piece)) || shaped != null) {
-            // keeps how it was made, nails, mail at joints
             String made = shaped != null ? shaped.piece() : plate.piece();
             result = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse("iaf:" + metal + "_" + made)));
             result.set(Smithing.CONSTRUCTION.get(), shaped != null ? "shaped" : suffix(piece).startsWith("moremian") ? "moremian" : "riveted");
             if (piece.has(Smithing.QUALITY.get())) {
-                Quality.set(result, Quality.of(piece));  // as good as its parts were forged
+                Quality.set(result, Quality.of(piece));
             }
             plate = shaped != null ? new PlateRecipe(made, 0, shaped.nails(), shaped.leather(), shaped.chains()) : plate;
             var nailMetal = nails == null ? null : metalOf(new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(nails))));
             if (nailMetal != null) {
                 result.set(Smithing.NAILS.get(), nailMetal.id);
                 if (!nailMetal.kind.armour) {
-                    result.set(DataComponents.MAX_DAMAGE, Math.round(result.getMaxDamage() * 0.8F));  // soft nails work loose
+                    result.set(DataComponents.MAX_DAMAGE, Math.round(result.getMaxDamage() * 0.8F));
                 }
             }
             if (plate.chains() > 0) {
@@ -424,7 +387,7 @@ public final class MailWork {
         switch (id) {
             case "armor_plate", "moremian_armor_plate" -> result = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse("iaf:" + metal + "_" + id)));
             case "wire" -> result = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse("iaf:" + metal + "_wire")),
-                    2 + player.getRandom().nextInt(2));  // 2 or 3 strips
+                    2 + player.getRandom().nextInt(2));
             case "begin" -> {
                 result = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(sheet(metal))));
                 result.set(Smithing.WOVEN.get(), 1);
@@ -435,7 +398,7 @@ public final class MailWork {
             case "chain" -> result.set(Smithing.CHAINED.get(), true);
             case "edging" -> {
                 result.set(Smithing.EDGING.get(), "leather");
-                result.set(DataComponents.MAX_DAMAGE, result.getMaxDamage() + 60);  // leather keeps the edge from fraying
+                result.set(DataComponents.MAX_DAMAGE, result.getMaxDamage() + 60);
             }
             case "mend" -> result.setDamageValue(Math.max(0, piece.getDamageValue() - piece.getMaxDamage() / 4));
             case "mend_plate" -> result.setDamageValue(Math.max(0, piece.getDamageValue() - piece.getMaxDamage() * 2 / 5));
@@ -445,10 +408,9 @@ public final class MailWork {
         return result;
     }
 
-    // tooltip: metal, how much woven, lining, edging
     public static void describe(ItemStack stack, Consumer<Component> lines) {
         if (Salvage.burnable(stack) && !Salvage.hasFittings(stack) && Salvage.rusty(stack)) {
-            lines.accept(Component.translatable("smithing.iaf.salvage_forge").withColor(0x9A7A50));  // salvaged in the forge
+            lines.accept(Component.translatable("smithing.iaf.salvage_forge").withColor(0x9A7A50));
         } else if (Salvage.hasFittings(stack) && Salvage.rusty(stack)) {
             lines.accept(Component.translatable("smithing.iaf.salvage_strip_first").withColor(0x9A7A50));
         }
@@ -456,7 +418,6 @@ public final class MailWork {
             lines.accept(Component.translatable("smithing.iaf.mail_woven", woven(stack), ROWS).withColor(0xA0A0A0));
         }
         if (isGarment(stack)) {
-            // metal is in the name, say what's added
             if (stack.has(Smithing.LINING.get())) {
                 lines.accept(Component.translatable("smithing.iaf.mail_lined").withColor(0xA0A0A0));
             }

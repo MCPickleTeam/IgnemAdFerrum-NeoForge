@@ -13,7 +13,6 @@ import net.picklejar.ignemadferrum.common.config.ModConfigs;
 import net.picklejar.ignemadferrum.equipment.Carrying;
 import net.picklejar.ignemadferrum.settings.Features;
 
-
 public record SettingC2S(String key, String value) implements CustomPacketPayload {
     public static final Type<SettingC2S> TYPE = new Type<>(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "setting"));
     public static final StreamCodec<RegistryFriendlyByteBuf, SettingC2S> STREAM_CODEC =
@@ -24,7 +23,6 @@ public record SettingC2S(String key, String value) implements CustomPacketPayloa
         return TYPE;
     }
 
-    // whether this player may change the server's settings. mb the world's owner, or an operator
     public static boolean allowed(ServerPlayer player) {
         var server = player.level().getServer();
         return server.isSingleplayerOwner(player.nameAndId()) || player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);

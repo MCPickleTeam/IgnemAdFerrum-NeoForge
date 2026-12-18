@@ -8,12 +8,6 @@ import net.minecraft.resources.Identifier;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.network.HitFlowS2C;
 
-/**
- * The strip of a blow over the hotbar: the kind of damage, then the armour, the under-armour and the clothing of the
- * part that was struck, each showing what it did (a tick: stopped; dots: gave way worn; a cross: pierced; dashes: not
- * worn), with arrows lit as far as the blow got, and at the end what reached the body. It shows for the blows the
- * player deals and takes, and fades after a few seconds.
- */
 public final class HitFlowHud {
     private static final Identifier ATLAS = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "textures/gui/hud/hitflow.png");
     private static final int ATLAS_W = 160;
@@ -30,7 +24,6 @@ public final class HitFlowHud {
 
     public static void install() {
         HitFlowS2C.clientHandler = packet -> {
-            // the view jolts: hard when struck, a little when striking
             if (packet.taken()) {
                 CombatFeedback.taken(packet.damage(), packet.wound() > 0);
             } else {
@@ -70,15 +63,15 @@ public final class HitFlowHud {
         int cx = x + 4;
         int cy = y + 4;
         int kindU = switch (hit.kind()) {
-            case 1 -> 12;  // thrust
-            case 2 -> 24;  // strike
-            default -> 0;  // slash
+            case 1 -> 12;
+            case 2 -> 24;
+            default -> 0;
         };
         blit(graphics, cx + 1, cy + 1, kindU, 62, 11, 11, alpha);
         cx += CELL;
         boolean through = true;
         int[] results = {hit.armour(), hit.underArmour(), hit.clothing()};
-        int[] rows = {30, 15, 0};  // layer3 armour, layer2 under-armour, layer1 clothing
+        int[] rows = {30, 15, 0};
         for (int i = 0; i < 3; i++) {
             cx = chevron(graphics, cx, cy, through, alpha);
             int column = switch (results[i]) {

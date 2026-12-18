@@ -9,10 +9,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * How one looks, as charisma in Kingdom Come: a villager asks more of a trader in dirty clothes, and much more of
- * one covered in blood (up to a third more for the filthiest and bloodiest).
- */
 @Mixin(Villager.class)
 public abstract class VillagerMixin {
     @Inject(method = "updateSpecialPrices", at = @At("TAIL"))

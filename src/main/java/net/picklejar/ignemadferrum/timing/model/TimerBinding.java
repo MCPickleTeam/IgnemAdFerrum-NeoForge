@@ -9,10 +9,6 @@ import net.minecraft.world.level.block.Block;
 
 import java.util.function.BiPredicate;
 
-/**
- * A binding that maps a target (block, item, or entity) to a TimerClass with a multiplier.
- * Supports target filters (e.g., IShearable for shears, entity tags for milkable animals).
- */
 public class TimerBinding {
     private final TargetType targetType;
     private final Identifier targetId;
@@ -62,7 +58,6 @@ public class TimerBinding {
         return multiplier;
     }
 
-    // checks if this binding matches the given interaction context
     public boolean matches(InteractionContext context) {
         boolean baseMatch;
         switch (targetType) {
@@ -91,24 +86,19 @@ public class TimerBinding {
                        BuiltInRegistries.ENTITY_TYPE.getKey(context.targetEntity().getType()).equals(targetId);
                 break;
             case ENTITY_TAG:
-                // In NeoForge 26.1, Entity implements TypedInstance<EntityType<?>>.
-                // The .is(TagKey) method checks whether the entity's type belongs to the tag.
                 baseMatch = context.hasEntityTarget() &&
                        context.targetEntity().is(entityTypeTag);
                 break;
             case ENTITY_ABILITY:
-                // Entity ability with custom filter (e.g., mount detection via tag + instanceof fallback)
                 baseMatch = context.hasEntityTarget() && targetFilter != null &&
                        targetFilter.test(context, this);
                 break;
             case CUSTOM_FILTER:
-                // Pure custom filter - no base type, just the predicate
                 baseMatch = targetFilter != null && targetFilter.test(context, this);
                 break;
             default:
                 return false;
         }
-        // If targetFilter is set, also check it (for shears on sheep, bucket on cow)
         if (targetFilter != null && baseMatch) {
             return targetFilter.test(context, this);
         }
@@ -192,9 +182,6 @@ public class TimerBinding {
             return this;
         }
 
-        // add a target filter (e.g., check entity type for shears on sheep, bucket on cow).
-        // Can be chained after itemId, blockId, entityId, etc.
-        // If targetType is not yet set, it defaults to CUSTOM_FILTER so the binding still works
         public Builder targetFilter(BiPredicate<InteractionContext, TimerBinding> filter) {
             this.targetFilter = filter;
             if (this.targetType == null) {

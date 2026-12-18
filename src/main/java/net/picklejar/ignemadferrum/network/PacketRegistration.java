@@ -5,15 +5,12 @@ import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
-
 public class PacketRegistration {
-
     @SubscribeEvent
     public void registerPayloads(RegisterPayloadHandlersEvent event) {
         var builder = event.registrar(ModList.get().getModContainerById(IgnemAdFerrum.MODID).orElseThrow()
                 .getModInfo().getVersion().toString());
 
-        // C2S packets
         builder.playToServer(
                 HammerStrikeC2S.TYPE,
                 HammerStrikeC2S.STREAM_CODEC,
@@ -100,8 +97,6 @@ public class PacketRegistration {
                 MapExploredS2C.STREAM_CODEC,
                 MapExploredS2C::handle);
 
-        // timed interactions: registered on both sides (a dedicated server must know the channels); the client sets
-        // what they do in TimingHooks
         builder.playToClient(ConfirmStartS2C.TYPE, ConfirmStartS2C.STREAM_CODEC,
                 (packet, context) -> context.enqueueWork(() -> TimingHooks.onConfirmStart.accept(packet.durationTicks())));
         builder.playToClient(ConfirmCancelS2C.TYPE, ConfirmCancelS2C.STREAM_CODEC,
@@ -126,17 +121,9 @@ public class PacketRegistration {
 
         builder.playToClient(InventoryPresetS2C.TYPE, InventoryPresetS2C.STREAM_CODEC, InventoryPresetS2C::handle);
         builder.playToServer(SettingC2S.TYPE, SettingC2S.STREAM_CODEC, PacketLimiter.limit(SettingC2S::handle));
-        // ConfigSyncS2C - registered here because it doesn't need client-side methods
         builder.playToClient(
                 ConfigSyncS2C.TYPE,
                 ConfigSyncS2C.STREAM_CODEC,
                 ConfigSyncS2C::handle);
-        //        builder.playToClient(
-        //                ConfigSyncS2C.TYPE,
-        //                ConfigSyncS2C.STREAM_CODEC,
-        //        );
-        //
-        //
-        //
     }
 }

@@ -20,11 +20,6 @@ import net.picklejar.ignemadferrum.skills.Skill;
 import net.picklejar.ignemadferrum.skills.Skills;
 import org.lwjgl.glfw.GLFW;
 
-/**
- * The skills page ("Навички"): the attributes of the body on the left, the skills of arms on the right, each with its
- * level and how far it is to the next; the places kept for skills to come below, greyed. Hovering a skill says what it
- * does, what it gives at its level, how it is learned and (for an attribute) what death would take of it.
- */
 public final class SkillsScreen extends Screen {
     private static final int WIDTH = 252;
     private static final int HEIGHT = 214;
@@ -42,7 +37,6 @@ public final class SkillsScreen extends Screen {
 
     private int left;
     private int top;
-    // the skill whose perks are shown (null: the list of skills)
     private Skill opened;
     private Skill hoveredRow;
     private static final int PERK_ROW = 22;
@@ -93,7 +87,6 @@ public final class SkillsScreen extends Screen {
         y = header(graphics, "skills.iaf.category.other", LEFT_X, y + 6);
         for (Skill skill : Skill.values()) {
             if (skill.category == Skill.Category.OTHER && skill.active) {
-                // a skill that can be learned already (smithing): a full row with its level
                 if (row(graphics, player, skill, LEFT_X, y, mouseX, mouseY)) {
                     hovered = skill;
                 }
@@ -128,7 +121,6 @@ public final class SkillsScreen extends Screen {
         return y + 12;
     }
 
-    // a skill's row: name, level, and a bar of the way to the next level. True if the mouse is on it
     private boolean row(GuiGraphicsExtractor graphics, Player player, Skill skill, int x, int y, int mouseX, int mouseY) {
         int level = Skills.level(player, skill);
         double xp = Skills.xp(player, skill);
@@ -146,7 +138,6 @@ public final class SkillsScreen extends Screen {
         graphics.text(font, number, rx + COLUMN_W - font.width(number), ry, level >= 10 ? GOLD : BONE, false);
         int free = Skills.freePoints(player, skill);
         if (free > 0 && Perk.of(skill).stream().anyMatch(perk -> Skills.cannotLearn(player, perk) == null)) {
-            // a perk can be chosen: a gold mark by the level
             String mark = "+" + free;
             graphics.text(font, mark, rx + COLUMN_W - font.width(number) - font.width(mark) - 4, ry, 0xFFFFD86B, false);
         }
@@ -155,7 +146,6 @@ public final class SkillsScreen extends Screen {
         return over;
     }
 
-    // the perks of the opened skill: what each does, what it asks for, and which are taken
     private void perkPage(GuiGraphicsExtractor graphics, Player player, int mouseX, int mouseY) {
         boolean overBack = mouseX >= left + 8 && mouseX < left + 60 && mouseY >= top + 22 && mouseY < top + 34;
         graphics.text(font, Component.translatable("skills.iaf.perk.back"), left + 10, top + 24, overBack ? GOLD : FADED, false);
@@ -172,13 +162,12 @@ public final class SkillsScreen extends Screen {
             int colour = active ? GOLD : learned ? FADED : reason == null ? BONE : DIM;
             graphics.fill(left + 8, y - 3, left + WIDTH - 8, y + PERK_ROW - 5, over ? 0x30FFFFFF : 0x18FFFFFF);
             if (reason == null) {
-                graphics.fill(left + 8, y - 3, left + 10, y + PERK_ROW - 5, GOLD);  // can be taken now
+                graphics.fill(left + 8, y - 3, left + 10, y + PERK_ROW - 5, GOLD);
             }
             boolean closed = "skills.iaf.perk.chosen_other".equals(reason);
             graphics.text(font, active ? "✔" : learned ? "·" : closed ? "✕" : "", left + 13, y + 3, closed ? 0xFF7A3A30 : colour, false);
             Perk other = perk.alternative();
             if (other != null && Perk.of(opened).indexOf(other) > Perk.of(opened).indexOf(perk)) {
-                // the two offered at one level, joined by a bracket on the left: only one can be taken
                 graphics.fill(left + 4, y + 2, left + 6, y + PERK_ROW + 12, FADED);
                 graphics.fill(left + 4, y + 2, left + 8, y + 3, FADED);
                 graphics.fill(left + 4, y + PERK_ROW + 11, left + 8, y + PERK_ROW + 12, FADED);
@@ -224,7 +213,6 @@ public final class SkillsScreen extends Screen {
         return text;
     }
 
-    // the perk under the mouse on the perk page, or null
     private Perk perkAt(double mouseX, double mouseY) {
         int y = top + PERK_TOP;
         for (Perk perk : Perk.of(opened)) {
@@ -240,7 +228,6 @@ public final class SkillsScreen extends Screen {
         return String.format(Locale.ROOT, "%.2f", value);
     }
 
-    // what a skill is, what it gives now and how it is learned
     private Component tooltip(Player player, Skill skill) {
         MutableComponent text = Skills.name(skill).copy().withStyle(ChatFormatting.GOLD);
         if (!skill.active) {

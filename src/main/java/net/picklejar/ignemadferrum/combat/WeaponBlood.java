@@ -19,13 +19,7 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.equipment.Soiling;
 import net.picklejar.ignemadferrum.settings.Features;
 
-/**
- * Blood on the blade, as in Kingdom Come: a weapon that wounds something with blood in it shows it (its bloodied
- * model), and keeps it until washed off (held in water or rain for a few seconds) or, after a day, dried and flaked
- * away. Foes' weapons get bloody on the player too.
- */
 public final class WeaponBlood {
-    // things that do not bleed (bones, iron, snow, slime, spirits); data-pack tag iaf:bloodless
     public static final TagKey<EntityType<?>> BLOODLESS =
             TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "bloodless"));
     private static final String KEY = "iaf_blood";
@@ -52,14 +46,12 @@ public final class WeaponBlood {
         if (CombatData.isWeapon(weapon)) {
             bloody(weapon, target.level().getGameTime());
         }
-        // cutting a foe close splashes the cutter's clothes
         if (attacker instanceof Player player && CombatData.isWeapon(weapon) && attacker.distanceTo(target) < 2.6
                 && CombatData.weapon(weapon).panel().strike() < 1.0) {
             Soiling.splash(player, Math.min(0.08, event.getHealthDamage() * 0.01));
         }
     }
 
-    // marks a weapon bloody (from now)
     public static void bloody(ItemStack weapon, long now) {
         if (!Features.on(Features.Feature.WEAPON_BLOOD)) {
             return;
@@ -73,7 +65,6 @@ public final class WeaponBlood {
         return data != null && data.copyTag().contains(KEY);
     }
 
-    // washes the blood off
     public static void clean(ItemStack weapon) {
         if (!isBloody(weapon)) {
             return;
@@ -101,7 +92,6 @@ public final class WeaponBlood {
             if (now - since > FLAKES_AFTER) {
                 clean(stack);
             } else if (player.isInWaterOrRain()) {
-                // a few seconds in water or rain wash it: counted from when it got wet
                 long wetSince = tag.getLongOr(KEY + "_wet", now);
                 if (!tag.contains(KEY + "_wet")) {
                     CustomData.update(DataComponents.CUSTOM_DATA, stack, t -> t.putLong(KEY + "_wet", now));

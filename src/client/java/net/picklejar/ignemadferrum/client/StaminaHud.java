@@ -12,11 +12,6 @@ import net.picklejar.ignemadferrum.combat.Vitals;
 import net.picklejar.ignemadferrum.network.StaminaS2C;
 import net.picklejar.ignemadferrum.skills.Skills;
 
-/**
- * The Kingdom Come-like hud in place of the hearts, the hunger bar and the armour points: a health bar (oxblood, with
- * the part just lost trailing off in bone) and a stamina bar (bone; the part that wounds and hunger hold back is
- * darkened) over the hotbar, and a word for hunger over the health bar whenever the player is not simply fed.
- */
 public final class StaminaHud {
     private static final int BAR_WIDTH = 86;
     private static final int BAR_HEIGHT = 5;
@@ -49,12 +44,10 @@ public final class StaminaHud {
         };
     }
 
-    // out of breath (stamina ran dry, not yet back to a third): no sprint, no swing
     public static boolean winded() {
         return winded;
     }
 
-    // the breath a rested body holds (it grows with vitality): the whole bar
     private static float pool() {
         LocalPlayer player = Minecraft.getInstance().player;
         return player == null ? (float) Stamina.MAX : (float) Skills.staminaPool(player);
@@ -68,7 +61,6 @@ public final class StaminaHud {
         return Math.min(1.0, stamina / pool());
     }
 
-    // the vanilla hearts, hunger and armour points give way to this hud (outside creative, where none is shown)
     public static void onRenderLayer(RenderGuiLayerEvent.Pre event) {
         if (event.getName().equals(VanillaGuiLayers.PLAYER_HEALTH) || event.getName().equals(VanillaGuiLayers.FOOD_LEVEL)
                 || event.getName().equals(VanillaGuiLayers.ARMOR_LEVEL)) {
@@ -103,7 +95,6 @@ public final class StaminaHud {
         int centre = graphics.guiWidth() / 2;
         int y = graphics.guiHeight() - 36;
 
-        // health
         int healthX = centre - 91;
         float maxHealth = Math.max(1.0F, player.getMaxHealth());
         float health = player.getHealth();
@@ -119,7 +110,6 @@ public final class StaminaHud {
             graphics.fill(healthX, y - 2, healthX + width(Math.min(1.0F, absorption / maxHealth)), y - 1, ABSORPTION);
         }
 
-        // stamina: what wounds and hunger hold back is darkened
         int staminaX = centre + 91 - BAR_WIDTH;
         frame(graphics, staminaX, y);
         int capWidth = width(maxStamina / pool());
@@ -130,7 +120,6 @@ public final class StaminaHud {
         int staminaWidth = width(shownStamina / pool());
         int staminaColour = shownStamina < maxStamina * 0.25F ? STAMINA_LOW : STAMINA;
         if (winded) {
-            // out of breath: the bar throbs oxblood until it is back to a third
             staminaColour = (System.currentTimeMillis() / 300) % 2 == 0 ? 0xFFA33A2C : 0xFF6E2018;
             graphics.fill(staminaX + width(0.33F * maxStamina / pool()), y - 2,
                     staminaX + width(0.33F * maxStamina / pool()) + 1, y + BAR_HEIGHT + 2, 0xFFE8D5B0);
@@ -141,9 +130,6 @@ public final class StaminaHud {
         hungerDial(graphics, healthX - 15, y + 2);
     }
 
-    // nourishment as a round dial, as in Kingdom Come: a disc that fills clockwise from the top as the player eats,
-    // with a bowl on it; overeating lays a golden ring around it, and the disc goes oxblood (blinking when starving)
-    // as hunger grows
     private static void hungerDial(GuiGraphicsExtractor graphics, int cx, int cy) {
         Vitals.Hunger hunger = Vitals.Hunger.of(nourishment);
         int fill = switch (hunger) {
@@ -172,7 +158,6 @@ public final class StaminaHud {
                 graphics.fill(cx + dx, cy + dy, cx + dx + 1, cy + dy + 1, colour);
             }
         }
-        // a bowl
         int ink = 0xFF1A120C;
         graphics.fill(cx - 4, cy - 1, cx + 4, cy, ink);
         graphics.fill(cx - 3, cy, cx + 3, cy + 2, ink);

@@ -31,13 +31,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/**
- * a drying rack: a little board with three pegs, hung on a wall (it needs one behind it). right click with green fiber
- * hangs a bunch, empty hand takes the last one off.
- */
 public class FiberRackBlock extends BaseEntityBlock {
     public static final MapCodec<FiberRackBlock> CODEC = simpleCodec(FiberRackBlock::new);
-    // the way it faces (away from the wall it hangs on)
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     private static final Map<Direction, VoxelShape> SHAPES = Map.of(
             Direction.NORTH, Block.box(1, 8, 13, 15, 14, 16),
@@ -62,7 +57,6 @@ public class FiberRackBlock extends BaseEntityBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        // only on a wall's side
         Direction face = context.getClickedFace();
         if (face.getAxis().isVertical()) {
             return null;

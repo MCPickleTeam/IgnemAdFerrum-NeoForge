@@ -11,7 +11,6 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.smithing.Smithing;
 
-/** some forum shi. somehow that allow to log player near station */
 public record StationC2S(BlockPos station, boolean at) implements CustomPacketPayload {
     public static final Type<StationC2S> TYPE = new Type<>(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "station"));
     public static final StreamCodec<ByteBuf, StationC2S> STREAM_CODEC = StreamCodec.composite(
@@ -25,7 +24,6 @@ public record StationC2S(BlockPos station, boolean at) implements CustomPacketPa
     public static void handle(StationC2S packet, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
-                // i do not want to see here hardcoded shi like smithing/ but i have no idea how to do that in other way
                 Smithing.setStation(player, packet.at() && player.distanceToSqr(packet.station().getCenter()) < 49
                         && net.picklejar.ignemadferrum.smithing.Strikes.mayWork(player, packet.station()) ? packet.station() : null);
             }
