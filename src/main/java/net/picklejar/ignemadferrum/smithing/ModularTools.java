@@ -45,6 +45,9 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
 public final class ModularTools {
     private static final Identifier MODULAR_TOOL = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "modular_tool");
     private static final Map<String, Module> MODULES = new HashMap<>();
+    private static volatile Map<String, String> clientPartKnowledge = Map.of();
+    private static volatile Map<String, String> clientPartMaterial = Map.of();
+    public static java.util.function.Supplier<net.minecraft.world.entity.player.Player> viewer = () -> null;
     private static final Map<String, Module> KEYS = new HashMap<>();
     private static final Map<String, Module> PLAIN = new HashMap<>();
     private static final Map<String, ToolMaterial> MATERIALS = new HashMap<>();
@@ -667,10 +670,51 @@ public final class ModularTools {
         return plain(stack) != null;
     }
 
+    public static Map<String, String> partKnowledge() {
+        Map<String, String> found = new HashMap<>();
+        for (Module module : MODULES.values()) {
+            String knowledge = knowledge(module);
+            if (!knowledge.isEmpty()) {
+                found.put(module.item(), knowledge);
+            }
+        }
+        return found;
+    }
+
+    public static String material(String item) {
+        Module module = module(item);
+        return module == null ? "" : module.material();
+    }
+
+    public static void receivePartKnowledge(Map<String, String> parts, Map<String, String> materials) {
+        clientPartKnowledge = Map.copyOf(parts);
+        clientPartMaterial = Map.copyOf(materials);
+    }
+
+    private static Component unknown(String part) {
+        var line = Component.translatable("smithing.iaf.unknown_part");
+        String key = "smithing.iaf.metal." + clientPartMaterial.getOrDefault(part, "");
+        if (net.minecraft.locale.Language.getInstance().has(key)) {
+            line.append(" (").append(Component.translatable(key)).append(")");
+        }
+        return line.withColor(0xA0A0A0);
+    }
+
+    private static boolean sees(net.minecraft.world.entity.player.Player player, String part) {
+        if (player == null) {
+            return true;
+        }
+        String knowledge = clientPartKnowledge.get(part);
+        return knowledge == null || net.picklejar.ignemadferrum.knowledge.Knowledge.knows(player, knowledge);
+    }
+
     public static void describeParts(ItemStack stack, Consumer<Component> tooltip) {
+        net.minecraft.world.entity.player.Player player = viewer.get();
         for (ToolSlots.Slot slot : ToolSlots.all()) {
             String part = in(stack, slot.id());
-            if (part != null) {
+            if (part != null && !sees(player, part)) {
+                tooltip.accept(unknown(part));
+            } else if (part != null) {
                 var line = Component.translatable(slot.lang("slot")).append(": ").append(name(part));
                 int quality = partQuality(stack, slot.id());
                 if (quality >= 0 && slot.weight() > 0) {

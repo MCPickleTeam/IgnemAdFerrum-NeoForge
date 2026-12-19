@@ -96,6 +96,7 @@ public class IgnemAdFerrumClient {
         LockOn.installFoeStamina();
         ThreatHud.install();
         HintNote.install();
+        net.picklejar.ignemadferrum.smithing.ModularTools.viewer = () -> net.minecraft.client.Minecraft.getInstance().player;
         InfoRecipes.init();
 
         modEventBus.addListener(this::onRegisterKeyMappings);

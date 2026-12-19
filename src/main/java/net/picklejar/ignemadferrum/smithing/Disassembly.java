@@ -10,6 +10,21 @@ public final class Disassembly {
     private Disassembly() {
     }
 
+    public static java.util.function.Consumer<ItemStack> handOff(ServerPlayer player, ItemStack piece) {
+        double share = KnowledgeSources.number(player, KnowledgeSources.DISASSEMBLE, piece, "share", 0.6);
+        return part -> {
+            if (part.isEmpty()) {
+                return;
+            }
+            boolean known = Making.taught(part).stream()
+                    .allMatch(id -> net.picklejar.ignemadferrum.knowledge.Knowledge.knows(player, id));
+            Making.teach(player, List.of(part));
+            if (known || player.getRandom().nextDouble() < share) {
+                player.getInventory().placeItemBackInInventory(part);
+            }
+        };
+    }
+
     public static void takeApart(ServerPlayer player, ItemStack piece) {
         double share = KnowledgeSources.number(player, KnowledgeSources.DISASSEMBLE, piece, "share", 0.6);
         KnowledgeSources.fire(player, KnowledgeSources.DISASSEMBLE, piece.copy());

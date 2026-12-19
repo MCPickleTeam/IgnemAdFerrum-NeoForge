@@ -24,13 +24,46 @@ final class KnowledgeCommands {
                 .then(Commands.literal("list").then(Commands.argument("player", EntityArgument.player())
                         .executes(KnowledgeCommands::list)))
                 .then(Commands.literal("grant").then(Commands.argument("player", EntityArgument.player())
+                        .then(Commands.literal("all").executes(context -> grantWhere(context, id -> true)))
+                        .then(Commands.literal("category").then(category()
+                                .executes(context -> grantWhere(context, inCategory(context)))))
                         .then(Commands.argument("id", IdentifierArgument.id())
                                 .suggests((context, builder) -> SharedSuggestionProvider.suggestResource(
                                         Knowledge.ids().stream().map(Identifier::parse), builder))
                                 .executes(KnowledgeCommands::grant))))
                 .then(Commands.literal("revoke").then(Commands.argument("player", EntityArgument.player())
+                        .then(Commands.literal("all").executes(context -> revokeWhere(context, id -> true)))
+                        .then(Commands.literal("category").then(category()
+                                .executes(context -> revokeWhere(context, inCategory(context)))))
                         .then(Commands.argument("id", IdentifierArgument.id())
                                 .executes(KnowledgeCommands::revoke))))));
+    }
+
+    private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, Identifier> category() {
+        return Commands.argument("category", IdentifierArgument.id())
+                .suggests((context, builder) -> SharedSuggestionProvider.suggestResource(
+                        Knowledge.categories().stream().map(Identifier::parse), builder));
+    }
+
+    private static java.util.function.Predicate<String> inCategory(CommandContext<CommandSourceStack> context) {
+        String category = IdentifierArgument.getId(context, "category").toString();
+        return id -> Knowledge.category(id).equals(category);
+    }
+
+    private static int grantWhere(CommandContext<CommandSourceStack> context, java.util.function.Predicate<String> which)
+            throws CommandSyntaxException {
+        ServerPlayer player = EntityArgument.getPlayer(context, "player");
+        List<String> fresh = Knowledge.grant(player, Knowledge.ids().stream().filter(which).toList(), "command");
+        context.getSource().sendSuccess(() -> Component.literal(fresh.isEmpty() ? "-" : String.join(", ", fresh)), true);
+        return fresh.size();
+    }
+
+    private static int revokeWhere(CommandContext<CommandSourceStack> context, java.util.function.Predicate<String> which)
+            throws CommandSyntaxException {
+        ServerPlayer player = EntityArgument.getPlayer(context, "player");
+        List<String> gone = Knowledge.revoke(player, which);
+        context.getSource().sendSuccess(() -> Component.literal(gone.isEmpty() ? "-" : String.join(", ", gone)), true);
+        return gone.size();
     }
 
     private static int list(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {

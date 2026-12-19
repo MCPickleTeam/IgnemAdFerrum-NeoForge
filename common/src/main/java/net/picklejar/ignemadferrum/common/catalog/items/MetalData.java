@@ -83,7 +83,7 @@ public final class MetalData {
                 anvil(smithing, metal.id + "_ingot_to_plate", metal.ingot, "plate", plate, "1", metal.strikes);
                 anvil(smithing, metal.id + "_ingot_to_nails", metal.ingot, "nails", "iaf:" + metal.id + "_nails", "6", Math.max(4, metal.strikes / 2));
                 write(smithing.resolve("modules/" + metal.id + "_nails.json"), String.format(
-                        "{ \"item\": \"iaf:%s_nails\", \"slot\": \"binding\", \"key\": \"rivets_%s\", \"material\": \"%s\", \"holds\": \"tang\", \"durability\": %d }",
+                        "{ \"item\": \"iaf:%s_nails\", \"slot\": \"binding\", \"key\": \"rivets_%s\", \"material\": \"%s\", \"holds\": \"tang\", \"durability\": %d, \"knowledge\": \"iaf:part/nails\" }",
                         metal.id, metal.id, metal.id, metal.kind.armour ? 50 : 25));
                 anvil(smithing, metal.id + "_ingot_to_nuggets", metal.ingot, "nuggets", metal.nugget(), "6", Math.max(3, metal.strikes / 3));
                 anvil(smithing, metal.id + "_nugget_to_nail", metal.nugget(), "nails", "iaf:" + metal.id + "_nails", "1", 2);

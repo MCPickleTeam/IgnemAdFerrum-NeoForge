@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.66] - 2026-12-19
+- unknown parts hidden
+- nails need knowledge
+- taking off teaches parts
+- unknown part shown with material
+- knowledge commands by category
+
 ## [0.5.65] - 2026-12-19
 - blueprints
 - docs removed

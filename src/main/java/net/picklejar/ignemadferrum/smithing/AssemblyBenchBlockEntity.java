@@ -184,7 +184,8 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
             return true;
         }
         ItemStack tool = ModularTools.asTool(piece());
-        Consumer<ItemStack> back = player.getInventory()::placeItemBackInInventory;
+        Consumer<ItemStack> back = player instanceof net.minecraft.server.level.ServerPlayer server
+                ? Disassembly.handOff(server, piece()) : player.getInventory()::placeItemBackInInventory;
         if (part.isEmpty()) {
             tool = ModularTools.remove(tool, slot, back);
         } else {

@@ -111,6 +111,23 @@ public final class Knowledge {
         PacketDistributor.sendToPlayer(player, new KnowledgeS2C(known, known.stream().map(Knowledge::category).toList(), fresh));
     }
 
+    public static Set<String> categories() {
+        Set<String> found = new java.util.TreeSet<>(categories.values());
+        found.add(OTHER);
+        return found;
+    }
+
+    public static List<String> revoke(ServerPlayer player, java.util.function.Predicate<String> which) {
+        List<String> had = player.getData(KNOWN.get());
+        List<String> gone = had.stream().filter(which).toList();
+        if (gone.isEmpty()) {
+            return gone;
+        }
+        player.setData(KNOWN.get(), had.stream().filter(which.negate()).toList());
+        sync(player, List.of());
+        return gone;
+    }
+
     public static String category(String id) {
         return categories.getOrDefault(id, OTHER);
     }
