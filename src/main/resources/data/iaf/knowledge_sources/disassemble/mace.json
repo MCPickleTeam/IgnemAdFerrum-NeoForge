@@ -1,1 +1,1 @@
-{ "type": "iaf:disassemble", "when": { "kind": "mace" }, "grants": [ "iaf:standard/mace" ], "share": 0.6 }
+{ "type": "iaf:disassemble", "when": { "kind": "mace" }, "grants": [], "share": 0.6 }

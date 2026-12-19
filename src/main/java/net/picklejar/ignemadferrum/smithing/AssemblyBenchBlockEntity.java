@@ -152,7 +152,8 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
             return false;
         }
         ItemStack found = kind.equals("remove") ? ItemStack.EMPTY : findPart(stock);
-        return kind.equals("remove") || found != null && !found.isEmpty() && ModularTools.knows(player, found);
+        return kind.equals("remove") || found != null && !found.isEmpty() && ModularTools.knows(player, found)
+                && ModularTools.combines(player, ModularTools.asTool(piece()), slot, found);
     }
 
     public boolean work(Player player) {

@@ -79,7 +79,7 @@ public final class MailWork {
         return MetalCatalog.ofItem(id(stack));
     }
 
-    private static String suffix(ItemStack stack) {
+    static String suffix(ItemStack stack) {
         var metal = metalOf(stack);
         return metal == null ? "" : id(stack).substring(4 + metal.id.length() + 1);
     }
@@ -146,6 +146,10 @@ public final class MailWork {
     public static boolean allowed(Player player, ItemStack piece, Option option) {
         if (option.id().equals(TAKE_APART)) {
             return !knowsWork(player, workOf(piece));
+        }
+        Upgrades.Upgrade upgrade = Upgrades.byId(option.id());
+        if (upgrade != null && !upgrade.knowledge().isEmpty() && !net.picklejar.ignemadferrum.knowledge.Knowledge.knows(player, upgrade.knowledge())) {
+            return false;
         }
         if (option.kind().equals("garment") && !knowsWork(player, option.id())) {
             return false;
@@ -297,35 +301,16 @@ public final class MailWork {
                 options.add(new Option(key, "garment", Component.translatable("smithing.iaf.plate." + key), needs));
             }
         } else if (isPlateArmour(piece)) {
-            String what = suffix(piece);
-            if (!Boolean.TRUE.equals(piece.get(Smithing.CHAINED.get()))) {
-                int chains = switch (what) {
-                    case "cuirass" -> 3;
-                    case "vambraces" -> 1;
-                    default -> 2;
-                };
-                options.add(new Option("chain", "sew", Component.translatable("smithing.iaf.upgrade_chain." + what),
-                        List.of(new Need("iaf:" + metal + "_chains", chains), new Need("#iaf:nails", 2))));
-            }
-            if (!piece.has(Smithing.LINING.get())) {
-                options.add(new Option("lining", "sew", Component.translatable("smithing.iaf.upgrade_lining"),
-                        List.of(new Need("#minecraft:wool", what.equals("cuirass") ? 2 : 1))));
-            }
             if (piece.isDamaged()) {
                 options.add(new Option("mend_plate", "mend", Component.translatable("smithing.iaf.mail_mend_plate"),
                         List.of(new Need("iaf:" + metal + "_armor_plate", 1), new Need("#iaf:nails", 2))));
             }
         } else if (isGarment(piece)) {
-            if (!piece.has(Smithing.LINING.get())) {
-                options.add(new Option("lining", "sew", Component.translatable("smithing.iaf.mail_lining"), List.of(new Need("#minecraft:wool", 2))));
-            }
-            if (!piece.has(Smithing.EDGING.get())) {
-                options.add(new Option("edging", "sew", Component.translatable("smithing.iaf.mail_edging"), List.of(new Need("minecraft:leather", 2))));
-            }
             if (piece.isDamaged()) {
                 options.add(new Option("mend", "mend", Component.translatable("smithing.iaf.mail_mend"), List.of(new Need(rings(metal), 1))));
             }
         }
+        options.addAll(Upgrades.options(piece));
         return options;
     }
 
@@ -440,7 +425,8 @@ public final class MailWork {
             if (player instanceof net.minecraft.server.level.ServerPlayer server) {
                 double share = net.picklejar.ignemadferrum.knowledge.KnowledgeSources.number(server, net.picklejar.ignemadferrum.knowledge.KnowledgeSources.DISASSEMBLE, piece, "share", 0.6);
                 List<ItemStack> parts = partsOf(piece);
-                Making.teach(server, parts);
+                Making.teachParts(server, parts);
+                net.picklejar.ignemadferrum.knowledge.Knowledge.grant(server, Upgrades.learned(piece), net.picklejar.ignemadferrum.knowledge.KnowledgeSources.DISASSEMBLE);
                 net.picklejar.ignemadferrum.knowledge.KnowledgeSources.fire(server, net.picklejar.ignemadferrum.knowledge.KnowledgeSources.DISASSEMBLE, piece.copy());
                 for (ItemStack part : parts) {
                     for (int i = 0; i < part.getCount(); i++) {
@@ -510,6 +496,11 @@ public final class MailWork {
             }
             return sheets.get(0);
         }
+        Upgrades.Upgrade upgrade = Upgrades.byId(id);
+        if (upgrade != null) {
+            Upgrades.apply(upgrade, result);
+            return result;
+        }
         switch (id) {
             case "armor_plate", "moremian_armor_plate" -> result = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse("iaf:" + metal + "_" + id)));
             case "chains" -> result = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(rings(metal))),
@@ -520,12 +511,6 @@ public final class MailWork {
             }
             case "row" -> result.set(Smithing.WOVEN.get(), woven(piece) + 1);
             case "coif", "chausses", "hauberk" -> result = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse("iaf:" + metal + "_mail_" + id)));
-            case "lining" -> result.set(Smithing.LINING.get(), "wool");
-            case "chain" -> result.set(Smithing.CHAINED.get(), true);
-            case "edging" -> {
-                result.set(Smithing.EDGING.get(), "leather");
-                result.set(DataComponents.MAX_DAMAGE, result.getMaxDamage() + 60);
-            }
             case "patch" -> {
                 result = Patching.patched(piece);
                 net.picklejar.ignemadferrum.guide.Guide.did(player, "patched");
@@ -547,14 +532,6 @@ public final class MailWork {
         if (isSheet(stack) && woven(stack) < ROWS) {
             lines.accept(Component.translatable("smithing.iaf.mail_woven", woven(stack), ROWS).withColor(0xA0A0A0));
         }
-        if (isGarment(stack)) {
-            if (stack.has(Smithing.LINING.get())) {
-                lines.accept(Component.translatable("smithing.iaf.mail_lined").withColor(0xA0A0A0));
-            }
-            if (stack.has(Smithing.EDGING.get())) {
-                lines.accept(Component.translatable("smithing.iaf.mail_edged").withColor(0xA0A0A0));
-            }
-        }
         if (isPlateArmour(stack)) {
             if (stack.has(Smithing.CONSTRUCTION.get())) {
                 lines.accept(Component.translatable("smithing.iaf.construction." + stack.get(Smithing.CONSTRUCTION.get())).withColor(0xA0A0A0));
@@ -567,12 +544,7 @@ public final class MailWork {
                     lines.accept(Component.translatable("smithing.iaf.plate_soft_nails").withColor(0x9A7A50));
                 }
             }
-            if (Boolean.TRUE.equals(stack.get(Smithing.CHAINED.get()))) {
-                lines.accept(Component.translatable("smithing.iaf.plate_chained." + suffix(stack)).withColor(0xA0A0A0));
-            }
-            if (stack.has(Smithing.LINING.get())) {
-                lines.accept(Component.translatable("smithing.iaf.plate_lined").withColor(0xA0A0A0));
-            }
         }
+        Upgrades.describe(stack, lines);
     }
 }

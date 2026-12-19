@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.5.67] - 2026-12-19
+- head and handle combos
+- bone handle knowledge
+- wrap knowledge by material
+- rod handle knowledge
+- armor upgrades need knowledge
+- armor upgrades as data
+- forging ignores part knowledge
+
 ## [0.5.66] - 2026-12-19
 - unknown parts hidden
 - nails need knowledge

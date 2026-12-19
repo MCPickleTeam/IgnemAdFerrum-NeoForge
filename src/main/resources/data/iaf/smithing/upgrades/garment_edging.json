@@ -1,0 +1,3 @@
+{ "on": "garment", "knowledge": "iaf:upgrade/edging", "label": "smithing.iaf.mail_edging", "line": "smithing.iaf.mail_edged",
+  "needs": [ { "item": "minecraft:leather", "count": 2 } ],
+  "sets": { "iaf:edging": "leather" }, "durability": 60 }

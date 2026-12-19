@@ -1,1 +1,1 @@
-{ "type": "iaf:disassemble", "when": { "kind": "hammer" }, "grants": [ "iaf:standard/hammer" ], "share": 0.6 }
+{ "type": "iaf:disassemble", "when": { "kind": "hammer" }, "grants": [], "share": 0.6 }

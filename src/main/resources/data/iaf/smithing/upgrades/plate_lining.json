@@ -1,0 +1,3 @@
+{ "on": "plate", "knowledge": "iaf:upgrade/lining", "label": "smithing.iaf.upgrade_lining", "line": "smithing.iaf.plate_lined",
+  "needs": [ { "item": "#minecraft:wool", "count": 1, "count_by": { "cuirass": 2 } } ],
+  "sets": { "iaf:lining": "wool" } }

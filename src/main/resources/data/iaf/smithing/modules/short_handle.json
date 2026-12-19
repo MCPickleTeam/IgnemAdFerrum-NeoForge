@@ -1,1 +1,1 @@
-{ "item": "iaf:short_handle", "slot": "handle", "key": "short_handle", "length": "short", "durability": 15, "speed": 1.1, "damage": -0.5, "knowledge": "iaf:part/short_handle" }
+{ "item": "iaf:short_handle", "slot": "handle", "key": "short_handle", "length": "short", "durability": 15, "speed": 1.1, "damage": -0.5 }

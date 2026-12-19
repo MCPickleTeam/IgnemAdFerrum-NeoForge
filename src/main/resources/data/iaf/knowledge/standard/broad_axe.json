@@ -1,1 +1,1 @@
-{ "category": "iaf:arms_and_tools", "implies": [ "iaf:part/handle", "iaf:part/haft", "iaf:part/lashing", "iaf:part/wedge" ] }
+{ "category": "iaf:arms_and_tools", "implies": [ "iaf:combo/broad_axe/normal", "iaf:combo/broad_axe/long", "iaf:part/lashing", "iaf:part/wedge" ] }

@@ -139,7 +139,7 @@ public class IgnemAdFerrumClient {
         BreakingClient.install();
         net.picklejar.ignemadferrum.network.KnowledgeS2C.clientHandler = packet -> packet.fresh().forEach(id -> TerritoryToast.show(
                 net.minecraft.network.chat.Component.translatable("toast.iaf.knowledge").getString(),
-                net.minecraft.network.chat.Component.translatable("knowledge." + id.replace(':', '.')).getString()));
+                net.picklejar.ignemadferrum.knowledge.Knowledge.name(id).getString()));
         CraftingClient.install();
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, CraftingClient::onClick);
         NeoForge.EVENT_BUS.addListener(CraftingClient::onKey);

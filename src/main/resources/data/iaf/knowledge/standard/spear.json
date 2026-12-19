@@ -1,1 +1,1 @@
-{ "category": "iaf:arms_and_tools", "implies": [ "iaf:part/haft", "iaf:part/lashing" ] }
+{ "category": "iaf:arms_and_tools", "implies": [ "iaf:combo/spear/long", "iaf:part/lashing" ] }

@@ -1,0 +1,3 @@
+{ "on": "plate", "knowledge": "iaf:upgrade/chain", "label": "smithing.iaf.upgrade_chain.{piece}", "line": "smithing.iaf.plate_chained.{piece}",
+  "needs": [ { "item": "iaf:{metal}_chains", "count": 2, "count_by": { "cuirass": 3, "vambraces": 1 } }, { "item": "#iaf:nails", "count": 2 } ],
+  "sets": { "iaf:chained": true } }

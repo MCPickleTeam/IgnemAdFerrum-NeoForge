@@ -14,7 +14,11 @@ public final class Making {
     }
 
     public static boolean canMake(Player player, ItemStack stack) {
-        return stack.isEmpty() || ModularTools.knows(player, stack) && ItemRules.canMake(player, stack);
+        if (stack.isEmpty()) {
+            return true;
+        }
+        return ItemRules.knowledgeFor(stack, player.level().isClientSide()).isEmpty()
+                ? ModularTools.knows(player, stack) : ItemRules.canMake(player, stack);
     }
 
     public static List<String> taught(ItemStack stack) {
@@ -22,17 +26,34 @@ public final class Making {
     }
 
     public static List<String> taught(ItemStack stack, boolean onClient) {
-        List<String> found = new ArrayList<>(ItemRules.knowledgeFor(stack, onClient));
+        List<String> rules = ItemRules.knowledgeFor(stack, onClient);
+        if (!rules.isEmpty()) {
+            return rules;
+        }
         ModularTools.Module module = ModularTools.of(stack);
-        if (module != null && !ModularTools.knowledge(module).isEmpty()) {
-            found.add(ModularTools.knowledge(module));
+        return module == null || module.knowledge().isEmpty() ? List.of() : List.of(module.knowledge());
+    }
+
+    public static List<String> fromPart(ItemStack stack) {
+        List<String> found = new ArrayList<>(ItemRules.knowledgeFor(stack, false));
+        ModularTools.Module module = ModularTools.of(stack);
+        if (module != null && !module.knowledge().isEmpty()) {
+            found.add(module.knowledge());
         }
         return found;
     }
 
-    public static void teach(ServerPlayer player, Collection<ItemStack> parts) {
+    public static void teach(ServerPlayer player, Collection<ItemStack> made) {
         List<String> ids = new ArrayList<>();
-        parts.forEach(part -> ids.addAll(taught(part)));
+        made.forEach(stack -> ids.addAll(taught(stack)));
+        if (!ids.isEmpty()) {
+            Knowledge.grant(player, ids, "iaf:making");
+        }
+    }
+
+    public static void teachParts(ServerPlayer player, Collection<ItemStack> parts) {
+        List<String> ids = new ArrayList<>();
+        parts.forEach(part -> ids.addAll(fromPart(part)));
         if (!ids.isEmpty()) {
             Knowledge.grant(player, ids, "iaf:disassemble");
         }

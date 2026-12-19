@@ -1,10 +1,11 @@
 {
   "homepage": "https://github.com/MCPickleTeam/IgnemAdFerrum-NeoForge",
   "promos": {
-    "26.1.2-latest": "0.5.66",
-    "26.1.2-recommended": "0.5.66"
+    "26.1.2-latest": "0.5.67",
+    "26.1.2-recommended": "0.5.67"
   },
   "26.1.2": {
+    "0.5.67": "handle combos",
     "0.5.66": "hidden parts",
     "0.5.65": "blueprints",
     "0.5.64": "shaping and drawing",

@@ -1,1 +1,1 @@
-{ "item": "iaf:haft", "slot": "handle", "key": "haft", "length": "long", "durability": 40, "speed": 0.8, "damage": 1.0, "knowledge": "iaf:part/haft" }
+{ "item": "iaf:haft", "slot": "handle", "key": "haft", "length": "long", "durability": 40, "speed": 0.8, "damage": 1.0 }

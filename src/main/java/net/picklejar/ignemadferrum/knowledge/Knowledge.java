@@ -66,8 +66,39 @@ public final class Knowledge {
         BlueprintItem.register(modEventBus);
     }
 
+    private static final List<Supplier<Map<String, String>>> GENERATED = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    public static void generated(Supplier<Map<String, String>> ids) {
+        GENERATED.add(ids);
+    }
+
+    private static Map<String, String> generatedIds() {
+        Map<String, String> found = new HashMap<>();
+        GENERATED.forEach(supplier -> found.putAll(supplier.get()));
+        return found;
+    }
+
+    private static Map<String, KnowledgeGraph.Entry> graph() {
+        Map<String, KnowledgeGraph.Entry> all = new HashMap<>();
+        generatedIds().keySet().forEach(id -> all.put(id, new KnowledgeGraph.Entry(List.of(), List.of())));
+        all.putAll(entries);
+        return all;
+    }
+
     public static Set<String> ids() {
-        return entries.keySet();
+        Set<String> all = new java.util.TreeSet<>(entries.keySet());
+        all.addAll(generatedIds().keySet());
+        return all;
+    }
+
+    public static net.minecraft.network.chat.Component name(String id) {
+        String[] combo = id.startsWith("iaf:combo/") ? id.substring("iaf:combo/".length()).split("/") : new String[0];
+        if (combo.length == 2) {
+            return net.minecraft.network.chat.Component.translatable("knowledge.iaf.combo",
+                    net.minecraft.network.chat.Component.translatable("item.iaf.modular_tool.head." + combo[0]),
+                    net.minecraft.network.chat.Component.translatable("knowledge.iaf.handle." + combo[1]));
+        }
+        return net.minecraft.network.chat.Component.translatable("knowledge." + id.replace(':', '.').replace('/', '.'));
     }
 
     public static Set<String> known(Player player) {
@@ -80,7 +111,7 @@ public final class Knowledge {
 
     public static List<String> grant(ServerPlayer player, Collection<String> ids, String source) {
         List<String> had = player.getData(KNOWN.get());
-        List<String> fresh = KnowledgeGraph.resolve(Set.copyOf(had), ids, entries);
+        List<String> fresh = KnowledgeGraph.resolve(Set.copyOf(had), ids, graph());
         if (fresh.isEmpty()) {
             return fresh;
         }
@@ -129,7 +160,8 @@ public final class Knowledge {
     }
 
     public static String category(String id) {
-        return categories.getOrDefault(id, OTHER);
+        String found = categories.get(id);
+        return found != null ? found : generatedIds().getOrDefault(id, OTHER);
     }
 
     public static String clientCategory(String id) {

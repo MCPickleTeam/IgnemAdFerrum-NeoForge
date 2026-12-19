@@ -1,1 +1,1 @@
-{ "type": "iaf:disassemble", "when": { "kind": "pick" }, "grants": [ "iaf:standard/pick" ], "share": 0.6 }
+{ "type": "iaf:disassemble", "when": { "kind": "pick" }, "grants": [], "share": 0.6 }

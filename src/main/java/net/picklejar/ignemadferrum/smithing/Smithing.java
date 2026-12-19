@@ -163,6 +163,7 @@ public final class Smithing {
         ItemFactories.register("iaf:drawplate", (entry, properties) -> new Drawing.Plate(properties));
         NeoForge.EVENT_BUS.addListener((AddServerReloadListenersEvent event) -> SmithingSync.loaders().forEach(event::addListener));
         SmithingSync.register();
+        net.picklejar.ignemadferrum.knowledge.Knowledge.generated(ModularTools::combos);
         NeoForge.EVENT_BUS.addListener(Smithing::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Smithing::onPickup);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Smithing::onClickStation);

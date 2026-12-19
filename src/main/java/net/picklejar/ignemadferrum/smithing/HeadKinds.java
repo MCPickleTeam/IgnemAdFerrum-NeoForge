@@ -28,6 +28,10 @@ public final class HeadKinds {
     private HeadKinds() {
     }
 
+    public static java.util.Set<String> ids() {
+        return java.util.Set.copyOf(KINDS.keySet());
+    }
+
     public static Kind of(String kind) {
         Kind found = KINDS.get(kind);
         return found != null ? found : new Kind(kind, 1.0F, 1.0F, -2.8, "none", null, "tang", false, null, null, null, false, "");

@@ -45,8 +45,6 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
 public final class ModularTools {
     private static final Identifier MODULAR_TOOL = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "modular_tool");
     private static final Map<String, Module> MODULES = new HashMap<>();
-    private static volatile Map<String, String> clientPartKnowledge = Map.of();
-    private static volatile Map<String, String> clientPartMaterial = Map.of();
     public static java.util.function.Supplier<net.minecraft.world.entity.player.Player> viewer = () -> null;
     private static final Map<String, Module> KEYS = new HashMap<>();
     private static final Map<String, Module> PLAIN = new HashMap<>();
@@ -77,29 +75,117 @@ public final class ModularTools {
         return head == null || !head.slot().equals(ToolSlots.HEAD) ? null : head.kind();
     }
 
+    private static final String COMBO = "iaf:combo/";
+
+    public static String combo(String kind, String length) {
+        return COMBO + kind + "/" + length;
+    }
+
+    public static Map<String, String> combos() {
+        Set<String> lengths = new HashSet<>();
+        MODULES.values().stream().filter(module -> module.slot().equals(ToolSlots.HANDLE)).forEach(module -> lengths.add(module.length()));
+        Map<String, String> found = new HashMap<>();
+        for (String kind : HeadKinds.ids()) {
+            lengths.forEach(length -> found.put(combo(kind, length), "iaf:arms_and_tools"));
+        }
+        return found;
+    }
+
+    public static String comboOf(ItemStack tool) {
+        Module head = moduleIn(tool, ToolSlots.HEAD);
+        Module handle = moduleIn(tool, ToolSlots.HANDLE);
+        return head == null || handle == null ? null : combo(head.kind(), handle.length());
+    }
+
+    private static boolean knowsAny(net.minecraft.world.entity.player.Player player, java.util.function.Predicate<String> which) {
+        return net.picklejar.ignemadferrum.knowledge.Knowledge.known(player).stream().anyMatch(which);
+    }
+
+    public static boolean knowsKind(net.minecraft.world.entity.player.Player player, String kind) {
+        return knowsAny(player, id -> id.startsWith(COMBO + kind + "/"));
+    }
+
     public static boolean knowsKind(net.minecraft.world.entity.player.Player player, ItemStack tool) {
         String kind = headKind(tool);
-        String knowledge = kind == null ? "" : HeadKinds.of(kind).knowledge();
-        return knowledge.isEmpty() || net.picklejar.ignemadferrum.knowledge.Knowledge.knows(player, knowledge);
+        return kind == null || knowsKind(player, kind);
+    }
+
+    private static boolean knowsLength(net.minecraft.world.entity.player.Player player, String length) {
+        return knowsAny(player, id -> id.startsWith(COMBO) && id.endsWith("/" + length));
     }
 
     public static boolean takesApart(net.minecraft.world.entity.player.Player player, ItemStack piece) {
-        if (!isTool(piece) || knowsKind(player, piece) || headKind(piece) == null) {
+        if (!isTool(piece) || headKind(piece) == null || assembly(piece).parts().size() < 2) {
             return false;
         }
-        return assembly(piece).parts().size() > 1;
+        String combo = comboOf(piece);
+        if (combo != null && !net.picklejar.ignemadferrum.knowledge.Knowledge.knows(player, combo)) {
+            return true;
+        }
+        for (ToolSlots.Slot slot : ToolSlots.all()) {
+            Module module = moduleIn(piece, slot.id());
+            if (module != null && !knows(player, module)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static String knowledge(Module module) {
-        if (!module.knowledge().isEmpty() || !module.slot().equals(ToolSlots.HEAD)) {
-            return module.knowledge();
+        return module.knowledge();
+    }
+
+    private static boolean knows(net.minecraft.world.entity.player.Player player, Module module) {
+        if (!module.knowledge().isEmpty() && !net.picklejar.ignemadferrum.knowledge.Knowledge.knows(player, module.knowledge())) {
+            return false;
         }
-        return HeadKinds.of(module.kind()).knowledge();
+        if (module.slot().equals(ToolSlots.HEAD)) {
+            return knowsKind(player, module.kind());
+        }
+        if (module.slot().equals(ToolSlots.HANDLE)) {
+            return knowsLength(player, module.length());
+        }
+        return true;
     }
 
     public static boolean knows(net.minecraft.world.entity.player.Player player, ItemStack part) {
         Module module = of(part);
-        return module == null || knowledge(module).isEmpty() || net.picklejar.ignemadferrum.knowledge.Knowledge.knows(player, knowledge(module));
+        return module == null || knows(player, module);
+    }
+
+    public static boolean combines(net.minecraft.world.entity.player.Player player, ItemStack tool, String slot, ItemStack part) {
+        Module module = of(part);
+        if (module == null) {
+            return true;
+        }
+        Module head = slot.equals(ToolSlots.HEAD) ? module : moduleIn(tool, ToolSlots.HEAD);
+        Module handle = slot.equals(ToolSlots.HANDLE) ? module : moduleIn(tool, ToolSlots.HANDLE);
+        return head == null || handle == null || net.picklejar.ignemadferrum.knowledge.Knowledge.knows(player, combo(head.kind(), handle.length()));
+    }
+
+    private static boolean sees(net.minecraft.world.entity.player.Player player, ItemStack tool, String slot, String part) {
+        Module module = module(part);
+        if (player == null || module == null) {
+            return true;
+        }
+        if (!module.knowledge().isEmpty() && !net.picklejar.ignemadferrum.knowledge.Knowledge.knows(player, module.knowledge())) {
+            return false;
+        }
+        String combo = comboOf(tool);
+        if (combo != null && (slot.equals(ToolSlots.HEAD) || slot.equals(ToolSlots.HANDLE))) {
+            return net.picklejar.ignemadferrum.knowledge.Knowledge.knows(player, combo);
+        }
+        return knows(player, module);
+    }
+
+    private static Component unknown(String part) {
+        Module module = module(part);
+        var line = Component.translatable("smithing.iaf.unknown_part");
+        String key = "smithing.iaf.metal." + (module == null ? "" : module.material());
+        if (net.minecraft.locale.Language.getInstance().has(key)) {
+            line.append(" (").append(Component.translatable(key)).append(")");
+        }
+        return line.withColor(0xA0A0A0);
     }
 
     public static Module of(ItemStack stack) {
@@ -670,49 +756,11 @@ public final class ModularTools {
         return plain(stack) != null;
     }
 
-    public static Map<String, String> partKnowledge() {
-        Map<String, String> found = new HashMap<>();
-        for (Module module : MODULES.values()) {
-            String knowledge = knowledge(module);
-            if (!knowledge.isEmpty()) {
-                found.put(module.item(), knowledge);
-            }
-        }
-        return found;
-    }
-
-    public static String material(String item) {
-        Module module = module(item);
-        return module == null ? "" : module.material();
-    }
-
-    public static void receivePartKnowledge(Map<String, String> parts, Map<String, String> materials) {
-        clientPartKnowledge = Map.copyOf(parts);
-        clientPartMaterial = Map.copyOf(materials);
-    }
-
-    private static Component unknown(String part) {
-        var line = Component.translatable("smithing.iaf.unknown_part");
-        String key = "smithing.iaf.metal." + clientPartMaterial.getOrDefault(part, "");
-        if (net.minecraft.locale.Language.getInstance().has(key)) {
-            line.append(" (").append(Component.translatable(key)).append(")");
-        }
-        return line.withColor(0xA0A0A0);
-    }
-
-    private static boolean sees(net.minecraft.world.entity.player.Player player, String part) {
-        if (player == null) {
-            return true;
-        }
-        String knowledge = clientPartKnowledge.get(part);
-        return knowledge == null || net.picklejar.ignemadferrum.knowledge.Knowledge.knows(player, knowledge);
-    }
-
     public static void describeParts(ItemStack stack, Consumer<Component> tooltip) {
         net.minecraft.world.entity.player.Player player = viewer.get();
         for (ToolSlots.Slot slot : ToolSlots.all()) {
             String part = in(stack, slot.id());
-            if (part != null && !sees(player, part)) {
+            if (part != null && !sees(player, stack, slot.id(), part)) {
                 tooltip.accept(unknown(part));
             } else if (part != null) {
                 var line = Component.translatable(slot.lang("slot")).append(": ").append(name(part));

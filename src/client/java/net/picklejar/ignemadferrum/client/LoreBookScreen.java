@@ -97,7 +97,7 @@ public class LoreBookScreen extends Screen {
             if (!OPENED.contains("group:" + group)) {
                 return;
             }
-            ids.stream().map(id -> new Row(KNOWLEDGE, Component.translatable(lang("knowledge", id)).getString(), id))
+            ids.stream().map(id -> new Row(KNOWLEDGE, Knowledge.name(id).getString(), id))
                     .sorted(Comparator.comparing(Row::label)).forEach(found::add);
         });
         return List.copyOf(found);

@@ -1,1 +1,1 @@
-{ "type": "iaf:disassemble", "when": { "kind": "hunting_sword" }, "grants": [ "iaf:standard/hunting_sword" ], "share": 0.6 }
+{ "type": "iaf:disassemble", "when": { "kind": "hunting_sword" }, "grants": [], "share": 0.6 }

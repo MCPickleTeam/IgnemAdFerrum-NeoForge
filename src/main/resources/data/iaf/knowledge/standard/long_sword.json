@@ -1,1 +1,1 @@
-{ "category": "iaf:arms_and_tools", "implies": [ "iaf:part/handle", "iaf:part/short_handle", "iaf:part/guard", "iaf:part/lashing", "iaf:part/wrap" ] }
+{ "category": "iaf:arms_and_tools", "implies": [ "iaf:combo/long_sword/normal", "iaf:combo/long_sword/short", "iaf:part/guard", "iaf:part/lashing" ] }

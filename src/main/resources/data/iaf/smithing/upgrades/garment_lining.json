@@ -1,0 +1,3 @@
+{ "on": "garment", "knowledge": "iaf:upgrade/lining", "label": "smithing.iaf.mail_lining", "line": "smithing.iaf.mail_lined",
+  "needs": [ { "item": "#minecraft:wool", "count": 2 } ],
+  "sets": { "iaf:lining": "wool" } }
