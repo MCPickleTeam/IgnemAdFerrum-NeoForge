@@ -1,1 +1,1 @@
-{ "order": 20, "needs": ["head", "handle"], "blade": true, "handle_length": "short", "required": true, "work": 3, "missing": { "durability": 0.85 }, "place": [44, 20] }
+{ "widened_by": "iaf:inventive", "order": 20, "needs": ["head", "handle"], "blade": true, "handle_length": "short", "required": true, "work": 3, "missing": { "durability": 0.85 }, "place": [44, 20] }

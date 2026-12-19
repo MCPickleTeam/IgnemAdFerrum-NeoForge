@@ -32,7 +32,7 @@ public final class ToolSlots {
 
     public record Slot(String id, int order, List<String> needs, boolean blade, String handleLength, boolean starts,
             boolean required, float weight, int work, Identifier sound, float volume, Factors missing,
-            List<Integer> place) {
+            List<Integer> place, String widenedBy) {
         public String lang(String what) {
             int colon = id.indexOf(':');
             return "smithing." + (colon < 0 ? IgnemAdFerrum.MODID : id.substring(0, colon)) + "." + what + "_" + id.substring(colon + 1);
@@ -78,7 +78,8 @@ public final class ToolSlots {
         return new Slot(id, (int) number(json, "order", 100), List.copyOf(needs), flag(json, "blade"), text(json, "handle_length", null),
                 flag(json, "starts"), flag(json, "required"), number(json, "weight", 0), Math.clamp((int) number(json, "work", 4), 1, 10),
                 Identifier.parse(text(json, "sound", "minecraft:block.wood.hit")), number(json, "volume", 0.8F),
-                Factors.parse(json, "missing"), place);
+                Factors.parse(json, "missing"), place,
+                json.has("widened_by") ? Identifier.parse(json.get("widened_by").getAsString()).toString() : "");
     }
 
     public static final class Loader extends SimplePreparableReloadListener<Map<String, Slot>> {

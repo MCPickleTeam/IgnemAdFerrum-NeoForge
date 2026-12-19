@@ -2,6 +2,7 @@ package net.picklejar.ignemadferrum.smithing;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
@@ -75,6 +76,11 @@ public final class Stock {
     }
 
     public ItemStack take(Predicate<ItemStack> what, int count) {
+        return take(what, count, used -> {
+        });
+    }
+
+    public ItemStack take(Predicate<ItemStack> what, int count, Consumer<ItemStack> each) {
         int left = count;
         ItemStack first = null;
         for (ItemStack stack : stacks) {
@@ -84,6 +90,7 @@ public final class Stock {
             if (!stack.isEmpty() && what.test(stack)) {
                 first = first == null ? stack.copyWithCount(1) : first;
                 int used = Math.min(left, stack.getCount());
+                each.accept(stack.copyWithCount(used));
                 stack.shrink(used);
                 left -= used;
             }

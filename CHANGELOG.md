@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.5.68] - 2026-12-20
+- inventive advancement
+- inventive widens known parts
+- same head counted once
+- craftsmanship skill active
+- carved quality by chance
+- riveted plates have quality
+- armor quality from all plates
+- craftsmanship xp by quality
+- forged blank visible again
+
 ## [0.5.67] - 2026-12-19
 - head and handle combos
 - bone handle knowledge

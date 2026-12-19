@@ -11,7 +11,8 @@ public final class Disassembly {
     }
 
     public static java.util.function.Consumer<ItemStack> handOff(ServerPlayer player, ItemStack piece) {
-        String combo = ModularTools.comboOf(ModularTools.asTool(piece.copy()));
+        ItemStack whole = ModularTools.asTool(piece.copy());
+        String combo = ModularTools.comboOf(whole);
         double share = KnowledgeSources.number(player, KnowledgeSources.DISASSEMBLE, piece, "share", 0.6);
         return part -> {
             if (part.isEmpty()) {
@@ -21,8 +22,9 @@ public final class Disassembly {
             boolean joint = combo != null && module != null
                     && (module.slot().equals(ToolSlots.HEAD) || module.slot().equals(ToolSlots.HANDLE));
             boolean known = Making.fromPart(part).stream()
-                    .allMatch(id -> net.picklejar.ignemadferrum.knowledge.Knowledge.knows(player, id))
-                    && (!joint || net.picklejar.ignemadferrum.knowledge.Knowledge.knows(player, combo));
+                    .allMatch(id -> net.picklejar.ignemadferrum.knowledge.Knowledge.knows(player, id)
+                            || module != null && id.equals(module.knowledge()) && ModularTools.knowsPart(player, module))
+                    && (!joint || ModularTools.knowsCombo(player, whole));
             Making.teachParts(player, List.of(part));
             if (joint) {
                 net.picklejar.ignemadferrum.knowledge.Knowledge.grant(player, List.of(combo), KnowledgeSources.DISASSEMBLE);

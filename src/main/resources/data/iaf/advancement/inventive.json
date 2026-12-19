@@ -1,0 +1,26 @@
+{
+  "parent": "iaf:guide/first_steps",
+  "display": {
+    "icon": { "id": "iaf:assembly_bench" },
+    "title": { "translate": "advancement.iaf.inventive" },
+    "description": { "translate": "advancement.iaf.inventive.description" },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "assembled": {
+      "trigger": "iaf:action",
+      "conditions": {
+        "action": "iaf:assembled",
+        "player": {
+          "type_specific": {
+            "type": "minecraft:player",
+            "stats": [ { "type": "minecraft:custom", "stat": "iaf:assembled", "value": { "min": 100 } } ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -206,6 +206,7 @@ public final class Shaping {
         if (piece.has(Smithing.WEAR.get())) {
             result.set(Smithing.WEAR.get(), piece.get(Smithing.WEAR.get()));
         }
+        ModularTools.counted(piece, result);
         Heat.set(result, Heat.of(piece, player.level().getGameTime()), player.level().getGameTime());
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.picklejar.ignemadferrum.api.IafEvents.Forged(player, result, work.form()));
         return result;
@@ -215,7 +216,7 @@ public final class Shaping {
         if (shape.equals(startOf(piece))) {
             ItemStack plain = piece.copy();
             plain.remove(Smithing.SHAPE.get());
-            plain.remove(net.minecraft.core.component.DataComponents.ITEM_MODEL);
+            ownModel(plain);
             return plain;
         }
         if (BuiltInRegistries.ITEM.getKey(piece.getItem()).getPath().equals("forged_blank")) {
@@ -232,6 +233,10 @@ public final class Shaping {
         }
         look(blank, shape);
         return blank;
+    }
+
+    private static void ownModel(ItemStack stack) {
+        stack.set(net.minecraft.core.component.DataComponents.ITEM_MODEL, stack.getItem().components().get(net.minecraft.core.component.DataComponents.ITEM_MODEL));
     }
 
     private static void look(ItemStack blank, Map<String, Float> shape) {
@@ -257,7 +262,7 @@ public final class Shaping {
                 blank.set(net.minecraft.core.component.DataComponents.ITEM_MODEL, model);
             }
         } else {
-            blank.remove(net.minecraft.core.component.DataComponents.ITEM_MODEL);
+            ownModel(blank);
         }
     }
 

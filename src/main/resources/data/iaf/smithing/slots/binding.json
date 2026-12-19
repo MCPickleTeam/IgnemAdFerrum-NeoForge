@@ -1,1 +1,1 @@
-{ "order": 30, "needs": ["head", "handle"], "required": true, "weight": 0.1, "work": 4, "missing": { "durability": 0.55, "speed": 0.9, "damage": 0.9 }, "place": [70, 32] }
+{ "widened_by": "iaf:inventive", "order": 30, "needs": ["head", "handle"], "required": true, "weight": 0.1, "work": 4, "missing": { "durability": 0.55, "speed": 0.9, "damage": 0.9 }, "place": [70, 32] }

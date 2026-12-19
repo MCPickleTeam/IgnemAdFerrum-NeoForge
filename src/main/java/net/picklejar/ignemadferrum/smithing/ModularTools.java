@@ -114,12 +114,39 @@ public final class ModularTools {
         return knowsAny(player, id -> id.startsWith(COMBO) && id.endsWith("/" + length));
     }
 
+    private static boolean widened(net.minecraft.world.entity.player.Player player, String slot) {
+        ToolSlots.Slot rules = ToolSlots.of(slot);
+        return rules != null && !rules.widenedBy().isEmpty() && net.picklejar.ignemadferrum.knowledge.Knowledge.knows(player, rules.widenedBy());
+    }
+
+    private static boolean knowsCombo(net.minecraft.world.entity.player.Player player, Module head, Module handle) {
+        if (head == null || handle == null || net.picklejar.ignemadferrum.knowledge.Knowledge.knows(player, combo(head.kind(), handle.length()))) {
+            return true;
+        }
+        return widened(player, ToolSlots.HANDLE) && knowsKind(player, head.kind()) && knowsLength(player, handle.length());
+    }
+
+    public static boolean knowsCombo(net.minecraft.world.entity.player.Player player, ItemStack tool) {
+        return knowsCombo(player, moduleIn(tool, ToolSlots.HEAD), moduleIn(tool, ToolSlots.HANDLE));
+    }
+
+    public static boolean knowsPart(net.minecraft.world.entity.player.Player player, Module module) {
+        if (module.knowledge().isEmpty() || net.picklejar.ignemadferrum.knowledge.Knowledge.knows(player, module.knowledge())) {
+            return true;
+        }
+        if (!widened(player, module.slot())) {
+            return false;
+        }
+        return module.slot().equals(ToolSlots.HANDLE) ? knowsLength(player, module.length())
+                : modules(module.slot()).stream().anyMatch(other -> !other.knowledge().isEmpty()
+                        && net.picklejar.ignemadferrum.knowledge.Knowledge.knows(player, other.knowledge()));
+    }
+
     public static boolean takesApart(net.minecraft.world.entity.player.Player player, ItemStack piece) {
         if (!isTool(piece) || headKind(piece) == null || assembly(piece).parts().size() < 2) {
             return false;
         }
-        String combo = comboOf(piece);
-        if (combo != null && !net.picklejar.ignemadferrum.knowledge.Knowledge.knows(player, combo)) {
+        if (!knowsCombo(player, moduleIn(piece, ToolSlots.HEAD), moduleIn(piece, ToolSlots.HANDLE))) {
             return true;
         }
         for (ToolSlots.Slot slot : ToolSlots.all()) {
@@ -136,7 +163,7 @@ public final class ModularTools {
     }
 
     private static boolean knows(net.minecraft.world.entity.player.Player player, Module module) {
-        if (!module.knowledge().isEmpty() && !net.picklejar.ignemadferrum.knowledge.Knowledge.knows(player, module.knowledge())) {
+        if (!knowsPart(player, module)) {
             return false;
         }
         if (module.slot().equals(ToolSlots.HEAD)) {
@@ -160,7 +187,7 @@ public final class ModularTools {
         }
         Module head = slot.equals(ToolSlots.HEAD) ? module : moduleIn(tool, ToolSlots.HEAD);
         Module handle = slot.equals(ToolSlots.HANDLE) ? module : moduleIn(tool, ToolSlots.HANDLE);
-        return head == null || handle == null || net.picklejar.ignemadferrum.knowledge.Knowledge.knows(player, combo(head.kind(), handle.length()));
+        return knowsCombo(player, head, handle);
     }
 
     private static boolean sees(net.minecraft.world.entity.player.Player player, ItemStack tool, String slot, String part) {
@@ -168,12 +195,12 @@ public final class ModularTools {
         if (player == null || module == null) {
             return true;
         }
-        if (!module.knowledge().isEmpty() && !net.picklejar.ignemadferrum.knowledge.Knowledge.knows(player, module.knowledge())) {
+        if (!knowsPart(player, module)) {
             return false;
         }
         String combo = comboOf(tool);
         if (combo != null && (slot.equals(ToolSlots.HEAD) || slot.equals(ToolSlots.HANDLE))) {
-            return net.picklejar.ignemadferrum.knowledge.Knowledge.knows(player, combo);
+            return knowsCombo(player, tool);
         }
         return knows(player, module);
     }
@@ -320,8 +347,15 @@ public final class ModularTools {
         if (stack.has(Smithing.WEAR.get())) {
             tool.set(Smithing.WEAR.get(), stack.get(Smithing.WEAR.get()));
         }
+        counted(stack, tool);
         rebuild(tool);
         return tool;
+    }
+
+    static void counted(ItemStack from, ItemStack to) {
+        if (from.has(Smithing.COUNTED.get()) && headKind(to) != null) {
+            to.set(Smithing.COUNTED.get(), true);
+        }
     }
 
     public static ItemStack collapse(ItemStack tool) {
@@ -417,6 +451,7 @@ public final class ModularTools {
         rebuild(result);
         if (slot.equals("head")) {
             wearFrom(result, part);
+            counted(part, result);
         }
         return settle(result);
     }
@@ -457,6 +492,9 @@ public final class ModularTools {
             return result;
         }
         old.accept(partOf(result, slot));
+        if (slot.equals(ToolSlots.HEAD)) {
+            result.remove(Smithing.COUNTED.get());
+        }
         set(result, assembly(result).with(slot, null));
         dropLoose(result, old);
         rebuild(result);
@@ -479,6 +517,9 @@ public final class ModularTools {
             part.set(Smithing.WEAR.get(), (float) tool.getDamageValue() / tool.getMaxDamage());
         } else if (slot.equals("head") && tool.has(Smithing.WEAR.get())) {
             part.set(Smithing.WEAR.get(), tool.get(Smithing.WEAR.get()));
+        }
+        if (slot.equals(ToolSlots.HEAD)) {
+            counted(tool, part);
         }
         return part;
     }

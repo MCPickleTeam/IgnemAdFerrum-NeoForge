@@ -235,6 +235,7 @@ public class AssemblyBenchBlock extends BaseEntityBlock {
             if (!level.isClientSide()) {
                 String kind = bench.planned();
                 Carving.Carve carve = Carving.byOption(bench.plannedPart());
+                boolean whole = ModularTools.isTool(bench.piece()) && ModularTools.finished(bench.piece());
                 if (bench.work(player)) {
                     ToolSlots.Slot slot = ToolSlots.of(kind);
                     level.playSound(null, bench.getBlockPos(), slot != null ? SoundEvent.createVariableRangeEvent(slot.sound())
@@ -247,6 +248,12 @@ public class AssemblyBenchBlock extends BaseEntityBlock {
                     }, SoundSource.BLOCKS, slot != null ? slot.volume() : 0.8F, 1.1F);
                     if (ModularTools.isTool(bench.piece()) && ModularTools.finished(bench.piece())) {
                         net.picklejar.ignemadferrum.guide.Guide.did(player, ModularTools.axeHead(bench.piece()) ? "assembled_axe" : "assembled_tool");
+                        if ((!whole || kind.equals(ToolSlots.HEAD)) && !bench.piece().has(Smithing.COUNTED.get())) {
+                            bench.piece().set(Smithing.COUNTED.get(), true);
+                            bench.setChanged();
+                            player.awardStat(Smithing.ASSEMBLED.get());
+                            net.picklejar.ignemadferrum.guide.Guide.did(player, "assembled");
+                        }
                         level.playSound(null, bench.getBlockPos(), SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 0.6F, 1.0F);
                     }
                     Skills.gain(player, Skill.SMITHING, 3.0);

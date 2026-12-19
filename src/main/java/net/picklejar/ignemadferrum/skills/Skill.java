@@ -16,7 +16,7 @@ public enum Skill {
     UNARMED(Category.COMBAT, true),
     HORSEMANSHIP(Category.OTHER, false),
     SURVIVAL(Category.OTHER, false),
-    CRAFTSMANSHIP(Category.OTHER, false),
+    CRAFTSMANSHIP(Category.OTHER, true),
     SMITHING(Category.OTHER, true),
     STEALTH(Category.OTHER, false),
     ALCHEMY(Category.OTHER, false);

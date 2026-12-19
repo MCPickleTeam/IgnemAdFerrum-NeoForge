@@ -18,6 +18,7 @@ import net.picklejar.ignemadferrum.network.LearnPerkC2S;
 import net.picklejar.ignemadferrum.skills.Perk;
 import net.picklejar.ignemadferrum.skills.Skill;
 import net.picklejar.ignemadferrum.skills.Skills;
+import net.picklejar.ignemadferrum.smithing.Quality;
 import org.lwjgl.glfw.GLFW;
 
 public final class SkillsScreen extends Screen {
@@ -248,6 +249,19 @@ public final class SkillsScreen extends Screen {
         return text;
     }
 
+    private static MutableComponent chances(int level) {
+        MutableComponent text = Component.translatable("skills.iaf.effect.craftsmanship");
+        float[] chances = Quality.craftChances(level);
+        for (int i = 0; i < chances.length; i++) {
+            int tenths = Math.round(chances[i] * 1000);
+            if (tenths > 0) {
+                String share = tenths % 10 == 0 ? String.valueOf(tenths / 10) : tenths / 10 + "." + tenths % 10;
+                text.append("\n").append(Quality.name(Quality.middle(i))).append(" " + share + "%");
+            }
+        }
+        return text;
+    }
+
     private static MutableComponent effect(Player player, Skill skill) {
         return switch (skill) {
             case STRENGTH -> Component.translatable("skills.iaf.effect.strength",
@@ -259,6 +273,7 @@ public final class SkillsScreen extends Screen {
                     format(Skills.blockCost(player)));
             case BOW -> Component.translatable("skills.iaf.effect.bow", format(Skills.bowDamage(player)),
                     format(Skills.bowSway(player)));
+            case CRAFTSMANSHIP -> chances(Skills.level(player, skill));
             default -> {
                 int style = switch (skill) {
                     case LONG_BLADE -> WeaponStats.LONGSWORD;

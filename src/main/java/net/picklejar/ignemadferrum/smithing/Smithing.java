@@ -86,6 +86,8 @@ public final class Smithing {
             COMPONENTS.registerComponentType("woven", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Float>> WEAR =
             COMPONENTS.registerComponentType("wear", b -> b.persistent(Codec.FLOAT).networkSynchronized(ByteBufCodecs.FLOAT));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> COUNTED =
+            COMPONENTS.registerComponentType("counted", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> CONSTRUCTION =
             COMPONENTS.registerComponentType("construction", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> NAILS =
@@ -121,6 +123,9 @@ public final class Smithing {
             BLOCK_ENTITIES.register("bench_crate", () -> new BlockEntityType<>(CrateBlockEntity::new, Set.of(block("bench_crate"))));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FiberRackBlockEntity>> FIBER_RACK_ENTITY =
             BLOCK_ENTITIES.register("fiber_rack", () -> new BlockEntityType<>(FiberRackBlockEntity::new, Set.of(block("fiber_rack"))));
+    private static final DeferredRegister<Identifier> STATS = DeferredRegister.create(Registries.CUSTOM_STAT, IgnemAdFerrum.MODID);
+    public static final DeferredHolder<Identifier, Identifier> ASSEMBLED = STATS.register("assembled", id -> id);
+
     private static final DeferredRegister<MenuType<?>> MENUS =
             DeferredRegister.create(Registries.MENU, IgnemAdFerrum.MODID);
     public static final Supplier<MenuType<CrateMenu>> CRATE_MENU = MENUS.register("bench_crate",
@@ -146,6 +151,7 @@ public final class Smithing {
         GrassFiber.register(modEventBus);
         BLOCK_ENTITIES.register(modEventBus);
         MENUS.register(modEventBus);
+        STATS.register(modEventBus);
         BlockFactories.register("iaf:forge", (entry, properties) -> new ForgeBlock(properties));
         BlockFactories.register("iaf:bellows", (entry, properties) -> new BellowsBlock(properties));
         BlockFactories.register("iaf:smithing_anvil", (entry, properties) -> new AnvilBlock(properties));

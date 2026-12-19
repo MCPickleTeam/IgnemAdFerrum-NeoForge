@@ -271,6 +271,7 @@ public final class Strikes {
                 Quality.roll(result, skill, random);
             }
             result.remove(Smithing.WEAR.get());
+            ModularTools.counted(piece, result);
             NeoForge.EVENT_BUS.post(new IafEvents.Forged(player, result, work.form()));
             anvil.setPiece(result);
             level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.4F, 1.1F);

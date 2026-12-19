@@ -114,9 +114,9 @@ public final class MailWork {
                 || Salvage.isPlate(stack) || Salvage.isMail(stack) || Patching.of(stack) != null);
     }
 
-    private static int carvedQuality(Player player) {
-        float craft = (Skills.level(player, Skill.CRAFTSMANSHIP) - 1) / 19.0F;
-        return Math.max(0, Math.min(100, Math.round(25 + 55 * craft + (player.getRandom().nextFloat() - 0.4F) * 30)));
+    private static void crafted(Player player, ItemStack made) {
+        Quality.craft(made, Skills.level(player, Skill.CRAFTSMANSHIP), player.getRandom());
+        Skills.gain(player, Skill.CRAFTSMANSHIP, Quality.xp(made));
     }
 
     public static String metal(ItemStack stack) {
@@ -384,8 +384,8 @@ public final class MailWork {
         return true;
     }
 
-    private static String take(Stock stock, Need need) {
-        ItemStack first = stock.take(stack -> matches(stack, need), need.count());
+    private static String take(Stock stock, Need need, Consumer<ItemStack> each) {
+        ItemStack first = stock.take(stack -> matches(stack, need), need.count(), each);
         return first == null ? null : id(first);
     }
 
@@ -439,8 +439,13 @@ public final class MailWork {
             return ItemStack.EMPTY;
         }
         String nails = null;
+        List<ItemStack> plates = new ArrayList<>(List.of(piece.copyWithCount(1)));
         for (Need need : option.needs()) {
-            String taken = take(stock, need);
+            String taken = take(stock, need, used -> {
+                if (isArmorPlate(used) || isShapedPart(used)) {
+                    plates.add(used);
+                }
+            });
             nails = need.item().equals("#iaf:nails") ? taken : nails;
         }
         String metal = metal(piece);
@@ -451,8 +456,9 @@ public final class MailWork {
             String made = shaped != null ? shaped.piece() : plate.piece();
             result = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse("iaf:" + metal + "_" + made)));
             result.set(Smithing.CONSTRUCTION.get(), shaped != null ? "shaped" : suffix(piece).startsWith("moremian") ? "moremian" : "riveted");
-            if (piece.has(Smithing.QUALITY.get())) {
-                Quality.set(result, Quality.of(piece));
+            if (plates.stream().anyMatch(part -> part.has(Smithing.QUALITY.get()))) {
+                int sum = plates.stream().mapToInt(part -> Quality.of(part) * part.getCount()).sum();
+                Quality.set(result, Math.round(sum / (float) plates.stream().mapToInt(ItemStack::getCount).sum()));
             }
             plate = shaped != null ? new PlateRecipe(made, 0, shaped.nails(), shaped.leather(), shaped.chains()) : plate;
             var nailMetal = nails == null ? null : metalOf(new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(nails))));
@@ -470,8 +476,7 @@ public final class MailWork {
         Carving.Carve carve = Carving.byOption(id);
         if (carve != null) {
             result = carve.result();
-            Quality.set(result, carvedQuality(player));
-            Skills.gain(player, Skill.CRAFTSMANSHIP, 3.0);
+            crafted(player, result);
             if (piece.getCount() > 1) {
                 player.getInventory().placeItemBackInInventory(piece.copyWithCount(piece.getCount() - 1));
             }
@@ -502,7 +507,10 @@ public final class MailWork {
             return result;
         }
         switch (id) {
-            case "armor_plate", "moremian_armor_plate" -> result = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse("iaf:" + metal + "_" + id)));
+            case "armor_plate", "moremian_armor_plate" -> {
+                result = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse("iaf:" + metal + "_" + id)));
+                crafted(player, result);
+            }
             case "chains" -> result = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(rings(metal))),
                     3 + player.getRandom().nextInt(2));
             case "begin" -> {

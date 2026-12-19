@@ -1,15 +1,24 @@
 {
   "default": 50,
   "grades": [
-    { "from": 0, "name": "terrible", "colour": "#8A3A30", "factor": 0.6 },
-    { "from": 10, "name": "poor", "colour": "#A0603A", "factor": 0.75 },
-    { "from": 25, "name": "crude", "colour": "#9A8A6A", "factor": 0.88 },
-    { "from": 40, "name": "common", "colour": "#B0B0B0", "factor": 1.0 },
-    { "from": 60, "name": "good", "colour": "#7AB06A", "factor": 1.12 },
-    { "from": 75, "name": "fine", "colour": "#5A9AD0", "factor": 1.25 },
-    { "from": 87, "name": "masterwork", "colour": "#B07AD0", "factor": 1.4 },
-    { "from": 96, "name": "legendary", "colour": "#E0B040", "factor": 1.6 }
+    { "from": 0, "name": "terrible", "colour": "#8A3A30", "factor": 0.6, "xp": 10 },
+    { "from": 10, "name": "poor", "colour": "#A0603A", "factor": 0.75, "xp": 20 },
+    { "from": 25, "name": "crude", "colour": "#9A8A6A", "factor": 0.88, "xp": 30 },
+    { "from": 40, "name": "common", "colour": "#B0B0B0", "factor": 1.0, "xp": 40 },
+    { "from": 60, "name": "good", "colour": "#7AB06A", "factor": 1.12, "xp": 42 },
+    { "from": 75, "name": "fine", "colour": "#5A9AD0", "factor": 1.25, "xp": 44 },
+    { "from": 87, "name": "masterwork", "colour": "#B07AD0", "factor": 1.4, "xp": 46 },
+    { "from": 96, "name": "legendary", "colour": "#E0B040", "factor": 1.6, "xp": 50 }
   ],
   "roll": { "rise": 0.06, "rise_skill": 0.22, "rise_drop": 9.0, "fall": 0.2, "fall_skill": 0.18, "fall_min": 0.02 },
+  "craft": {
+    "1": { "terrible": 25, "poor": 40, "crude": 25, "common": 10 },
+    "5": { "terrible": 12, "poor": 28, "crude": 35, "common": 19, "good": 5, "fine": 1 },
+    "10": { "terrible": 4, "poor": 12, "crude": 26, "common": 36, "good": 18, "fine": 4 },
+    "14": { "terrible": 2.4, "poor": 7.2, "crude": 16.4, "common": 32.8, "good": 26.8, "fine": 12, "masterwork": 2.4 },
+    "15": { "terrible": 2, "poor": 6, "crude": 14, "common": 31.5, "good": 29, "fine": 14, "masterwork": 3, "legendary": 0.5 },
+    "19": { "terrible": 1.2, "poor": 3.6, "crude": 8.4, "common": 21.9, "good": 32.2, "fine": 24.4, "masterwork": 7.8, "legendary": 0.5 },
+    "20": { "terrible": 1, "poor": 3, "crude": 7, "common": 19, "good": 33, "fine": 27, "masterwork": 9, "legendary": 1 }
+  },
   "effects": { "speed": 0.2, "damage": 0.15, "durability": 1.0 }
 }
