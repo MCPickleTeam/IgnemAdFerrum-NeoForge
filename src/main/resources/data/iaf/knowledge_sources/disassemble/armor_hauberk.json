@@ -1,0 +1,1 @@
+{ "type": "iaf:disassemble", "when": { "work": "hauberk" }, "grants": [ "iaf:armor/hauberk" ], "share": 0.6 }

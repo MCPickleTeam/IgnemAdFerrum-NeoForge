@@ -1,0 +1,1 @@
+{ "type": "iaf:disassemble", "when": { "work": "cuirass" }, "grants": [ "iaf:armor/cuirass" ], "share": 0.6 }

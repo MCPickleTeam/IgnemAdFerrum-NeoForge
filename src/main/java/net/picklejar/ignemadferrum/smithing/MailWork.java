@@ -128,13 +128,73 @@ public final class MailWork {
         return "iaf:" + metal + "_mail_sheet";
     }
 
-    public static List<Option> options(ItemStack piece, net.minecraft.world.entity.player.Player player) {
-        return options(piece).stream().filter(option -> option.result().isEmpty() || ModularTools.knows(player, option.result())).toList();
+    public static final String TAKE_APART = "take_apart";
+    public static final String ARMOR = "iaf:armor/";
+
+    public static List<Option> options(ItemStack piece, Player player) {
+        return options(piece).stream().filter(option -> allowed(player, piece, option)).toList();
+    }
+
+    public static boolean allowed(Player player, ItemStack piece, Option option) {
+        if (option.id().equals(TAKE_APART)) {
+            return !knowsWork(player, workOf(piece));
+        }
+        if (option.kind().equals("garment") && !knowsWork(player, option.id())) {
+            return false;
+        }
+        return option.result().isEmpty() || ModularTools.knows(player, option.result());
+    }
+
+    public static boolean knowsWork(Player player, String work) {
+        return work == null || net.picklejar.ignemadferrum.knowledge.Knowledge.knows(player, ARMOR + work);
+    }
+
+    public static String workOf(ItemStack stack) {
+        if (metalOf(stack) == null) {
+            return null;
+        }
+        String suffix = suffix(stack);
+        if (isGarment(stack)) {
+            return suffix.substring("mail_".length());
+        }
+        if (!List.of("helmet", "cuirass", "vambraces", "greaves", "gauntlets").contains(suffix)) {
+            return null;
+        }
+        return suffix.equals("cuirass") && !"shaped".equals(stack.get(Smithing.CONSTRUCTION.get())) ? "brigandine" : suffix;
+    }
+
+    private static List<ItemStack> partsOf(ItemStack armor) {
+        String metal = metal(armor);
+        String work = workOf(armor);
+        List<ItemStack> parts = new ArrayList<>();
+        if (isGarment(armor)) {
+            return Salvage.unpick(armor, net.minecraft.util.RandomSource.create());
+        }
+        if ("brigandine".equals(work)) {
+            String plate = "moremian".equals(armor.get(Smithing.CONSTRUCTION.get())) ? "moremian_armor_plate" : "armor_plate";
+            parts.add(new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse("iaf:" + metal + "_" + plate)), PLATE.get("brigandine").plates()));
+            return parts;
+        }
+        for (var entry : SHAPED.entrySet()) {
+            ShapedRecipe recipe = entry.getValue().get(work);
+            if (recipe == null) {
+                continue;
+            }
+            parts.add(new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse("iaf:" + metal + "_" + entry.getKey()))));
+            if (recipe.other() != null) {
+                parts.add(new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse("iaf:" + metal + "_" + recipe.other())), recipe.others()));
+            }
+            return parts;
+        }
+        return parts;
     }
 
     public static List<Option> options(ItemStack piece) {
         List<Option> options = new ArrayList<>();
         Patching.Patch patch = Patching.of(piece);
+        if (workOf(piece) != null) {
+            options.add(new Option(TAKE_APART, "cut", Component.translatable("smithing.iaf.disassemble"), List.of()));
+        }
         if (patch != null && piece.isDamaged()) {
             options.add(new Option("patch", "mend", Component.translatable("smithing.iaf.patch"), List.of(new Need(patch.patch(), 1))));
         }
@@ -338,8 +398,22 @@ public final class MailWork {
 
     public static ItemStack perform(Player player, Stock stock, ItemStack piece, String id) {
         Option option = option(piece, id);
-        if (option == null || !can(stock, piece, id) || !option.result().isEmpty() && !ModularTools.knows(player, option.result())) {
+        if (option == null || !can(stock, piece, id) || !allowed(player, piece, option)) {
             return piece;
+        }
+        if (id.equals(TAKE_APART)) {
+            if (player instanceof net.minecraft.server.level.ServerPlayer server) {
+                double share = net.picklejar.ignemadferrum.knowledge.KnowledgeSources.number(server, net.picklejar.ignemadferrum.knowledge.KnowledgeSources.DISASSEMBLE, piece, "share", 0.6);
+                net.picklejar.ignemadferrum.knowledge.KnowledgeSources.fire(server, net.picklejar.ignemadferrum.knowledge.KnowledgeSources.DISASSEMBLE, piece.copy());
+                for (ItemStack part : partsOf(piece)) {
+                    for (int i = 0; i < part.getCount(); i++) {
+                        if (player.getRandom().nextDouble() < share) {
+                            player.getInventory().placeItemBackInInventory(part.copyWithCount(1));
+                        }
+                    }
+                }
+            }
+            return ItemStack.EMPTY;
         }
         String nails = null;
         for (Need need : option.needs()) {
@@ -382,6 +456,9 @@ public final class MailWork {
                 player.getInventory().placeItemBackInInventory(result.split(result.getCount() - 1));
             }
             return result;
+        }
+        if ((id.equals("strip") || id.equals("unpick")) && player instanceof net.minecraft.server.level.ServerPlayer server) {
+            net.picklejar.ignemadferrum.knowledge.KnowledgeSources.fire(server, net.picklejar.ignemadferrum.knowledge.KnowledgeSources.DISASSEMBLE, piece.copy());
         }
         if (id.equals("strip")) {
             return Salvage.strip(piece, player.getInventory()::placeItemBackInInventory, player.getRandom());

@@ -1,0 +1,1 @@
+{ "type": "iaf:disassemble", "when": { "work": "vambraces" }, "grants": [ "iaf:armor/vambraces" ], "share": 0.6 }

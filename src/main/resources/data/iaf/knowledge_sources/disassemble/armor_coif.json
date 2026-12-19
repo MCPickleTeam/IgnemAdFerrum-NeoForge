@@ -1,0 +1,1 @@
+{ "type": "iaf:disassemble", "when": { "work": "coif" }, "grants": [ "iaf:armor/coif" ], "share": 0.6 }

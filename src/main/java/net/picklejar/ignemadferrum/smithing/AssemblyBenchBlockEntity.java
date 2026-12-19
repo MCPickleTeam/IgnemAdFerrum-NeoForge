@@ -146,7 +146,7 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
         Stock stock = Stock.of(player, this);
         if (mailPlan()) {
             MailWork.Option option = MailWork.option(piece(), part);
-            return MailWork.can(stock, piece(), part) && (option == null || option.result().isEmpty() || ModularTools.knows(player, option.result()));
+            return MailWork.can(stock, piece(), part) && option != null && MailWork.allowed(player, piece(), option);
         }
         if (!part.isEmpty() && !ModularTools.open(ModularTools.asTool(piece()), slot)) {
             return false;

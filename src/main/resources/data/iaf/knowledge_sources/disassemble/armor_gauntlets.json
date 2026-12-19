@@ -1,0 +1,1 @@
+{ "type": "iaf:disassemble", "when": { "work": "gauntlets" }, "grants": [ "iaf:armor/gauntlets" ], "share": 0.6 }

@@ -116,6 +116,9 @@ public final class KnowledgeSources {
     }
 
     public static boolean item(JsonObject when, ItemStack stack) {
+        if (when.has("work")) {
+            return when.get("work").getAsString().equals(net.picklejar.ignemadferrum.smithing.MailWork.workOf(stack));
+        }
         if (when.has("kind")) {
             String kind = net.picklejar.ignemadferrum.smithing.ModularTools.headKind(stack);
             return when.get("kind").getAsString().equals(kind);
