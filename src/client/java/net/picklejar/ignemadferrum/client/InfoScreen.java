@@ -140,6 +140,7 @@ public class InfoScreen extends Screen {
             if (page.recipe() != null) {
                 y += recipeHeight(page.recipe());
             }
+            y += formHeight(page.form());
             String text = KeyNames.fill(page.text());
             boolean cap = i == 0 && !text.isEmpty();
             List<String> lines = wrap(cap ? text.substring(1) : text, HALF, cap ? 2 : 0, HALF - CAP - 2);
@@ -264,6 +265,13 @@ public class InfoScreen extends Screen {
             if (page.recipe() != null) {
                 recipe(graphics, page.recipe(), x0, y);
             }
+            var target = page.form() == null ? null : net.picklejar.ignemadferrum.smithing.Shaping.target(page.form());
+            if (target != null) {
+                int at = y + (page.recipe() != null ? recipeHeight(page.recipe()) : 0);
+                var middle = net.picklejar.ignemadferrum.client.smithing.ShapeDrawing.middle(target);
+                net.picklejar.ignemadferrum.client.smithing.ShapeDrawing.draw(graphics, font, middle, null, x0 + 4, at, true);
+                net.picklejar.ignemadferrum.client.smithing.ShapeDrawing.ranges(graphics, font, target, x0 + 4, at + net.picklejar.ignemadferrum.client.smithing.ShapeDrawing.STACKED);
+            }
         }
         y = sheet.y();
         if (sheet.cap()) {
@@ -284,6 +292,12 @@ public class InfoScreen extends Screen {
         graphics.pose().scale(2, 2);
         graphics.text(font, glyph, 0, 0, over ? PaperUi.ink() : PaperUi.accent(), false);
         graphics.pose().popMatrix();
+    }
+
+    private int formHeight(String form) {
+        var target = form == null ? null : net.picklejar.ignemadferrum.smithing.Shaping.target(form);
+        return target == null ? 0 : net.picklejar.ignemadferrum.client.smithing.ShapeDrawing.STACKED
+                + 10 * net.picklejar.ignemadferrum.client.smithing.ShapeDrawing.rangeLines(target) + 4;
     }
 
     private int recipeHeight(Identifier id) {

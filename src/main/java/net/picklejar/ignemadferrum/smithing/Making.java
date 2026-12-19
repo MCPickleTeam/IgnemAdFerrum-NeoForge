@@ -18,7 +18,11 @@ public final class Making {
     }
 
     public static List<String> taught(ItemStack stack) {
-        List<String> found = new ArrayList<>(ItemRules.knowledgeFor(stack, false));
+        return taught(stack, false);
+    }
+
+    public static List<String> taught(ItemStack stack, boolean onClient) {
+        List<String> found = new ArrayList<>(ItemRules.knowledgeFor(stack, onClient));
         ModularTools.Module module = ModularTools.of(stack);
         if (module != null && !ModularTools.knowledge(module).isEmpty()) {
             found.add(ModularTools.knowledge(module));

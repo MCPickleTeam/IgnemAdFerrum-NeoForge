@@ -102,11 +102,12 @@ public class FiberRackBlock extends BaseEntityBlock {
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
             InteractionHand hand, BlockHitResult hit) {
-        if (!FiberRackBlockEntity.green(stack)) {
+        if (stack.isEmpty()) {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
+        boolean fiber = FiberRackBlockEntity.green(stack);
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof FiberRackBlockEntity rack && rack.hang(stack)) {
-            level.playSound(null, pos, SoundEvents.GRASS_PLACE, SoundSource.BLOCKS, 0.6F, 1.2F);
+            level.playSound(null, pos, fiber ? SoundEvents.GRASS_PLACE : SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.6F, 1.2F);
         }
         return InteractionResult.SUCCESS;
     }

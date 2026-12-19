@@ -142,9 +142,18 @@ public final class MetalData {
                         metal.id, metal.id));
             }
             if (metal.kind.mail) {
-                write(smithing.resolve("anvil/" + metal.id + "_wire_to_chains.json"), String.format(
-                        "{ \"input\": \"iaf:%s_wire\", \"result\": \"iaf:%s_chains\", \"count\": [3, 4], \"strikes\": %d, \"cold\": true }",
-                        metal.id, metal.id, Math.max(4, metal.strikes / 2)));
+                write(smithing.resolve("anvil/" + metal.id + "_plate_to_punched_rings.json"), String.format(
+                        "{ \"input\": \"%s\", \"form\": \"punched_rings\", \"result\": \"iaf:%s_chains\", \"count\": [3, 5], \"strikes\": %d }",
+                        plate, metal.id, Math.max(4, metal.strikes / 2)));
+            }
+            if (metal.kind.wire) {
+                if (!metal.kind.armour) {
+                    anvil(smithing, metal.id + "_ingot_to_rod", metal.ingot, "rod", "iaf:" + metal.id + "_rod", "1", Math.max(4, metal.strikes - 2));
+                }
+                anvil(smithing, metal.id + "_rod_to_nails", "iaf:" + metal.id + "_rod", "nails", "iaf:" + metal.id + "_nails", "4", Math.max(4, metal.strikes / 2));
+                write(smithing.resolve("drawing/" + metal.id + ".json"), String.format(
+                        "{ \"input\": \"iaf:%s_rod\", \"result\": \"iaf:%s_wire\", \"count\": [2, 3], \"passes\": 4, \"max\": { \"width\": 6, \"thickness\": 6 } }",
+                        metal.id, metal.id));
             }
             noForging = false;
             List<String> parts = metal.parts().stream().map(part -> "\"" + part.suffix() + "\"").toList();

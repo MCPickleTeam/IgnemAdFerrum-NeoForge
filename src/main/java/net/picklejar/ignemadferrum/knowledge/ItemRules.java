@@ -16,7 +16,7 @@ public final class ItemRules {
             return item.replace("*", "").length();
         }
 
-        boolean matches(ItemStack stack, String id) {
+        public boolean matches(ItemStack stack, String id) {
             if (item.startsWith("#")) {
                 return stack.is(TagKey.create(Registries.ITEM, Identifier.parse(item.substring(1))));
             }

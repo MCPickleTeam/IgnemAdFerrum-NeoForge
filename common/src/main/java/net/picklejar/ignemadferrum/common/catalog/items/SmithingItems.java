@@ -26,6 +26,7 @@ public final class SmithingItems {
         SMALL_STONY_SILVER_ORE("small_stony_silver_ore", "Small Stony Silver Ore", "Дрібна кам'яниста срібна руда"),
         SMALL_STONY_TIN_ORE("small_stony_tin_ore", "Small Stony Tin Ore", "Дрібна кам'яниста олов'яна руда"),
         SLAG("slag", "Slag", "Шлак"),
+        FORGED_BLANK("forged_blank", "Forged Blank", "Кована заготовка"),
         STEEL_BLOOM("steel_bloom", "Steel Bloom", "Сталева криця"),
         CHARCOAL_DUST("charcoal_dust", "Charcoal Dust", "Деревно-вугільний пил"),
         PLANT_FIBER("plant_fiber", "Plant Fiber", "Рослинне волокно"),

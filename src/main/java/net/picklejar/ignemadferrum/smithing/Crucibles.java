@@ -115,14 +115,45 @@ public final class Crucibles {
         }
     }
 
+    private static Melt melt(ItemStack stack) {
+        return melt(id(stack), 0);
+    }
+
+    private static Melt melt(String id, int depth) {
+        Melt own = MELTS.get(id);
+        if (own != null || depth > 4) {
+            return own;
+        }
+        for (AnvilWork.Work work : AnvilWork.works()) {
+            if (!work.result().equals(id) || work.cold()) {
+                continue;
+            }
+            Melt from = melt(work.input(), depth + 1);
+            if (from == null) {
+                continue;
+            }
+            int units = from.units() * work.inputCount();
+            Melt with = work.with() == null ? null : melt(work.with(), depth + 1);
+            if (with != null) {
+                units += with.units() * work.withCount();
+            }
+            return new Melt(id, Math.max(1, units / Math.max(1, work.count())), from.melts(), from.result());
+        }
+        return null;
+    }
+
     private static String id(ItemStack stack) {
+        String origin = stack.get(Smithing.ORIGIN.get());
+        if (origin != null) {
+            return origin;
+        }
         return BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
     }
 
     private static int units(List<ItemStack> charge) {
         int units = 0;
         for (ItemStack piece : charge) {
-            Melt melt = MELTS.get(id(piece));
+            Melt melt = melt(piece);
             units += melt == null ? 0 : melt.units() * piece.getCount();
         }
         return units;
@@ -131,7 +162,7 @@ public final class Crucibles {
     private static Map<String, Integer> metals(List<ItemStack> charge) {
         Map<String, Integer> metals = new LinkedHashMap<>();
         for (ItemStack piece : charge) {
-            Melt melt = MELTS.get(id(piece));
+            Melt melt = melt(piece);
             if (melt != null) {
                 metals.merge(melt.result(), melt.units() * piece.getCount(), Integer::sum);
             }
@@ -142,7 +173,7 @@ public final class Crucibles {
     private static float melts(List<ItemStack> charge) {
         float melts = 0;
         for (ItemStack piece : charge) {
-            Melt melt = MELTS.get(id(piece));
+            Melt melt = melt(piece);
             melts = melt == null ? melts : Math.max(melts, melt.melts());
         }
         return melts;
@@ -217,7 +248,7 @@ public final class Crucibles {
                 return false;
             }
         } else {
-            Melt melt = MELTS.get(what);
+            Melt melt = melt(item);
             if (melt == null || units(charge) + melt.units() > CAPACITY) {
                 return false;
             }
@@ -310,9 +341,9 @@ public final class Crucibles {
             return ItemStack.EMPTY;
         }
         int left = PER_INGOT;
-        charge.sort((a, b) -> Integer.compare(MELTS.get(id(a)).units(), MELTS.get(id(b)).units()));
+        charge.sort((a, b) -> Integer.compare(melt(a).units(), melt(b).units()));
         for (ItemStack piece : charge) {
-            int units = MELTS.get(id(piece)).units();
+            int units = melt(piece).units();
             while (left > 0 && !piece.isEmpty()) {
                 piece.shrink(1);
                 left -= units;

@@ -45,6 +45,11 @@ public final class Strikes {
 
     private static final ThreadLocal<Boolean> PROBING = ThreadLocal.withInitial(() -> false);
 
+    public static boolean struck(net.minecraft.world.level.Level level, BlockPos pos) {
+        var entity = level.getBlockEntity(pos);
+        return entity instanceof AnvilBlockEntity || Crushing.crushes(level.getBlockState(pos));
+    }
+
     public static boolean mayWork(ServerPlayer player, BlockPos pos) {
         if (!player.level().mayInteract(player, pos)) {
             return false;
@@ -130,8 +135,6 @@ public final class Strikes {
             if (player.distanceToSqr(pos.getCenter()) < 30 && Hammers.is(player.getMainHandItem())) {
                 if (player.level().getBlockEntity(pos) instanceof AnvilBlockEntity anvil) {
                     land(player, (ServerLevel) player.level(), pos, anvil, entry.getValue().hit());
-                } else if (player.level().getBlockEntity(pos) instanceof BloomeryBlockEntity bloomery) {
-                    bloomery.strike(player);
                 } else if (!Crushing.blow(player, (ServerLevel) player.level(), pos, player.level().getBlockState(pos))) {
                     var state = player.level().getBlockState(pos);
                     player.level().playSound(null, pos, state.getSoundType(player.level(), pos, player).getHitSound(), SoundSource.BLOCKS, 0.8F, 0.7F);
@@ -152,6 +155,23 @@ public final class Strikes {
         double x = pos.getX() + 0.5;
         double y = pos.getY() + 0.95;
         double z = pos.getZ() + 0.5;
+        if (!piece.isEmpty()) {
+            var facing = anvil.getBlockState().getValue(AnvilBlock.FACING);
+            double along = (hit.x - x) * facing.getStepX() + (hit.z - z) * facing.getStepZ();
+            boolean wantHorn = along < -0.2;
+            if (wantHorn != anvil.horn()) {
+                anvil.setHorn(wantHorn);
+                level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.7F, 0.9F);
+                return;
+            }
+        }
+        String chosen = piece.get(Smithing.FORM.get());
+        boolean shaping = !piece.isEmpty() && metal != null && Shaping.shapes(piece)
+                && !(work != null && chosen != null && work.form().equals(chosen) && Shaping.target(chosen) == null);
+        if (shaping) {
+            shape(player, level, pos, anvil, hit, piece, metal, random);
+            return;
+        }
         if (piece.isEmpty() || work == null || (metal == null && !work.cold())) {
             level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.3F, 1.6F);
             return;
@@ -259,6 +279,60 @@ public final class Strikes {
             piece.set(Smithing.WORK.get(), progress);
             anvil.setPiece(piece);
         }
+    }
+
+    private static void shape(ServerPlayer player, ServerLevel level, BlockPos pos, AnvilBlockEntity anvil, Vec3 hit, ItemStack piece,
+            Metals.Metal metal, RandomSource random) {
+        Shaping.Action action = Shaping.action(piece.getOrDefault(Smithing.ACTION.get(), ""));
+        if (action == null) {
+            level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.3F, 1.6F);
+            player.sendOverlayMessage(Component.translatable("smithing.iaf.pick_action"));
+            return;
+        }
+        long now = level.getGameTime();
+        float t = Heat.of(piece, now);
+        float skill = (Skills.level(player, Skill.SMITHING) - 1) / 19.0F;
+        double y = pos.getY() + 0.95;
+        player.getMainHandItem().hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+        Skills.gain(player, Skill.SMITHING, 2.0);
+        if (t < metal.workMin() * 0.55F) {
+            Quality.add(piece, -2);
+            level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.5F, 1.4F);
+            anvil.setPiece(piece);
+            return;
+        }
+        boolean working = t >= metal.workMin() && t <= metal.workMax();
+        float aim = Features.on(Features.Feature.SMITHING_AIM) ? anvil.accuracy(hit) : 1.0F;
+        int was = Quality.of(piece);
+        float needed = 0.55F + 0.35F * Math.min(1, was / 100.0F);
+        int quality;
+        if (t > metal.burns()) {
+            quality = -4;
+            anvil.streak = 0;
+        } else if (!working) {
+            quality = -2;
+            anvil.streak = 0;
+        } else if (aim >= needed) {
+            anvil.streak++;
+            float reach = 35 + 3.2F * Skills.level(player, Skill.SMITHING);
+            float chance = was < reach ? 1.0F : (float) Math.exp(-(was - reach) / 6.0);
+            quality = random.nextFloat() < chance ? 1 + Math.min(2, (anvil.streak - 1) / 3) : 0;
+        } else if (aim >= 0.3F) {
+            quality = was > 40 && random.nextFloat() < 0.5F ? -1 : 0;
+            anvil.streak = 0;
+        } else {
+            quality = aim <= 0.0F ? -3 : -2;
+            anvil.streak = 0;
+        }
+        Quality.set(piece, Math.max(0, Math.min(100, was + quality)));
+        Shaping.strike(piece, action, aim, working ? 1.0F : 0.5F, skill, metal.hardness(), random);
+        Heat.set(piece, t - (4 + random.nextFloat() * 4) * (1 - 0.4F * skill), now);
+        level.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.45F + 0.25F * aim, 0.85F + random.nextFloat() * 0.35F);
+        level.sendParticles(ParticleTypes.SMALL_FLAME, hit.x, y, hit.z, 4 + (int) (aim * 8), 0.1, 0.05, 0.1, 0.07);
+        level.sendParticles(ParticleTypes.LAVA, hit.x, y, hit.z, aim > 0.7F ? 3 : 1, 0.08, 0.02, 0.08, 0);
+        level.blockEvent(pos, anvil.getBlockState().getBlock(), 1, 0);
+        anvil.newMark(random);
+        anvil.setPiece(piece);
     }
 
     private static boolean takeWith(Player player, String id, int count) {

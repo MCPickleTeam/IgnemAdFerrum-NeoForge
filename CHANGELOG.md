@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.5.64] - 2026-12-19
+- anvil shaping actions
+- wire drawing
+- bloomery rework
+- grindstone model
+
 ## [0.5.63] - 2026-12-19
 - anvil forms need knowledge
 - materials need knowledge

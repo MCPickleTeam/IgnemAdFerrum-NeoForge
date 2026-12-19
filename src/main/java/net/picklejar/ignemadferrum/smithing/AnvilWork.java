@@ -62,12 +62,17 @@ public final class AnvilWork {
         if (!head && !part) {
             return null;
         }
-        int nuggets = suffix.equals("plate") || suffix.equals("rod") ? 2 : 3;
+        float wear = stack.getOrDefault(Smithing.WEAR.get(), 0.0F);
+        boolean rusty = metal.rustedFrom != null;
+        if (!rusty && wear <= 0.05F) {
+            return null;
+        }
+        int nuggets = (rusty ? 2 : 0) + Math.max(1, (int) Math.ceil(wear * (suffix.equals("plate") || suffix.equals("rod") ? 4 : 6)));
         String result = metal.rustedFrom == null ? id : "iaf:" + metal.rustedFrom + "_" + suffix;
         if (!BuiltInRegistries.ITEM.containsKey(Identifier.parse(result))) {
             result = id;
         }
-        return new Work(id, "reforge", 1, result, 1, 1, Math.max(4, metal.strikes * 0.6F), false, metal.nugget(), nuggets);
+        return new Work(id, "reforge", 1, result, 1, 1, Math.max(4, metal.strikes * (0.3F + 0.6F * Math.max(wear, rusty ? 0.5F : 0))), false, metal.nugget(), nuggets);
     }
 
     private static List<Work> data(ItemStack stack) {

@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.particles.ParticleTypes;
@@ -42,27 +43,38 @@ import net.picklejar.ignemadferrum.skills.Skills;
 public class BloomeryBlockEntity extends BlockEntity {
     public static final int MAX_ORE = 8;
     public static final int MAX_CHARCOAL = 16;
-    private static final int BASE_TICKS = 600;
-    private static final int PER_ORE_TICKS = 200;
+    private static final int BASE_TICKS = 1200;
     private static final int OPEN_BLOWS = 3;
     private static final Map<String, Yield> YIELDS = new HashMap<>();
 
-    public record Yield(String input, String bloom, int blooms, float extra, String slag) {
+    public record Yield(String input, String bloom, float share, int time, String slag, String knowledge) {
     }
 
     public static List<Yield> yields() {
         return List.copyOf(YIELDS.values());
     }
 
-    public static int ticks(int ores) {
-        return BASE_TICKS + PER_ORE_TICKS * ores;
+    public int ticks() {
+        int ticks = BASE_TICKS;
+        for (ItemStack stack : ore) {
+            Yield yield = stack.isEmpty() ? null : YIELDS.get(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+            ticks += yield == null ? 0 : yield.time();
+        }
+        return ticks;
+    }
+
+    public List<ItemStack> made() {
+        return made;
     }
 
     private final NonNullList<ItemStack> ore = NonNullList.withSize(MAX_ORE, ItemStack.EMPTY);
     private int charcoal;
     private int left;
     private int total;
-    private int blows;
+    private long doneAt;
+    private final List<ItemStack> made = new java.util.ArrayList<>();
+    private final List<ItemStack> slag = new java.util.ArrayList<>();
+    private final List<String> learns = new java.util.ArrayList<>();
 
     public BloomeryBlockEntity(BlockPos pos, BlockState state) {
         super(Smithing.BLOOMERY_ENTITY.get(), pos, state);
@@ -126,77 +138,134 @@ public class BloomeryBlockEntity extends BlockEntity {
         return true;
     }
 
-    void light(Player player) {
+    boolean ready() {
         int ores = ores();
-        if (stage() != 0 || ores == 0 || charcoal < ores) {
-            Smithing.tell(player, ores == 0 ? "smithing.iaf.bloomery_no_ore" : "smithing.iaf.bloomery_no_charcoal");
-            return;
+        return stage() == 0 && ores > 0 && charcoal >= ores;
+    }
+
+    public float progress() {
+        return stage() == 2 ? 1 : stage() == 1 && total > 0 ? 1 - left / (float) total : 0;
+    }
+
+    boolean light(Player player) {
+        if (!ready()) {
+            level.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.3F, 1.6F);
+            return false;
         }
-        float skill = (Skills.level(player, Skill.SMITHING) - 1) / 19.0F;
-        if (level.getRandom().nextFloat() < 0.45F + 0.45F * skill) {
-            charcoal -= ores;
-            changed();
-            total = left = ticks(ores);
-            setStage(1);
-            level.playSound(null, worldPosition, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.8F, 0.8F);
-        } else {
-            Smithing.tell(player, "smithing.iaf.light_failed");
-        }
-        setChanged();
+        charcoal -= ores();
+        total = left = ticks();
+        setStage(1);
+        changed();
+        level.playSound(null, worldPosition, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.8F, 0.8F);
+        return true;
     }
 
     public void blow() {
         if (stage() == 1) {
             left = Math.max(0, left - 40);
             setChanged();
+            if (level instanceof ServerLevel server) {
+                Direction facing = getBlockState().getValue(BloomeryBlock.FACING);
+                server.sendParticles(ParticleTypes.FLAME, worldPosition.getX() + 0.5 + facing.getStepX() * 0.55, worldPosition.getY() + 0.22,
+                        worldPosition.getZ() + 0.5 + facing.getStepZ() * 0.55, 6, 0.08, 0.05, 0.08, 0.02);
+                server.sendParticles(ParticleTypes.LARGE_SMOKE, worldPosition.getX() + 0.5, worldPosition.getY() + 1.8,
+                        worldPosition.getZ() + 0.5, 3, 0.1, 0.05, 0.1, 0.02);
+                server.playSound(null, worldPosition, SoundEvents.FIRE_AMBIENT, SoundSource.BLOCKS, 1.0F, 1.2F);
+            }
         }
     }
 
-    void strike(ServerPlayer player) {
-        ServerLevel server = (ServerLevel) level;
-        server.playSound(null, worldPosition, SoundEvents.DECORATED_POT_HIT, SoundSource.BLOCKS, 1.0F, 0.7F);
-        if (stage() != 2) {
-            return;
-        }
-        blows++;
-        server.destroyBlockProgress(player.getId(), worldPosition, Math.min(9, blows * 3));
-        if (blows < OPEN_BLOWS) {
-            setChanged();
-            return;
-        }
-        server.destroyBlockProgress(player.getId(), worldPosition, -1);
-        server.playSound(null, worldPosition, SoundEvents.DECORATED_POT_SHATTER, SoundSource.BLOCKS, 1.0F, 0.8F);
-        server.sendParticles(ParticleTypes.LAVA, worldPosition.getX() + 0.5, worldPosition.getY() + 0.6, worldPosition.getZ() + 0.5, 8, 0.3, 0.2, 0.3, 0);
+    private void finish() {
         long now = level.getGameTime();
+        made.clear();
+        slag.clear();
+        Map<String, Float> shares = new java.util.LinkedHashMap<>();
+        Map<String, String> slags = new HashMap<>();
         for (int i = 0; i < MAX_ORE; i++) {
             ItemStack stack = ore.get(i);
             Yield yield = stack.isEmpty() ? null : YIELDS.get(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+            ore.set(i, ItemStack.EMPTY);
             if (yield == null) {
                 continue;
             }
-            int blooms = yield.blooms() + (level.getRandom().nextFloat() < yield.extra() ? 1 : 0);
-            for (int b = 0; b < blooms; b++) {
-                ItemStack bloom = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(yield.bloom())));
-                Heat.set(bloom, 1100 + level.getRandom().nextFloat() * 100, now);
-                Block.popResource(level, worldPosition.above(), bloom);
+            shares.merge(yield.bloom(), yield.share(), Float::sum);
+            slags.put(yield.bloom(), yield.slag());
+            if (yield.knowledge() != null && !learns.contains(yield.knowledge())) {
+                learns.add(yield.knowledge());
             }
-            ItemStack slag = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(yield.slag())));
-            Heat.set(slag, 900, now);
-            Block.popResource(level, worldPosition.above(), slag);
-            ore.set(i, ItemStack.EMPTY);
         }
-        blows = 0;
-        Skills.gain(player, Skill.SMITHING, 12.0);
-        setStage(0);
+        for (var share : shares.entrySet()) {
+            float sum = share.getValue();
+            int blooms = (int) sum + (level.getRandom().nextFloat() < sum - (int) sum ? 1 : 0);
+            for (int b = 0; b < blooms; b++) {
+                ItemStack bloom = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(share.getKey())));
+                Heat.set(bloom, 1100 + level.getRandom().nextFloat() * 100, now);
+                made.add(bloom);
+            }
+            slag.add(new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(slags.get(share.getKey()))), Math.max(1, blooms)));
+        }
+        level.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.8F, 0.7F);
+        setStage(2);
         changed();
     }
 
-    Component describe() {
-        return switch (stage()) {
-            case 1 -> Component.translatable("smithing.iaf.bloomery_working", Math.round(100 - 100.0F * left / Math.max(1, total)));
-            case 2 -> Component.translatable("smithing.iaf.bloomery_done");
-            default -> Component.translatable("smithing.iaf.bloomery_state", ores(), charcoal);
-        };
+    ItemStack takeBloom(Player player) {
+        if (stage() != 2) {
+            return ItemStack.EMPTY;
+        }
+        long now = level.getGameTime();
+        ItemStack bloom = made.isEmpty() ? ItemStack.EMPTY : made.remove(0);
+        if (!bloom.isEmpty()) {
+            Heat.set(bloom, Heat.of(bloom, now) - (now - doneAt) * 0.05F, now);
+        }
+        if (made.isEmpty()) {
+            for (ItemStack piece : slag) {
+                Heat.set(piece, 700, now);
+                Block.popResource(level, worldPosition.relative(getBlockState().getValue(BloomeryBlock.FACING)), piece);
+            }
+            slag.clear();
+            if (player instanceof ServerPlayer server) {
+                net.picklejar.ignemadferrum.knowledge.Knowledge.grant(server, learns, "iaf:bloomery");
+                Skills.gain(server, Skill.SMITHING, 12.0);
+            }
+            learns.clear();
+            setStage(0);
+        }
+        changed();
+        return bloom;
+    }
+
+    ItemStack takeBack() {
+        if (stage() != 0) {
+            return ItemStack.EMPTY;
+        }
+        for (int i = MAX_ORE - 1; i >= 0; i--) {
+            if (!ore.get(i).isEmpty()) {
+                ItemStack back = ore.get(i);
+                ore.set(i, ItemStack.EMPTY);
+                changed();
+                return back;
+            }
+        }
+        if (charcoal > 0) {
+            charcoal--;
+            changed();
+            return new ItemStack(Items.CHARCOAL);
+        }
+        return ItemStack.EMPTY;
+    }
+
+    void spill() {
+        Containers.dropContents(level, worldPosition, ore);
+        ore.clear();
+        if (charcoal > 0) {
+            Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), new ItemStack(Items.CHARCOAL, charcoal));
+            charcoal = 0;
+        }
+        made.forEach(piece -> Block.popResource(level, worldPosition, piece));
+        slag.forEach(piece -> Block.popResource(level, worldPosition, piece));
+        made.clear();
+        slag.clear();
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, BloomeryBlockEntity bloomery) {
@@ -205,11 +274,11 @@ public class BloomeryBlockEntity extends BlockEntity {
         }
         bloomery.left--;
         if (level.getGameTime() % 20 == 0) {
-            ((ServerLevel) level).sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, pos.getX() + 0.5, pos.getY() + 1.6, pos.getZ() + 0.5, 1, 0.1, 0, 0.1, 0.01);
-            bloomery.setChanged();
+            bloomery.changed();
         }
         if (bloomery.left <= 0) {
-            bloomery.setStage(2);
+            bloomery.doneAt = level.getGameTime();
+            bloomery.finish();
             level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.6F, 0.6F);
         }
     }
@@ -222,7 +291,13 @@ public class BloomeryBlockEntity extends BlockEntity {
         charcoal = input.getIntOr("Charcoal", 0);
         left = input.getIntOr("Left", 0);
         total = input.getIntOr("Total", 0);
-        blows = input.getIntOr("Blows", 0);
+        doneAt = input.getLongOr("DoneAt", 0L);
+        made.clear();
+        made.addAll(input.read("Made", ItemStack.OPTIONAL_CODEC.listOf()).orElse(List.of()).stream().filter(s -> !s.isEmpty()).toList());
+        slag.clear();
+        slag.addAll(input.read("Slag", ItemStack.OPTIONAL_CODEC.listOf()).orElse(List.of()).stream().filter(s -> !s.isEmpty()).toList());
+        learns.clear();
+        learns.addAll(input.read("Learns", com.mojang.serialization.Codec.STRING.listOf()).orElse(List.of()));
     }
 
     @Override
@@ -232,7 +307,10 @@ public class BloomeryBlockEntity extends BlockEntity {
         output.putInt("Charcoal", charcoal);
         output.putInt("Left", left);
         output.putInt("Total", total);
-        output.putInt("Blows", blows);
+        output.putLong("DoneAt", doneAt);
+        output.store("Made", ItemStack.OPTIONAL_CODEC.listOf(), List.copyOf(made));
+        output.store("Slag", ItemStack.OPTIONAL_CODEC.listOf(), List.copyOf(slag));
+        output.store("Learns", com.mojang.serialization.Codec.STRING.listOf(), List.copyOf(learns));
     }
 
     @Override
@@ -250,10 +328,7 @@ public class BloomeryBlockEntity extends BlockEntity {
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         if (level != null) {
-            Containers.dropContents(level, pos, ore);
-            if (charcoal > 0) {
-                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), new ItemStack(Items.CHARCOAL, charcoal));
-            }
+            spill();
         }
     }
 
@@ -267,8 +342,9 @@ public class BloomeryBlockEntity extends BlockEntity {
                 try (Reader reader = file.getValue().openAsReader()) {
                     JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
                     Yield yield = new Yield(json.get("input").getAsString(), json.get("bloom").getAsString(),
-                            json.has("blooms") ? json.get("blooms").getAsInt() : 1, json.has("extra") ? json.get("extra").getAsFloat() : 0,
-                            json.has("slag") ? json.get("slag").getAsString() : "iaf:slag");
+                            json.has("share") ? json.get("share").getAsFloat() : 0.34F, json.has("time") ? json.get("time").getAsInt() : 900,
+                            json.has("slag") ? json.get("slag").getAsString() : "iaf:slag",
+                            json.has("knowledge") ? json.get("knowledge").getAsString() : null);
                     found.put(yield.input(), yield);
                 } catch (Exception exception) {
                     IgnemAdFerrum.LOGGER.warn("Bad bloomery yield " + file.getKey() + ": " + exception.getMessage());

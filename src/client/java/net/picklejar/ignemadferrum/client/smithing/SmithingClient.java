@@ -163,6 +163,8 @@ public final class SmithingClient {
         Direction facing = Direction.NORTH;
         float squash;
         float bedTop = 8;
+        double offX;
+        double offZ;
         int count = 1;
         final List<ItemStackRenderState> shelf = new ArrayList<>();
         final List<Float> shelfDrops = new ArrayList<>();
@@ -347,6 +349,9 @@ public final class SmithingClient {
             }
             state.drops.clear();
             state.facing = anvil.getBlockState().getValue(AnvilBlock.FACING);
+            double[] centre = anvil.centre();
+            state.offX = centre[0];
+            state.offZ = centre[1];
             ItemStackRenderState item = new ItemStackRenderState();
             resolver.updateForTopItem(item, anvil.piece(), ItemDisplayContext.FIXED, anvil.getLevel(), null, 0);
             state.items.add(item);
@@ -368,8 +373,8 @@ public final class SmithingClient {
             float s = state.squash;
             for (int n = 0; n < state.count; n++) {
                 pose.pushPose();
-                pose.translate(0.5 + PILE[n % PILE.length][0], FACE + state.drops.get(0) + s * 0.02 + n * 0.03,
-                        0.5 + PILE[n % PILE.length][1]);
+                pose.translate(0.5 + state.offX + PILE[n % PILE.length][0], FACE + state.drops.get(0) + s * 0.02 + n * 0.03,
+                        0.5 + state.offZ + PILE[n % PILE.length][1]);
                 pose.mulPose(Axis.YP.rotationDegrees(-state.facing.toYRot() + 90 + n * 47));
                 pose.mulPose(Axis.XP.rotationDegrees(90));
                 pose.scale(0.4F * (1 + 0.22F * s), 0.4F * (1 + 0.22F * s), 0.4F * (1 - 0.55F * s));
@@ -378,7 +383,7 @@ public final class SmithingClient {
             }
             if (!state.shelf.isEmpty()) {
                 pose.pushPose();
-                pose.translate(0.5, FACE + 0.035 * (state.count + 1), 0.5);
+                pose.translate(0.5 + state.offX, FACE + 0.035 * (state.count + 1), 0.5 + state.offZ);
                 pose.mulPose(Axis.YP.rotationDegrees(-state.facing.toYRot() + 90 + 25));
                 pose.mulPose(Axis.XP.rotationDegrees(90));
                 pose.scale(0.36F, 0.36F, 0.36F);
@@ -432,8 +437,8 @@ public final class SmithingClient {
     }
 
     public static final class BloomeryRenderer implements BlockEntityRenderer<BloomeryBlockEntity, PiecesState> {
-        private static final float TOP = 23.1F / 16;
-        private static final double[][] CELLS = {{-0.09, -0.09}, {0.09, 0.08}, {0.08, -0.09}, {-0.08, 0.09}};
+        private static final float TOP = 16.6F / 16;
+        private static final double[][] CELLS = {{-0.07, -0.07}, {0.07, 0.06}, {0.06, -0.07}, {-0.06, 0.07}};
         private final ItemModelResolver resolver;
 
         public BloomeryRenderer(BlockEntityRendererProvider.Context context) {
@@ -451,9 +456,17 @@ public final class SmithingClient {
             BlockEntityRenderer.super.extractRenderState(bloomery, state, partialTicks, camera, breakProgress);
             state.items.clear();
             state.drops.clear();
+            state.facing = bloomery.getBlockState().getValue(BloomeryBlock.FACING);
+            state.shelf.clear();
             if (bloomery.getBlockState().getValue(BloomeryBlock.STAGE) == 2) {
+                for (ItemStack bloom : bloomery.made()) {
+                    ItemStackRenderState item = new ItemStackRenderState();
+                    resolver.updateForTopItem(item, bloom, ItemDisplayContext.FIXED, bloomery.getLevel(), null, state.shelf.size());
+                    state.shelf.add(item);
+                }
                 return;
             }
+            state.squash = bloomery.progress();
             List<ItemStack> ore = new ArrayList<>();
             for (ItemStack stack : bloomery.ore()) {
                 if (!stack.isEmpty()) {
@@ -480,11 +493,20 @@ public final class SmithingClient {
             for (int k = 0; k < state.items.size(); k++) {
                 double[] cell = CELLS[k % CELLS.length];
                 pose.pushPose();
-                pose.translate(0.5 + cell[0], TOP + (k / CELLS.length) * 0.035, 0.5 + cell[1]);
+                pose.translate(0.5 + cell[0], TOP + (k / CELLS.length) * 0.07 * (1 - state.squash), 0.5 + cell[1]);
                 pose.mulPose(Axis.YP.rotationDegrees(k * 53));
                 pose.mulPose(Axis.XP.rotationDegrees(90));
-                pose.scale(0.24F, 0.24F, 0.24F);
+                pose.scale(0.2F, 0.2F, 0.2F);
                 state.items.get(k).submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+                pose.popPose();
+            }
+            for (int k = 0; k < Math.min(3, state.shelf.size()); k++) {
+                pose.pushPose();
+                pose.translate(0.5 + state.facing.getStepX() * (0.3 - k * 0.07), 0.16 + k * 0.02, 0.5 + state.facing.getStepZ() * (0.3 - k * 0.07));
+                pose.mulPose(Axis.YP.rotationDegrees(-state.facing.toYRot() + k * 40));
+                pose.mulPose(Axis.XP.rotationDegrees(90));
+                pose.scale(0.22F, 0.22F, 0.22F);
+                state.shelf.get(k).submit(pose, collector, 0xF000F0, OverlayTexture.NO_OVERLAY, 0);
                 pose.popPose();
             }
         }

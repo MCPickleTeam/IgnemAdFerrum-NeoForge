@@ -41,6 +41,8 @@ public final class SmithingSync {
         loaders.put(Metals.Loader.ID, new Metals.Loader());
         loaders.put(HeadKinds.Loader.ID, new HeadKinds.Loader());
         loaders.put(AnvilWork.Loader.ID, new AnvilWork.Loader());
+        loaders.put(Shaping.Loader.ID, new Shaping.Loader());
+        loaders.put(Drawing.Loader.ID, new Drawing.Loader());
         loaders.put(Crushing.Loader.ID, new Crushing.Loader());
         loaders.put(Carving.Loader.ID, new Carving.Loader());
         loaders.put(BloomeryBlockEntity.Loader.ID, new BloomeryBlockEntity.Loader());

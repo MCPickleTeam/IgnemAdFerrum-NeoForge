@@ -298,6 +298,9 @@ public final class MetalCatalog {
             }
         }
         if (kind.wire) {
+            if (!kind.armour) {
+                parts.add(ROD);
+            }
             parts.add(WIRE);
         }
         if (kind.mail) {

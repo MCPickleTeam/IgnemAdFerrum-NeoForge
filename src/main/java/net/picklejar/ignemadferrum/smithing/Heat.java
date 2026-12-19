@@ -16,7 +16,7 @@ public record Heat(float temperature, long at) {
             ByteBufCodecs.FLOAT, Heat::temperature, ByteBufCodecs.VAR_LONG, Heat::at, Heat::new);
 
     public static final float AIR = 20.0F;
-    private static final float TAU = 2400.0F;
+    private static final float TAU = 3600.0F;
     public static final float BURNS = 70.0F;
 
     public static float of(ItemStack stack, long now) {

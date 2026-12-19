@@ -29,7 +29,6 @@ public record StationActionC2S(BlockPos station, String action, String value) im
         return TYPE;
     }
 
-    // TODO ліміту на пакети ніякого. наспамиш і сервер буде жувать хоч кулдаун якийсь
     public static void handle(StationActionC2S packet, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player) || player.distanceToSqr(packet.station().getCenter()) > 49
@@ -44,6 +43,15 @@ public record StationActionC2S(BlockPos station, String action, String value) im
                     piece.set(Smithing.FORM.get(), packet.value());
                     anvil.setPiece(piece);
                 }
+            } else if (packet.action().equals("act") && level.getBlockEntity(packet.station()) instanceof AnvilBlockEntity anvil
+                    && !anvil.piece().isEmpty() && net.picklejar.ignemadferrum.smithing.Shaping.action(packet.value()) != null) {
+                ItemStack piece = anvil.piece();
+                String form = piece.get(Smithing.FORM.get());
+                if (form != null && net.picklejar.ignemadferrum.smithing.Shaping.target(form) == null) {
+                    piece.remove(Smithing.FORM.get());
+                }
+                piece.set(Smithing.ACTION.get(), packet.value());
+                anvil.setPiece(piece);
             } else if (packet.action().equals("pick") && level.getBlockEntity(packet.station()) instanceof AssemblyBenchBlockEntity bench) {
                 String[] plan = packet.value().split("[|]", -1);
                 if (plan.length == 2 && (plan[0].equals("work") || plan[0].equals(AssemblyBenchBlockEntity.DISASSEMBLE) || ToolSlots.of(plan[0]) != null)) {

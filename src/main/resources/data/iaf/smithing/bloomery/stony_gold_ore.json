@@ -1,1 +1,1 @@
-{ "input": "iaf:stony_gold_ore", "bloom": "iaf:gold_bloom", "blooms": 2, "extra": 0.3 }
+{ "input": "iaf:stony_gold_ore", "bloom": "iaf:gold_bloom", "share": 0.34, "time": 900, "knowledge": "iaf:smithing/ore" }

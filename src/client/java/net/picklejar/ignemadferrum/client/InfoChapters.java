@@ -24,7 +24,7 @@ public final class InfoChapters {
         }
     }
 
-    public record Page(Picture picture, String text, Identifier recipe) {
+    public record Page(Picture picture, String text, Identifier recipe, String form) {
     }
 
     public record Chapter(String id, String book, int order, String title, List<Page> pages) {
@@ -88,7 +88,8 @@ public final class InfoChapters {
                 }
             }
             pages.add(new Page(picture, page.has("text") ? page.get("text").getAsString() : key(id, String.valueOf(i)),
-                    page.has("recipe") ? Identifier.parse(page.get("recipe").getAsString()) : null));
+                    page.has("recipe") ? Identifier.parse(page.get("recipe").getAsString()) : null,
+                    page.has("form") ? page.get("form").getAsString() : null));
         }
         return new Chapter(id.toString(), json.has("book") ? Identifier.parse(json.get("book").getAsString()).toString() : DEFAULT_BOOK,
                 json.has("order") ? json.get("order").getAsInt() : 1000,

@@ -1,0 +1,1 @@
+{ "variants": { "facing=east": { "model": "iaf:block/grindstone", "y": 270 }, "facing=north": { "model": "iaf:block/grindstone", "y": 180 }, "facing=south": { "model": "iaf:block/grindstone" }, "facing=west": { "model": "iaf:block/grindstone", "y": 90 } } }

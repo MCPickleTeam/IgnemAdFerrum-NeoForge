@@ -45,6 +45,10 @@ public final class Crushing {
     public record Crush(String block, float strikes, List<Drop> drops) {
     }
 
+    public static boolean crushes(BlockState state) {
+        return CRUSHES.containsKey(BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString());
+    }
+
     static boolean blow(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState state) {
         Crush crush = CRUSHES.get(BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString());
         if (crush == null) {

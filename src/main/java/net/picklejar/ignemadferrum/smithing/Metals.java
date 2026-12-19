@@ -39,6 +39,14 @@ public final class Metals {
         if (stack.isEmpty()) {
             return null;
         }
+        String marked = stack.has(Smithing.ORIGIN.get()) ? stack.get(Smithing.METAL.get()) : null;
+        if (marked != null) {
+            for (Metal metal : METALS.values()) {
+                if (metal.id().getPath().equals(marked)) {
+                    return metal;
+                }
+            }
+        }
         for (Metal metal : METALS.values()) {
             if (metal.matches(stack)) {
                 return metal;

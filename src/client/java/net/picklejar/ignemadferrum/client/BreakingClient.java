@@ -60,6 +60,10 @@ public final class BreakingClient {
         if (pos == null || pos.equals(vanilla) || minecraft.level.getBlockState(pos).getDestroySpeed(minecraft.level, pos) < 0) {
             return;
         }
+        if (net.picklejar.ignemadferrum.smithing.Hammers.is(minecraft.player.getMainHandItem())
+                && net.picklejar.ignemadferrum.smithing.Strikes.struck(minecraft.level, pos)) {
+            return;
+        }
         event.setCanceled(true);
         event.setSwingHand(false);
         if (StaminaHud.winded() || minecraft.level.getGameTime() < rest) {

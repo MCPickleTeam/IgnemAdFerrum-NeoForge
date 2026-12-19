@@ -197,12 +197,51 @@ public class LoreBookScreen extends Screen {
         }
     }
 
+    private static int formIndex;
+
+    private static java.util.List<net.picklejar.ignemadferrum.smithing.AnvilWork.Work> forms(String id) {
+        java.util.Map<String, net.picklejar.ignemadferrum.smithing.AnvilWork.Work> found = new java.util.LinkedHashMap<>();
+        for (var work : net.picklejar.ignemadferrum.smithing.AnvilWork.works()) {
+            if (net.picklejar.ignemadferrum.smithing.Shaping.target(work.form()) != null && !found.containsKey(work.form())
+                    && net.picklejar.ignemadferrum.smithing.Making.taught(work.make(), true).contains(id)) {
+                found.put(work.form(), work);
+            }
+        }
+        return java.util.List.copyOf(found.values());
+    }
+
+    private void formPage(GuiGraphicsExtractor graphics, java.util.List<net.picklejar.ignemadferrum.smithing.AnvilWork.Work> forms,
+            int pageLeft, int pageRight, int y) {
+        var work = forms.get(Math.floorMod(formIndex, forms.size()));
+        var target = net.picklejar.ignemadferrum.smithing.Shaping.target(work.form());
+        var input = new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
+                net.minecraft.resources.Identifier.parse(work.input())), work.inputCount());
+        graphics.item(input, pageLeft, y - 4);
+        graphics.text(font, "→", pageLeft + 19, y, PaperUi.faded(0xC0), false);
+        graphics.item(work.make(), pageLeft + 27, y - 4);
+        graphics.text(font, font.plainSubstrByWidth(work.make().getHoverName().getString(), pageRight - pageLeft - 46), pageLeft + 46, y, PaperUi.ink(), false);
+        y += 16;
+        net.picklejar.ignemadferrum.client.smithing.ShapeDrawing.draw(graphics, font, net.picklejar.ignemadferrum.client.smithing.ShapeDrawing.middle(target), null,
+                pageLeft, y, true);
+        y += net.picklejar.ignemadferrum.client.smithing.ShapeDrawing.STACKED;
+        net.picklejar.ignemadferrum.client.smithing.ShapeDrawing.columns(graphics, font, target, pageLeft, y, pageRight - pageLeft);
+        if (forms.size() > 1) {
+            String more = "◀ " + (Math.floorMod(formIndex, forms.size()) + 1) + "/" + forms.size() + " ▶";
+            graphics.text(font, more, (pageLeft + pageRight - font.width(more)) / 2, top + BOOK_HEIGHT - PAGE_MARGIN - 6, PaperUi.accent(), false);
+        }
+    }
+
     private void knowledgePage(GuiGraphicsExtractor graphics, Row row, int pageLeft, int pageRight) {
         PaperUi.heading(graphics, font, row.label(), (pageLeft + pageRight) / 2, top + PAGE_MARGIN, pageLeft, pageRight);
         int y = top + PAGE_MARGIN + 18;
         String group = Component.translatable(lang("knowledge_category", Knowledge.clientCategory(row.id()))).getString();
         graphics.text(font, font.plainSubstrByWidth(group, pageRight - pageLeft), pageLeft, y, PaperUi.faded(0xB0), false);
         y += ROW + 4;
+        var forms = forms(row.id());
+        if (!forms.isEmpty()) {
+            formPage(graphics, forms, pageLeft, pageRight, y);
+            return;
+        }
         String key = lang("knowledge", row.id()) + ".desc";
         if (!I18n.exists(key)) {
             return;
@@ -221,6 +260,10 @@ public class LoreBookScreen extends Screen {
         int middle = left + BOOK_WIDTH / 2;
         int listLeft = left + PAGE_MARGIN;
         int listTop = top + PAGE_MARGIN + 18;
+        if (event.button() == 0 && event.x() >= middle && event.x() < left + BOOK_WIDTH && event.y() >= top && event.y() < top + BOOK_HEIGHT) {
+            formIndex += event.x() < middle + BOOK_WIDTH / 4 ? -1 : 1;
+            return true;
+        }
         if (event.button() == 0 && event.x() >= listLeft && event.x() < middle - PAGE_MARGIN && event.y() >= listTop - 1) {
             int index = scroll + (int) ((event.y() - listTop + 1) / ROW);
             if (index >= scroll && index < Math.min(rows.size(), scroll + visibleRows()) && (rows.get(index).kind() == HEADER || rows.get(index).kind() == GROUP)) {

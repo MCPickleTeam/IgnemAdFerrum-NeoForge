@@ -15,4 +15,26 @@ public final class Hammers {
     public static boolean is(ItemStack stack) {
         return stack.is(TAG) || ModularTools.isHammer(stack);
     }
+
+    public static void take(net.minecraft.server.level.ServerPlayer player) {
+        var inventory = player.getInventory();
+        if (is(player.getMainHandItem())) {
+            return;
+        }
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            if (!is(inventory.getItem(slot))) {
+                continue;
+            }
+            if (net.minecraft.world.entity.player.Inventory.isHotbarSlot(slot)) {
+                inventory.setSelectedSlot(slot);
+                player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetHeldSlotPacket(slot));
+            } else {
+                int held = inventory.getSelectedSlot();
+                ItemStack hammer = inventory.getItem(slot);
+                inventory.setItem(slot, inventory.getItem(held));
+                inventory.setItem(held, hammer);
+            }
+            return;
+        }
+    }
 }

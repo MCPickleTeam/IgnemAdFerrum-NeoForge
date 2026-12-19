@@ -26,6 +26,10 @@ public record StationC2S(BlockPos station, boolean at) implements CustomPacketPa
             if (context.player() instanceof ServerPlayer player) {
                 Smithing.setStation(player, packet.at() && player.distanceToSqr(packet.station().getCenter()) < 49
                         && net.picklejar.ignemadferrum.smithing.Strikes.mayWork(player, packet.station()) ? packet.station() : null);
+                if (packet.at() && Smithing.at(player, packet.station())
+                        && player.level().getBlockState(packet.station()).getBlock() instanceof net.picklejar.ignemadferrum.smithing.AnvilBlock) {
+                    net.picklejar.ignemadferrum.smithing.Hammers.take(player);
+                }
             }
         });
     }

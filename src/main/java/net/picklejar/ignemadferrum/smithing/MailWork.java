@@ -55,6 +55,14 @@ public final class MailWork {
         return BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
     }
 
+    public static boolean isWire(ItemStack stack) {
+        if (!id(stack).startsWith("iaf:") || !id(stack).endsWith("_wire")) {
+            return false;
+        }
+        var metal = MetalCatalog.byId(id(stack).substring(4, id(stack).length() - 5));
+        return metal != null && metal.kind.mail;
+    }
+
     public static boolean isRings(ItemStack stack) {
         if (!id(stack).startsWith("iaf:") || !id(stack).endsWith("_chains")) {
             return false;
@@ -101,7 +109,7 @@ public final class MailWork {
     }
 
     public static boolean workable(ItemStack stack) {
-        return !stack.isEmpty() && (isRings(stack) || isSheet(stack) || isGarment(stack) || isPlate(stack) || isArmorPlate(stack)
+        return !stack.isEmpty() && (isRings(stack) || isWire(stack) || isSheet(stack) || isGarment(stack) || isPlate(stack) || isArmorPlate(stack)
                 || isPlateArmour(stack) || isShapedPart(stack) || !Carving.of(stack).isEmpty()
                 || Salvage.isPlate(stack) || Salvage.isMail(stack) || Patching.of(stack) != null);
     }
@@ -152,7 +160,7 @@ public final class MailWork {
         }
         String metal = metal(piece);
         String made = switch (id) {
-            case "wire", "armor_plate", "moremian_armor_plate" -> metal + "_" + id;
+            case "chains", "armor_plate", "moremian_armor_plate" -> metal + "_" + id;
             case "begin" -> sheet(metal).substring(4);
             case "coif", "chausses", "hauberk" -> metal + "_mail_" + id;
             default -> null;
@@ -237,8 +245,10 @@ public final class MailWork {
         if (Salvage.rusty(piece) && (Salvage.isPlate(piece) || Salvage.isMail(piece))) {
             return options;
         }
+        if (isWire(piece)) {
+            options.add(new Option("chains", "cut", Component.translatable("smithing.iaf.coil_rings"), List.of()));
+        }
         if (isPlate(piece)) {
-            options.add(new Option("wire", "cut", Component.translatable("smithing.iaf.cut_wire"), List.of()));
             var kind = MetalCatalog.byId(metal);
             if (kind != null && kind.kind.armour) {
                 options.add(new Option("armor_plate", "rivet", Component.translatable("smithing.iaf.make_armor_plate"),
@@ -339,14 +349,14 @@ public final class MailWork {
             }
             for (Option option : options(piece)) {
                 String made = switch (option.id()) {
-                    case "wire", "armor_plate", "moremian_armor_plate" -> metal + option.id();
+                    case "chains", "armor_plate", "moremian_armor_plate" -> metal + option.id();
                     case "coif", "chausses", "hauberk" -> metal + "mail_" + option.id();
                     case "brigandine" -> metal + "cuirass";
                     case "helmet", "cuirass", "vambraces", "greaves", "gauntlets" -> metal + option.id();
                     default -> null;
                 };
                 if (made != null) {
-                    jobs.add(new Job(new Need(id(piece), 1), option.kind(), option.needs(), new Need(made, option.id().equals("wire") ? 2 : 1).icon()));
+                    jobs.add(new Job(new Need(id(piece), 1), option.kind(), option.needs(), new Need(made, option.id().equals("chains") ? 3 : 1).icon()));
                 }
             }
         }
@@ -502,8 +512,8 @@ public final class MailWork {
         }
         switch (id) {
             case "armor_plate", "moremian_armor_plate" -> result = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse("iaf:" + metal + "_" + id)));
-            case "wire" -> result = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse("iaf:" + metal + "_wire")),
-                    2 + player.getRandom().nextInt(2));
+            case "chains" -> result = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(rings(metal))),
+                    3 + player.getRandom().nextInt(2));
             case "begin" -> {
                 result = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(sheet(metal))));
                 result.set(Smithing.WOVEN.get(), 1);

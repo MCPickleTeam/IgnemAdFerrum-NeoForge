@@ -11,6 +11,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -31,8 +32,8 @@ public class AnvilBlock extends BaseEntityBlock {
     public static final MapCodec<AnvilBlock> CODEC = simpleCodec(AnvilBlock::new);
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     private static final Map<Direction.Axis, VoxelShape> SHAPES = Shapes.rotateHorizontalAxis(Shapes.or(
-            Block.column(12.0, 0.0, 4.0), Block.column(8.0, 10.0, 4.0, 5.0), Block.column(4.0, 8.0, 5.0, 10.0),
-            Block.column(10.0, 16.0, 10.0, 16.0)));
+            Block.column(10.0, 0.0, 7.0), Block.box(4.5, 7.0, 4.0, 11.5, 12.0, 12.0),
+            Block.box(4.5, 12.0, 0.0, 11.5, 15.2, 16.0)));
 
     public AnvilBlock(Properties properties) {
         super(properties.noOcclusion());
@@ -102,6 +103,9 @@ public class AnvilBlock extends BaseEntityBlock {
                 } else if (!held.isEmpty() && anvil.addExtra(held)) {
                     TongsItem.hold(tongs, held);
                     level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.8F, 1.2F);
+                } else if (held.isEmpty() && !anvil.piece().isEmpty() && anvil.piece().has(Smithing.SHAPE.get()) && player instanceof ServerPlayer server) {
+                    TongsItem.hold(tongs, Shaping.finish(server, anvil.piece().copy(), anvil.extra().getCount(), anvil.horn(), anvil::takeExtra));
+                    anvil.setPiece(ItemStack.EMPTY);
                 } else if (held.isEmpty() && !anvil.piece().isEmpty()) {
                     ItemStack heap = anvil.piece().copy();
                     TongsItem.hold(tongs, heap.split(1));
@@ -139,6 +143,13 @@ public class AnvilBlock extends BaseEntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (player.isShiftKeyDown() && level.getBlockEntity(pos) instanceof AnvilBlockEntity turned && !turned.piece().isEmpty()) {
+            if (!level.isClientSide()) {
+                turned.setHorn(!turned.horn());
+                level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.7F, 0.9F);
+            }
+            return InteractionResult.SUCCESS;
+        }
         if (!Smithing.at(player, pos) && TongsItem.in(player, ItemStack.EMPTY) == null) {
             if (level.isClientSide()) {
                 Smithing.openStation.accept(pos);
@@ -155,7 +166,11 @@ public class AnvilBlock extends BaseEntityBlock {
             if (Heat.burns(anvil.piece(), level.getGameTime())) {
                 Smithing.burn(player);
             } else {
-                player.getInventory().placeItemBackInInventory(anvil.piece());
+                ItemStack piece = anvil.piece();
+                if (piece.has(Smithing.SHAPE.get()) && player instanceof ServerPlayer server) {
+                    piece = Shaping.finish(server, piece.copy(), anvil.extra().getCount(), anvil.horn(), anvil::takeExtra);
+                }
+                player.getInventory().placeItemBackInInventory(piece);
                 anvil.setPiece(ItemStack.EMPTY);
             }
         }

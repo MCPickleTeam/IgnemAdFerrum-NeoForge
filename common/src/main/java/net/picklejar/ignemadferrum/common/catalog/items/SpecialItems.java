@@ -38,6 +38,9 @@ public final class SpecialItems {
                 .modelWhen("iaf:tongs_holding", "tongs_holding")
                 .tab(CatalogTabs.WEAPONS_IAF)
                 .name("en_us", "Tongs").name("uk_ua", "Ковальські кліщі")),
+        DRAWPLATE(ItemEntry.builder("drawplate").factory("iaf:drawplate").stack(1).durability(240)
+                .tab(CatalogTabs.WEAPONS_IAF)
+                .name("en_us", "Draw Plate").name("uk_ua", "Волочильна дошка")),
         WOODEN_TONGS(ItemEntry.builder("wooden_tongs").factory("iaf:tongs").handheld().stack(1).durability(24)
                 .modelWhen("iaf:tongs_holding", "wooden_tongs_holding")
                 .tab(CatalogTabs.WEAPONS_IAF)
@@ -53,6 +56,9 @@ public final class SpecialItems {
         COMMONER_SURVIVAL(ItemEntry.builder("commoner_survival").factory("iaf:info_book").stack(1)
                 .tab(CatalogTabs.TRAVEL_IAF)
                 .name("en_us", "Commoner's Survival").name("uk_ua", "Виживання простолюдина")),
+        FIRE_TO_METAL_1(ItemEntry.builder("fire_to_metal_1").factory("iaf:info_book").stack(1)
+                .tab(CatalogTabs.TRAVEL_IAF)
+                .name("en_us", "From Fire to Metal, Volume I").name("uk_ua", "З вогню й до металу. Том I")),
         LORE_BOOK(ItemEntry.builder("lore_book").factory("iaf:lore_book").stack(1)
                 .tab(CatalogTabs.TRAVEL_IAF)
                 .name("en_us", "Chronicle of Terrumbra").name("uk_ua", "Хроніки Терумбри")),

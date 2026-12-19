@@ -24,7 +24,7 @@ final class BloomeryCraft extends Craft<BloomeryBlockEntity.Yield> {
     public void setRecipe(IRecipeLayoutBuilder builder, BloomeryBlockEntity.Yield yield, IFocusGroup focuses) {
         in(builder, 14, 14, stacks(yield.input(), 1));
         in(builder, 14, 40, stacks("minecraft:charcoal", 1));
-        out(builder, 124, 14, stack(yield.bloom(), yield.blooms()));
+        out(builder, 124, 14, stack(yield.bloom(), 1));
         out(builder, 124, 48, stack(yield.slag(), 1));
     }
 
@@ -50,9 +50,9 @@ final class BloomeryCraft extends Craft<BloomeryBlockEntity.Yield> {
         fire(graphics, LEFT + 2, RIGHT - 2, BOTTOM - 3);
         graphics.fill(LEFT - 7, BOTTOM - 3, RIGHT + 7, BOTTOM, 0xFF7A7A7A);
         hammer(graphics, RIGHT + 8, 60);
-        centered(graphics, time(BloomeryBlockEntity.ticks(1)), (LEFT + RIGHT) / 2, BOTTOM + 4);
-        if (yield.extra() > 0) {
-            centered(graphics, "+" + percent(yield.extra()), 132, 34);
+        centered(graphics, time(yield.time()), (LEFT + RIGHT) / 2, BOTTOM + 4);
+        if (yield.share() > 0) {
+            centered(graphics, percent(yield.share()), 132, 34);
         }
     }
 }

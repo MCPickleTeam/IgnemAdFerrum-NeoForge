@@ -195,7 +195,7 @@ public final class StationView {
             return;
         }
         boolean wheel = event.getButton() == GLFW.GLFW_MOUSE_BUTTON_MIDDLE;
-        if (!wheel && (anvil || event.getButton() != GLFW.GLFW_MOUSE_BUTTON_LEFT)) {
+        if (anvil || !wheel && event.getButton() != GLFW.GLFW_MOUSE_BUTTON_LEFT) {
             return;
         }
         StationBook.activate();

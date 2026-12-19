@@ -28,6 +28,7 @@ import net.picklejar.ignemadferrum.smithing.ModularTools;
 import net.picklejar.ignemadferrum.smithing.ToolSlots;
 import net.picklejar.ignemadferrum.smithing.Quality;
 import net.picklejar.ignemadferrum.smithing.Smithing;
+import net.picklejar.ignemadferrum.smithing.Shaping;
 import net.picklejar.ignemadferrum.smithing.Stock;
 
 public final class StationBook {
@@ -39,6 +40,12 @@ public final class StationBook {
     private static final int BAD = 0x8A2A20;
     private static final int WARM = 0x9A6A20;
     private static String openSlot;
+
+    private record Bar(String value, float now, float[] range) {
+    }
+
+    private record Shape(java.util.Map<String, Float> values, java.util.Map<String, Float> target) {
+    }
 
     private record Entry(List<Object> pictures, Component text, String action, String value, int indent, int colour) {
         static Entry line(Component text) {
@@ -55,6 +62,10 @@ public final class StationBook {
 
         boolean pictured() {
             return pictures.stream().anyMatch(p -> p instanceof ItemStack);
+        }
+
+        Object drawn() {
+            return pictures.size() == 1 && (pictures.get(0) instanceof Bar || pictures.get(0) instanceof Shape) ? pictures.get(0) : null;
         }
     }
 
@@ -169,6 +180,16 @@ public final class StationBook {
             }
             int colour = marked ? PaperUi.accent() : entry.colour() != 0 ? entry.colour() | 0xFF000000
                     : entry.action() != null ? PaperUi.ink() : PaperUi.faded(0xC0);
+            if (entry.drawn() instanceof Bar bar) {
+                drawBar(graphics, font, bar, x, y);
+                y += h;
+                continue;
+            }
+            if (entry.drawn() instanceof Shape shape) {
+                drawShape(graphics, font, shape, x, y);
+                y += h;
+                continue;
+            }
             if (entry.pictured()) {
                 for (Object picture : entry.pictures()) {
                     if (picture instanceof ItemStack stack) {
@@ -206,6 +227,26 @@ public final class StationBook {
         graphics.text(font, fit(font, footer, W - 16), LEFT + 8, TOP + height - 14, PaperUi.ink(), false);
     }
 
+    private static void drawBar(GuiGraphicsExtractor graphics, Font font, Bar bar, int x, int y) {
+        graphics.text(font, Component.translatable("smithing.iaf.value." + bar.value()), x, y + 1, PaperUi.ink(), false);
+        int left = x + 62;
+        int width = 120;
+        graphics.fill(left, y + 3, left + width, y + 7, 0x40503020);
+        if (bar.range() != null) {
+            int from = left + Math.round(width * bar.range()[0] / 100);
+            int to = left + Math.round(width * bar.range()[1] / 100);
+            boolean inside = bar.now() >= bar.range()[0] && bar.now() <= bar.range()[1];
+            graphics.fill(from, y + 2, Math.max(from + 1, to), y + 8, inside ? 0x803A6B2A : 0x709A6A20);
+        }
+        int at = left + Math.round(width * Math.clamp(bar.now(), 0, 100) / 100);
+        graphics.fill(at - 1, y, at + 1, y + 10, 0xFF2A1A10);
+        graphics.text(font, Component.literal(String.valueOf(Math.round(bar.now()))), left + width + 5, y + 1, PaperUi.ink(), false);
+    }
+
+    private static void drawShape(GuiGraphicsExtractor graphics, Font font, Shape shape, int x, int y) {
+        ShapeDrawing.draw(graphics, font, shape.values(), shape.target(), x, y, false);
+    }
+
     private static Component fit(Font font, Component text, int width) {
         if (font.width(text) <= width) {
             return text;
@@ -218,6 +259,12 @@ public final class StationBook {
     }
 
     private static int height(Font font, Entry entry) {
+        if (entry.drawn() instanceof Bar) {
+            return 11;
+        }
+        if (entry.drawn() instanceof Shape) {
+            return 40;
+        }
         if (entry.pictured()) {
             return 19;
         }
@@ -239,6 +286,9 @@ public final class StationBook {
         }
         ItemStack piece = anvil.piece();
         AnvilWork.Work picked = AnvilWork.of(piece, player);
+        if (Shaping.shapes(piece) && Metals.of(piece) != null) {
+            return shaping(entries, anvil, piece, picked);
+        }
         List<Object> recipe = new ArrayList<>();
         if (picked != null) {
             recipe.add(piece.copyWithCount(picked.inputCount()));
@@ -310,6 +360,62 @@ public final class StationBook {
         if (works.size() <= 4) {
             entries.add(Entry.line(Component.empty()));
             entries.add(Entry.line(Component.translatable("smithing.iaf.anvil_hint")));
+        }
+        return "smithing.iaf.anvil_book";
+    }
+
+    private static String shaping(List<Entry> entries, AnvilBlockEntity anvil, ItemStack piece, AnvilWork.Work picked) {
+        var player = Minecraft.getInstance().player;
+        Metals.Metal metal = Metals.of(piece);
+        java.util.Map<String, Float> shape = Shaping.shape(piece);
+        java.util.Map<String, float[]> target = picked == null ? null : Shaping.target(picked.form());
+        entries.add(Entry.picture(List.of(piece), piece.getHoverName(), 0));
+        float t = Heat.of(piece, Smithing.clientNow);
+        String heat = t > metal.burns() ? "burning" : t >= metal.workMin() ? "hot" : t >= metal.workMin() * 0.55F ? "cooling" : "cold";
+        entries.add(Entry.line(Component.translatable("smithing.iaf.book_heat_" + heat, Math.round(t)),
+                heat.equals("hot") ? GOOD : heat.equals("cooling") ? WARM : BAD));
+        boolean wrongPart = picked != null && target != null && Shaping.horn(picked.form()) != anvil.horn();
+        entries.add(Entry.line(Component.translatable(anvil.horn() ? "smithing.iaf.on_horn" : "smithing.iaf.on_flat"), wrongPart ? WARM : 0));
+        entries.add(Entry.picture(List.of(new Shape(shape, target == null ? null : ShapeDrawing.middle(target))), Component.empty(), 0));
+        if (target != null) {
+            entries.add(Entry.line(Component.translatable("smithing.iaf.shape_aim", label(picked)), PaperUi.ink()));
+        } else if (picked != null && picked.form().equals(piece.get(Smithing.FORM.get()))) {
+            float skill = (Skills.level(player, Skill.SMITHING) - 1) / 19.0F;
+            float progress = piece.getOrDefault(Smithing.WORK.get(), 0.0F) / (picked.strikes() * (1.5F - 0.6F * skill));
+            entries.add(Entry.line(Component.translatable("smithing.iaf.shape_aim", label(picked)), PaperUi.ink()));
+            entries.add(Entry.line(Component.translatable("smithing.iaf.book_progress", Math.min(99, Math.round(progress * 100)),
+                    Quality.name(Quality.of(piece)))));
+        }
+        for (String value : Shaping.VALUES) {
+            entries.add(Entry.picture(List.of(new Bar(value, shape.getOrDefault(value, 0F), target == null ? null : target.get(value))), Component.empty(), 0));
+        }
+        entries.add(Entry.line(Component.translatable("smithing.iaf.book_quality", Quality.name(Quality.of(piece)))));
+        String chosen = piece.get(Smithing.ACTION.get());
+        entries.add(Entry.line(Component.empty()));
+        entries.add(Entry.line(Component.translatable("smithing.iaf.actions")));
+        for (Shaping.Action action : Shaping.actions()) {
+            var line = Component.literal(action.id().equals(chosen) ? "◆ " : "◇ ").append(Component.translatable("smithing.iaf.action." + action.id()));
+            for (var change : action.changes().entrySet()) {
+                boolean up = change.getValue()[0] + change.getValue()[1] > 0;
+                line.append(Component.literal("  " + (up ? "+" : "−")).append(Component.translatable("smithing.iaf.value." + change.getKey()))
+                        .withColor(up ? GOOD : BAD));
+            }
+            entries.add(new Entry(List.of(), line, "act", action.id(), 4, 0));
+        }
+        List<AnvilWork.Work> works = AnvilWork.all(piece, player);
+        if (!works.isEmpty()) {
+            entries.add(Entry.line(Component.empty()));
+            entries.add(Entry.line(Component.translatable("smithing.iaf.anvil_forms")));
+            for (AnvilWork.Work work : works) {
+                List<Object> pictures = new ArrayList<>();
+                pictures.add(work.make());
+                if (work.with() != null) {
+                    pictures.add("+");
+                    pictures.add(item(work.with(), work.withCount()));
+                }
+                entries.add(new Entry(pictures, Component.literal(work.equals(picked) && (target != null || work.form().equals(piece.get(Smithing.FORM.get()))) ? "◆ " : "◇ ").append(label(work)),
+                        "form", work.form(), 4, 0));
+            }
         }
         return "smithing.iaf.anvil_book";
     }
@@ -485,6 +591,10 @@ public final class StationBook {
             return;
         }
         selected = Math.floorMod(selected + by, ROWS.size());
+        String action = ROWS.get(selected).action();
+        if (action.equals("form") || action.equals("act")) {
+            activate();
+        }
     }
 
     public static void forget() {

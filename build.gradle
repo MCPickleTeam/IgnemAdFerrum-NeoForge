@@ -210,6 +210,9 @@ var syncRunMods = tasks.register('syncRunMods', Copy) {
     dependsOn('jar', ':common:jar')
     from(tasks.named('jar'))
     into(runModsDir)
+    doFirst {
+        runModsDir.listFiles()?.findAll { it.name.startsWith('iaf-') && it.name.endsWith('.jar') }?.each { it.delete() }
+    }
     
     doLast {
         var gradleHome = System.getenv('USERPROFILE') + '/.gradle/caches/modules-2/files-2.1/dev.ua.theroer/magicutils-neoforge-bundle'

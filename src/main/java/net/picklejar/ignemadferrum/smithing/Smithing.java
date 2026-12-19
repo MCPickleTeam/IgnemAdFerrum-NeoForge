@@ -69,6 +69,16 @@ public final class Smithing {
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> FORM =
             COMPONENTS.registerComponentType("form", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> ACTION =
+            COMPONENTS.registerComponentType("action", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> ORIGIN =
+            COMPONENTS.registerComponentType("origin", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<java.util.Map<String, Float>>> FORMED =
+            COMPONENTS.registerComponentType("formed", b -> b.persistent(Codec.unboundedMap(Codec.STRING, Codec.FLOAT))
+                    .networkSynchronized(ByteBufCodecs.map(java.util.HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.FLOAT)));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<java.util.Map<String, Float>>> SHAPE =
+            COMPONENTS.registerComponentType("shape", b -> b.persistent(Codec.unboundedMap(Codec.STRING, Codec.FLOAT))
+                    .networkSynchronized(ByteBufCodecs.map(java.util.HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.FLOAT)));
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> METAL =
             COMPONENTS.registerComponentType("metal", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
@@ -150,6 +160,7 @@ public final class Smithing {
         ItemFactories.register("iaf:crucible", (entry, properties) -> new Crucibles.CrucibleItem(
                 properties, entry.id().contains("cementation"), entry.id().contains("ceramic")));
         ItemFactories.register("iaf:tongs", (entry, properties) -> new TongsItem(properties));
+        ItemFactories.register("iaf:drawplate", (entry, properties) -> new Drawing.Plate(properties));
         NeoForge.EVENT_BUS.addListener((AddServerReloadListenersEvent event) -> SmithingSync.loaders().forEach(event::addListener));
         SmithingSync.register();
         NeoForge.EVENT_BUS.addListener(Smithing::onPlayerTick);

@@ -35,9 +35,13 @@ public class AnvilBlockEntity extends BlockEntity {
 
     public boolean addExtra(ItemStack more) {
         AnvilWork.Work work = AnvilWork.of(piece);
-        if (piece.isEmpty() || work == null || work.with() == null
-                || !BuiltInRegistries.ITEM.getKey(more.getItem()).toString().equals(work.with())
-                || extra.getCount() >= work.withCount()) {
+        String with = work != null && work.with() != null ? work.with()
+                : Shaping.forms(piece).stream().map(AnvilWork.Work::with).filter(java.util.Objects::nonNull).findFirst().orElse(null);
+        int withCount = work != null && work.with() != null ? work.withCount()
+                : Shaping.forms(piece).stream().filter(form -> form.with() != null).mapToInt(AnvilWork.Work::withCount).max().orElse(1);
+        if (piece.isEmpty() || with == null
+                || !BuiltInRegistries.ITEM.getKey(more.getItem()).toString().equals(with)
+                || extra.getCount() >= withCount) {
             return false;
         }
         if (extra.isEmpty()) {
@@ -71,7 +75,8 @@ public class AnvilBlockEntity extends BlockEntity {
 
     public boolean join(ItemStack more) {
         AnvilWork.Work work = AnvilWork.of(piece);
-        if (piece.isEmpty() || work == null || more.getItem() != piece.getItem() || piece.getCount() + more.getCount() > work.inputCount()) {
+        int most = Math.max(work == null ? 0 : work.inputCount(), Shaping.forms(piece).stream().mapToInt(AnvilWork.Work::inputCount).max().orElse(0));
+        if (piece.isEmpty() || most == 0 || more.getItem() != piece.getItem() || piece.getCount() + more.getCount() > most) {
             return false;
         }
         long now = level.getGameTime();
@@ -111,9 +116,30 @@ public class AnvilBlockEntity extends BlockEntity {
         return markAngle;
     }
 
+    private boolean horn;
+
+    public boolean horn() {
+        return horn;
+    }
+
+    public double[] centre() {
+        var facing = getBlockState().getValue(AnvilBlock.FACING);
+        double along = horn ? -0.3 : 0.08;
+        return new double[] {facing.getStepX() * along, facing.getStepZ() * along};
+    }
+
+    public void setHorn(boolean horn) {
+        if (this.horn != horn && level != null) {
+            this.horn = horn;
+            newMark(level.getRandom());
+        }
+    }
+
     public void newMark(RandomSource random) {
-        markX = (random.nextFloat() - 0.5F) * 0.3F;
-        markZ = (random.nextFloat() - 0.5F) * 0.3F;
+        double[] centre = centre();
+        float spread = horn ? 0.1F : 0.3F;
+        markX = (float) centre[0] + (random.nextFloat() - 0.5F) * spread;
+        markZ = (float) centre[1] + (random.nextFloat() - 0.5F) * spread;
         markAngle = random.nextFloat() * 180;
         changed();
     }
@@ -142,6 +168,7 @@ public class AnvilBlockEntity extends BlockEntity {
         ItemStack before = piece;
         piece = input.read("Piece", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
         extra = input.read("Extra", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
+        horn = input.getBooleanOr("Horn", false);
         markX = input.getFloatOr("MarkX", 0);
         markZ = input.getFloatOr("MarkZ", 0);
         markAngle = input.getFloatOr("MarkAngle", 0);
@@ -156,6 +183,7 @@ public class AnvilBlockEntity extends BlockEntity {
         super.saveAdditional(output);
         output.store("Piece", ItemStack.OPTIONAL_CODEC, piece);
         output.store("Extra", ItemStack.OPTIONAL_CODEC, extra);
+        output.putBoolean("Horn", horn);
         output.putFloat("MarkX", markX);
         output.putFloat("MarkZ", markZ);
         output.putFloat("MarkAngle", markAngle);
