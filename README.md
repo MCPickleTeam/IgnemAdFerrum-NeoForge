@@ -1,6 +1,6 @@
 # Ignem Ad Ferrum
 
-**Version:** 0.5.64 | **License:** [Pickle License](LICENSE.md) — code by Pickle.jar, the World of Terrumbra by Lyhvyn Maryn
+**Version:** 0.5.65 | **License:** [Pickle License](LICENSE.md) — code by Pickle.jar, the World of Terrumbra by Lyhvyn Maryn
 
 A Renaissance-era survival mod for Minecraft (NeoForge 26.1.2). Think Kingdom Come: Deliverance-ish combat and smithing,
 done in the world instead of crafting windows. Almost everything can be turned off if it's too much for you.
@@ -14,7 +14,7 @@ done in the world instead of crafting windows. Almost everything can be turned o
 **Combat** — KCD-style: directional blows, guard, stamina, armour in layers (shirt, mail, plate...), body parts,
 wounds and bleeding, skills and perks, bandits on the roads.
 
-**Smithing, in the world** (see [docs/SMITHING.md](docs/SMITHING.md))
+**Smithing, in the world**
 - bloomery for ore → bloom, forge with a bellows, tongs for hot stuff, anvil and hammer, quench tub (or any water cauldron)
 - the anvil's grade follows *your* aim: hit the mark, keep the rhythm. a master hammering anywhere makes junk
 - plates, rods, nails, wire, guards, blades, heads; re-forge a bad part with a couple of nuggets
@@ -36,9 +36,7 @@ vanilla tools, weapons and armour are gone.
 **The bench** — left half is a plain workbench (Tab at the bench switches workbench / assembly), right half assembles.
 the bench is crafted 2x2 in the inventory's crafting tab; the vanilla crafting table is gone.
 
-**Getting started** — the path from nothing to the first iron: [docs/PROGRESSION.md](docs/PROGRESSION.md).
-
-**For modpacks and addons** — vanilla changes can be switched off (`vanilla_changes: false`), the KCD fight too; events API and data formats: [docs/API.md](docs/API.md); mixins, conflicts, removing the mod: [docs/COMPAT.md](docs/COMPAT.md); [CHANGELOG.md](CHANGELOG.md).
+**For modpacks and addons** — vanilla changes can be switched off (`vanilla_changes: false`), the KCD fight too; [CHANGELOG.md](CHANGELOG.md).
 
 **Inventory** — what you carry is limited (hands + a pouch). presets: Hard 5+7, Standard 9+9, Casual 9+9+9.
 
@@ -55,7 +53,7 @@ Files: `config/ignemadferrum/gameplay.yml`, `timing.yml`, `ores.yml`.
 
 ### Interaction timing
 
-Opening chests, working at stations etc takes a moment: hold right-click till the ring fills. see [docs/TIMING.md](docs/TIMING.md).
+Opening chests, working at stations etc takes a moment: hold right-click till the ring fills.
 `/iaf interaction status`; `/iaf interaction reload` and `/iaf config reload` (ops) re-read timing.yml and gameplay.yml.
 
 ### Dependencies
@@ -74,7 +72,7 @@ Opening chests, working at stations etc takes a moment: hold right-click till th
 gradlew.bat build
 ```
 
-Output: `build/libs/iaf-0.5.64.jar`
+Output: `build/libs/iaf-0.5.65.jar`
 
 On a release: bump `mod_version` in `gradle.properties` and add the version to `update.json` (the launcher update check reads it from GitHub).
 
@@ -132,7 +130,7 @@ dependencies {
     // jarJar("dev.theroer:datacraft") { version { strictly "[0.1.6,0.2)"; prefer "0.1.6" } }
 
     // IAF itself (its API: timer bindings, events in net.picklejar.ignemadferrum.api)
-    compileOnly files('../IAF/build/libs/iaf-0.5.64.jar')
+    compileOnly files('../IAF/build/libs/iaf-0.5.65.jar')
 
     // MagicUtils comes nested inside IAF too (jarJar); compile against it only if you use it
     compileOnly 'dev.ua.theroer:magicutils-neoforge-bundle:1.27.4+java25'

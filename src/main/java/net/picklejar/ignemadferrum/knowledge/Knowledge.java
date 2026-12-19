@@ -63,6 +63,7 @@ public final class Knowledge {
                 .forEach(player -> PacketDistributor.sendToPlayer(player, net.picklejar.ignemadferrum.network.KnowledgeRulesS2C.of(ItemRules.all()))));
         NeoForge.EVENT_BUS.addListener(KnowledgeCommands::register);
         KnowledgeSources.register();
+        BlueprintItem.register(modEventBus);
     }
 
     public static Set<String> ids() {

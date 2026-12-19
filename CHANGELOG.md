@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.5.65] - 2026-12-19
+- blueprints
+- docs removed
+
 ## [0.5.64] - 2026-12-19
 - anvil shaping actions
 - wire drawing

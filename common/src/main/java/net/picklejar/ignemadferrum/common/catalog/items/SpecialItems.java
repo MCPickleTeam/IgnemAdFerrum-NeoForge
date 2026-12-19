@@ -63,7 +63,10 @@ public final class SpecialItems {
                 .tab(CatalogTabs.TRAVEL_IAF)
                 .name("en_us", "Chronicle of Terrumbra").name("uk_ua", "Хроніки Терумбри")),
         MAP_SCROLL(ItemEntry.builder("map_scroll").factory("iaf:map_scroll").stack(16)
-                .name("en_us", "Map Scroll").name("uk_ua", "Свиток-мапа"));
+                .name("en_us", "Map Scroll").name("uk_ua", "Свиток-мапа")),
+        BLUEPRINT(ItemEntry.builder("blueprint").texture("map_scroll").factory("iaf:blueprint").stack(1)
+                .tab(CatalogTabs.TRAVEL_IAF)
+                .name("en_us", "Blueprint").name("uk_ua", "Креслення"));
 
         private final ItemEntry.Builder builder;
 
