@@ -25,6 +25,7 @@ public final class Disassembly {
         if (!tool.isEmpty() && ModularTools.isTool(tool) && ModularTools.headKind(tool) != null) {
             parts.add(ModularTools.collapse(tool));
         }
+        Making.teach(player, parts);
         for (ItemStack part : parts) {
             if (!part.isEmpty() && player.getRandom().nextDouble() < share) {
                 player.getInventory().placeItemBackInInventory(part);

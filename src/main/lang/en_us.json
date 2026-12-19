@@ -1,4 +1,11 @@
 {
+  "knowledge_category.iaf.smithing": "Smithing",
+  "knowledge_category.iaf.material": "Working materials",
+  "knowledge.iaf.material.mail": "Rings and mail sheet",
+  "knowledge.iaf.material.wire": "Wire",
+  "knowledge.iaf.smithing.nails": "Nails",
+  "knowledge.iaf.smithing.plate": "Plate",
+  "knowledge.iaf.smithing.rod": "Rod",
   "knowledge_category.iaf.armor": "Armour",
   "knowledge.iaf.armor.brigandine": "Brigandine",
   "knowledge.iaf.armor.chausses": "Mail chausses",

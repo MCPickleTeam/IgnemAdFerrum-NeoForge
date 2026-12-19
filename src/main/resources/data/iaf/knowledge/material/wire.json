@@ -1,0 +1,1 @@
+{ "category": "iaf:material", "items": [ "iaf:*_wire" ], "implies": [ "iaf:smithing/plate" ] }

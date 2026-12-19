@@ -44,6 +44,10 @@ public class PacketRegistration {
                 KnowledgeS2C.STREAM_CODEC,
                 KnowledgeS2C::handle);
         builder.playToClient(
+                KnowledgeRulesS2C.TYPE,
+                KnowledgeRulesS2C.STREAM_CODEC,
+                KnowledgeRulesS2C::handle);
+        builder.playToClient(
                 StaminaS2C.TYPE,
                 StaminaS2C.STREAM_CODEC,
                 StaminaS2C::handle);

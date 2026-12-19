@@ -59,6 +59,8 @@ public final class Knowledge {
                 sync(player, List.of());
             }
         });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.OnDatapackSyncEvent event) -> event.getRelevantPlayers()
+                .forEach(player -> PacketDistributor.sendToPlayer(player, net.picklejar.ignemadferrum.network.KnowledgeRulesS2C.of(ItemRules.all()))));
         NeoForge.EVENT_BUS.addListener(KnowledgeCommands::register);
         KnowledgeSources.register();
     }
@@ -129,11 +131,13 @@ public final class Knowledge {
         static final Identifier ID = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "knowledge");
         private static final String FOLDER = "knowledge";
         private final Map<String, String> kinds = new HashMap<>();
+        private final List<ItemRules.Rule> rules = new ArrayList<>();
 
         @Override
         protected Map<String, KnowledgeGraph.Entry> prepare(ResourceManager resources, ProfilerFiller profiler) {
             Map<String, KnowledgeGraph.Entry> found = new HashMap<>();
             kinds.clear();
+            rules.clear();
             for (var file : resources.listResources(FOLDER, path -> path.getPath().endsWith(".json")).entrySet()) {
                 String path = file.getKey().getPath();
                 String id = file.getKey().getNamespace() + ":" + path.substring(FOLDER.length() + 1, path.length() - 5);
@@ -141,6 +145,7 @@ public final class Knowledge {
                     JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
                     found.put(id, new KnowledgeGraph.Entry(list(json, "requires"), list(json, "implies")));
                     kinds.put(id, json.has("category") ? Identifier.parse(json.get("category").getAsString()).toString() : OTHER);
+                    list(json, "items").forEach(item -> rules.add(new ItemRules.Rule(item, id)));
                 } catch (Exception exception) {
                     IgnemAdFerrum.LOGGER.warn("Bad knowledge " + file.getKey() + ": " + exception.getMessage());
                 }
@@ -152,7 +157,7 @@ public final class Knowledge {
             List<String> ids = new ArrayList<>();
             if (json.has(field)) {
                 JsonArray array = json.getAsJsonArray(field);
-                array.forEach(element -> ids.add(Identifier.parse(element.getAsString()).toString()));
+                array.forEach(element -> ids.add(field.equals("items") ? element.getAsString() : Identifier.parse(element.getAsString()).toString()));
             }
             return List.copyOf(ids);
         }
@@ -161,6 +166,7 @@ public final class Knowledge {
         protected void apply(Map<String, KnowledgeGraph.Entry> loaded, ResourceManager resources, ProfilerFiller profiler) {
             entries = Map.copyOf(loaded);
             categories = Map.copyOf(kinds);
+            ItemRules.set(rules);
         }
     }
 }

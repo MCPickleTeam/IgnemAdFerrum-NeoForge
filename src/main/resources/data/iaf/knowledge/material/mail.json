@@ -1,0 +1,1 @@
+{ "category": "iaf:material", "items": [ "iaf:*_chains", "iaf:*_mail_sheet" ], "implies": [ "iaf:material/wire" ] }

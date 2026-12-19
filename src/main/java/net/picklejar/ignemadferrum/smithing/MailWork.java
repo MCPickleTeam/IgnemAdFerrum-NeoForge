@@ -142,7 +142,32 @@ public final class MailWork {
         if (option.kind().equals("garment") && !knowsWork(player, option.id())) {
             return false;
         }
-        return option.result().isEmpty() || ModularTools.knows(player, option.result());
+        return Making.canMake(player, resultOf(piece, option.id()));
+    }
+
+    public static ItemStack resultOf(ItemStack piece, String id) {
+        Carving.Carve carve = Carving.byOption(id);
+        if (carve != null) {
+            return carve.result();
+        }
+        String metal = metal(piece);
+        String made = switch (id) {
+            case "wire", "armor_plate", "moremian_armor_plate" -> metal + "_" + id;
+            case "begin" -> sheet(metal).substring(4);
+            case "coif", "chausses", "hauberk" -> metal + "_mail_" + id;
+            default -> null;
+        };
+        if (made == null && PLATE.containsKey(id) && isArmorPlate(piece)) {
+            made = metal + "_" + PLATE.get(id).piece();
+        }
+        if (made == null && isShapedPart(piece) && SHAPED.get(suffix(piece)).containsKey(id)) {
+            made = metal + "_" + SHAPED.get(suffix(piece)).get(id).piece();
+        }
+        if (made == null) {
+            return ItemStack.EMPTY;
+        }
+        Identifier item = Identifier.parse("iaf:" + made);
+        return BuiltInRegistries.ITEM.containsKey(item) ? new ItemStack(BuiltInRegistries.ITEM.getValue(item)) : ItemStack.EMPTY;
     }
 
     public static boolean knowsWork(Player player, String work) {
@@ -404,8 +429,10 @@ public final class MailWork {
         if (id.equals(TAKE_APART)) {
             if (player instanceof net.minecraft.server.level.ServerPlayer server) {
                 double share = net.picklejar.ignemadferrum.knowledge.KnowledgeSources.number(server, net.picklejar.ignemadferrum.knowledge.KnowledgeSources.DISASSEMBLE, piece, "share", 0.6);
+                List<ItemStack> parts = partsOf(piece);
+                Making.teach(server, parts);
                 net.picklejar.ignemadferrum.knowledge.KnowledgeSources.fire(server, net.picklejar.ignemadferrum.knowledge.KnowledgeSources.DISASSEMBLE, piece.copy());
-                for (ItemStack part : partsOf(piece)) {
+                for (ItemStack part : parts) {
                     for (int i = 0; i < part.getCount(); i++) {
                         if (player.getRandom().nextDouble() < share) {
                             player.getInventory().placeItemBackInInventory(part.copyWithCount(1));
@@ -465,6 +492,9 @@ public final class MailWork {
         }
         if (id.equals("unpick")) {
             var sheets = Salvage.unpick(piece, player.getRandom());
+            if (player instanceof net.minecraft.server.level.ServerPlayer server) {
+                Making.teach(server, sheets);
+            }
             for (int i = 1; i < sheets.size(); i++) {
                 player.getInventory().placeItemBackInInventory(sheets.get(i));
             }

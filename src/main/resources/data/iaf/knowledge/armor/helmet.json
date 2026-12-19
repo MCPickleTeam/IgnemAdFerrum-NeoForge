@@ -1,1 +1,1 @@
-{ "category": "iaf:armor" }
+{ "category": "iaf:armor", "items": [ "iaf:*_helmet_bowl" ], "implies": [ "iaf:smithing/plate" ] }

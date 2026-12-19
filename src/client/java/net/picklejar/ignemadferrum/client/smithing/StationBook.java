@@ -238,7 +238,7 @@ public final class StationBook {
             return "smithing.iaf.anvil_book";
         }
         ItemStack piece = anvil.piece();
-        AnvilWork.Work picked = AnvilWork.of(piece);
+        AnvilWork.Work picked = AnvilWork.of(piece, player);
         List<Object> recipe = new ArrayList<>();
         if (picked != null) {
             recipe.add(piece.copyWithCount(picked.inputCount()));
@@ -292,7 +292,7 @@ public final class StationBook {
             entries.add(Entry.line(Component.translatable("smithing.iaf.book_progress", Math.min(99, Math.round(progress * 100)),
                     Quality.name(Quality.of(piece)))));
         }
-        List<AnvilWork.Work> works = AnvilWork.all(piece);
+        List<AnvilWork.Work> works = AnvilWork.all(piece, player);
         if (works.size() > 1 || works.stream().anyMatch(w -> w.form().equals("reforge"))) {
             entries.add(Entry.line(Component.empty()));
             entries.add(Entry.line(Component.translatable("smithing.iaf.anvil_forms")));

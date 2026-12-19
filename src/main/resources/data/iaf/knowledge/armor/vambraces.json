@@ -1,1 +1,1 @@
-{ "category": "iaf:armor" }
+{ "category": "iaf:armor", "items": [ "iaf:*_vambrace_tube" ], "implies": [ "iaf:smithing/plate" ] }

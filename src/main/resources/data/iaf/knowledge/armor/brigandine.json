@@ -1,1 +1,1 @@
-{ "category": "iaf:armor" }
+{ "category": "iaf:armor", "items": [ "iaf:*_armor_plate" ], "implies": [ "iaf:smithing/plate", "iaf:smithing/nails" ] }

@@ -1,1 +1,1 @@
-{ "category": "iaf:armor" }
+{ "category": "iaf:armor", "items": [ "iaf:*_gauntlet_plates" ], "implies": [ "iaf:smithing/plate" ] }

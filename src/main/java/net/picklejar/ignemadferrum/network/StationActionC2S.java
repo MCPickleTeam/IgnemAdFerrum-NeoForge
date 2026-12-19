@@ -40,8 +40,10 @@ public record StationActionC2S(BlockPos station, String action, String value) im
             if (packet.action().equals("form") && level.getBlockEntity(packet.station()) instanceof AnvilBlockEntity anvil
                     && !anvil.piece().isEmpty()) {
                 ItemStack piece = anvil.piece();
-                piece.set(Smithing.FORM.get(), packet.value());
-                anvil.setPiece(piece);
+                if (net.picklejar.ignemadferrum.smithing.AnvilWork.all(piece, player).stream().anyMatch(work -> work.form().equals(packet.value()))) {
+                    piece.set(Smithing.FORM.get(), packet.value());
+                    anvil.setPiece(piece);
+                }
             } else if (packet.action().equals("pick") && level.getBlockEntity(packet.station()) instanceof AssemblyBenchBlockEntity bench) {
                 String[] plan = packet.value().split("[|]", -1);
                 if (plan.length == 2 && (plan[0].equals("work") || plan[0].equals(AssemblyBenchBlockEntity.DISASSEMBLE) || ToolSlots.of(plan[0]) != null)) {

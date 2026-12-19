@@ -86,6 +86,21 @@ public final class AnvilWork {
         return List.of();
     }
 
+    public static List<Work> all(ItemStack stack, net.minecraft.world.entity.player.Player player) {
+        return all(stack).stream().filter(work -> work.form().equals("reforge") || Making.canMake(player, work.make())).toList();
+    }
+
+    public static Work of(ItemStack stack, net.minecraft.world.entity.player.Player player) {
+        List<Work> works = all(stack, player);
+        String form = stack.get(Smithing.FORM.get());
+        for (Work work : works) {
+            if (work.form().equals(form)) {
+                return work;
+            }
+        }
+        return works.isEmpty() ? null : works.get(0);
+    }
+
     public static Work of(ItemStack stack) {
         List<Work> works = all(stack);
         if (works.isEmpty()) {

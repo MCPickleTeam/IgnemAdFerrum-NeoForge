@@ -147,7 +147,7 @@ public final class Strikes {
     private static void land(ServerPlayer player, ServerLevel level, BlockPos pos, AnvilBlockEntity anvil, Vec3 hit) {
         RandomSource random = level.getRandom();
         ItemStack piece = anvil.piece();
-        AnvilWork.Work work = AnvilWork.of(piece);
+        AnvilWork.Work work = AnvilWork.of(piece, player);
         Metals.Metal metal = Metals.of(piece);
         double x = pos.getX() + 0.5;
         double y = pos.getY() + 0.95;

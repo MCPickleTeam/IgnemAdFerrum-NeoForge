@@ -1,4 +1,11 @@
 {
+  "knowledge_category.iaf.smithing": "Ковальство",
+  "knowledge_category.iaf.material": "Обробка матеріалів",
+  "knowledge.iaf.material.mail": "Кільця й кольчужне полотно",
+  "knowledge.iaf.material.wire": "Дріт",
+  "knowledge.iaf.smithing.nails": "Цвяхи",
+  "knowledge.iaf.smithing.plate": "Пластина",
+  "knowledge.iaf.smithing.rod": "Прут",
   "knowledge_category.iaf.armor": "Обладунки",
   "knowledge.iaf.armor.brigandine": "Бригантина",
   "knowledge.iaf.armor.chausses": "Кольчужні нагавиці",
