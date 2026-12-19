@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.5.62] - 2026-12-19
+- armor needs knowledge
+- take apart unknown armor
+
 ## [0.5.61] - 2026-12-19
 - info headers fold
 

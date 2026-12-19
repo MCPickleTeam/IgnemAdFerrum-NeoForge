@@ -1,10 +1,11 @@
 {
   "homepage": "https://github.com/MCPickleTeam/IgnemAdFerrum-NeoForge",
   "promos": {
-    "26.1.2-latest": "0.5.61",
-    "26.1.2-recommended": "0.5.61"
+    "26.1.2-latest": "0.5.62",
+    "26.1.2-recommended": "0.5.62"
   },
   "26.1.2": {
+    "0.5.62": "armor knowledge",
     "0.5.61": "folding info headers",
     "0.5.60": "knowledge in info",
     "0.5.59": "take apart",
