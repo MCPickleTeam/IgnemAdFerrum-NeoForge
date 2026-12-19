@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.5.63] - 2026-12-19
+- anvil forms need knowledge
+- materials need knowledge
+- taking apart teaches parts
+
 ## [0.5.62] - 2026-12-19
 - armor needs knowledge
 - take apart unknown armor
