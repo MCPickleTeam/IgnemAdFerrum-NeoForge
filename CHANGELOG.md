@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.5.71] - 2026-12-20
+- weapons wear in combat
+- better quality wears much slower
+- armour wears blades faster
+- parries wear both blades
+- blunt heads wear slower
+- smithing xp per finished part
+- reforging pays only the gain
+- strength from hammering
+- bits weld in 2 blows
+- welding blurs the shape
+- short pieces wear bench results
+
 ## [0.5.70] - 2026-12-20
 - metal amounts, ingot is 9
 - any head from any metal piece

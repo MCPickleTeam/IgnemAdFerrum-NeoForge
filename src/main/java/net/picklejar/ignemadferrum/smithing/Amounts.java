@@ -112,6 +112,19 @@ public final class Amounts {
         return one(stack) * stack.getCount();
     }
 
+    public static float missing(List<ItemStack> stacks) {
+        float whole = 0;
+        float lacking = 0;
+        for (ItemStack stack : stacks) {
+            int base = base(stack);
+            if (base > 0 && !wears(stack)) {
+                whole += base * stack.getCount();
+                lacking += Math.max(0, base - one(stack)) * stack.getCount();
+            }
+        }
+        return whole <= 0 ? 0 : lacking / whole;
+    }
+
     public static boolean wears(ItemStack stack) {
         ModularTools.Module module = ModularTools.of(stack);
         return module != null && module.slot().equals(ToolSlots.HEAD) || MailWork.isShapedPart(stack);

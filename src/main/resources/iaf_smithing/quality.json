@@ -1,14 +1,14 @@
 {
   "default": 50,
   "grades": [
-    { "from": 0, "name": "terrible", "colour": "#8A3A30", "factor": 0.6, "xp": 10 },
-    { "from": 10, "name": "poor", "colour": "#A0603A", "factor": 0.75, "xp": 20 },
-    { "from": 25, "name": "crude", "colour": "#9A8A6A", "factor": 0.88, "xp": 30 },
-    { "from": 40, "name": "common", "colour": "#B0B0B0", "factor": 1.0, "xp": 40 },
-    { "from": 60, "name": "good", "colour": "#7AB06A", "factor": 1.12, "xp": 42 },
-    { "from": 75, "name": "fine", "colour": "#5A9AD0", "factor": 1.25, "xp": 44 },
+    { "from": 0, "name": "terrible", "colour": "#8A3A30", "factor": 0.6, "xp": 10, "wear": 1.5 },
+    { "from": 10, "name": "poor", "colour": "#A0603A", "factor": 0.75, "xp": 20, "wear": 1.3 },
+    { "from": 25, "name": "crude", "colour": "#9A8A6A", "factor": 0.88, "xp": 30, "wear": 1.15 },
+    { "from": 40, "name": "common", "colour": "#B0B0B0", "factor": 1.0, "xp": 40, "wear": 1.0 },
+    { "from": 60, "name": "good", "colour": "#7AB06A", "factor": 1.12, "xp": 42, "wear": 0.85 },
+    { "from": 75, "name": "fine", "colour": "#5A9AD0", "factor": 1.25, "xp": 44, "wear": 0.7 },
     { "from": 87, "name": "masterwork", "colour": "#B07AD0", "factor": 1.4, "xp": 46 },
-    { "from": 96, "name": "legendary", "colour": "#E0B040", "factor": 1.6, "xp": 50 }
+    { "from": 96, "name": "legendary", "colour": "#E0B040", "factor": 1.6, "xp": 50, "wear": 0.2 }
   ],
   "roll": { "rise": 0.06, "rise_skill": 0.22, "rise_drop": 9.0, "fall": 0.2, "fall_skill": 0.18, "fall_min": 0.02 },
   "craft": {

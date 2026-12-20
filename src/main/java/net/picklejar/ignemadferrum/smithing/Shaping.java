@@ -304,8 +304,19 @@ public final class Shaping {
             Heat.set(left, Heat.of(piece, now), now);
             rest.accept(left);
         }
+        reward(player, piece, result);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.picklejar.ignemadferrum.api.IafEvents.Forged(player, result, work.form()));
         return result;
+    }
+
+    static void reward(ServerPlayer player, ItemStack piece, ItemStack result) {
+        int quality = Quality.of(result);
+        Integer paid = piece.get(Smithing.PAID.get());
+        double gain = Quality.xp(quality) - (paid == null ? 0 : Quality.xp(paid));
+        if (gain > 0) {
+            net.picklejar.ignemadferrum.skills.Skills.gain(player, net.picklejar.ignemadferrum.skills.Skill.SMITHING, gain);
+        }
+        result.set(Smithing.PAID.get(), paid == null ? quality : Math.max(paid, quality));
     }
 
     private static ItemStack blank(ItemStack piece, Map<String, Float> shape) {
@@ -338,7 +349,14 @@ public final class Shaping {
 
     public static void weld(ServerPlayer player, boolean horn, ItemStack piece, int added) {
         int metal = Amounts.total(piece) + added;
+        boolean formed = piece.has(Smithing.SHAPE.get()) || piece.has(Smithing.FORMED.get()) || Amounts.wears(piece);
         Map<String, Float> shape = new LinkedHashMap<>(shape(piece));
+        if (formed) {
+            float share = added / (float) metal;
+            var random = player.getRandom();
+            shape.replaceAll((key, value) -> Math.clamp(value + (random.nextFloat() * 2 - 1) * 30F * share, 0F, 100F));
+            Quality.add(piece, -Math.max(1, Math.round(12 * share)));
+        }
         if (added >= Amounts.INGOT) {
             shape.merge("thickness", 20F * added / metal, (a, b) -> Math.min(100, a + b));
         }

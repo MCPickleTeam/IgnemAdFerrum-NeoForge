@@ -13,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
 public final class Quality {
-    private record Grade(int from, String name, int colour, float factor, double xp) {
+    private record Grade(int from, String name, int colour, float factor, double xp, float wear) {
     }
 
     private static final JsonObject DATA = load();
@@ -47,7 +47,7 @@ public final class Quality {
             JsonObject grade = element.getAsJsonObject();
             grades.add(new Grade(grade.get("from").getAsInt(), grade.get("name").getAsString(),
                     Integer.parseInt(grade.get("colour").getAsString().replace("#", ""), 16), grade.get("factor").getAsFloat(),
-                    grade.has("xp") ? grade.get("xp").getAsDouble() : 0));
+                    grade.has("xp") ? grade.get("xp").getAsDouble() : 0, grade.has("wear") ? grade.get("wear").getAsFloat() : 1.0F));
         });
         return grades;
     }
@@ -127,6 +127,14 @@ public final class Quality {
             }
         }
         return grade;
+    }
+
+    public static float wear(ItemStack stack) {
+        return GRADES.get(grade(of(stack))).wear();
+    }
+
+    public static double xp(int quality) {
+        return GRADES.get(grade(quality)).xp();
     }
 
     public static double xp(ItemStack stack) {

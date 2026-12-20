@@ -124,6 +124,7 @@ public final class Guard {
                 stagger(attacker, 20);
             }
             sound(defender, true);
+            WeaponWear.guarded(attacker, defender, guard, isShield);
             Guide.did(defender, "parried");
             return;
         }
@@ -138,6 +139,7 @@ public final class Guard {
             }
             stagger(defender, 25);
             sound(defender, false);
+            WeaponWear.guarded(attacker, defender, guard, isShield);
             return;
         }
         double mitigation = guardMitigation * (rightSide ? 1.0 : 0.5);
@@ -148,6 +150,7 @@ public final class Guard {
         }
         Guide.did(defender, "blocked");
         sound(defender, false);
+        WeaponWear.guarded(attacker, defender, guard, isShield);
         NeoForge.EVENT_BUS.post(new IafEvents.Guarded(defender, attacker, false, isShield));
     }
 

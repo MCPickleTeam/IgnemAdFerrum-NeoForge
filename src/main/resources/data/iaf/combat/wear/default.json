@@ -1,0 +1,9 @@
+{
+  "flesh": 0.2,
+  "layers": [0.5, 1.0, 2.0],
+  "blunt_layers": [0.5, 0.5, 1.0],
+  "parried": 1.5,
+  "shield": 1.0,
+  "guarding": 0.5,
+  "hardness": [0.5, 2.0]
+}

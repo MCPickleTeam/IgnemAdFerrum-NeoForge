@@ -36,6 +36,7 @@ public final class Strikes {
     private static final int WINDUP = 9;
     private static final double COST = 10.0;
     private static final int WELD_BLOWS = 3;
+    private static final int BIT_BLOWS = 2;
     private static final Map<UUID, Pending> PENDING = ServerState.perServer(new HashMap<>());
 
     private record Pending(BlockPos anvil, Vec3 hit, float markX, float markZ, long landsAt) {
@@ -62,6 +63,11 @@ public final class Strikes {
         } finally {
             PROBING.set(false);
         }
+    }
+
+    private static void blow(ServerPlayer player) {
+        Skills.gain(player, Skill.SMITHING, 0.2);
+        Skills.gain(player, Skill.STRENGTH, 0.05);
     }
 
     static void register() {
@@ -193,7 +199,7 @@ public final class Strikes {
                 level.playSound(null, pos, SoundEvents.CHAIN_HIT, SoundSource.BLOCKS, 0.9F, 1.3F);
             }
             level.blockEvent(pos, anvil.getBlockState().getBlock(), 1, 0);
-            Skills.gain(player, Skill.SMITHING, 0.5);
+            blow(player);
             if (progress >= work.strikes()) {
                 ItemStack result = work.make(random);
                 piece.shrink(1);
@@ -213,7 +219,7 @@ public final class Strikes {
         float t = Heat.of(piece, now);
         float skill = (Skills.level(player, Skill.SMITHING) - 1) / 19.0F;
         player.getMainHandItem().hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
-        Skills.gain(player, Skill.SMITHING, 2.0);
+        blow(player);
         if (t < metal.workMin() * 0.55F) {
             Quality.add(piece, -2);
             level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.5F, 1.4F);
@@ -289,7 +295,7 @@ public final class Strikes {
             NeoForge.EVENT_BUS.post(new IafEvents.Forged(player, result, work.form()));
             anvil.setPiece(result);
             level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.4F, 1.1F);
-            Skills.gain(player, Skill.SMITHING, 10.0);
+            Shaping.reward(player, piece, result);
         } else {
             piece.set(Smithing.WORK.get(), progress);
             anvil.setPiece(piece);
@@ -310,7 +316,7 @@ public final class Strikes {
         float skill = (Skills.level(player, Skill.SMITHING) - 1) / 19.0F;
         double y = pos.getY() + 0.95;
         player.getMainHandItem().hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
-        Skills.gain(player, Skill.SMITHING, 2.0);
+        blow(player);
         if (t < metal.workMin() * 0.55F) {
             Quality.add(piece, -2);
             level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.5F, 1.4F);
@@ -374,7 +380,7 @@ public final class Strikes {
         boolean hot = (big ? Math.min(heat, other) : heat) >= weldHeat(metal, extra);
         double y = pos.getY() + 0.95;
         player.getMainHandItem().hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
-        Skills.gain(player, Skill.SMITHING, 2.0);
+        blow(player);
         anvil.streak = 0;
         level.blockEvent(pos, anvil.getBlockState().getBlock(), 1, 0);
         anvil.newMark(random);
@@ -395,7 +401,7 @@ public final class Strikes {
         if (heat > metal.burns() || other > metal.burns()) {
             Quality.add(piece, -4);
         }
-        if (++anvil.weld >= (big ? WELD_BLOWS : 1)) {
+        if (++anvil.weld >= (big ? WELD_BLOWS : BIT_BLOWS)) {
             int own = Amounts.total(piece);
             int added = Amounts.one(extra);
             int quality = Math.round((Quality.of(piece) * own + Quality.of(extra) * (float) added) / (own + added));

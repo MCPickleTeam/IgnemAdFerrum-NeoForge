@@ -297,6 +297,7 @@ public final class CombatData {
         @Override
         protected void apply(List<List<Entry>> loaded, ResourceManager resources, ProfilerFiller profiler) {
             set(loaded.get(0), loaded.get(1), loaded.get(2));
+            WeaponWear.load(resources);
             IgnemAdFerrum.LOGGER.info("Combat data: " + loaded.get(0).size() + " weapon and "
                     + loaded.get(1).size() + " armour entries");
         }

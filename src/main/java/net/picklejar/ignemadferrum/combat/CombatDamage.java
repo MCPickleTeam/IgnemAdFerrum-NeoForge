@@ -80,6 +80,7 @@ public final class CombatDamage {
         }
         LivingEntity target = event.getEntity();
         if (!target.typeHolder().is(HUMANOID)) {
+            WeaponWear.flesh(attacker);
             return;
         }
         WeaponStats weapon = CombatData.weapon(attacker.getMainHandItem());
@@ -102,7 +103,9 @@ public final class CombatDamage {
             return;
         }
         base = hitEvent.damage();
-        Hit hit = resolveLayers(base, panel, part, worn(target), 1 - Stamina.armourReduction(target), Stamina.winded(target));
+        List<WornLayer> layers = worn(target);
+        Hit hit = resolveLayers(base, panel, part, layers, 1 - Stamina.armourReduction(target), Stamina.winded(target));
+        WeaponWear.struck(attacker, hit, layers);
         double soaked = base * part.damageMultiplier - hit.damage();
         if (soaked > 0.1) {
             Stamina.spend(target, soaked * 0.8);

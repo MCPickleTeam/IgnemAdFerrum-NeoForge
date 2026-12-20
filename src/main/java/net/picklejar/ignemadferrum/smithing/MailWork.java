@@ -440,8 +440,10 @@ public final class MailWork {
         }
         String nails = null;
         List<ItemStack> plates = new ArrayList<>(List.of(piece.copyWithCount(1)));
+        List<ItemStack> metals = new ArrayList<>(List.of(piece.copyWithCount(1)));
         for (Need need : option.needs()) {
             String taken = take(stock, need, used -> {
+                metals.add(used);
                 if (isArmorPlate(used) || isShapedPart(used)) {
                     plates.add(used);
                 }
@@ -470,6 +472,10 @@ public final class MailWork {
             }
             if (plate.chains() > 0) {
                 result.set(Smithing.CHAINED.get(), true);
+            }
+            float missing = Amounts.missing(metals);
+            if (missing > 0 && result.isDamageableItem()) {
+                result.setDamageValue(Math.max(result.getDamageValue(), Math.min(result.getMaxDamage() - 1, Math.round(missing * result.getMaxDamage()))));
             }
             return result;
         }
