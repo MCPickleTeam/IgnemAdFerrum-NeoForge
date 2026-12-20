@@ -105,7 +105,8 @@ public final class MetalData {
                     String key = head.style().equals("common") ? head.kind() + "_" + metal.id : head.kind() + "_" + head.style() + "_" + metal.id;
                     write(smithing.resolve("modules/" + metal.id + "_" + suffix + ".json"), String.format(
                             "{ \"item\": \"%s\", \"slot\": \"head\", \"kind\": \"%s\", \"material\": \"%s\", \"sides\": %d, \"key\": \"%s\", \"style\": \"%s\"%s }",
-                            item, head.kind(), metal.id, head.sides(), key, head.style(), (head.bonus().isEmpty() ? "" : ", " + head.bonus()) + becomes(metal, head.style().equals("common") ? head.kind() : "")));
+                            item, head.kind(), metal.id, head.sides(), key, head.style(), (head.bonus().isEmpty() ? "" : ", " + head.bonus())
+                                    + (head.style().equals("common") ? "" : ", \"knowledge\": \"iaf:faction/" + head.style() + "/" + head.kind() + "\"") + becomes(metal, head.style().equals("common") ? head.kind() : "")));
                     String from = switch (head.from()) {
                         case "ingot" -> metal.ingot;
                         case "rod" -> "iaf:" + metal.id + "_rod";

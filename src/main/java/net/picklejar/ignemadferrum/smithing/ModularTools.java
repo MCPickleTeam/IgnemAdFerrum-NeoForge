@@ -88,6 +88,7 @@ public final class ModularTools {
         for (String kind : HeadKinds.ids()) {
             lengths.forEach(length -> found.put(combo(kind, length), "iaf:arms_and_tools"));
         }
+        MODULES.values().stream().map(Module::knowledge).filter(id -> !id.isEmpty()).forEach(id -> found.put(id, "iaf:arms_and_tools"));
         return found;
     }
 
@@ -187,7 +188,7 @@ public final class ModularTools {
         }
         Module head = slot.equals(ToolSlots.HEAD) ? module : moduleIn(tool, ToolSlots.HEAD);
         Module handle = slot.equals(ToolSlots.HANDLE) ? module : moduleIn(tool, ToolSlots.HANDLE);
-        return knowsCombo(player, head, handle);
+        return (head == null || knowsPart(player, head)) && knowsCombo(player, head, handle);
     }
 
     private static boolean sees(net.minecraft.world.entity.player.Player player, ItemStack tool, String slot, String part) {

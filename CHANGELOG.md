@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.5.69] - 2026-12-20
+- moremian weapons need knowledge
+- moremian armor plate knowledge
+- free forging checks faction knowledge
+- no nuggets by bare hands
+
 ## [0.5.68] - 2026-12-20
 - inventive advancement
 - inventive widens known parts

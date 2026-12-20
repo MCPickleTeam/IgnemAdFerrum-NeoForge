@@ -154,7 +154,12 @@ public final class Shaping {
         return sum;
     }
 
-    public static AnvilWork.Work matching(ItemStack piece, int laid, boolean horn) {
+    private static boolean secret(ServerPlayer player, AnvilWork.Work work) {
+        ModularTools.Module made = ModularTools.of(work.make());
+        return made != null && made.slot().equals(ToolSlots.HEAD) && !ModularTools.knowsPart(player, made);
+    }
+
+    public static AnvilWork.Work matching(ServerPlayer player, ItemStack piece, int laid, boolean horn) {
         Map<String, Float> shape = shape(piece);
         if (shape == null) {
             return null;
@@ -163,6 +168,7 @@ public final class Shaping {
                 .filter(work -> piece.getCount() >= work.inputCount() && (work.with() == null || laid >= work.withCount()))
                 .filter(work -> onHorn.contains(work.form()) == horn)
                 .filter(work -> fits(shape, shapes.get(work.form())))
+                .filter(work -> !secret(player, work))
                 .min(Comparator.comparingDouble(work -> span(shapes.get(work.form())))).orElse(null);
     }
 
@@ -190,7 +196,7 @@ public final class Shaping {
         if (shape == null) {
             return piece;
         }
-        AnvilWork.Work work = matching(piece, laid, horn);
+        AnvilWork.Work work = matching(player, piece, laid, horn);
         if (work == null) {
             return blank(piece, shape);
         }

@@ -145,7 +145,7 @@ public final class MailWork {
 
     public static boolean allowed(Player player, ItemStack piece, Option option) {
         if (option.id().equals(TAKE_APART)) {
-            return !knowsWork(player, workOf(piece));
+            return !knowsWork(player, workOf(piece)) || !isGarment(piece) && partsOf(piece).stream().anyMatch(part -> !Making.canMake(player, part));
         }
         Upgrades.Upgrade upgrade = Upgrades.byId(option.id());
         if (upgrade != null && !upgrade.knowledge().isEmpty() && !net.picklejar.ignemadferrum.knowledge.Knowledge.knows(player, upgrade.knowledge())) {
