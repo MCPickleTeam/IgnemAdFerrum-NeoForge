@@ -23,7 +23,7 @@ public final class Metals {
     private Metals() {
     }
 
-    public record Metal(Identifier id, List<String> items, float workMin, float workMax, float burns, float hardness) {
+    public record Metal(Identifier id, List<String> items, float workMin, float workMax, float burns, float hardness, String nugget) {
         boolean matches(ItemStack stack) {
             for (String item : items) {
                 if (item.startsWith("#") ? stack.is(ItemTags.create(Identifier.parse(item.substring(1))))
@@ -68,7 +68,8 @@ public final class Metals {
         json.getAsJsonArray("items").forEach(e -> items.add(e.getAsString()));
         JsonArray work = json.getAsJsonArray("work");
         return new Metal(id, items, work.get(0).getAsFloat(), work.get(1).getAsFloat(), json.get("burns").getAsFloat(),
-                json.has("hardness") ? json.get("hardness").getAsFloat() : 1.0F);
+                json.has("hardness") ? json.get("hardness").getAsFloat() : 1.0F,
+                json.has("nugget") ? json.get("nugget").getAsString() : null);
     }
 
     public static final class Loader extends SimplePreparableReloadListener<Map<Identifier, Metal>> {
@@ -95,6 +96,7 @@ public final class Metals {
         protected void apply(Map<Identifier, Metal> loaded, ResourceManager resources, ProfilerFiller profiler) {
             METALS.clear();
             METALS.putAll(loaded);
+            Shaping.forget();
         }
     }
 }

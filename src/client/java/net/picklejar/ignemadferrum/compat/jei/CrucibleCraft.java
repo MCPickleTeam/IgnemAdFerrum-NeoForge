@@ -9,10 +9,11 @@ import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.picklejar.ignemadferrum.common.catalog.items.MetalCatalog;
+import net.picklejar.ignemadferrum.smithing.Amounts;
 import net.picklejar.ignemadferrum.smithing.Crucibles;
 
 final class CrucibleCraft extends Craft<CrucibleCraft.Pour> {
-    private static final int INGOT = 3;
+    private static final int INGOT = Amounts.INGOT;
     private static final Map<String, Integer> COLOURS = Map.of("copper", 0xC8703C, "gold", 0xE8B830, "silver", 0xC8D2DA,
             "tin", 0xA9B0A4, "iron", 0xD8D8D8, "steel", 0x8A929C);
 
@@ -21,7 +22,7 @@ final class CrucibleCraft extends Craft<CrucibleCraft.Pour> {
 
     record Pour(List<Part> parts, String result, float melts) {
         static Pour of(Crucibles.Melt melt) {
-            return new Pour(List.of(new Part(melt.input(), Math.ceilDiv(INGOT, melt.units()), null)), melt.result(), melt.melts());
+            return new Pour(List.of(new Part(melt.input(), Math.ceilDiv(INGOT, Math.max(1, melt.units())), null)), melt.result(), melt.melts());
         }
 
         static Pour of(Crucibles.Alloy alloy) {

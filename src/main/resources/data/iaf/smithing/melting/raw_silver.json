@@ -1,1 +1,1 @@
-{ "input": "iaf:raw_silver", "units": 3, "melts": 962, "result": "iaf:silver_ingot" }
+{ "input": "iaf:raw_silver", "melts": 962, "result": "iaf:silver_ingot" }

@@ -1,1 +1,1 @@
-{ "items": ["iaf:raw_silver", "iaf:raw_poor_silver", "iaf:silver_ingot", "iaf:silver_nugget", "iaf:silver_bloom"], "work": [400, 800], "burns": 940, "hardness": 0.55 }
+{ "items": ["iaf:raw_silver", "iaf:raw_poor_silver", "iaf:silver_ingot", "iaf:silver_nugget", "iaf:silver_bloom"], "work": [400, 800], "nugget": "iaf:silver_nugget", "burns": 940, "hardness": 0.55 }

@@ -28,7 +28,7 @@ public final class AnvilWork {
     }
 
     public record Work(String input, String form, int inputCount, String result, int count, int countMax, float strikes, boolean cold,
-            String with, int withCount) {
+            String with, int withCount, int scrap, int burnt) {
         public ItemStack make() {
             return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(result)), count);
         }
@@ -39,19 +39,24 @@ public final class AnvilWork {
     }
 
     public static List<Work> all(ItemStack stack) {
-        List<Work> works = data(stack);
-        Work reforge = reforge(stack);
-        if (reforge == null) {
-            return works;
+        List<Work> all = new ArrayList<>(data(stack));
+        if (Shaping.shapes(stack)) {
+            for (Work work : Shaping.forms(stack)) {
+                if (all.stream().noneMatch(own -> own.form().equals(work.form()))) {
+                    all.add(work);
+                }
+            }
         }
-        List<Work> all = new ArrayList<>(works);
-        all.add(reforge);
+        Work reforge = reforge(stack);
+        if (reforge != null) {
+            all.add(reforge);
+        }
         return all;
     }
 
     private static Work reforge(ItemStack stack) {
         var metal = MailWork.metalOf(stack);
-        if (metal == null || !metal.kind.forge) {
+        if (metal == null || !metal.kind.forge || metal.rustedFrom == null) {
             return null;
         }
         String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
@@ -63,16 +68,12 @@ public final class AnvilWork {
             return null;
         }
         float wear = stack.getOrDefault(Smithing.WEAR.get(), 0.0F);
-        boolean rusty = metal.rustedFrom != null;
-        if (!rusty && wear <= 0.05F) {
-            return null;
-        }
-        int nuggets = (rusty ? 2 : 0) + Math.max(1, (int) Math.ceil(wear * (suffix.equals("plate") || suffix.equals("rod") ? 4 : 6)));
-        String result = metal.rustedFrom == null ? id : "iaf:" + metal.rustedFrom + "_" + suffix;
+        String result = "iaf:" + metal.rustedFrom + "_" + suffix;
         if (!BuiltInRegistries.ITEM.containsKey(Identifier.parse(result))) {
             result = id;
         }
-        return new Work(id, "reforge", 1, result, 1, 1, Math.max(4, metal.strikes * (0.3F + 0.6F * Math.max(wear, rusty ? 0.5F : 0))), false, metal.nugget(), nuggets);
+        int nuggets = 2 + (int) Math.ceil(wear * Math.max(1, Amounts.base(result)));
+        return new Work(id, "reforge", 1, result, 1, 1, Math.max(4, metal.strikes * (0.3F + 0.6F * Math.max(wear, 0.5F))), false, metal.nugget(), nuggets, 0, 0);
     }
 
     private static List<Work> data(ItemStack stack) {
@@ -147,7 +148,8 @@ public final class AnvilWork {
                     Work work = new Work(json.get("input").getAsString(), json.has("form") ? json.get("form").getAsString() : result,
                             json.has("input_count") ? json.get("input_count").getAsInt() : 1, result, least(json), most(json),
                             json.get("strikes").getAsFloat(), json.has("cold") && json.get("cold").getAsBoolean(),
-                            json.has("with") ? json.get("with").getAsString() : null, json.has("with_count") ? json.get("with_count").getAsInt() : 1);
+                            json.has("with") ? json.get("with").getAsString() : null, json.has("with_count") ? json.get("with_count").getAsInt() : 1,
+                            json.has("scrap") ? json.get("scrap").getAsInt() : 0, json.has("burnt") ? json.get("burnt").getAsInt() : 0);
                     found.computeIfAbsent(work.input(), k -> new ArrayList<>()).add(work);
                 } catch (Exception exception) {
                     IgnemAdFerrum.LOGGER.warn("Bad anvil work " + file.getKey() + ": " + exception.getMessage());
@@ -160,6 +162,8 @@ public final class AnvilWork {
         protected void apply(Map<String, List<Work>> loaded, ResourceManager resources, ProfilerFiller profiler) {
             WORKS.clear();
             WORKS.putAll(loaded);
+            Amounts.forget();
+            Shaping.forget();
         }
     }
 }

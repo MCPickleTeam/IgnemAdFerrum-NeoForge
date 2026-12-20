@@ -50,6 +50,7 @@ import net.picklejar.ignemadferrum.smithing.ModularTools;
 import net.picklejar.ignemadferrum.smithing.Hammers;
 import net.picklejar.ignemadferrum.smithing.Heat;
 import net.picklejar.ignemadferrum.smithing.MouldBlockEntity;
+import net.picklejar.ignemadferrum.smithing.Shaping;
 import net.picklejar.ignemadferrum.smithing.Smithing;
 import net.picklejar.ignemadferrum.smithing.TongsItem;
 import org.jspecify.annotations.Nullable;
@@ -104,7 +105,20 @@ public final class SmithingClient {
                 }
             }
         }
-        return new HammerStrikeC2S(pos, at.x, at.y, at.z);
+        float markX = 0;
+        float markZ = 0;
+        if (Minecraft.getInstance().level.getBlockEntity(pos) instanceof AnvilBlockEntity anvil) {
+            markX = anvil.markX();
+            markZ = anvil.markZ();
+            var mark = AnvilMark.last(anvil);
+            if (mark != null && mark.seedX() == markX && mark.seedZ() == markZ) {
+                double fall = from.y - (pos.getY() + mark.y());
+                double k = fall > 0.1 ? (from.y - at.y) / fall : 1;
+                markX = (float) (from.x + (pos.getX() + 0.5 + mark.x() - from.x) * k - pos.getX() - 0.5);
+                markZ = (float) (from.z + (pos.getZ() + 0.5 + mark.z() - from.z) * k - pos.getZ() - 0.5);
+            }
+        }
+        return new HammerStrikeC2S(pos, at.x, at.y, at.z, markX, markZ);
     }
 
     public static void onTooltip(ItemTooltipEvent event) {
@@ -172,7 +186,10 @@ public final class SmithingClient {
         boolean marked;
         float markX;
         float markZ;
-        float markAngle;
+        float markY;
+        float layers = 1;
+        boolean loose;
+        int laid;
     }
 
     public static final class ForgeRenderer implements BlockEntityRenderer<ForgeBlockEntity, PiecesState> {
@@ -324,6 +341,7 @@ public final class SmithingClient {
 
     public static final class AnvilRenderer implements BlockEntityRenderer<AnvilBlockEntity, PiecesState> {
         private static final float FACE = 16.3F / 16;
+        private static final float STEP = 0.026F;
         private static final double[][] PILE = {{0, 0}, {0.06, -0.05}, {-0.06, 0.04}, {0.02, 0.07}};
         private final ItemModelResolver resolver;
 
@@ -357,11 +375,19 @@ public final class SmithingClient {
             state.items.add(item);
             state.drops.add(drop(anvil.laidAt));
             state.squash = squash(anvil.struckAt);
-            state.count = Math.min(4, anvil.piece().getCount());
+            state.layers = Shaping.shown(anvil.piece());
+            state.loose = anvil.piece().getCount() > 1;
+            state.count = layers(state.layers);
+            state.laid = anvil.extra().isEmpty() ? 0 : Math.min(3, anvil.extra().getCount());
             state.marked = !anvil.piece().isEmpty() && Heat.burns(anvil.piece(), Smithing.clientNow);
-            state.markX = anvil.markX();
-            state.markZ = anvil.markZ();
-            state.markAngle = anvil.markAngle();
+            if (state.marked) {
+                PoseStack placed = new PoseStack();
+                place(state, placed, 0, 0);
+                var mark = AnvilMark.of(anvil, item, placed.last(), FACE + 0.04F + STEP * (state.count + state.laid - 1));
+                state.markX = mark.x();
+                state.markZ = mark.z();
+                state.markY = mark.y();
+            }
         }
 
         @Override
@@ -370,23 +396,19 @@ public final class SmithingClient {
             if (item == null || item.isEmpty()) {
                 return;
             }
-            float s = state.squash;
             for (int n = 0; n < state.count; n++) {
                 pose.pushPose();
-                pose.translate(0.5 + state.offX + PILE[n % PILE.length][0], FACE + state.drops.get(0) + s * 0.02 + n * 0.03,
-                        0.5 + state.offZ + PILE[n % PILE.length][1]);
-                pose.mulPose(Axis.YP.rotationDegrees(-state.facing.toYRot() + 90 + n * 47));
-                pose.mulPose(Axis.XP.rotationDegrees(90));
-                pose.scale(0.4F * (1 + 0.22F * s), 0.4F * (1 + 0.22F * s), 0.4F * (1 - 0.55F * s));
+                place(state, pose, n, state.squash);
                 item.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
                 pose.popPose();
             }
-            if (!state.shelf.isEmpty()) {
+            for (int n = 0; n < state.laid; n++) {
+                double[] off = PILE[(n + 1) % PILE.length];
                 pose.pushPose();
-                pose.translate(0.5 + state.offX, FACE + 0.035 * (state.count + 1), 0.5 + state.offZ);
-                pose.mulPose(Axis.YP.rotationDegrees(-state.facing.toYRot() + 90 + 25));
+                pose.translate(0.5 + state.offX + off[0], FACE + STEP * (state.count + n), 0.5 + state.offZ + off[1]);
+                pose.mulPose(Axis.YP.rotationDegrees(-state.facing.toYRot() + 90 + (n + 1) * 47));
                 pose.mulPose(Axis.XP.rotationDegrees(90));
-                pose.scale(0.36F, 0.36F, 0.36F);
+                pose.scale(0.4F, 0.4F, 0.4F);
                 state.shelf.get(0).submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
                 pose.popPose();
             }
@@ -395,12 +417,27 @@ public final class SmithingClient {
             }
         }
 
+        private static int layers(float amount) {
+            int whole = (int) (amount + 0.02F);
+            return Math.clamp(whole + (amount - whole > 0.02F ? 1 : 0), 1, 4);
+        }
+
+        private static void place(PiecesState state, PoseStack pose, int n, float s) {
+            double[] off = PILE[state.loose ? n % PILE.length : 0];
+            float part = Math.clamp(state.layers - n, 0.25F, 1);
+            float size = 0.4F * (float) Math.sqrt(part > 0.98F ? 1 : part);
+            pose.translate(0.5 + state.offX + off[0], FACE + state.drops.get(0) + s * 0.02 + n * STEP, 0.5 + state.offZ + off[1]);
+            pose.mulPose(Axis.YP.rotationDegrees(-state.facing.toYRot() + 90 + (state.loose ? n * 47 : 0)));
+            pose.mulPose(Axis.XP.rotationDegrees(90));
+            pose.scale(size * (1 + 0.22F * s), size * (1 + 0.22F * s), 0.4F * (1 - 0.55F * s));
+        }
+
         private static void mark(PiecesState state, PoseStack pose, SubmitNodeCollector collector) {
             float pulse = (float) Math.sin(System.currentTimeMillis() / 180.0);
             int alpha = (int) (150 + 60 * pulse);
             float radius = AnvilBlockEntity.MARK_RADIUS * (1 + 0.12F * pulse);
             float ring = 0.012F;
-            float y = FACE + 0.04F;
+            float y = state.markY;
             float cx = 0.5F + state.markX;
             float cz = 0.5F + state.markZ;
             collector.submitCustomGeometry(pose, RenderTypes.lightning(), (p, buffer) -> {

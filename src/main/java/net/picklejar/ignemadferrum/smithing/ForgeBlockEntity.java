@@ -215,7 +215,8 @@ public class ForgeBlockEntity extends BlockEntity {
                 if (piece.isEmpty()) {
                     continue;
                 }
-                float t = Heat.of(piece, now);
+                float before = Heat.of(piece, now);
+                float t = before;
                 t += (forge.temperature - t) * 0.02F;
                 Heat.set(piece, t, now);
                 Crucibles.heat(piece, t, 10);
@@ -250,6 +251,10 @@ public class ForgeBlockEntity extends BlockEntity {
                 Metals.Metal metal = Metals.of(piece);
                 if (metal != null && t > metal.burns()) {
                     Quality.add(piece, -1);
+                    if (before <= metal.burns()) {
+                        Amounts.lose(piece);
+                        forge.changed();
+                    }
                     ((ServerLevel) level).sendParticles(ParticleTypes.LAVA, pos.getX() + 0.5, pos.getY() + 1.0,
                             pos.getZ() + 0.5, 1, 0.2, 0.05, 0.2, 0);
                 }

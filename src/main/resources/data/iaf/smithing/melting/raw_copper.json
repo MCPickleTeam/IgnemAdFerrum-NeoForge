@@ -1,1 +1,1 @@
-{ "input": "minecraft:raw_copper", "units": 3, "melts": 1085, "result": "minecraft:copper_ingot" }
+{ "input": "minecraft:raw_copper", "melts": 1085, "result": "minecraft:copper_ingot" }

@@ -86,6 +86,10 @@ public final class Smithing {
             COMPONENTS.registerComponentType("woven", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Float>> WEAR =
             COMPONENTS.registerComponentType("wear", b -> b.persistent(Codec.FLOAT).networkSynchronized(ByteBufCodecs.FLOAT));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> AMOUNT =
+            COMPONENTS.registerComponentType("amount", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> SHOWN =
+            COMPONENTS.registerComponentType("shown", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> COUNTED =
             COMPONENTS.registerComponentType("counted", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> CONSTRUCTION =
@@ -318,6 +322,12 @@ public final class Smithing {
                 }
                 tooltip.accept(line);
             }
+        }
+        int metal = Amounts.one(stack);
+        if (metal > 0 && (Metals.of(stack) != null || Crucibles.melts(stack))) {
+            int whole = Amounts.base(stack);
+            tooltip.accept((metal < whole && !stack.has(ORIGIN.get()) ? Component.translatable("smithing.iaf.metal_of", metal, whole)
+                    : Component.translatable("smithing.iaf.metal", metal)).withColor(0xA0A0A0));
         }
         if (stack.has(QUALITY.get())) {
             tooltip.accept(Component.translatable("smithing.iaf.tooltip_quality", Quality.name(Quality.of(stack)), Quality.of(stack)));

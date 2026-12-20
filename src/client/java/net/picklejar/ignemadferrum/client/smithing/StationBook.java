@@ -18,6 +18,7 @@ import net.picklejar.ignemadferrum.client.PaperUi;
 import net.picklejar.ignemadferrum.network.StationActionC2S;
 import net.picklejar.ignemadferrum.skills.Skill;
 import net.picklejar.ignemadferrum.skills.Skills;
+import net.picklejar.ignemadferrum.smithing.Amounts;
 import net.picklejar.ignemadferrum.smithing.AnvilBlockEntity;
 import net.picklejar.ignemadferrum.smithing.AnvilWork;
 import net.picklejar.ignemadferrum.smithing.AssemblyBenchBlockEntity;
@@ -30,12 +31,14 @@ import net.picklejar.ignemadferrum.smithing.Quality;
 import net.picklejar.ignemadferrum.smithing.Smithing;
 import net.picklejar.ignemadferrum.smithing.Shaping;
 import net.picklejar.ignemadferrum.smithing.Stock;
+import net.picklejar.ignemadferrum.smithing.Strikes;
 
 public final class StationBook {
     private static final int LEFT = 8;
     private static final int TOP = 20;
     private static final int W = 260;
     private static final float SCALE = 0.75F;
+    private static final float SMALL = 0.8F;
     private static final int GOOD = 0x3A6B2A;
     private static final int BAD = 0x8A2A20;
     private static final int WARM = 0x9A6A20;
@@ -75,6 +78,7 @@ public final class StationBook {
     private static final List<Row> ROWS = new ArrayList<>();
     private static int selected;
     private static BlockPos snapped;
+    private static boolean pointing;
     private static Component footer;
 
     private StationBook() {
@@ -95,7 +99,7 @@ public final class StationBook {
         }
         var font = mc.font;
         List<Entry> entries = new ArrayList<>();
-        footer = Component.translatable("smithing.iaf.station_keys");
+        footer = Component.translatable(StationView.isAnvil() ? "smithing.iaf.anvil_keys" : "smithing.iaf.station_keys");
         String title = StationView.isAnvil() ? anvil(entries) : bench(entries);
         if (title == null) {
             return;
@@ -121,7 +125,7 @@ public final class StationBook {
             if (entry.action() != null) {
                 actionHeights.add(height(font, entry));
             } else {
-                fixed += height(font, entry);
+                fixed += shown(font, entry);
             }
         }
         int from = 0;
@@ -152,6 +156,8 @@ public final class StationBook {
         PaperUi.band(graphics, LEFT + 2, LEFT + W - 2, TOP + 22);
         PaperUi.heading(graphics, font, Component.translatable(title).getString(), LEFT + W / 2, TOP + 8, 14, W - 6);
         int y = TOP + 38;
+        int listTop = Integer.MAX_VALUE;
+        int listBottom = 0;
         int index = -1;
         boolean dotted = false;
         for (Entry entry : entries) {
@@ -162,15 +168,27 @@ public final class StationBook {
                 if (index < from || index > to) {
                     ROWS.add(new Row(-1, entry.action(), entry.value()));
                     if (!dotted) {
-                        graphics.text(font, Component.literal("⋮"), LEFT + W / 2, y, PaperUi.faded(0x90), false);
-                        y += 10;
+                        boolean above = index < from;
+                        int hidden = above ? from : actionHeights.size() - 1 - to;
+                        more(graphics, font, above, hidden, y);
+                        y += 11;
                         dotted = true;
                     }
                     continue;
                 }
                 dotted = false;
             }
+            if (entry.action() != null) {
+                listTop = Math.min(listTop, y);
+                listBottom = Math.max(listBottom, y + h);
+            }
             boolean marked = entry.action() != null && index == selected;
+            if (entry.action() == null) {
+                graphics.pose().pushMatrix();
+                graphics.pose().translate(x, y);
+                graphics.pose().scale(SMALL, SMALL);
+                graphics.pose().translate(-x, -y);
+            }
             if (marked) {
                 graphics.fill(LEFT + 4, y - 2, LEFT + W - 4, y + h - 1, 0x30A0703A);
                 graphics.text(font, Component.literal("›"), LEFT + 3, y + (h - 9) / 2 - 1, PaperUi.accent(), false);
@@ -182,12 +200,12 @@ public final class StationBook {
                     : entry.action() != null ? PaperUi.ink() : PaperUi.faded(0xC0);
             if (entry.drawn() instanceof Bar bar) {
                 drawBar(graphics, font, bar, x, y);
-                y += h;
+                y += done(graphics, font, entry, h);
                 continue;
             }
             if (entry.drawn() instanceof Shape shape) {
                 drawShape(graphics, font, shape, x, y);
-                y += h;
+                y += done(graphics, font, entry, h);
                 continue;
             }
             if (entry.pictured()) {
@@ -212,16 +230,27 @@ public final class StationBook {
                 } else {
                     graphics.text(font, fit(font, entry.text(), width), x + 1, y + 4, colour, false);
                 }
-                y += h;
+                y += done(graphics, font, entry, h);
             } else if (entry.action() != null) {
                 graphics.text(font, fit(font, entry.text(), LEFT + W - 6 - x), x, y, colour, false);
                 y += h;
             } else {
+                int line = y;
                 for (var text : font.split(entry.text(), W - 16 - entry.indent())) {
-                    graphics.text(font, text, x, y, colour, false);
-                    y += 10;
+                    graphics.text(font, text, x, line, colour, false);
+                    line += 10;
                 }
+                y += done(graphics, font, entry, h);
             }
+        }
+        if (windowed && listBottom > listTop) {
+            int track = listBottom - listTop;
+            int shown = to - from + 1;
+            int size = actionHeights.size();
+            int thumb = Math.max(6, track * shown / size);
+            int at = listTop + (track - thumb) * from / Math.max(1, size - shown);
+            graphics.fill(LEFT + W - 4, listTop, LEFT + W - 3, listBottom, PaperUi.faded(0x30));
+            graphics.fill(LEFT + W - 5, at, LEFT + W - 2, at + thumb, PaperUi.accent());
         }
         PaperUi.band(graphics, LEFT + 2, LEFT + W - 2, TOP + height - 27);
         graphics.text(font, fit(font, footer, W - 16), LEFT + 8, TOP + height - 14, PaperUi.ink(), false);
@@ -256,6 +285,24 @@ public final class StationBook {
             s = s.substring(0, s.length() - 1);
         }
         return Component.literal(s + "…");
+    }
+
+    private static int shown(Font font, Entry entry) {
+        return entry.action() != null ? height(font, entry) : (int) Math.ceil(height(font, entry) * SMALL);
+    }
+
+    private static int done(GuiGraphicsExtractor graphics, Font font, Entry entry, int h) {
+        if (entry.action() != null) {
+            return h;
+        }
+        graphics.pose().popMatrix();
+        return shown(font, entry);
+    }
+
+    private static void more(GuiGraphicsExtractor graphics, Font font, boolean above, int hidden, int y) {
+        graphics.fill(LEFT + 6, y - 1, LEFT + W - 6, y + 9, (0x30 << 24) | (PaperUi.accent() & 0xFFFFFF));
+        var text = Component.translatable(above ? "smithing.iaf.more_above" : "smithing.iaf.more_below", hidden);
+        graphics.text(font, text, LEFT + W / 2 - font.width(text) / 2, y, PaperUi.accent(), false);
     }
 
     private static int height(Font font, Entry entry) {
@@ -368,17 +415,31 @@ public final class StationBook {
         var player = Minecraft.getInstance().player;
         Metals.Metal metal = Metals.of(piece);
         java.util.Map<String, Float> shape = Shaping.shape(piece);
-        java.util.Map<String, float[]> target = picked == null ? null : Shaping.target(picked.form());
+        java.util.Map<String, float[]> target = picked == null || !picked.form().equals(piece.get(Smithing.FORM.get())) ? null : Shaping.target(picked.form());
         entries.add(Entry.picture(List.of(piece), piece.getHoverName(), 0));
         float t = Heat.of(piece, Smithing.clientNow);
         String heat = t > metal.burns() ? "burning" : t >= metal.workMin() ? "hot" : t >= metal.workMin() * 0.55F ? "cooling" : "cold";
         entries.add(Entry.line(Component.translatable("smithing.iaf.book_heat_" + heat, Math.round(t)),
                 heat.equals("hot") ? GOOD : heat.equals("cooling") ? WARM : BAD));
+        int metalThere = Amounts.total(piece);
+        int metalAsked = target == null ? 0 : Amounts.base(picked.make());
+        entries.add(metalAsked == 0 ? Entry.line(Component.translatable("smithing.iaf.metal", metalThere))
+                : Entry.line(Component.translatable("smithing.iaf.metal_of", metalThere, metalAsked), Amounts.units(picked, metalThere) > 0 ? GOOD : WARM));
+        if (!anvil.extra().isEmpty()) {
+            ItemStack laid = anvil.extra();
+            float need = Strikes.weldHeat(metal, laid);
+            boolean ready = t >= need && (!Strikes.big(laid) || Heat.of(laid, Smithing.clientNow) >= need);
+            entries.add(Entry.picture(List.of(laid), Component.translatable("smithing.iaf.weld_laid", Amounts.total(laid)), 0));
+            entries.add(Entry.line(Component.translatable(Strikes.big(laid) ? "smithing.iaf.weld_big" : "smithing.iaf.weld_small", Math.round(need)),
+                    ready ? GOOD : BAD));
+        }
         boolean wrongPart = picked != null && target != null && Shaping.horn(picked.form()) != anvil.horn();
         entries.add(Entry.line(Component.translatable(anvil.horn() ? "smithing.iaf.on_horn" : "smithing.iaf.on_flat"), wrongPart ? WARM : 0));
         entries.add(Entry.picture(List.of(new Shape(shape, target == null ? null : ShapeDrawing.middle(target))), Component.empty(), 0));
         if (target != null) {
             entries.add(Entry.line(Component.translatable("smithing.iaf.shape_aim", label(picked)), PaperUi.ink()));
+            boolean done = Shaping.fits(shape, target) && metalAsked > 0 && Amounts.units(picked, metalThere) > 0 && !wrongPart;
+            entries.add(Entry.line(Component.translatable(done ? "smithing.iaf.shape_done" : "smithing.iaf.shape_follow"), done ? GOOD : PaperUi.ink()));
         } else if (picked != null && picked.form().equals(piece.get(Smithing.FORM.get()))) {
             float skill = (Skills.level(player, Skill.SMITHING) - 1) / 19.0F;
             float progress = piece.getOrDefault(Smithing.WORK.get(), 0.0F) / (picked.strikes() * (1.5F - 0.6F * skill));
@@ -390,6 +451,23 @@ public final class StationBook {
             entries.add(Entry.picture(List.of(new Bar(value, shape.getOrDefault(value, 0F), target == null ? null : target.get(value))), Component.empty(), 0));
         }
         entries.add(Entry.line(Component.translatable("smithing.iaf.book_quality", Quality.name(Quality.of(piece)))));
+        List<AnvilWork.Work> works = AnvilWork.all(piece, player);
+        if (!works.isEmpty()) {
+            entries.add(Entry.line(Component.empty()));
+            entries.add(Entry.line(Component.translatable("smithing.iaf.anvil_forms")));
+            for (AnvilWork.Work work : works) {
+                List<Object> pictures = new ArrayList<>();
+                pictures.add(work.make());
+                boolean shaped = Shaping.target(work.form()) != null;
+                if (!shaped && work.with() != null) {
+                    pictures.add("+");
+                    pictures.add(item(work.with(), work.withCount()));
+                }
+                entries.add(new Entry(pictures, Component.literal(work.form().equals(piece.get(Smithing.FORM.get())) ? "◆ " : "◇ ").append(label(work))
+                        .append(shaped ? Component.literal(" · " + Amounts.base(work.make())) : Component.empty()),
+                        "form", work.form(), 4, 0));
+            }
+        }
         String chosen = piece.get(Smithing.ACTION.get());
         entries.add(Entry.line(Component.empty()));
         entries.add(Entry.line(Component.translatable("smithing.iaf.actions")));
@@ -401,21 +479,6 @@ public final class StationBook {
                         .withColor(up ? GOOD : BAD));
             }
             entries.add(new Entry(List.of(), line, "act", action.id(), 4, 0));
-        }
-        List<AnvilWork.Work> works = AnvilWork.all(piece, player);
-        if (!works.isEmpty()) {
-            entries.add(Entry.line(Component.empty()));
-            entries.add(Entry.line(Component.translatable("smithing.iaf.anvil_forms")));
-            for (AnvilWork.Work work : works) {
-                List<Object> pictures = new ArrayList<>();
-                pictures.add(work.make());
-                if (work.with() != null) {
-                    pictures.add("+");
-                    pictures.add(item(work.with(), work.withCount()));
-                }
-                entries.add(new Entry(pictures, Component.literal(work.equals(picked) && (target != null || work.form().equals(piece.get(Smithing.FORM.get()))) ? "◆ " : "◇ ").append(label(work)),
-                        "form", work.form(), 4, 0));
-            }
         }
         return "smithing.iaf.anvil_book";
     }
@@ -591,17 +654,20 @@ public final class StationBook {
             return;
         }
         selected = Math.floorMod(selected + by, ROWS.size());
-        String action = ROWS.get(selected).action();
-        if (action.equals("form") || action.equals("act")) {
-            activate();
-        }
+        pointing = true;
     }
 
     public static void forget() {
         snapped = null;
+        pointing = false;
+    }
+
+    public static boolean pointing() {
+        return pointing && !ROWS.isEmpty();
     }
 
     public static void activate() {
+        pointing = false;
         if (selected < 0 || selected >= ROWS.size()) {
             return;
         }

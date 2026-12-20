@@ -61,12 +61,12 @@ public final class MetalData {
             if (metal.tint != null) {
                 if (metal.kind.forge) {
                     write(smithing.resolve("metals/" + metal.id + ".json"), String.format(Locale.ROOT,
-                            "{ \"items\": [\"%s\"], \"work\": [%d, %d], \"burns\": %d, \"hardness\": %.2f }",
-                            metal.ingot, metal.workLow, metal.workHigh, metal.burns, metal.hardness));
+                            "{ \"items\": [\"%s\"], \"work\": [%d, %d], \"burns\": %d, \"nugget\": \"%s\", \"hardness\": %.2f }",
+                            metal.ingot, metal.workLow, metal.workHigh, metal.burns, metal.nugget(), metal.hardness));
                 }
                 if (metal.rustedFrom == null) {
                     write(smithing.resolve("melting/" + metal.id + "_ingot.json"), String.format(
-                        "{ \"input\": \"%s\", \"units\": 3, \"melts\": %d, \"result\": \"%s\" }", metal.ingot, metal.melts, metal.ingot));
+                        "{ \"input\": \"%s\", \"melts\": %d, \"result\": \"%s\" }", metal.ingot, metal.melts, metal.ingot));
                 }
                 if (metal.alloy != null) {
                     List<String> parts = new ArrayList<>();
@@ -81,18 +81,18 @@ public final class MetalData {
             }
             if (metal.kind.forge) {
                 anvil(smithing, metal.id + "_ingot_to_plate", metal.ingot, "plate", plate, "1", metal.strikes);
-                anvil(smithing, metal.id + "_ingot_to_nails", metal.ingot, "nails", "iaf:" + metal.id + "_nails", "6", Math.max(4, metal.strikes / 2));
+                anvil(smithing, metal.id + "_ingot_to_nails", metal.ingot, "nails", "iaf:" + metal.id + "_nails", "9", Math.max(4, metal.strikes / 2));
                 write(smithing.resolve("modules/" + metal.id + "_nails.json"), String.format(
                         "{ \"item\": \"iaf:%s_nails\", \"slot\": \"binding\", \"key\": \"rivets_%s\", \"material\": \"%s\", \"holds\": \"tang\", \"durability\": %d, \"knowledge\": \"iaf:part/nails\" }",
                         metal.id, metal.id, metal.id, metal.kind.armour ? 50 : 25));
-                anvil(smithing, metal.id + "_ingot_to_nuggets", metal.ingot, "nuggets", metal.nugget(), "6", Math.max(3, metal.strikes / 3));
+                anvil(smithing, metal.id + "_ingot_to_nuggets", metal.ingot, "nuggets", metal.nugget(), "9", Math.max(3, metal.strikes / 3));
                 anvil(smithing, metal.id + "_nugget_to_nail", metal.nugget(), "nails", "iaf:" + metal.id + "_nails", "1", 2);
                 if (metal.kind.wire) {
-                    anvil(smithing, metal.id + "_wire_to_nugget", "iaf:" + metal.id + "_wire", "nugget", metal.nugget(), "1", 2);
+                    anvil(smithing, metal.id + "_wire_to_nugget", "iaf:" + metal.id + "_wire", "nugget", metal.nugget(), "3", 2);
                 }
                 if (metal.ownNugget() && metal.tint != null) {
                     write(smithing.resolve("melting/" + metal.id + "_nugget.json"), String.format(
-                            "{ \"input\": \"%s\", \"units\": 1, \"melts\": %d, \"result\": \"%s\" }", metal.nugget(), metal.melts, metal.ingot));
+                            "{ \"input\": \"%s\", \"melts\": %d, \"result\": \"%s\" }", metal.nugget(), metal.melts, metal.ingot));
                 }
             }
             if (metal.kind.tools) {
@@ -144,16 +144,16 @@ public final class MetalData {
             }
             if (metal.kind.mail) {
                 write(smithing.resolve("anvil/" + metal.id + "_plate_to_punched_rings.json"), String.format(
-                        "{ \"input\": \"%s\", \"form\": \"punched_rings\", \"result\": \"iaf:%s_chains\", \"count\": [3, 5], \"strikes\": %d }",
+                        "{ \"input\": \"%s\", \"form\": \"punched_rings\", \"result\": \"iaf:%s_chains\", \"count\": 6, \"scrap\": 3, \"strikes\": %d }",
                         plate, metal.id, Math.max(4, metal.strikes / 2)));
             }
             if (metal.kind.wire) {
                 if (!metal.kind.armour) {
                     anvil(smithing, metal.id + "_ingot_to_rod", metal.ingot, "rod", "iaf:" + metal.id + "_rod", "1", Math.max(4, metal.strikes - 2));
                 }
-                anvil(smithing, metal.id + "_rod_to_nails", "iaf:" + metal.id + "_rod", "nails", "iaf:" + metal.id + "_nails", "4", Math.max(4, metal.strikes / 2));
+                anvil(smithing, metal.id + "_rod_to_nails", "iaf:" + metal.id + "_rod", "nails", "iaf:" + metal.id + "_nails", "9", Math.max(4, metal.strikes / 2));
                 write(smithing.resolve("drawing/" + metal.id + ".json"), String.format(
-                        "{ \"input\": \"iaf:%s_rod\", \"result\": \"iaf:%s_wire\", \"count\": [2, 3], \"passes\": 4, \"max\": { \"width\": 6, \"thickness\": 6 } }",
+                        "{ \"input\": \"iaf:%s_rod\", \"result\": \"iaf:%s_wire\", \"count\": 3, \"passes\": 4, \"max\": { \"width\": 6, \"thickness\": 6 } }",
                         metal.id, metal.id));
             }
             noForging = false;

@@ -1,1 +1,1 @@
-{ "input": "iaf:raw_poor_gold", "units": 1, "melts": 1064, "result": "minecraft:gold_ingot" }
+{ "input": "iaf:raw_poor_gold", "melts": 1064, "result": "minecraft:gold_ingot" }

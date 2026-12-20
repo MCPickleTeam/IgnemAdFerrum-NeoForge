@@ -1,1 +1,1 @@
-{ "input": "iaf:tin_bloom", "units": 1, "melts": 232, "result": "iaf:tin_ingot" }
+{ "input": "iaf:tin_bloom", "melts": 232, "result": "iaf:tin_ingot" }

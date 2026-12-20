@@ -1,5 +1,6 @@
 package net.picklejar.ignemadferrum.mixin;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -7,6 +8,7 @@ import java.util.Map;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.picklejar.ignemadferrum.client.smithing.HeatGlow;
+import net.picklejar.ignemadferrum.client.smithing.PieceLayers;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -16,13 +18,22 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ItemStackRenderState.class)
-public abstract class ItemStackRenderStateMixin implements HeatGlow {
+public abstract class ItemStackRenderStateMixin implements HeatGlow, PieceLayers {
     @Shadow
     private int activeLayerCount;
     @Shadow
     private ItemStackRenderState.LayerRenderState[] layers;
     @Unique
     private boolean iaf$glowing;
+
+    @Override
+    public void iaf$quads(java.util.function.BiConsumer<PoseStack.Pose, BakedQuad> into) {
+        for (int i = 0; i < activeLayerCount; i++) {
+            PoseStack.Pose pose = new PoseStack.Pose();
+            ((ItemLayerInvoker) layers[i]).iaf$applyTransform(pose);
+            layers[i].prepareQuadList().forEach(quad -> into.accept(pose, quad));
+        }
+    }
 
     @Override
     public void iaf$glow(int colour) {

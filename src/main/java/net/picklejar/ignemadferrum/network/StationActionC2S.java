@@ -41,15 +41,16 @@ public record StationActionC2S(BlockPos station, String action, String value) im
                 ItemStack piece = anvil.piece();
                 if (net.picklejar.ignemadferrum.smithing.AnvilWork.all(piece, player).stream().anyMatch(work -> work.form().equals(packet.value()))) {
                     piece.set(Smithing.FORM.get(), packet.value());
+                    piece.remove(Smithing.ACTION.get());
                     anvil.setPiece(piece);
+                    if (net.picklejar.ignemadferrum.smithing.Shaping.target(packet.value()) != null) {
+                        anvil.setHorn(net.picklejar.ignemadferrum.smithing.Shaping.horn(packet.value()));
+                    }
                 }
             } else if (packet.action().equals("act") && level.getBlockEntity(packet.station()) instanceof AnvilBlockEntity anvil
                     && !anvil.piece().isEmpty() && net.picklejar.ignemadferrum.smithing.Shaping.action(packet.value()) != null) {
                 ItemStack piece = anvil.piece();
-                String form = piece.get(Smithing.FORM.get());
-                if (form != null && net.picklejar.ignemadferrum.smithing.Shaping.target(form) == null) {
-                    piece.remove(Smithing.FORM.get());
-                }
+                piece.remove(Smithing.FORM.get());
                 piece.set(Smithing.ACTION.get(), packet.value());
                 anvil.setPiece(piece);
             } else if (packet.action().equals("pick") && level.getBlockEntity(packet.station()) instanceof AssemblyBenchBlockEntity bench) {

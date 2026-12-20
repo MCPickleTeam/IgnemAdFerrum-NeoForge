@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.5.70] - 2026-12-20
+- metal amounts, ingot is 9
+- any head from any metal piece
+- welding ingots on the anvil
+- big heads take 2-3 ingots
+- leftovers back as hot nuggets
+- 9 nails per ingot
+- nuggets worked into worn heads
+- layers show metal on the anvil
+- mark only on the visible piece
+- overheating burns metal off
+- crucible doesn't multiply metal
+- steel ingot from 4 blooms
+- cementation counts metal n dust
+- metal weight in tooltips
+- crucible shows dust needed
+- picked recipe guides the blows
+- RMB picks on the anvil, wheel only points
+- leftovers of every metal as nuggets
+- anvil sheet smaller on top
+- sheet shows it scrolls
+- hand shaping only for new things
+
 ## [0.5.69] - 2026-12-20
 - moremian weapons need knowledge
 - moremian armor plate knowledge

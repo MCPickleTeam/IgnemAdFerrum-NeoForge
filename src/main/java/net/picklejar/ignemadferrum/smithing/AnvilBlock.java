@@ -95,21 +95,22 @@ public class AnvilBlock extends BaseEntityBlock {
                 ItemStack held = TongsItem.held(tongs);
                 if (!held.isEmpty() && anvil.piece().isEmpty()) {
                     anvil.setPiece(held);
+                    if (player instanceof ServerPlayer server) {
+                        net.picklejar.ignemadferrum.guide.Guide.did(server, "metal_laid");
+                    }
                     TongsItem.hold(tongs, ItemStack.EMPTY);
                     level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.8F, 0.8F);
                 } else if (!held.isEmpty() && anvil.join(held)) {
                     TongsItem.hold(tongs, ItemStack.EMPTY);
                     level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.8F, 1.0F);
                 } else if (!held.isEmpty() && anvil.addExtra(held)) {
+                    while (!held.isEmpty() && anvil.addExtra(held)) {
+                        continue;
+                    }
                     TongsItem.hold(tongs, held);
                     level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.8F, 1.2F);
-                } else if (held.isEmpty() && !anvil.piece().isEmpty() && anvil.piece().has(Smithing.SHAPE.get()) && player instanceof ServerPlayer server) {
-                    TongsItem.hold(tongs, Shaping.finish(server, anvil.piece().copy(), anvil.extra().getCount(), anvil.horn(), anvil::takeExtra));
-                    anvil.setPiece(ItemStack.EMPTY);
-                } else if (held.isEmpty() && !anvil.piece().isEmpty()) {
-                    ItemStack heap = anvil.piece().copy();
-                    TongsItem.hold(tongs, heap.split(1));
-                    anvil.setPiece(heap);
+                } else if (held.isEmpty() && !anvil.piece().isEmpty() && player instanceof ServerPlayer server) {
+                    TongsItem.hold(tongs, lift(server, anvil));
                 }
             }
             return InteractionResult.SUCCESS;
@@ -118,6 +119,12 @@ public class AnvilBlock extends BaseEntityBlock {
             if (!level.isClientSide()) {
                 anvil.setPiece(stack.split(1));
                 level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.8F, 0.8F);
+            }
+            return InteractionResult.SUCCESS;
+        }
+        if (!Heat.burns(stack, level.getGameTime()) && anvil.takesMetal(stack)) {
+            if (!level.isClientSide() && anvil.addExtra(stack)) {
+                level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.8F, 1.2F);
             }
             return InteractionResult.SUCCESS;
         }
@@ -139,6 +146,16 @@ public class AnvilBlock extends BaseEntityBlock {
             return InteractionResult.SUCCESS;
         }
         return InteractionResult.TRY_WITH_EMPTY_HAND;
+    }
+
+    private static ItemStack lift(ServerPlayer player, AnvilBlockEntity anvil) {
+        if (!anvil.extra().isEmpty()) {
+            return anvil.takeExtra();
+        }
+        ItemStack[] rest = {ItemStack.EMPTY};
+        ItemStack piece = Shaping.finish(player, anvil.piece().copy(), anvil.horn(), left -> rest[0] = left);
+        anvil.setPiece(rest[0].isEmpty() ? ItemStack.EMPTY : piece);
+        return rest[0].isEmpty() ? piece : rest[0];
     }
 
     @Override
@@ -163,15 +180,11 @@ public class AnvilBlock extends BaseEntityBlock {
             return InteractionResult.PASS;
         }
         if (!level.isClientSide()) {
-            if (Heat.burns(anvil.piece(), level.getGameTime())) {
+            ItemStack top = anvil.extra().isEmpty() ? anvil.piece() : anvil.extra();
+            if (Heat.burns(top, level.getGameTime())) {
                 Smithing.burn(player);
-            } else {
-                ItemStack piece = anvil.piece();
-                if (piece.has(Smithing.SHAPE.get()) && player instanceof ServerPlayer server) {
-                    piece = Shaping.finish(server, piece.copy(), anvil.extra().getCount(), anvil.horn(), anvil::takeExtra);
-                }
-                player.getInventory().placeItemBackInInventory(piece);
-                anvil.setPiece(ItemStack.EMPTY);
+            } else if (player instanceof ServerPlayer server) {
+                player.getInventory().placeItemBackInInventory(lift(server, anvil));
             }
         }
         return InteractionResult.SUCCESS;

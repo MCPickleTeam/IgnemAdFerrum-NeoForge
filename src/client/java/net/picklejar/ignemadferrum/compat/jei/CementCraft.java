@@ -15,8 +15,8 @@ final class CementCraft extends Craft<Crucibles.Cement> {
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, Crucibles.Cement cement, IFocusGroup focuses) {
         in(builder, 10, 8, stacks(cement.input(), 1));
-        in(builder, 10, 32, stacks("iaf:charcoal_dust", 1));
-        out(builder, 122, 20, stack(cement.result(), 1));
+        in(builder, 10, 32, stacks("iaf:charcoal_dust", cement.dust()));
+        out(builder, 122, 20, stack(cement.result(), cement.made()));
     }
 
     @Override

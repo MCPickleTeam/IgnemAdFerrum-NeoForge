@@ -1,1 +1,1 @@
-{ "items": ["minecraft:raw_gold", "iaf:raw_poor_gold", "minecraft:gold_ingot", "minecraft:gold_nugget", "iaf:gold_bloom"], "work": [400, 850], "burns": 1000, "hardness": 0.5 }
+{ "items": ["minecraft:raw_gold", "iaf:raw_poor_gold", "minecraft:gold_ingot", "minecraft:gold_nugget", "iaf:gold_bloom"], "work": [400, 850], "nugget": "minecraft:gold_nugget", "burns": 1000, "hardness": 0.5 }

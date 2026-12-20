@@ -18,6 +18,7 @@
     "ItemInHandLayerMixin",
     "ItemModelResolverMixin",
     "ItemStackRenderStateMixin",
+    "ItemLayerInvoker",
     "CreativeInventoryMixin",
     "ClientPacketListenerMixin"
   ],

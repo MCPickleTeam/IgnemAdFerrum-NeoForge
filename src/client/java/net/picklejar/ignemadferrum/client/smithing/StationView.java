@@ -20,6 +20,9 @@ import net.picklejar.ignemadferrum.network.StationActionC2S;
 import net.picklejar.ignemadferrum.network.StationC2S;
 import net.picklejar.ignemadferrum.smithing.AnvilBlock;
 import net.picklejar.ignemadferrum.smithing.AssemblyBenchBlock;
+import net.picklejar.ignemadferrum.smithing.Hammers;
+import net.picklejar.ignemadferrum.smithing.TongsItem;
+import net.minecraft.world.item.ItemStack;
 import net.picklejar.ignemadferrum.smithing.Smithing;
 import org.lwjgl.glfw.GLFW;
 
@@ -195,8 +198,15 @@ public final class StationView {
             return;
         }
         boolean wheel = event.getButton() == GLFW.GLFW_MOUSE_BUTTON_MIDDLE;
-        if (anvil || !wheel && event.getButton() != GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+        if (!wheel && event.getButton() != (anvil ? GLFW.GLFW_MOUSE_BUTTON_RIGHT : GLFW.GLFW_MOUSE_BUTTON_LEFT)) {
             return;
+        }
+        if (anvil && !wheel) {
+            var player = Minecraft.getInstance().player;
+            boolean busy = !Hammers.is(player.getMainHandItem()) || TongsItem.in(player, ItemStack.EMPTY) != null;
+            if (player.isShiftKeyDown() || busy && !StationBook.pointing()) {
+                return;
+            }
         }
         StationBook.activate();
         event.setCanceled(true);

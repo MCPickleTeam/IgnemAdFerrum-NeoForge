@@ -511,8 +511,7 @@ public final class MailWork {
                 result = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse("iaf:" + metal + "_" + id)));
                 crafted(player, result);
             }
-            case "chains" -> result = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(rings(metal))),
-                    3 + player.getRandom().nextInt(2));
+            case "chains" -> result = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(rings(metal))), 3);
             case "begin" -> {
                 result = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(sheet(metal))));
                 result.set(Smithing.WOVEN.get(), 1);

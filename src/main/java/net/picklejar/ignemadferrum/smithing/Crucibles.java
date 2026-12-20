@@ -23,18 +23,37 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
 public final class Crucibles {
-    public static final int PER_INGOT = 3;
-    public static final int CAPACITY = 9;
+    public static final int PER_INGOT = Amounts.INGOT;
+    public static final int CAPACITY = 3 * PER_INGOT;
     public static final int CEMENT_PIECES = 4;
     public static final float CEMENT_HEAT = 900.0F;
     private static final String DUST = "iaf:charcoal_dust";
     private static final Map<String, Melt> MELTS = new HashMap<>();
     private static final Map<String, Cement> CEMENTS = new HashMap<>();
 
-    public record Melt(String input, int units, float melts, String result) {
+    public record Melt(String input, float melts, String result) {
+        public int units() {
+            return Amounts.base(input);
+        }
     }
 
-    public record Cement(String input, String result, int ticks) {
+    public record Cement(String input, String result, int ticks, int perDust) {
+        public int dust(int metal) {
+            return Math.max(1, Math.ceilDiv(metal, perDust));
+        }
+
+        public int dust() {
+            return dust(Amounts.base(input));
+        }
+
+        public int made(int metal) {
+            int each = Amounts.base(result);
+            return each == 0 ? 1 : Math.max(1, metal / each);
+        }
+
+        public int made() {
+            return made(Amounts.base(input));
+        }
     }
 
     public record Alloy(String id, String result, float melts, Map<String, float[]> parts) {
@@ -85,6 +104,11 @@ public final class Crucibles {
                 tooltip.accept(Component.literal(" " + piece.getCount() + " × ").append(piece.getHoverName()).withColor(0xA0A0A0));
             }
             describe(stack, tooltip);
+            int need = charge.stream().mapToInt(Crucibles::dustFor).sum();
+            if (cementation && need > 0) {
+                int dust = charge.stream().filter(piece -> id(piece).equals(DUST)).mapToInt(ItemStack::getCount).sum();
+                tooltip.accept(Component.translatable("smithing.iaf.dust_of", dust, need).withColor(dust >= need ? 0x9AD07A : 0xD07A6A));
+            }
             if (Boolean.TRUE.equals(stack.get(Smithing.MOLTEN.get()))) {
                 tooltip.accept(Component.translatable("smithing.iaf.crucible_molten").withColor(0xFF9A3A));
             }
@@ -115,6 +139,10 @@ public final class Crucibles {
         }
     }
 
+    public static boolean melts(ItemStack stack) {
+        return !stack.isEmpty() && melt(stack) != null;
+    }
+
     private static Melt melt(ItemStack stack) {
         return melt(id(stack), 0);
     }
@@ -132,12 +160,7 @@ public final class Crucibles {
             if (from == null) {
                 continue;
             }
-            int units = from.units() * work.inputCount();
-            Melt with = work.with() == null ? null : melt(work.with(), depth + 1);
-            if (with != null) {
-                units += with.units() * work.withCount();
-            }
-            return new Melt(id, Math.max(1, units / Math.max(1, work.count())), from.melts(), from.result());
+            return new Melt(id, from.melts(), from.result());
         }
         return null;
     }
@@ -154,7 +177,7 @@ public final class Crucibles {
         int units = 0;
         for (ItemStack piece : charge) {
             Melt melt = melt(piece);
-            units += melt == null ? 0 : melt.units() * piece.getCount();
+            units += melt == null ? 0 : Amounts.total(piece);
         }
         return units;
     }
@@ -164,7 +187,7 @@ public final class Crucibles {
         for (ItemStack piece : charge) {
             Melt melt = melt(piece);
             if (melt != null) {
-                metals.merge(melt.result(), melt.units() * piece.getCount(), Integer::sum);
+                metals.merge(melt.result(), Amounts.total(piece), Integer::sum);
             }
         }
         return metals;
@@ -204,10 +227,10 @@ public final class Crucibles {
         }
         if (metals.size() == 1) {
             String result = metals.keySet().iterator().next();
-            return new Melt(result, 3, melts(charge), result);
+            return new Melt(result, melts(charge), result);
         }
         Alloy alloy = alloy(metals);
-        return alloy == null ? null : new Melt(alloy.result(), 3, alloy.melts(), alloy.result());
+        return alloy == null ? null : new Melt(alloy.result(), alloy.melts(), alloy.result());
     }
 
     public static void describe(ItemStack crucible, Consumer<Component> tooltip) {
@@ -240,16 +263,17 @@ public final class Crucibles {
                 if (id(piece).equals(DUST)) {
                     dust += piece.getCount();
                 } else {
-                    iron += piece.getCount();
+                    iron += dustFor(piece);
                 }
             }
-            boolean ok = what.equals(DUST) ? dust < CEMENT_PIECES : CEMENTS.containsKey(what) && iron < CEMENT_PIECES;
+            boolean ok = what.equals(DUST) ? dust < CEMENT_PIECES
+                    : CEMENTS.containsKey(what) && iron + dustFor(item.copyWithCount(1)) <= CEMENT_PIECES;
             if (!ok) {
                 return false;
             }
         } else {
             Melt melt = melt(item);
-            if (melt == null || units(charge) + melt.units() > CAPACITY) {
+            if (melt == null || Amounts.one(item) == 0 || units(charge) + Amounts.one(item) > CAPACITY) {
                 return false;
             }
         }
@@ -258,9 +282,14 @@ public final class Crucibles {
         return true;
     }
 
+    private static int dustFor(ItemStack piece) {
+        Cement cement = CEMENTS.get(id(piece));
+        return cement == null ? 0 : cement.dust(Amounts.one(piece)) * piece.getCount();
+    }
+
     private static void merge(List<ItemStack> charge, ItemStack one) {
         for (ItemStack piece : charge) {
-            if (piece.getItem() == one.getItem()) {
+            if (piece.getItem() == one.getItem() && Amounts.one(piece) == Amounts.one(one)) {
                 piece.grow(1);
                 return;
             }
@@ -283,10 +312,8 @@ public final class Crucibles {
             if (!molten && point > 0 && temperature >= point) {
                 crucible.set(Smithing.MOLTEN.get(), true);
                 if (metal != null && metals(charge).size() > 1) {
-                    int ingots = units(charge) / PER_INGOT;
-                    setCharge(crucible, ingots == 0 ? List.of() : new ArrayList<>(List.of(
-                            new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(metal.result())), ingots))));
-                    if (ingots > 0) {
+                    setCharge(crucible, metalOf(metal.result(), units(charge)));
+                    if (!charge(crucible).isEmpty()) {
                         crucible.set(Smithing.MOLTEN.get(), true);
                     }
                 }
@@ -310,7 +337,7 @@ public final class Crucibles {
             if (id(piece).equals(DUST)) {
                 dust += piece.getCount();
             } else if (CEMENTS.containsKey(id(piece))) {
-                iron += piece.getCount();
+                iron += dustFor(piece);
             }
         }
         if (iron == 0 || dust < iron) {
@@ -324,7 +351,8 @@ public final class Crucibles {
         for (ItemStack piece : charge) {
             Cement cement = CEMENTS.get(id(piece));
             if (cement != null) {
-                steel.add(new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(cement.result())), piece.getCount()));
+                steel.add(new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(cement.result())),
+                        cement.made(Amounts.one(piece)) * piece.getCount()));
             }
         }
         crucible.remove(Smithing.CEMENTED.get());
@@ -340,20 +368,23 @@ public final class Crucibles {
         if (metal == null || units(charge) < PER_INGOT) {
             return ItemStack.EMPTY;
         }
-        int left = PER_INGOT;
-        charge.sort((a, b) -> Integer.compare(melt(a).units(), melt(b).units()));
-        for (ItemStack piece : charge) {
-            int units = melt(piece).units();
-            while (left > 0 && !piece.isEmpty()) {
-                piece.shrink(1);
-                left -= units;
-            }
-        }
-        charge.removeIf(ItemStack::isEmpty);
-        setCharge(crucible, charge);
+        setCharge(crucible, metalOf(metal.result(), units(charge) - PER_INGOT));
         ItemStack ingot = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(metal.result())));
         Heat.set(ingot, metal.melts() - 50, now);
         return ingot;
+    }
+
+    private static List<ItemStack> metalOf(String result, int units) {
+        List<ItemStack> metal = new ArrayList<>();
+        ItemStack ingot = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(result)));
+        if (units >= PER_INGOT) {
+            metal.add(ingot.copyWithCount(units / PER_INGOT));
+        }
+        ItemStack rest = Amounts.pieces(ingot, units % PER_INGOT);
+        if (!rest.isEmpty()) {
+            metal.add(rest);
+        }
+        return metal;
     }
 
     public static List<ItemStack> empty(ItemStack crucible) {
@@ -405,8 +436,7 @@ public final class Crucibles {
 
         @Override
         Melt parse(JsonObject json) {
-            return new Melt(json.get("input").getAsString(), json.has("units") ? json.get("units").getAsInt() : 1,
-                    json.get("melts").getAsFloat(), json.get("result").getAsString());
+            return new Melt(json.get("input").getAsString(), json.get("melts").getAsFloat(), json.get("result").getAsString());
         }
 
         @Override
@@ -449,7 +479,8 @@ public final class Crucibles {
         @Override
         Cement parse(JsonObject json) {
             return new Cement(json.get("input").getAsString(), json.get("result").getAsString(),
-                    json.has("ticks") ? json.get("ticks").getAsInt() : 3600);
+                    json.has("ticks") ? json.get("ticks").getAsInt() : 3600,
+                    json.has("metal_per_dust") ? Math.max(1, json.get("metal_per_dust").getAsInt()) : 3);
         }
 
         @Override

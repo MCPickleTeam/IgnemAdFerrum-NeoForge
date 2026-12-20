@@ -1,1 +1,1 @@
-{ "input": "minecraft:gold_nugget", "units": 1, "melts": 1064, "result": "minecraft:gold_ingot" }
+{ "input": "minecraft:gold_nugget", "melts": 1064, "result": "minecraft:gold_ingot" }

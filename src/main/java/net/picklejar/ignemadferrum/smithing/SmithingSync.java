@@ -39,6 +39,7 @@ public final class SmithingSync {
     static Map<Identifier, PreparableReloadListener> loaders() {
         Map<Identifier, PreparableReloadListener> loaders = new LinkedHashMap<>();
         loaders.put(Metals.Loader.ID, new Metals.Loader());
+        loaders.put(Amounts.Loader.ID, new Amounts.Loader());
         loaders.put(HeadKinds.Loader.ID, new HeadKinds.Loader());
         loaders.put(AnvilWork.Loader.ID, new AnvilWork.Loader());
         loaders.put(Shaping.Loader.ID, new Shaping.Loader());
