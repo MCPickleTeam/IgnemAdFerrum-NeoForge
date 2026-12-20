@@ -130,10 +130,9 @@ public class AnvilBlockEntity extends BlockEntity {
         int a = piece.getCount();
         int b = more.getCount();
         float heat = (Heat.of(piece, now) * a + Heat.of(more, now) * b) / (a + b);
-        int quality = Math.round((Quality.of(piece) * a + Quality.of(more) * (float) b) / (a + b));
+        Forging.mix(piece, a, more, b);
         piece.grow(b);
         Heat.set(piece, heat, now);
-        Quality.set(piece, quality);
         changed();
         return true;
     }
@@ -206,6 +205,7 @@ public class AnvilBlockEntity extends BlockEntity {
     }
 
     public long struckAt;
+    public int flash;
     public long laidAt;
     private boolean synced;
 
@@ -213,6 +213,7 @@ public class AnvilBlockEntity extends BlockEntity {
     public boolean triggerEvent(int id, int data) {
         if (id == 1) {
             struckAt = System.currentTimeMillis();
+            flash = data;
             return true;
         }
         return super.triggerEvent(id, data);

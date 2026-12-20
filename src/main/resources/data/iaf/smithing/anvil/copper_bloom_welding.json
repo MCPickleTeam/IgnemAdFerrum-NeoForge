@@ -1,1 +1,1 @@
-{ "input": "iaf:copper_bloom", "input_count": 3, "result": "minecraft:raw_copper", "count": 1, "strikes": 9 }
+{ "input": "iaf:copper_bloom", "input_count": 3, "result": "minecraft:raw_copper", "count": 1, "strikes": 9, "refine": "start" }

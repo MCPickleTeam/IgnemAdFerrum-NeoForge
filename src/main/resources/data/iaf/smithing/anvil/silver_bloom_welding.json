@@ -1,1 +1,1 @@
-{ "input": "iaf:silver_bloom", "input_count": 3, "result": "iaf:raw_silver", "count": 1, "strikes": 7 }
+{ "input": "iaf:silver_bloom", "input_count": 3, "result": "iaf:raw_silver", "count": 1, "strikes": 7, "refine": "start" }

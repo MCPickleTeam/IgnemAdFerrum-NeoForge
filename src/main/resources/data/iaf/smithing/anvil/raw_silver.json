@@ -1,1 +1,1 @@
-{ "input": "iaf:raw_silver", "result": "iaf:silver_ingot", "count": 1, "strikes": 6 }
+{ "input": "iaf:raw_silver", "result": "iaf:silver_ingot", "count": 1, "strikes": 6, "refine": "finish" }

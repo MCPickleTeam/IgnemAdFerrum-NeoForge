@@ -98,6 +98,10 @@ public final class Knowledge {
                     net.minecraft.network.chat.Component.translatable("item.iaf.modular_tool.head." + combo[0]),
                     net.minecraft.network.chat.Component.translatable("knowledge.iaf.handle." + combo[1]));
         }
+        if (id.startsWith("iaf:forging/")) {
+            return net.minecraft.network.chat.Component.translatable("knowledge.iaf.forging", net.minecraft.network.chat.Component.translatable(
+                    "item.iaf.modular_tool.head." + net.picklejar.ignemadferrum.smithing.Shaping.kindOf(id.substring("iaf:forging/".length()))));
+        }
         return net.minecraft.network.chat.Component.translatable("knowledge." + id.replace(':', '.').replace('/', '.'));
     }
 

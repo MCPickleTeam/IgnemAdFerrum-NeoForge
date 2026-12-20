@@ -140,6 +140,13 @@ public class IgnemAdFerrumClient {
         net.picklejar.ignemadferrum.network.KnowledgeS2C.clientHandler = packet -> packet.fresh().forEach(id -> TerritoryToast.show(
                 net.minecraft.network.chat.Component.translatable("toast.iaf.knowledge").getString(),
                 net.picklejar.ignemadferrum.knowledge.Knowledge.name(id).getString()));
+        net.picklejar.ignemadferrum.network.NoticeS2C.clientHandler = packet -> {
+            var icon = packet.item().isEmpty() ? net.minecraft.world.item.ItemStack.EMPTY
+                    : new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(packet.item())));
+            TerritoryToast.show(net.minecraft.network.chat.Component.translatable(packet.heading(), packet.args().toArray()).getString(),
+                    net.minecraft.network.chat.Component.translatable(packet.text(), packet.args().size() > 2
+                    ? net.minecraft.network.chat.Component.translatableWithFallback(packet.args().get(2), icon.getHoverName().getString()) : "").getString(), icon);
+        };
         CraftingClient.install();
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, CraftingClient::onClick);
         NeoForge.EVENT_BUS.addListener(CraftingClient::onKey);

@@ -26,6 +26,10 @@ public final class Quality {
     private Quality() {
     }
 
+    public static JsonObject forging() {
+        return DATA.has("forging") ? DATA.getAsJsonObject("forging") : new JsonObject();
+    }
+
     private static JsonObject load() {
         JsonObject merged = new JsonObject();
         try {
@@ -152,6 +156,18 @@ public final class Quality {
     public static float effect(String what, float factor) {
         float share = EFFECTS.has(what) ? EFFECTS.get(what).getAsFloat() : 0;
         return 1 - share + share * factor;
+    }
+
+    public static Component gradeName(int grade) {
+        return Component.translatable("smithing.iaf.quality." + GRADES.get(grade).name());
+    }
+
+    public static int gradeColour(int grade) {
+        return GRADES.get(grade).colour();
+    }
+
+    public static int from(String name) {
+        return GRADES.stream().filter(grade -> grade.name().equals(name)).mapToInt(Grade::from).findFirst().orElse(100);
     }
 
     public static Component name(int quality) {

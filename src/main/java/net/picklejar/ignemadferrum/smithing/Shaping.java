@@ -178,9 +178,74 @@ public final class Shaping {
         return sum;
     }
 
-    private static boolean secret(ServerPlayer player, AnvilWork.Work work) {
+    public static String forging(String form) {
+        return "iaf:forging/" + form;
+    }
+
+    private static ModularTools.Module headOf(AnvilWork.Work work) {
         ModularTools.Module made = ModularTools.of(work.make());
-        return made != null && made.slot().equals(ToolSlots.HEAD) && !ModularTools.knowsPart(player, made);
+        return made != null && made.slot().equals(ToolSlots.HEAD) ? made : null;
+    }
+
+    public static int tier(String form) {
+        Integer own = tiers.get(form);
+        if (own != null) {
+            return own;
+        }
+        for (AnvilWork.Work work : AnvilWork.works()) {
+            ModularTools.Module head = work.form().equals(form) ? headOf(work) : null;
+            if (head != null && !head.knowledge().isEmpty()) {
+                return 3;
+            }
+        }
+        return 2;
+    }
+
+    public static boolean recognized(net.minecraft.world.entity.player.Player player, AnvilWork.Work work) {
+        ModularTools.Module head = headOf(work);
+        if (head != null && !head.knowledge().isEmpty()) {
+            return ModularTools.knowsPart(player, head);
+        }
+        int tier = tier(work.form());
+        return tier <= 1 || tier == 2 && Forging.guesses(player, work.form()) >= Forging.needed();
+    }
+
+    public static String formOf(ItemStack stack) {
+        AnvilWork.Work made = madeBy(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+        return made == null ? null : made.form();
+    }
+
+    public static boolean forgeable(net.minecraft.world.entity.player.Player player, AnvilWork.Work work) {
+        if (!recognized(player, work)) {
+            return false;
+        }
+        ModularTools.Module head = headOf(work);
+        if (head == null) {
+            return Making.canMake(player, work.make());
+        }
+        return head.knowledge().isEmpty() ? net.picklejar.ignemadferrum.knowledge.Knowledge.knows(player, forging(work.form()))
+                : ModularTools.knowsPart(player, head);
+    }
+
+    public static Map<String, String> forgingIds() {
+        Map<String, String> found = new java.util.HashMap<>();
+        for (AnvilWork.Work work : AnvilWork.works()) {
+            ModularTools.Module head = shapes.containsKey(work.form()) ? headOf(work) : null;
+            if (head != null && head.knowledge().isEmpty()) {
+                found.put(forging(work.form()), "iaf:smithing");
+            }
+        }
+        return found;
+    }
+
+    public static String kindOf(String form) {
+        for (AnvilWork.Work work : AnvilWork.works()) {
+            ModularTools.Module head = work.form().equals(form) ? headOf(work) : null;
+            if (head != null) {
+                return head.kind();
+            }
+        }
+        return form;
     }
 
     public static AnvilWork.Work matching(ServerPlayer player, ItemStack piece, boolean horn) {
@@ -190,12 +255,14 @@ public final class Shaping {
         }
         int metal = Amounts.total(piece);
         String chosen = piece.get(Smithing.FORM.get());
+        boolean led = chosen != null && !piece.has(Smithing.ACTION.get()) && shapes.containsKey(chosen);
         Comparator<AnvilWork.Work> aimed = Comparator.comparing(work -> !work.form().equals(chosen));
         return forms(piece).stream()
+                .filter(work -> !led || work.form().equals(chosen))
                 .filter(work -> Amounts.units(work, metal) > 0)
                 .filter(work -> onHorn.contains(work.form()) == horn)
                 .filter(work -> fits(shape, shapes.get(work.form())))
-                .filter(work -> !secret(player, work))
+                .filter(work -> recognized(player, work))
                 .min(aimed.thenComparingDouble(work -> span(shapes.get(work.form())))).orElse(null);
     }
 
@@ -213,7 +280,7 @@ public final class Shaping {
         if (form == null || piece.has(Smithing.ACTION.get()) || !shapes.containsKey(form)) {
             return null;
         }
-        return forms(piece).stream().filter(work -> work.form().equals(form) && Making.canMake(player, work.make())).findFirst().orElse(null);
+        return forms(piece).stream().filter(work -> work.form().equals(form) && forgeable(player, work)).findFirst().orElse(null);
     }
 
     static float off(Map<String, Float> shape, Map<String, float[]> target) {
@@ -251,6 +318,11 @@ public final class Shaping {
         float blows = work.strikes() * (1.5F - 0.6F * skill) * Math.max(1, metal / (float) Math.max(1, Amounts.spent(work)));
         float force = (0.9F + random.nextFloat() * 0.2F) * (0.45F + 0.75F * aim) * (0.8F + 0.5F * skill) * heat / Math.max(0.2F, hardness);
         Map<String, Float> shape = toward(shape(piece), target, way / blows * force);
+        float wander = Forging.wander(skill);
+        for (var range : target.entrySet()) {
+            float half = (range.getValue()[1] - range.getValue()[0]) / 2;
+            shape.merge(range.getKey(), (random.nextFloat() * 2 - 1) * wander * half, Float::sum);
+        }
         stray(shape, aim, random);
         piece.set(Smithing.SHAPE.get(), Map.copyOf(shape));
         look(player, horn, piece, shape);
@@ -289,8 +361,16 @@ public final class Shaping {
         int made = Amounts.units(work, metal);
         ItemStack result = work.make().copyWithCount(made);
         Making.teach(player, List.of(result));
-        float close = closeness(shape, shapes.get(work.form()));
-        Quality.set(result, Math.min(Quality.of(piece), Math.round(70 + 30 * close)));
+        Map<String, float[]> target = shapes.get(work.form());
+        Quality.set(result, Forging.quality(player, piece, work.form(), shape, target, player.getRandom()));
+        Forging.learn(player, work.form(), shape, target);
+        if (piece.has(Smithing.PURITY.get())) {
+            result.set(Smithing.PURITY.get(), piece.get(Smithing.PURITY.get()));
+        }
+        result.set(Smithing.CRAFT.get(), Forging.craft(piece));
+        if (piece.has(Smithing.DICE.get())) {
+            result.set(Smithing.DICE.get(), piece.get(Smithing.DICE.get()));
+        }
         result.set(Smithing.FORMED.get(), Map.copyOf(shape));
         int used = Amounts.base(result) * made;
         if (metal < used) {
@@ -355,7 +435,6 @@ public final class Shaping {
             float share = added / (float) metal;
             var random = player.getRandom();
             shape.replaceAll((key, value) -> Math.clamp(value + (random.nextFloat() * 2 - 1) * 30F * share, 0F, 100F));
-            Quality.add(piece, -Math.max(1, Math.round(12 * share)));
         }
         if (added >= Amounts.INGOT) {
             shape.merge("thickness", 20F * added / metal, (a, b) -> Math.min(100, a + b));
@@ -379,11 +458,21 @@ public final class Shaping {
     }
 
     private static void look(ServerPlayer player, boolean horn, ItemStack blank, Map<String, Float> shape) {
-        AnvilWork.Work nearest = matching(player, blank, horn);
+        guess(player, horn, blank, shape);
+        AnvilWork.Work reached = matching(player, blank, horn);
+        if (reached != null) {
+            Making.teach(player, List.of(reached.make()));
+            ModularTools.Module head = headOf(reached);
+            if (head != null && head.knowledge().isEmpty()) {
+                net.picklejar.ignemadferrum.knowledge.Knowledge.grant(player, List.of(forging(reached.form())), "iaf:forging");
+            }
+        }
+        AnvilWork.Work led = guide(player, blank);
+        AnvilWork.Work nearest = led != null ? led : reached;
         boolean ready = nearest != null;
         float best = Float.MAX_VALUE;
         for (AnvilWork.Work work : forms(blank)) {
-            if (ready || tiers.getOrDefault(work.form(), 0) != 1) {
+            if (ready || !recognized(player, work)) {
                 continue;
             }
             float off = 0;
@@ -405,6 +494,23 @@ public final class Shaping {
         } else {
             blank.remove(Smithing.SHOWN.get());
             ownModel(blank);
+        }
+    }
+
+    private static void guess(ServerPlayer player, boolean horn, ItemStack blank, Map<String, Float> shape) {
+        int metal = Amounts.total(blank);
+        List<String> guessed = blank.getOrDefault(Smithing.GUESSED.get(), List.of());
+        for (AnvilWork.Work work : forms(blank)) {
+            String form = work.form();
+            if (tier(form) != 2 || guessed.contains(form) || recognized(player, work) || onHorn.contains(form) != horn
+                    || Amounts.units(work, metal) <= 0 || !fits(shape, shapes.get(form))) {
+                continue;
+            }
+            List<String> now = new java.util.ArrayList<>(guessed);
+            now.add(form);
+            guessed = List.copyOf(now);
+            blank.set(Smithing.GUESSED.get(), guessed);
+            Forging.guess(player, form, 1, Forging.needed(), BuiltInRegistries.ITEM.getKey(work.make().getItem()).toString());
         }
     }
 

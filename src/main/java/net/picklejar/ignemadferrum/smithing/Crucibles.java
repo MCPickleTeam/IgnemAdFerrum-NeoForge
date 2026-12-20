@@ -368,10 +368,24 @@ public final class Crucibles {
         if (metal == null || units(charge) < PER_INGOT) {
             return ItemStack.EMPTY;
         }
-        setCharge(crucible, metalOf(metal.result(), units(charge) - PER_INGOT));
+        int purity = purity(charge);
+        List<ItemStack> rest = metalOf(metal.result(), units(charge) - PER_INGOT);
+        rest.forEach(stack -> Forging.purity(stack, purity));
+        setCharge(crucible, rest);
         ItemStack ingot = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(metal.result())));
+        Forging.purity(ingot, purity);
         Heat.set(ingot, metal.melts() - 50, now);
         return ingot;
+    }
+
+    private static int purity(List<ItemStack> charge) {
+        float sum = 0;
+        int count = 0;
+        for (ItemStack stack : charge) {
+            sum += Forging.purity(stack) * stack.getCount();
+            count += stack.getCount();
+        }
+        return count == 0 ? 0 : (int) Math.floor(sum / count);
     }
 
     private static List<ItemStack> metalOf(String result, int units) {

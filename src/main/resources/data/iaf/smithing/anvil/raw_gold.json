@@ -1,1 +1,1 @@
-{ "input": "minecraft:raw_gold", "result": "minecraft:gold_ingot", "count": 1, "strikes": 6 }
+{ "input": "minecraft:raw_gold", "result": "minecraft:gold_ingot", "count": 1, "strikes": 6, "refine": "finish" }

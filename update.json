@@ -1,10 +1,11 @@
 {
   "homepage": "https://github.com/MCPickleTeam/IgnemAdFerrum-NeoForge",
   "promos": {
-    "26.1.2-latest": "0.5.71",
-    "26.1.2-recommended": "0.5.71"
+    "26.1.2-latest": "0.5.72",
+    "26.1.2-recommended": "0.5.72"
   },
   "26.1.2": {
+    "0.5.72": "forging quality",
     "0.5.71": "weapon wear, repair",
     "0.5.70": "metal amounts, welding",
     "0.5.69": "faction weapon knowledge",

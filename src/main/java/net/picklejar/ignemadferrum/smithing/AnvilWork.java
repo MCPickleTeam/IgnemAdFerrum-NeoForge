@@ -28,7 +28,7 @@ public final class AnvilWork {
     }
 
     public record Work(String input, String form, int inputCount, String result, int count, int countMax, float strikes, boolean cold,
-            String with, int withCount, int scrap, int burnt) {
+            String with, int withCount, int scrap, int burnt, String refine) {
         public ItemStack make() {
             return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(result)), count);
         }
@@ -73,7 +73,7 @@ public final class AnvilWork {
             result = id;
         }
         int nuggets = 2 + (int) Math.ceil(wear * Math.max(1, Amounts.base(result)));
-        return new Work(id, "reforge", 1, result, 1, 1, Math.max(4, metal.strikes * (0.3F + 0.6F * Math.max(wear, 0.5F))), false, metal.nugget(), nuggets, 0, 0);
+        return new Work(id, "reforge", 1, result, 1, 1, Math.max(4, metal.strikes * (0.3F + 0.6F * Math.max(wear, 0.5F))), false, metal.nugget(), nuggets, 0, 0, null);
     }
 
     private static List<Work> data(ItemStack stack) {
@@ -93,7 +93,7 @@ public final class AnvilWork {
     }
 
     public static List<Work> all(ItemStack stack, net.minecraft.world.entity.player.Player player) {
-        return all(stack).stream().filter(work -> work.form().equals("reforge") || Making.canMake(player, work.make())).toList();
+        return all(stack).stream().filter(work -> work.form().equals("reforge") || Shaping.forgeable(player, work)).toList();
     }
 
     public static Work of(ItemStack stack, net.minecraft.world.entity.player.Player player) {
@@ -149,7 +149,8 @@ public final class AnvilWork {
                             json.has("input_count") ? json.get("input_count").getAsInt() : 1, result, least(json), most(json),
                             json.get("strikes").getAsFloat(), json.has("cold") && json.get("cold").getAsBoolean(),
                             json.has("with") ? json.get("with").getAsString() : null, json.has("with_count") ? json.get("with_count").getAsInt() : 1,
-                            json.has("scrap") ? json.get("scrap").getAsInt() : 0, json.has("burnt") ? json.get("burnt").getAsInt() : 0);
+                            json.has("scrap") ? json.get("scrap").getAsInt() : 0, json.has("burnt") ? json.get("burnt").getAsInt() : 0,
+                            json.has("refine") ? json.get("refine").getAsString() : null);
                     found.computeIfAbsent(work.input(), k -> new ArrayList<>()).add(work);
                 } catch (Exception exception) {
                     IgnemAdFerrum.LOGGER.warn("Bad anvil work " + file.getKey() + ": " + exception.getMessage());

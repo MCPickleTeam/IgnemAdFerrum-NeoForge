@@ -53,7 +53,14 @@ public final class Making {
 
     public static void teachParts(ServerPlayer player, Collection<ItemStack> parts) {
         List<String> ids = new ArrayList<>();
-        parts.forEach(part -> ids.addAll(fromPart(part)));
+        parts.forEach(part -> {
+            ids.addAll(fromPart(part));
+            String form = Shaping.formOf(part);
+            if (form != null && Shaping.tier(form) == 2) {
+                Forging.guess(player, form, Math.max(0, Forging.needed() - 1), Forging.needed(),
+                        net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(part.getItem()).toString());
+            }
+        });
         if (!ids.isEmpty()) {
             Knowledge.grant(player, ids, "iaf:disassemble");
         }

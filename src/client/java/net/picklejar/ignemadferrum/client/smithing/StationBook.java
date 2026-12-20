@@ -28,6 +28,7 @@ import net.picklejar.ignemadferrum.smithing.Metals;
 import net.picklejar.ignemadferrum.smithing.ModularTools;
 import net.picklejar.ignemadferrum.smithing.ToolSlots;
 import net.picklejar.ignemadferrum.smithing.Quality;
+import net.picklejar.ignemadferrum.smithing.Forging;
 import net.picklejar.ignemadferrum.smithing.Smithing;
 import net.picklejar.ignemadferrum.smithing.Shaping;
 import net.picklejar.ignemadferrum.smithing.Stock;
@@ -44,7 +45,7 @@ public final class StationBook {
     private static final int WARM = 0x9A6A20;
     private static String openSlot;
 
-    private record Bar(String value, float now, float[] range) {
+    private record Bar(String value, float now, float[] range, List<float[]> bands) {
     }
 
     private record Shape(java.util.Map<String, Float> values, java.util.Map<String, Float> target) {
@@ -266,10 +267,37 @@ public final class StationBook {
             int to = left + Math.round(width * bar.range()[1] / 100);
             boolean inside = bar.now() >= bar.range()[0] && bar.now() <= bar.range()[1];
             graphics.fill(from, y + 2, Math.max(from + 1, to), y + 8, inside ? 0x803A6B2A : 0x709A6A20);
+            int level = 0;
+            for (float[] band : bar.bands()) {
+                level++;
+                int a = left + Math.round(width * band[0] / 100);
+                int b = left + Math.round(width * band[1] / 100);
+                graphics.fill(a, y + 2 + level, Math.max(a + 1, b), y + 8 - level, 0xC0000000 | Quality.gradeColour(Quality.grade(Forging.bandFrom(level))));
+            }
         }
         int at = left + Math.round(width * Math.clamp(bar.now(), 0, 100) / 100);
         graphics.fill(at - 1, y, at + 1, y + 10, 0xFF2A1A10);
         graphics.text(font, Component.literal(String.valueOf(Math.round(bar.now()))), left + width + 5, y + 1, PaperUi.ink(), false);
+    }
+
+    private static Component likely(net.minecraft.world.entity.player.Player player, ItemStack piece, String form,
+            java.util.Map<String, Float> shape, java.util.Map<String, float[]> target) {
+        float center = Forging.expected(player, piece, form, shape, target);
+        float spread = Forging.spread(Forging.skill(player));
+        int top = Quality.from("legendary") - 1;
+        int low = Quality.grade(Math.clamp(Math.round(center - spread), 0, top));
+        int mid = Quality.grade(Math.clamp(Math.round(center), 0, top));
+        int high = Quality.grade(Math.clamp(Math.round(center + spread), 0, top));
+        var line = Component.empty();
+        for (int grade = low; grade <= high; grade++) {
+            if (grade > low) {
+                line.append(Component.literal(" · ").withColor(PaperUi.faded(0x80) & 0xFFFFFF));
+            }
+            var name = Quality.gradeName(grade);
+            line.append(grade == mid ? name.copy().withStyle(net.minecraft.ChatFormatting.BOLD).withColor(Quality.gradeColour(grade))
+                    : name.copy().withColor(PaperUi.faded(0x80) & 0xFFFFFF));
+        }
+        return Component.translatable("smithing.iaf.book_quality", line);
     }
 
     private static void drawShape(GuiGraphicsExtractor graphics, Font font, Shape shape, int x, int y) {
@@ -386,8 +414,15 @@ public final class StationBook {
             }
             float skill = (smithLevel - 1) / 19.0F;
             float progress = piece.getOrDefault(Smithing.WORK.get(), 0.0F) / (picked.strikes() * (1.5F - 0.6F * skill));
-            entries.add(Entry.line(Component.translatable("smithing.iaf.book_progress", Math.min(99, Math.round(progress * 100)),
-                    Quality.name(Quality.of(piece)))));
+            entries.add(Entry.line(picked.refine() != null
+                    ? Component.translatable("smithing.iaf.book_refine", Math.min(99, Math.round(progress * 100)),
+                            Component.translatable("smithing.iaf.purity_" + switch (Forging.refined(picked.refine(), Forging.purity(piece), Forging.craft(piece))) {
+                                case -1 -> "dirty";
+                                case 1 -> "clean";
+                                default -> "standard";
+                            }))
+                    : Component.translatable("smithing.iaf.book_progress", Math.min(99, Math.round(progress * 100)),
+                            Quality.name(Quality.of(piece)))));
         }
         List<AnvilWork.Work> works = AnvilWork.all(piece, player);
         if (works.size() > 1 || works.stream().anyMatch(w -> w.form().equals("reforge"))) {
@@ -448,9 +483,16 @@ public final class StationBook {
                     Quality.name(Quality.of(piece)))));
         }
         for (String value : Shaping.VALUES) {
-            entries.add(Entry.picture(List.of(new Bar(value, shape.getOrDefault(value, 0F), target == null ? null : target.get(value))), Component.empty(), 0));
+            float[] range = target == null ? null : target.get(value);
+            List<float[]> bands = new ArrayList<>();
+            if (range != null) {
+                for (int level = 1; level <= Forging.known(player, picked.form(), value); level++) {
+                    bands.add(Forging.band(picked.form(), value, range, level));
+                }
+            }
+            entries.add(Entry.picture(List.of(new Bar(value, shape.getOrDefault(value, 0F), range, bands)), Component.empty(), 0));
         }
-        entries.add(Entry.line(Component.translatable("smithing.iaf.book_quality", Quality.name(Quality.of(piece)))));
+        entries.add(Entry.line(likely(player, piece, target == null ? "" : picked.form(), shape, target == null ? java.util.Map.of() : target)));
         List<AnvilWork.Work> works = AnvilWork.all(piece, player);
         if (!works.isEmpty()) {
             entries.add(Entry.line(Component.empty()));

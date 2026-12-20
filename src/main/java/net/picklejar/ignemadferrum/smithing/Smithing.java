@@ -86,6 +86,14 @@ public final class Smithing {
             COMPONENTS.registerComponentType("woven", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Float>> WEAR =
             COMPONENTS.registerComponentType("wear", b -> b.persistent(Codec.FLOAT).networkSynchronized(ByteBufCodecs.FLOAT));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Float>> CRAFT =
+            COMPONENTS.registerComponentType("craft", b -> b.persistent(Codec.FLOAT).networkSynchronized(ByteBufCodecs.FLOAT));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<java.util.List<String>>> GUESSED =
+            COMPONENTS.registerComponentType("guessed", b -> b.persistent(Codec.STRING.listOf()).networkSynchronized(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list())));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> DICE =
+            COMPONENTS.registerComponentType("dice", b -> b.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> PURITY =
+            COMPONENTS.registerComponentType("purity", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> PAID =
             COMPONENTS.registerComponentType("paid", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> AMOUNT =
@@ -153,6 +161,7 @@ public final class Smithing {
     public static void register(IEventBus modEventBus) {
         Assembly.rusted = Rust::rusted;
         COMPONENTS.register(modEventBus);
+        Forging.register(modEventBus);
         SmithingTimers.register();
         GrassFiber.register(modEventBus);
         BLOCK_ENTITIES.register(modEventBus);
@@ -176,6 +185,7 @@ public final class Smithing {
         NeoForge.EVENT_BUS.addListener((AddServerReloadListenersEvent event) -> SmithingSync.loaders().forEach(event::addListener));
         SmithingSync.register();
         net.picklejar.ignemadferrum.knowledge.Knowledge.generated(ModularTools::combos);
+        net.picklejar.ignemadferrum.knowledge.Knowledge.generated(Shaping::forgingIds);
         NeoForge.EVENT_BUS.addListener(Smithing::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Smithing::onPickup);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Smithing::onClickStation);
@@ -331,7 +341,11 @@ public final class Smithing {
             tooltip.accept((metal < whole && !stack.has(ORIGIN.get()) ? Component.translatable("smithing.iaf.metal_of", metal, whole)
                     : Component.translatable("smithing.iaf.metal", metal)).withColor(0xA0A0A0));
         }
-        if (stack.has(QUALITY.get())) {
+        int purity = metal > 0 ? Forging.purity(stack) : 0;
+        if (purity != 0) {
+            tooltip.accept(Component.translatable(purity < 0 ? "smithing.iaf.purity_dirty" : "smithing.iaf.purity_clean").withColor(purity < 0 ? 0xA0603A : 0x7AB06A));
+        }
+        if (stack.has(QUALITY.get()) && !ModularTools.isTool(stack)) {
             tooltip.accept(Component.translatable("smithing.iaf.tooltip_quality", Quality.name(Quality.of(stack)), Quality.of(stack)));
         }
     }

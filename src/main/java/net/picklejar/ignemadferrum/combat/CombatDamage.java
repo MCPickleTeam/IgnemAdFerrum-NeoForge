@@ -104,7 +104,8 @@ public final class CombatDamage {
         }
         base = hitEvent.damage();
         List<WornLayer> layers = worn(target);
-        Hit hit = resolveLayers(base, panel, part, layers, 1 - Stamina.armourReduction(target), Stamina.winded(target));
+        Hit hit = resolveLayers(base, panel, part, layers, 1 - Stamina.armourReduction(target), Stamina.winded(target),
+                piercing(attacker.getMainHandItem()));
         WeaponWear.struck(attacker, hit, layers);
         double soaked = base * part.damageMultiplier - hit.damage();
         if (soaked > 0.1) {
@@ -198,6 +199,20 @@ public final class CombatDamage {
 
     public static Hit resolveLayers(double base, DamageProfile panel, BodyPart part, List<WornLayer> layers,
             double defenseScale, boolean winded) {
+        return resolveLayers(base, panel, part, layers, defenseScale, winded, 1.0);
+    }
+
+    public static double piercing(net.minecraft.world.item.ItemStack weapon) {
+        return weapon.has(net.picklejar.ignemadferrum.smithing.Smithing.QUALITY.get())
+                ? net.picklejar.ignemadferrum.smithing.Quality.effect("penetration", net.picklejar.ignemadferrum.smithing.Quality.factor(weapon)) : 1.0;
+    }
+
+    public static double penetration(double base, double weight, double piercing) {
+        return Math.ceil(base * weight * PENETRATION_PER_DAMAGE * piercing);
+    }
+
+    public static Hit resolveLayers(double base, DamageProfile panel, BodyPart part, List<WornLayer> layers,
+            double defenseScale, boolean winded, double piercing) {
         int[] results = {NONE, NONE, NONE};
         List<LayerHit> hits = new ArrayList<>();
         int kind = panel.thrust() >= panel.slash() && panel.thrust() >= panel.strike() ? THRUST
@@ -205,9 +220,9 @@ public final class CombatDamage {
         double thrust = base * panel.thrust() / panel.total();
         double strike = base * panel.strike() / panel.total();
         double slash = base * panel.slash() / panel.total();
-        double penThrust = Math.ceil(base * panel.thrust() * PENETRATION_PER_DAMAGE);
-        double penStrike = Math.ceil(base * panel.strike() * PENETRATION_PER_DAMAGE);
-        double penSlash = Math.ceil(base * panel.slash() * PENETRATION_PER_DAMAGE);
+        double penThrust = penetration(base, panel.thrust(), piercing);
+        double penStrike = penetration(base, panel.strike(), piercing);
+        double penSlash = penetration(base, panel.slash(), piercing);
         double impact = 0;
         for (WornLayer worn : layers) {
             ArmorStats layer = worn.stats();

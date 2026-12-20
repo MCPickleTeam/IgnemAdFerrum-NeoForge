@@ -1,5 +1,37 @@
 # Changelog
 
+## [0.5.72] - 2026-12-20
+- quality decided on lifting
+- mark pulses, hit it smallest
+- sweet heat rings brighter
+- hidden best shape per item
+- finer bands shown once reached
+- recipe blows wander a bit
+- metal purity, cast is clean
+- rusty iron is dirty
+- likely quality on the sheet
+- mark flashes per blow
+- no free quality rerolls
+- picked recipe can't turn into another
+- known picked recipe shows its item
+- learned when the shape is reached
+- forging heads is its own knowledge
+- found by hand
+- tier 2 shapes need 3 guesses
+- taking apart gives 2 guesses
+- only seen shapes can be finished
+- hunting sword a bit weaker
+- purity from bloom work
+- crucible keeps purity
+- sheet shows metal outcome
+- slag marks
+- plain sticks keep stacking
+- part quality only own stats
+- masterwork wear fixed
+- quality raises penetration
+- tooltip shows real damage
+- legendary from any metal
+
 ## [0.5.71] - 2026-12-20
 - weapons wear in combat
 - better quality wears much slower

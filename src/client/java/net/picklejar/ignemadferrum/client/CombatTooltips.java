@@ -29,7 +29,13 @@ public final class CombatTooltips {
                 lines.add(Component.translatable("combat.iaf.tooltip.training").withStyle(ChatFormatting.GOLD));
             }
             lines.add(Component.translatable("combat.iaf.tooltip.weapon").withStyle(ChatFormatting.GRAY));
-            lines.add(profile(weapon.panel(), ChatFormatting.BLUE));
+            double base = stack.getAttributeModifiers().compute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE, 1.0,
+                    net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+            double piercing = net.picklejar.ignemadferrum.combat.CombatDamage.piercing(stack);
+            DamageProfile panel = weapon.panel();
+            blow(lines, "thrust", base, panel.thrust(), panel.total(), piercing);
+            blow(lines, "slash", base, panel.slash(), panel.total(), piercing);
+            blow(lines, "strike", base, panel.strike(), panel.total(), piercing);
             lines.add(Component.translatable("combat.iaf.tooltip.impact", EquipmentItem.format(weapon.baseImpact()))
                     .withStyle(ChatFormatting.DARK_GRAY));
             lines.add(Component.translatable("combat.iaf.tooltip.reach",
@@ -61,6 +67,15 @@ public final class CombatTooltips {
                         Math.round(armor.movementSpeedPenalty() * 100)).withStyle(ChatFormatting.DARK_GRAY));
             }
         }
+    }
+
+    private static void blow(List<Component> lines, String kind, double base, double weight, double total, double piercing) {
+        if (weight <= 0 || total <= 0) {
+            return;
+        }
+        lines.add(Component.translatable("combat.iaf.tooltip.blow", Component.translatable("combat.iaf.kind." + kind),
+                String.format(Locale.ROOT, "%.1f", base * weight / total),
+                (int) net.picklejar.ignemadferrum.combat.CombatDamage.penetration(base, weight, piercing)).withStyle(ChatFormatting.BLUE));
     }
 
     private static Component profile(DamageProfile profile, ChatFormatting colour) {

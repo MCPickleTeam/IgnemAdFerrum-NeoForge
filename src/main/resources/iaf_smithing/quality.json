@@ -7,7 +7,7 @@
     { "from": 40, "name": "common", "colour": "#B0B0B0", "factor": 1.0, "xp": 40, "wear": 1.0 },
     { "from": 60, "name": "good", "colour": "#7AB06A", "factor": 1.12, "xp": 42, "wear": 0.85 },
     { "from": 75, "name": "fine", "colour": "#5A9AD0", "factor": 1.25, "xp": 44, "wear": 0.7 },
-    { "from": 87, "name": "masterwork", "colour": "#B07AD0", "factor": 1.4, "xp": 46 },
+    { "from": 87, "name": "masterwork", "colour": "#B07AD0", "factor": 1.4, "xp": 46, "wear": 0.5 },
     { "from": 96, "name": "legendary", "colour": "#E0B040", "factor": 1.6, "xp": 50, "wear": 0.2 }
   ],
   "roll": { "rise": 0.06, "rise_skill": 0.22, "rise_drop": 9.0, "fall": 0.2, "fall_skill": 0.18, "fall_min": 0.02 },
@@ -20,5 +20,15 @@
     "19": { "terrible": 1.2, "poor": 3.6, "crude": 8.4, "common": 21.9, "good": 32.2, "fine": 24.4, "masterwork": 7.8, "legendary": 0.5 },
     "20": { "terrible": 1, "poor": 3, "crude": 7, "common": 19, "good": 33, "fine": 27, "masterwork": 9, "legendary": 1 }
   },
-  "effects": { "speed": 0.2, "damage": 0.15, "durability": 1.0 }
+  "forging": {
+    "base": 20, "craft": 30, "form": 3, "level": 1.35, "craft_start": 0.5, "craft_keep": 0.85,
+    "rhythm": 0.65, "sweet": [0.55, 0.8], "sweet_bonus": 0.21,
+    "pulse": [16, 28], "spread": [6, 2], "wander": [0.35, 0.08], "best": 0.6,
+    "guesses": 3,
+    "refine": [0.6, 1.1],
+    "bands": { "good": 0.45, "fine": 0.25, "masterwork": 0.12 },
+    "purity": { "dirty": -12, "clean": 2 },
+    "purity_metals": { "iaf:rusty_iron": -1 }
+  },
+  "effects": { "speed": 0.2, "damage": 0.15, "durability": 1.0, "penetration": 0.4 }
 }

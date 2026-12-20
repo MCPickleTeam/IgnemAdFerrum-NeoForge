@@ -1,1 +1,1 @@
-{ "input": "iaf:raw_tin", "result": "iaf:tin_ingot", "count": 1, "strikes": 4 }
+{ "input": "iaf:raw_tin", "result": "iaf:tin_ingot", "count": 1, "strikes": 4, "refine": "finish" }

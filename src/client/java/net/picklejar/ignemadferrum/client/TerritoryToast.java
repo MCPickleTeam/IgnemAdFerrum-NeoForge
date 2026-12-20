@@ -11,7 +11,7 @@ public final class TerritoryToast {
     private static final long SLIDE_MS = 350;
     private static final int TOP = 36;
 
-    private record Note(String heading, String text) {
+    private record Note(String heading, String text, net.minecraft.world.item.ItemStack icon) {
     }
 
     private static final ArrayDeque<Note> queue = new ArrayDeque<>();
@@ -26,7 +26,11 @@ public final class TerritoryToast {
     }
 
     public static void show(String heading, String text) {
-        queue.add(new Note(heading, text));
+        show(heading, text, net.minecraft.world.item.ItemStack.EMPTY);
+    }
+
+    public static void show(String heading, String text, net.minecraft.world.item.ItemStack icon) {
+        queue.add(new Note(heading, text, icon));
     }
 
     static boolean showing() {
@@ -52,7 +56,8 @@ public final class TerritoryToast {
         Font font = minecraft.font;
         String heading = current.heading();
         String text = current.text();
-        int width = Math.max(font.width(heading), font.width(text)) + 20;
+        int pad = current.icon().isEmpty() ? 0 : 20;
+        int width = Math.max(font.width(heading), font.width(text)) + 20 + pad;
         int height = 30;
         long age = now - shownAt;
         double slide = Math.min(1.0, Math.min(age, SHOW_MS - age) / (double) SLIDE_MS);
@@ -62,8 +67,11 @@ public final class TerritoryToast {
         int y = TOP;
         PaperUi.note(graphics, x, y, x + width, y + height);
         graphics.fill(x + 3, y + 3, x + width - 3, y + 4, PaperUi.faded(0x50));
-        graphics.text(font, heading, x + 10, y + 6, PaperUi.accent(), false);
-        graphics.text(font, text, x + 10, y + 17, PaperUi.ink(), false);
+        if (pad > 0) {
+            graphics.item(current.icon(), x + 10, y + 7);
+        }
+        graphics.text(font, heading, x + 10 + pad, y + 6, PaperUi.accent(), false);
+        graphics.text(font, text, x + 10 + pad, y + 17, PaperUi.ink(), false);
         PaperUi.diamond(graphics, x + 5, y + 10, PaperUi.accent());
     }
 }

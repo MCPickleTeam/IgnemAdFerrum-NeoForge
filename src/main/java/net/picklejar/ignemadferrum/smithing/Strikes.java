@@ -39,7 +39,7 @@ public final class Strikes {
     private static final int BIT_BLOWS = 2;
     private static final Map<UUID, Pending> PENDING = ServerState.perServer(new HashMap<>());
 
-    private record Pending(BlockPos anvil, Vec3 hit, float markX, float markZ, long landsAt) {
+    private record Pending(BlockPos anvil, Vec3 hit, float markX, float markZ, long landsAt, double time) {
     }
 
     private Strikes() {
@@ -81,7 +81,7 @@ public final class Strikes {
         }
     }
 
-    public static void raise(ServerPlayer player, BlockPos anvil, Vec3 hit, float markX, float markZ) {
+    public static void raise(ServerPlayer player, BlockPos anvil, Vec3 hit, float markX, float markZ, double time) {
         if (PENDING.containsKey(player.getUUID()) || !Hammers.is(player.getMainHandItem())
                 || player.distanceToSqr(anvil.getCenter()) > 30 || !mayWork(player, anvil)) {
             return;
@@ -91,7 +91,9 @@ public final class Strikes {
         }
         hit = checked(player, anvil, hit);
         Swing.broadcast(player, SwingS2C.ATTACK, AttackDirection.TOP, WINDUP + 4, Swing.style(player.getMainHandItem()));
-        PENDING.put(player.getUUID(), new Pending(anvil.immutable(), hit, markX, markZ, player.level().getGameTime() + WINDUP));
+        long now = player.level().getGameTime();
+        double clicked = Math.abs(time - now) <= 20 ? time : now;
+        PENDING.put(player.getUUID(), new Pending(anvil.immutable(), hit, markX, markZ, now + WINDUP, clicked));
     }
 
     private static Vec3 checked(ServerPlayer player, BlockPos anvil, Vec3 claimed) {
@@ -142,7 +144,7 @@ public final class Strikes {
             if (player.distanceToSqr(pos.getCenter()) < 30 && Hammers.is(player.getMainHandItem())) {
                 if (player.level().getBlockEntity(pos) instanceof AnvilBlockEntity anvil) {
                     anvil.seen(entry.getValue().markX(), entry.getValue().markZ());
-                    land(player, (ServerLevel) player.level(), pos, anvil, entry.getValue().hit());
+                    land(player, (ServerLevel) player.level(), pos, anvil, entry.getValue().hit(), entry.getValue().time());
                 } else if (!Crushing.blow(player, (ServerLevel) player.level(), pos, player.level().getBlockState(pos))) {
                     var state = player.level().getBlockState(pos);
                     player.level().playSound(null, pos, state.getSoundType(player.level(), pos, player).getHitSound(), SoundSource.BLOCKS, 0.8F, 0.7F);
@@ -155,7 +157,7 @@ public final class Strikes {
         });
     }
 
-    private static void land(ServerPlayer player, ServerLevel level, BlockPos pos, AnvilBlockEntity anvil, Vec3 hit) {
+    private static void land(ServerPlayer player, ServerLevel level, BlockPos pos, AnvilBlockEntity anvil, Vec3 hit, double time) {
         RandomSource random = level.getRandom();
         ItemStack piece = anvil.piece();
         AnvilWork.Work work = AnvilWork.of(piece, player);
@@ -182,7 +184,7 @@ public final class Strikes {
         boolean shaping = !piece.isEmpty() && metal != null && Shaping.shapes(piece)
                 && !(work != null && chosen != null && work.form().equals(chosen) && Shaping.target(chosen) == null);
         if (shaping) {
-            shape(player, level, pos, anvil, hit, piece, metal, random);
+            shape(player, level, pos, anvil, hit, piece, metal, random, time);
             return;
         }
         if (piece.isEmpty() || work == null || (metal == null && !work.cold())) {
@@ -221,6 +223,9 @@ public final class Strikes {
         player.getMainHandItem().hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
         blow(player);
         if (t < metal.workMin() * 0.55F) {
+            if (work.refine() != null) {
+                Forging.refine(piece, 0);
+            }
             Quality.add(piece, -2);
             level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.5F, 1.4F);
             anvil.setPiece(piece);
@@ -233,6 +238,10 @@ public final class Strikes {
                 / Math.max(0.2F, metal.hardness());
         if (!Features.on(Features.Feature.SMITHING_AIM)) {
             aim = 1.0F;
+        }
+        if (work.refine() != null) {
+            float beat = Forging.rhythm(time, anvil.markX(), anvil.markZ(), skill);
+            Forging.refine(piece, t > metal.burns() || !working ? 0 : Forging.score(beat, aim, Forging.sweet(metal, t)));
         }
         int was = Quality.of(piece);
         float needed = 0.55F + 0.35F * Math.min(1, was / 100.0F);
@@ -286,9 +295,13 @@ public final class Strikes {
                 }
             }
             Heat.set(result, Heat.of(piece, now), now);
-            Quality.set(result, Quality.of(piece));
-            if (anvil.streak >= 3) {
-                Quality.roll(result, skill, random);
+            if (work.refine() != null) {
+                Forging.purity(result, Forging.refined(work.refine(), Forging.purity(piece), Forging.craft(piece)));
+            } else {
+                Quality.set(result, Quality.of(piece));
+                if (anvil.streak >= 3) {
+                    Quality.roll(result, skill, random);
+                }
             }
             result.remove(Smithing.WEAR.get());
             ModularTools.counted(piece, result);
@@ -303,7 +316,7 @@ public final class Strikes {
     }
 
     private static void shape(ServerPlayer player, ServerLevel level, BlockPos pos, AnvilBlockEntity anvil, Vec3 hit, ItemStack piece,
-            Metals.Metal metal, RandomSource random) {
+            Metals.Metal metal, RandomSource random, double time) {
         Shaping.Action action = Shaping.action(piece.getOrDefault(Smithing.ACTION.get(), ""));
         AnvilWork.Work guided = action == null ? Shaping.guide(player, piece) : null;
         if (action == null && guided == null) {
@@ -318,45 +331,28 @@ public final class Strikes {
         player.getMainHandItem().hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
         blow(player);
         if (t < metal.workMin() * 0.55F) {
-            Quality.add(piece, -2);
+            Forging.blow(piece, 0, random);
             level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.5F, 1.4F);
             anvil.setPiece(piece);
             return;
         }
         boolean working = t >= metal.workMin() && t <= metal.workMax();
         float aim = Features.on(Features.Feature.SMITHING_AIM) ? anvil.accuracy(hit) : 1.0F;
-        int was = Quality.of(piece);
-        float needed = 0.55F + 0.35F * Math.min(1, was / 100.0F);
-        int quality;
-        if (t > metal.burns()) {
-            quality = -4;
-            anvil.streak = 0;
-        } else if (!working) {
-            quality = -2;
-            anvil.streak = 0;
-        } else if (aim >= needed) {
-            anvil.streak++;
-            float reach = 35 + 3.2F * Skills.level(player, Skill.SMITHING);
-            float chance = was < reach ? 1.0F : (float) Math.exp(-(was - reach) / 6.0);
-            quality = random.nextFloat() < chance ? 1 + Math.min(2, (anvil.streak - 1) / 3) : 0;
-        } else if (aim >= 0.3F) {
-            quality = was > 40 && random.nextFloat() < 0.5F ? -1 : 0;
-            anvil.streak = 0;
-        } else {
-            quality = aim <= 0.0F ? -3 : -2;
-            anvil.streak = 0;
-        }
-        Quality.set(piece, Math.max(0, Math.min(100, was + quality)));
+        float rhythm = Forging.rhythm(time, anvil.markX(), anvil.markZ(), skill);
+        boolean sweet = working && Forging.sweet(metal, t);
+        float score = t > metal.burns() ? 0 : working ? Forging.score(rhythm, aim, sweet) : 0.3F * Forging.score(rhythm, aim, false);
+        Forging.blow(piece, score, random);
+        int flash = score >= 0.75F ? 1 : score >= 0.45F ? 2 : 3;
         if (guided != null) {
             Shaping.follow(player, anvil.horn(), piece, guided, aim, working ? 1.0F : 0.55F, skill, metal.hardness(), random);
         } else {
             Shaping.strike(player, anvil.horn(), piece, action, aim, working ? 1.0F : 0.5F, skill, metal.hardness(), random);
         }
         Heat.set(piece, t - (4 + random.nextFloat() * 4) * (1 - 0.4F * skill), now);
-        level.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.45F + 0.25F * aim, 0.85F + random.nextFloat() * 0.35F);
+        level.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.45F + 0.25F * aim, (sweet ? 1.3F : 0.85F) + random.nextFloat() * 0.2F);
         level.sendParticles(ParticleTypes.SMALL_FLAME, hit.x, y, hit.z, 4 + (int) (aim * 8), 0.1, 0.05, 0.1, 0.07);
         level.sendParticles(ParticleTypes.LAVA, hit.x, y, hit.z, aim > 0.7F ? 3 : 1, 0.08, 0.02, 0.08, 0);
-        level.blockEvent(pos, anvil.getBlockState().getBlock(), 1, 0);
+        level.blockEvent(pos, anvil.getBlockState().getBlock(), 1, flash);
         anvil.newMark(random);
         anvil.setPiece(piece);
     }
@@ -404,9 +400,8 @@ public final class Strikes {
         if (++anvil.weld >= (big ? WELD_BLOWS : BIT_BLOWS)) {
             int own = Amounts.total(piece);
             int added = Amounts.one(extra);
-            int quality = Math.round((Quality.of(piece) * own + Quality.of(extra) * (float) added) / (own + added));
+            Forging.mix(piece, own, extra, added);
             Shaping.weld(player, anvil.horn(), piece, added);
-            Quality.set(piece, quality);
             Heat.set(piece, (heat * own + other * added) / (own + added), now);
             anvil.welded();
         }

@@ -49,6 +49,7 @@ import net.picklejar.ignemadferrum.smithing.ForgeBlockEntity;
 import net.picklejar.ignemadferrum.smithing.ModularTools;
 import net.picklejar.ignemadferrum.smithing.Hammers;
 import net.picklejar.ignemadferrum.smithing.Heat;
+import net.picklejar.ignemadferrum.smithing.Forging;
 import net.picklejar.ignemadferrum.smithing.MouldBlockEntity;
 import net.picklejar.ignemadferrum.smithing.Shaping;
 import net.picklejar.ignemadferrum.smithing.Smithing;
@@ -118,7 +119,8 @@ public final class SmithingClient {
                 markZ = (float) (from.z + (pos.getZ() + 0.5 + mark.z() - from.z) * k - pos.getZ() - 0.5);
             }
         }
-        return new HammerStrikeC2S(pos, at.x, at.y, at.z, markX, markZ);
+        var mc = Minecraft.getInstance();
+        return new HammerStrikeC2S(pos, at.x, at.y, at.z, markX, markZ, mc.level.getGameTime() + mc.getDeltaTracker().getGameTimeDeltaPartialTick(true));
     }
 
     public static void onTooltip(ItemTooltipEvent event) {
@@ -187,6 +189,8 @@ public final class SmithingClient {
         float markX;
         float markZ;
         float markY;
+        float wave;
+        int flash;
         float layers = 1;
         boolean loose;
         int laid;
@@ -387,6 +391,10 @@ public final class SmithingClient {
                 state.markX = mark.x();
                 state.markZ = mark.z();
                 state.markY = mark.y();
+                var mc = Minecraft.getInstance();
+                double time = mc.level.getGameTime() + mc.getDeltaTracker().getGameTimeDeltaPartialTick(true);
+                state.wave = Forging.wave(time, anvil.markX(), anvil.markZ(), mc.player == null ? 0 : Forging.skill(mc.player));
+                state.flash = System.currentTimeMillis() - anvil.struckAt < 450 ? anvil.flash : 0;
             }
         }
 
@@ -433,9 +441,15 @@ public final class SmithingClient {
         }
 
         private static void mark(PiecesState state, PoseStack pose, SubmitNodeCollector collector) {
-            float pulse = (float) Math.sin(System.currentTimeMillis() / 180.0);
-            int alpha = (int) (150 + 60 * pulse);
-            float radius = AnvilBlockEntity.MARK_RADIUS * (1 + 0.12F * pulse);
+            float pulse = state.wave;
+            int alpha = (int) (170 + 50 * pulse);
+            float radius = AnvilBlockEntity.MARK_RADIUS * (1 + 0.45F * pulse);
+            int colour = switch (state.flash) {
+                case 1 -> 0x50E65A;
+                case 2 -> 0xF0C83C;
+                case 3 -> 0xE6463C;
+                default -> 0xFFFFFF;
+            };
             float ring = 0.012F;
             float y = state.markY;
             float cx = 0.5F + state.markX;
@@ -453,23 +467,26 @@ public final class SmithingClient {
                     float jz = cz + (float) Math.sin(b) * (radius - ring);
                     float px = cx + (float) Math.cos(b) * (radius + ring);
                     float pz = cz + (float) Math.sin(b) * (radius + ring);
-                    quad(buffer, p, ix, iz, ox, oz, px, pz, jx, jz, y, alpha);
+                    quad(buffer, p, ix, iz, ox, oz, px, pz, jx, jz, y, alpha, colour);
                 }
                 float d = 0.012F;
-                quad(buffer, p, cx - d, cz - d, cx + d, cz - d, cx + d, cz + d, cx - d, cz + d, y, alpha);
+                quad(buffer, p, cx - d, cz - d, cx + d, cz - d, cx + d, cz + d, cx - d, cz + d, y, alpha, colour);
             });
         }
 
         private static void quad(VertexConsumer buffer, PoseStack.Pose p, float ax, float az, float bx, float bz,
-                float cx, float cz, float dx, float dz, float y, int alpha) {
-            buffer.addVertex(p, ax, y, az).setColor(255, 255, 255, alpha);
-            buffer.addVertex(p, bx, y, bz).setColor(255, 255, 255, alpha);
-            buffer.addVertex(p, cx, y, cz).setColor(255, 255, 255, alpha);
-            buffer.addVertex(p, dx, y, dz).setColor(255, 255, 255, alpha);
-            buffer.addVertex(p, dx, y, dz).setColor(255, 255, 255, alpha);
-            buffer.addVertex(p, cx, y, cz).setColor(255, 255, 255, alpha);
-            buffer.addVertex(p, bx, y, bz).setColor(255, 255, 255, alpha);
-            buffer.addVertex(p, ax, y, az).setColor(255, 255, 255, alpha);
+                float cx, float cz, float dx, float dz, float y, int alpha, int colour) {
+            int red = colour >> 16 & 0xFF;
+            int green = colour >> 8 & 0xFF;
+            int blue = colour & 0xFF;
+            buffer.addVertex(p, ax, y, az).setColor(red, green, blue, alpha);
+            buffer.addVertex(p, bx, y, bz).setColor(red, green, blue, alpha);
+            buffer.addVertex(p, cx, y, cz).setColor(red, green, blue, alpha);
+            buffer.addVertex(p, dx, y, dz).setColor(red, green, blue, alpha);
+            buffer.addVertex(p, dx, y, dz).setColor(red, green, blue, alpha);
+            buffer.addVertex(p, cx, y, cz).setColor(red, green, blue, alpha);
+            buffer.addVertex(p, bx, y, bz).setColor(red, green, blue, alpha);
+            buffer.addVertex(p, ax, y, az).setColor(red, green, blue, alpha);
         }
     }
 

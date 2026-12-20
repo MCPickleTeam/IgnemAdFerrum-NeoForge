@@ -256,7 +256,7 @@ public final class ModularTools {
 
     private static void put(ItemStack tool, String slot, ItemStack part) {
         ToolSlots.Slot kind = ToolSlots.of(slot);
-        set(tool, assembly(tool).with(slot, new Assembly.Part(of(part).item(), Quality.of(part))));
+        set(tool, assembly(tool).with(slot, new Assembly.Part(of(part).item(), part.has(Smithing.QUALITY.get()) ? Quality.of(part) : -1)));
     }
 
     public static String in(ItemStack tool, String slot) {
@@ -530,19 +530,6 @@ public final class ModularTools {
         return part == null ? -1 : part.quality();
     }
 
-    private static int partsQuality(ItemStack tool) {
-        float sum = 0;
-        float weight = 0;
-        for (ToolSlots.Slot slot : ToolSlots.all()) {
-            int quality = partQuality(tool, slot.id());
-            if (quality >= 0 && slot.weight() > 0) {
-                sum += quality * slot.weight();
-                weight += slot.weight();
-            }
-        }
-        return weight == 0 ? Quality.of(tool) : Math.round(sum / weight);
-    }
-
     private static void wearFrom(ItemStack tool, ItemStack part) {
         Float wear = part.get(Smithing.WEAR.get());
         if (wear != null && tool.has(DataComponents.MAX_DAMAGE)) {
@@ -614,17 +601,21 @@ public final class ModularTools {
         if (head == null || handle == null) {
             return null;
         }
-        float qualityFactor = Quality.factor(Quality.of(tool));
+        float headFactor = factorIn(tool, ToolSlots.HEAD);
+        float gripFactor = factorIn(tool, ToolSlots.HANDLE);
         ToolMaterial metal = material(head);
-        float speed = metal.speed() * head.speed() * kindSpeed(head.kind()) * handle.speed() * Quality.effect("speed", qualityFactor);
-        float durability = metal.durability() + head.durability() + handle.durability();
-        float damage = metal.damage() + head.damage() + kindBlow(head.kind()) + handle.damage();
+        float speed = metal.speed() * head.speed() * kindSpeed(head.kind()) * Quality.effect("speed", headFactor)
+                * eased(handle.speed(), Quality.effect("speed", gripFactor));
+        float durability = (metal.durability() + head.durability()) * Quality.effect("durability", headFactor)
+                + handle.durability() * Quality.effect("durability", gripFactor);
+        float damage = (metal.damage() + head.damage() + kindBlow(head.kind())) * Quality.effect("damage", headFactor) + handle.damage();
         for (ToolSlots.Slot slot : ToolSlots.all()) {
             Module extra = slot.id().equals(ToolSlots.HEAD) || slot.id().equals(ToolSlots.HANDLE) ? null : moduleIn(tool, slot.id());
             if (extra != null) {
-                durability += extra.durability();
+                float own = factorIn(tool, slot.id());
+                durability += extra.durability() * Quality.effect("durability", own);
                 damage += extra.damage();
-                speed *= extra.speed();
+                speed *= eased(extra.speed(), Quality.effect("speed", own));
             }
         }
         for (ToolSlots.Slot slot : ToolSlots.all()) {
@@ -635,9 +626,19 @@ public final class ModularTools {
                 speed *= factors.speed();
             }
         }
-        durability *= Quality.effect("durability", qualityFactor);
-        damage *= Quality.effect("damage", qualityFactor);
         return new Stats(Math.max(1, Math.round(durability)), speed, metal.training() >= 0 ? 0 : Math.max(0.5F, damage));
+    }
+
+    private static float factorIn(ItemStack tool, String slot) {
+        int quality = partQuality(tool, slot);
+        if (quality < 0 && slot.equals(ToolSlots.HEAD) && tool.has(Smithing.QUALITY.get())) {
+            quality = Quality.of(tool);
+        }
+        return quality < 0 ? 1F : Quality.factor(quality);
+    }
+
+    private static float eased(float base, float effect) {
+        return base < 1 ? 1 - (1 - base) / effect : base * effect;
     }
 
     private static TagKey<Block> incorrectFor(String tier) {
@@ -647,7 +648,10 @@ public final class ModularTools {
 
     public static void rebuild(ItemStack tool) {
         migrate(tool);
-        Quality.set(tool, partsQuality(tool));
+        int headQuality = partQuality(tool, ToolSlots.HEAD);
+        if (headQuality >= 0) {
+            Quality.set(tool, headQuality);
+        }
         Stats stats = stats(tool);
         if (stats == null) {
             if (in(tool, ToolSlots.HEAD) != null && tool.has(DataComponents.MAX_DAMAGE) && tool.getDamageValue() > 0) {
@@ -807,7 +811,7 @@ public final class ModularTools {
             } else if (part != null) {
                 var line = Component.translatable(slot.lang("slot")).append(": ").append(name(part));
                 int quality = partQuality(stack, slot.id());
-                if (quality >= 0 && slot.weight() > 0) {
+                if (quality >= 0) {
                     line.append(" (").append(Quality.name(quality)).append(")");
                 }
                 tooltip.accept(line.withColor(0xA0A0A0));
