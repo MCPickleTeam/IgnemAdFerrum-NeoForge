@@ -307,7 +307,7 @@ Sprite "item\gambeson" $rows "oabcsl" @("#3A2A18", "#6E5634", "#A88E5A", "#C4AA7
 Sprite "item\waffenrock" @(
 "................", "....oo....oo....", "...oyyo..oyyo...", "..oRRRyyyyRRRo..", "..oRhRRRRRRRro..", "..oRhRRRRRRRro..",
 "..oRhRRRRRRRro..", "..obbbbkkbbbbo..", "..oRhRRRRRRRro..", ".oRRhRRRRRRRrro.", ".oRRhRRRRRRRrro.", "oRRRhRRrRRRRrrro",
-"oRRRhRRrRRRRrrro", "oyyyyyyyyyyyyyyo", ".oooooooooooooo.", "................") "orRhybk" @("#3A1210", "#6A1814", "#8E2420", "#B23A32", "#C8A048", "#3E2A1A", "#D8C080")
+"oRRRhRRrRRRRrrro", "oyyyyyyyyyyyyyyo", ".oooooooooooooo.", "................") "orRhybk" @("#3A3428", "#7E7460", "#B4A88A", "#CABE9E", "#C8A048", "#3E2A1A", "#D8C080")
 Sprite "item\padded_coif" @(
 "................", "................", ".....oooooo.....", "....obcbcbbo....", "...obcsbsbsbo...", "...obsbcbsbbo...",
 "..obcbsbsbsbbo..", "..obso....osbo..", "..obso....osbo..", "..obbo....obbo..", "..oabo....obao..", "..oabto..otbao..",
@@ -315,11 +315,11 @@ Sprite "item\padded_coif" @(
 Sprite "item\wool_cotte" @(
 "................", "....oooooooo....", "...oyyyyyyyyo...", "..obbbbbbbbbbo..", ".obbcbbbbbbbbbo.", "obbbcbbbbbbbbbbo",
 "obbbcbbbbbbbbbbo", "obbocbbbbbbbobbo", "oyyocbbbbbbboyyo", ".ooossssssssooo.", "...obcbbbbbbo...", "...obcbbbbbbo...",
-"...obcbbbbbbo...", "...oaaaaaaaao...", "...oooooooooo...", "................") "oabcsy" @("#2A1810", "#5A2418", "#8C3E2C", "#A8543C", "#3A2618", "#C8A860")
+"...obcbbbbbbo...", "...oaaaaaaaao...", "...oooooooooo...", "................") "oabcsy" @("#3A3024", "#6E6250", "#A8987A", "#BEAE90", "#4E4434", "#C8A860")
 Sprite "item\wool_hose" @(
 "................", "..oooooooooooo..", "..oyyyyyyyyyyo..", "..obbbbbbbbbbo..", "..obcbbbbbbcbo..", "..obcbboobbcbo..",
 "..obcbo..obcbo..", "..obcbo..obcbo..", "..obcbo..obcbo..", "..obabo..obabo..", "..obcbo..obcbo..", "..obcbo..obcbo..",
-"..obcbo..obcbo..", "..oaaao..oaaao..", "..ooooo..ooooo..", "................") "oabcy" @("#1E2414", "#3A4428", "#4E5A3A", "#66744C", "#C8B88A")
+"..obcbo..obcbo..", "..oaaao..oaaao..", "..ooooo..ooooo..", "................") "oabcy" @("#262018", "#4E463A", "#7A6E5C", "#948872", "#C8B88A")
 Sprite "item\aketon" @(
 "................", "....oooooooo....", "...oaaaaaaaao...", "..obsbsbkbsbso..", ".obsbsbskbsbsbo.", "obsbsbsbkbsbsbso",
 "obsbsbsbsbsbsbso", "obsosbsbkbsbobso", "oaaosbsbsbsboaao", ".ooosbsbkbsbooo.", "...osbsbsbsbo...", "...osbsbkbsbo...",
@@ -327,8 +327,8 @@ Sprite "item\aketon" @(
 Sprite "item\shoulder_mantle" @(
 "................", "................", "......oooo......", ".....obkkbo.....", "....obbccbbo....", "...obbcbbcbbo...",
 "..obbcbbbbcbbo..", ".obbcbbbbbbcbbo.", "obbcbbbbbbbbcbbo", "obbbbbbbbbbbbbbo", "oyyyyyyyyyyyyyyo", ".oooooooooooooo.",
-"................", "................", "................", "................") "oabcyk" @("#1A2028", "#2A3440", "#3E4A5A", "#56647A", "#B8A070", "#D8C890")
+"................", "................", "................", "................") "oabcyk" @("#22201C", "#4A443C", "#6E665A", "#867E70", "#B8A070", "#D8C890")
 Sprite "item\tabard" @(
 "................", "...oooo..oooo...", "..oyyyyooyyyyo..", ".oyccbbddbbccyo.", ".oyyybbddbbyyyo.", "...oybbddbbyo...",
 "...oybcddbbyo...", "...oybcddbbyo...", "...oybcddbbyo...", "...oybbddbbyo...", "...oybbddbbyo...", "...oybbddbbyo...",
-"...oybbddbbyo...", "...oyyyyyyyyo...", "...oooooooooo...", "................") "oabcdy" @("#142A1A", "#1E4028", "#2E5A3A", "#40744E", "#22442C", "#D8C890")
+"...oybbddbbyo...", "...oyyyyyyyyo...", "...oooooooooo...", "................") "oabcdy" @("#3E3828", "#9A8E70", "#C2B696", "#D4CAAE", "#A89C7E", "#D8C890")

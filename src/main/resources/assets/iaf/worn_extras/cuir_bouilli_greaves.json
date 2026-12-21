@@ -1,0 +1,9 @@
+{
+  "texture_size": [64, 32],
+  "cubes": [
+    { "part": "right_leg", "from": [-1.5, 3, -3], "size": [3, 3, 1], "grow": [0.1, 0, 0.3], "uv": [0, 0], "material": "leather", "color": "#5C3A24", "dyed": true },
+    { "part": "left_leg", "from": [-1.5, 3, -3], "size": [3, 3, 1], "grow": [0.1, 0, 0.3], "uv": [0, 0], "mirror": true, "material": "leather", "color": "#5C3A24", "dyed": true },
+    { "part": "right_leg", "from": [-3, 3.2, -2.6], "size": [1, 2, 2], "grow": [-0.15, 0, 0], "uv": [10, 0], "material": "leather", "color": "#5C3A24", "dyed": true },
+    { "part": "left_leg", "from": [2, 3.2, -2.6], "size": [1, 2, 2], "grow": [-0.15, 0, 0], "uv": [10, 0], "mirror": true, "material": "leather", "color": "#5C3A24", "dyed": true }
+  ]
+}

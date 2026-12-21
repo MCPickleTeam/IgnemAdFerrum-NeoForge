@@ -15,6 +15,7 @@ public final class GearItems {
     public static final String FACTORY = "iaf:equipment";
 
     private static final int CLOTH = 90;
+    private static final int LEATHER_WEAR = 180;
     private static final int MAIL = 260;
     private static final int PLATE = 420;
 
@@ -41,6 +42,10 @@ public final class GearItems {
                 RecipePresets.shaped("shoulder_mantle", 1, List.of("W W", "WTW"), 'W', WOOL, 'T', TWINE)),
         TABARD("tabard", "tabard", 1, 0.9, CLOTH, true, "Tabard", "Табард",
                 RecipePresets.shaped("tabard", 1, List.of("WTW", "WWW", "W W"), 'W', WOOL, 'T', TWINE)),
+        LEATHER_JERKIN("leather_jerkin", "chainmail", 1, 1.6, LEATHER_WEAR, true, "Leather Jerkin", "Шкіряний колет", null),
+        BUFF_COAT("buff_coat", "chainmail", 2, 4.0, LEATHER_WEAR, true, "Buff Coat", "Баф-кот", null),
+        CUIR_BOUILLI_VAMBRACES("cuir_bouilli_vambraces", "vambrace", 0, 0.8, LEATHER_WEAR, true, "Cuir Bouilli Vambraces", "Наручі з вареної шкіри", null),
+        CUIR_BOUILLI_GREAVES("cuir_bouilli_greaves", "greaves", 0, 1.0, LEATHER_WEAR, true, "Cuir Bouilli Greaves", "Наголінники з вареної шкіри", null),
         LEATHER_GLOVES("leather_gloves", "gloves", 1, 0.3, CLOTH, true, "Leather Gloves", "Шкіряні рукавиці",
                 RecipePresets.shaped("leather_gloves", 1, List.of("L L"), 'L', LEATHER)),
         PADDED_SLEEVES("padded_sleeves", "sleeve", 1, 1.0, CLOTH, true, "Padded Sleeves", "Стьобані рукави",

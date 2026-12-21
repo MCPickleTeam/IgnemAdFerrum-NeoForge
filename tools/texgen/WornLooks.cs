@@ -42,7 +42,7 @@ public static class WornLooks {
 
     static readonly System.Collections.Generic.HashSet<string> DYEABLE = new System.Collections.Generic.HashSet<string> {
         "linen_shirt", "gambeson", "linen_trousers", "felt_hat", "leather_gloves", "foot_wraps", "leather_shoes",
-        "riding_boots", "padded_sleeves", "waffenrock", "padded_coif", "wool_cotte", "wool_hose", "aketon", "shoulder_mantle", "tabard" };
+        "riding_boots", "padded_sleeves", "waffenrock", "padded_coif", "wool_cotte", "wool_hose", "aketon", "shoulder_mantle", "tabard", "buff_coat", "leather_jerkin" };
 
     static void Save(Look l, string dir, string name, int seed) {
         Bitmap look = WornPaint.Paint(l.Painter, WornPaint.FULL, l.Parts);
@@ -58,6 +58,29 @@ public static class WornLooks {
     }
 
     public static void Generate(string dir) {
+        Save(new Look((p, f, x, y, w, h) => {
+            if (f == F.Bottom) return null;
+            Color c = WornPaint.Leather("#B48A52", 41, x, y, w, Lit(f));
+            if (p == P.Body && f == F.Front && (x == 3 || x == 4) && y > 0) return y % 3 == 1 ? WornPaint.Trim(Hex("#C8B48A")) : Shade(c, 0.72);
+            if (p == P.Body && Side(f) && y == 0) return Shade(c, 0.78);
+            if (p == P.Body && Side(f) && y == 7) return WornPaint.Trim(x % 3 == 1 ? Hex("#8A8478") : Hex("#4A3420"));
+            if (p == P.Body && Side(f) && y >= 10) return Shade(c, y == 11 ? 0.8 : 0.92);
+            if (p == P.Arm && Side(f) && y == 11) return Shade(c, 0.76);
+            if (p == P.Arm && (f == F.Right || f == F.Left) && x == 1) return Shade(c, 0.86);
+            return c;
+        }, P.Body, P.Arm), dir, "buff_coat", 44);
+
+        Save(new Look((p, f, x, y, w, h) => {
+            if (f == F.Bottom) return null;
+            Color c = WornPaint.Leather("#5E4028", 42, x, y, w, Lit(f));
+            if (f == F.Front && (x == 3 || x == 4) && y > 0) return y % 2 == 0 ? WornPaint.Trim(Hex("#2A1C10")) : Shade(c, 0.82);
+            if (f == F.Front && (x == 2 || x == 5) && y % 2 == 1 && y > 0) return WornPaint.Trim(Hex("#9A8A70"));
+            if (Side(f) && y == 0) return Shade(c, 0.74);
+            if (Side(f) && y == 8) return WornPaint.Trim(Hex("#2E2014"));
+            if (Side(f) && y == 11) return Shade(c, 0.8);
+            return c;
+        }, P.Body), dir, "leather_jerkin", 45);
+
         Save(new Look((p, f, x, y, w, h) => {
             if (f == F.Bottom) return null;
             Color c = WornPaint.Cloth("#DCD2B4", 11, x, y, w, Lit(f));
@@ -121,7 +144,7 @@ public static class WornLooks {
 
         Save(new Look((p, f, x, y, w, h) => {
             if (f == F.Bottom) return null;
-            Color c = WornPaint.Cloth("#8C3E2C", 25, x, y, w, Lit(f));
+            Color c = WornPaint.Cloth("#A8987A", 25, x, y, w, Lit(f));
             if ((x + y * 3) % 7 == 0) c = Shade(c, 0.9);
             if (p == P.Body && Side(f) && y == 0) return WornPaint.Trim(Hex("#C8A860"));
             if (p == P.Body && Side(f) && y == 9) return WornPaint.Trim(x % 4 == 1 ? Hex("#B89A60") : Hex("#3A2618"));
@@ -133,7 +156,7 @@ public static class WornLooks {
 
         Save(new Look((p, f, x, y, w, h) => {
             if (f == F.Bottom) return null;
-            Color c = WornPaint.Cloth("#4E5A3A", 26, x, y, w, Lit(f));
+            Color c = WornPaint.Cloth("#7A6E5C", 26, x, y, w, Lit(f));
             if (f == F.Back && (x == 1 || x == 2)) return Shade(c, 0.8);
             if (Side(f) && y == 0) return x % 2 == 0 ? WornPaint.Trim(Hex("#C8B88A")) : Shade(c, 0.86);
             if (Side(f) && y == 7) return Shade(c, 0.9);
@@ -225,7 +248,7 @@ public static class WornLooks {
         Save(new Look((p, f, x, y, w, h) => {
             if (f == F.Bottom || p == P.Arm && (Side(f) && y > 3 || f == F.Top && false)) return null;
             if (p == P.Arm && f == F.Bottom) return null;
-            Color c = WornPaint.Cloth("#8E2420", 41, x, y, w, Lit(f));
+            Color c = WornPaint.Cloth("#B4A88A", 41, x, y, w, Lit(f));
             if (Side(f) && (p == P.Body && y == 11 || p == P.Arm && y == 3)) return WornPaint.Trim(Hex("#C8A048"));
             if (p == P.Body && Side(f) && y == 7) return WornPaint.Trim(x == w / 2 && f == F.Front ? Hex("#D8C080") : Hex("#3A2618"));
             if (p == P.Body && f == F.Front && y <= 1 && x >= 2 && x <= 5) return WornPaint.Trim(Hex("#C8A048"));
@@ -238,7 +261,7 @@ public static class WornLooks {
             if (f == F.Bottom) return null;
             int edge = p == P.Body ? 5 : 3;
             if (Side(f) && y > edge) return null;
-            Color c = WornPaint.Cloth("#3E4A5A", 42, x, y, w, Lit(f));
+            Color c = WornPaint.Cloth("#6E665A", 42, x, y, w, Lit(f));
             if ((x * 2 + y) % 5 == 0) c = Shade(c, 0.9);
             if (Side(f) && y == edge) return WornPaint.Trim(Hex("#B8A070"));
             if (p == P.Body && f == F.Front && y == 0 && (x == 3 || x == 4)) return WornPaint.Trim(Hex("#C8B080"));
@@ -249,7 +272,7 @@ public static class WornLooks {
             if (f == F.Bottom) return null;
             if (p == P.Arm && (Side(f) && y > 2)) return null;
             if (p == P.Body && (f == F.Left || f == F.Right) && y > 1) return null;
-            Color c = WornPaint.Cloth("#2E5A3A", 43, x, y, w, Lit(f));
+            Color c = WornPaint.Cloth("#C2B696", 43, x, y, w, Lit(f));
             if (p == P.Body && (f == F.Front || f == F.Back)) {
                 if (y == 11 || x == 0 || x == w - 1) return WornPaint.Trim(Hex("#D8C890"));
                 if (x == w / 2 || x == w / 2 - 1) return Shade(c, 0.8);

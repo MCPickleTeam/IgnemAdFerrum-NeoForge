@@ -78,6 +78,18 @@
     "iaf:waffenrock": { "defense": { "thrust": 3, "strike": 4, "slash": 6 },
       "protected_parts": { "chest": { "protection": 1, "impact_mitigation": 0.03 }, "abdomen": { "protection": 1, "impact_mitigation": 0.03 },
                            "shoulder": { "protection": 0.8, "impact_mitigation": 0.02 }, "thigh": { "protection": 0.6, "impact_mitigation": 0.02 } } },
+    "iaf:leather_jerkin": { "defense": { "thrust": 12, "strike": 14, "slash": 24 },
+      "protected_parts": { "chest": { "protection": 1, "impact_mitigation": 0.12 }, "abdomen": { "protection": 1, "impact_mitigation": 0.12 } } },
+    "iaf:buff_coat": { "stamina_cost_increase": 0.03, "movement_speed_penalty": 0.01, "defense": { "thrust": 22, "strike": 26, "slash": 44 },
+      "protected_parts": { "chest": { "protection": 1, "impact_mitigation": 0.25 }, "abdomen": { "protection": 1, "impact_mitigation": 0.25 },
+                           "shoulder": { "protection": 1, "impact_mitigation": 0.22 }, "arm": { "protection": 1, "impact_mitigation": 0.2 },
+                           "thigh": { "protection": 0.5, "impact_mitigation": 0.15 } } },
+    "iaf:cuir_bouilli_vambraces": { "stamina_cost_increase": 0.01, "defense": { "thrust": 26, "strike": 22, "slash": 40 },
+      "protected_parts": { "arm": { "protection": 1, "impact_mitigation": 0.25 }, "hand": { "protection": 0.3, "impact_mitigation": 0.1 },
+                           "shoulder": { "protection": 0.8, "impact_mitigation": 0.2 } } },
+    "iaf:cuir_bouilli_greaves": { "stamina_cost_increase": 0.01, "movement_speed_penalty": 0.01, "defense": { "thrust": 26, "strike": 22, "slash": 40 },
+      "protected_parts": { "knee": { "protection": 1, "impact_mitigation": 0.25 }, "calf": { "protection": 1, "impact_mitigation": 0.25 },
+                           "thigh": { "protection": 0.5, "impact_mitigation": 0.18 } } },
     "iaf:riding_boots": { "defense": { "thrust": 14, "strike": 12, "slash": 18 },
       "protected_parts": { "foot": { "protection": 1, "impact_mitigation": 0.2 }, "calf": { "protection": 1, "impact_mitigation": 0.2 } } }
   }

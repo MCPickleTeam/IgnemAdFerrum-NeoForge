@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.73] - 2026-12-21
+- leather jerkin
+- buff coat
+- cuir bouilli vambraces
+- cuir bouilli greaves
+- clothes in natural colours
+
 ## [0.5.72] - 2026-12-20
 - quality decided on lifting
 - mark pulses, hit it smallest
