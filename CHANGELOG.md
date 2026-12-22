@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.5.78] - 2026-12-22
+- rack holds by handle
+
 ## [0.5.77] - 2026-12-22
 - head icons match tools
 - stick part looks

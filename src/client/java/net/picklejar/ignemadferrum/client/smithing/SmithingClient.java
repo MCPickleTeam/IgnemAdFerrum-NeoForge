@@ -606,7 +606,7 @@ public final class SmithingClient {
                 pose.translate(0.5, 0, 0.5);
                 pose.mulPose(Axis.YP.rotationDegrees(-state.facing.toYRot() + 180));
                 pose.translate(PEG_X[i] - 0.5, 8.5 / 16.0, 0.5 - 2.6 / 16.0);
-                pose.mulPose(Axis.ZP.rotationDegrees(state.drops.get(i) * 120 + (i - 1) * 6));
+                pose.mulPose(Axis.ZP.rotationDegrees(135 + state.drops.get(i) * 120 + (i - 1) * 6));
                 pose.scale(0.6F, 0.6F, 0.6F);
                 item.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
                 pose.popPose();
