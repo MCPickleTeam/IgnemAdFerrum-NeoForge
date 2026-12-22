@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.5.77] - 2026-12-22
+- head icons match tools
+- stick part looks
+
 ## [0.5.76] - 2026-12-22
 - shelf for every wood
 - items pile on items

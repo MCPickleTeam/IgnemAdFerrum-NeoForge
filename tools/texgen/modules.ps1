@@ -269,7 +269,9 @@ $largeBase = @'
     "thirdperson_righthand": { "rotation": [0, -90, 55], "translation": [0, 6.0, 1.0], "scale": [1.35, 1.35, 1.35] },
     "thirdperson_lefthand": { "rotation": [0, 90, -55], "translation": [0, 6.0, 1.0], "scale": [1.35, 1.35, 1.35] },
     "firstperson_righthand": { "rotation": [0, -90, 25], "translation": [1.13, 4.6, 1.13], "scale": [1.08, 1.08, 1.08] },
-    "firstperson_lefthand": { "rotation": [0, 90, -25], "translation": [1.13, 4.6, 1.13], "scale": [1.08, 1.08, 1.08] } } }
+    "firstperson_lefthand": { "rotation": [0, 90, -25], "translation": [1.13, 4.6, 1.13], "scale": [1.08, 1.08, 1.08] },
+    "fixed": { "rotation": [0, 180, 0], "scale": [1.6, 1.6, 1.6] },
+    "ground": { "translation": [0, 2, 0], "scale": [0.8, 0.8, 0.8] } } }
 '@
 $poleBase = @'
 { "parent": "minecraft:item/handheld",
@@ -277,7 +279,9 @@ $poleBase = @'
     "thirdperson_righthand": { "rotation": [0, -90, 55], "translation": [0, 7.5, 1.5], "scale": [1.7, 1.7, 0.85] },
     "thirdperson_lefthand": { "rotation": [0, 90, -55], "translation": [0, 7.5, 1.5], "scale": [1.7, 1.7, 0.85] },
     "firstperson_righthand": { "rotation": [0, -90, 25], "translation": [1.13, 6.2, 1.13], "scale": [1.36, 1.36, 0.68] },
-    "firstperson_lefthand": { "rotation": [0, 90, -25], "translation": [1.13, 6.2, 1.13], "scale": [1.36, 1.36, 0.68] } } }
+    "firstperson_lefthand": { "rotation": [0, 90, -25], "translation": [1.13, 6.2, 1.13], "scale": [1.36, 1.36, 0.68] },
+    "fixed": { "rotation": [0, 180, 0], "scale": [2.0, 2.0, 2.0] },
+    "ground": { "translation": [0, 2, 0], "scale": [1.0, 1.0, 1.0] } } }
 '@
 Set-Content -Path "$assets\models\item\part\large_base.json" -Value $largeBase -Encoding ascii
 Set-Content -Path "$assets\models\item\part\pole_base.json" -Value $poleBase -Encoding ascii
@@ -287,6 +291,9 @@ $made = @{ tool = @{}; large = @{}; pole = @{} }
 function Model($place, $name, $texture) {
   Set-Content -Path "$assets\models\item\part\$place\$name.json" -Encoding ascii -Value "{ `"parent`": `"$($parents[$place])`", `"textures`": { `"layer0`": `"$texture`" } }"
   $made[$place][$name] = 1
+}
+function ItemModel($name, $place) {
+  Set-Content -Path "$assets\models\item\$name.json" -Encoding ascii -Value "{ `"parent`": `"$($parents[$place])`", `"textures`": { `"layer0`": `"iaf:item/$name`" } }"
 }
 function Out($b, $place, $name) {
   $own = "$ov\$place\$name.png"; $to = "$assets\textures\item\part\$place\$name.png"
@@ -298,7 +305,7 @@ $mods = @()
 foreach ($dir in "$PSScriptRoot\..\..\src\main\resources\data\iaf\smithing\modules", "$PSScriptRoot\..\..\src\generated\resources\data\iaf\smithing\modules") {
   Get-ChildItem $dir -Filter *.json | ForEach-Object {
     $j = Get-Content $_.FullName -Raw | ConvertFrom-Json
-    $mods += [pscustomobject]@{ key = $j.key; slot = $j.slot; kind = $j.kind; style = $j.style; material = $j.material; name = ($j.item -split ':')[1] }
+    $mods += [pscustomobject]@{ key = $j.key; slot = $j.slot; kind = $j.kind; style = $j.style; material = $j.material; name = ($j.item -split ':')[1]; item = $j.item }
   }
 }
 function MetalOf($mod) { if ($mod.material -eq "wood") { return "wooden" }; return $mod.material }
@@ -310,10 +317,11 @@ foreach ($h in ($mods | Where-Object { $_.slot -eq "head" })) {
     $m = MetalOf $h
     if (-not $metals.Contains($m)) { continue }
     $spec = $swords[$kk]
-    $own = Join-Path $PSScriptRoot "overrides/item/$($h.name).png"
-    if (Test-Path $own) { Copy-Item $own "$assets\textures\item\$($h.name).png" -Force }
-    else { Save (Made (BladeGrid (BladeSteps @(0, $G, $spec.t) $spec.style) 16) $m $bladeTone[$m]) $h.name }
     Out (Made (BladeGrid (BladeSteps @(0, $GL, $spec.l) $spec.style) 32) $m $bladeTone[$m]) "large" $h.name
+    Copy-Item "$assets\textures\item\part\large\$($h.name).png" "$assets\textures\item\$($h.name).png" -Force
+    ItemModel $h.name "large"
+  } elseif ($h.item -like "iaf:*") {
+    ItemModel $h.name "tool"
   }
   Model "tool" $h.name "iaf:item/$($h.name)"
   Model "pole" $h.name "iaf:item/$($h.name)"
@@ -410,9 +418,8 @@ foreach ($gd in ($mods | Where-Object { $_.slot -eq "guard" })) {
   $tone = MetalTone2 $m
   Out (Made (BladeGrid @("crossw 5 -2 2 blllb")) $m $tone) "tool" $gd.name
   Out (Made (BladeGrid (GuardSteps @(0, $GL) 32) 32) $m $tone) "large" $gd.name
-  $own = Join-Path $PSScriptRoot "overrides/item/$($gd.name).png"
-  if (Test-Path $own) { Copy-Item $own "$assets\textures\item\$($gd.name).png" -Force }
-  else { Save (Made (BladeGrid @("crossw 7 -3 3 bllwllb")) $m $tone) $gd.name }
+  Copy-Item "$assets\textures\item\part\large\$($gd.name).png" "$assets\textures\item\$($gd.name).png" -Force
+  ItemModel $gd.name "large"
 }
 $zip.Dispose()
 
