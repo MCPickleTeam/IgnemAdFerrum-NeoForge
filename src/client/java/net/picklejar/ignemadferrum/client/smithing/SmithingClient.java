@@ -67,6 +67,7 @@ public final class SmithingClient {
         event.registerBlockEntityRenderer(Smithing.BLOOMERY_ENTITY.get(), BloomeryRenderer::new);
         event.registerBlockEntityRenderer(Smithing.MOULD_ENTITY.get(), MouldRenderer::new);
         event.registerBlockEntityRenderer(Smithing.FIBER_RACK_ENTITY.get(), FiberRackRenderer::new);
+        event.registerBlockEntityRenderer(net.picklejar.ignemadferrum.furniture.Furniture.SHELF_ENTITY.get(), net.picklejar.ignemadferrum.client.ShelfRenderer::new);
     }
 
     public static void registerProperties(RegisterConditionalItemModelPropertyEvent event) {
@@ -332,11 +333,11 @@ public final class SmithingClient {
                 pose.translate(0.5 + along.getStepX() * offset, 4.15 / 16.0 + state.shelfDrops.get(i), 0.5 + along.getStepZ() * offset);
                 pose.mulPose(Axis.YP.rotationDegrees(-state.facing.toYRot() + (i % 3 - 1) * 9));
                 if (item.usesBlockLight()) {
-                    pose.translate(0, 0.06, 0);
+                    pose.translate(0, 0.1, 0);
                 } else {
                     pose.mulPose(Axis.XP.rotationDegrees(90));
                 }
-                pose.scale(0.3F, 0.3F, 0.3F);
+                pose.scale(0.5F, 0.5F, 0.5F);
                 item.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
                 pose.popPose();
             }
@@ -606,7 +607,7 @@ public final class SmithingClient {
                 pose.mulPose(Axis.YP.rotationDegrees(-state.facing.toYRot() + 180));
                 pose.translate(PEG_X[i] - 0.5, 8.5 / 16.0, 0.5 - 2.6 / 16.0);
                 pose.mulPose(Axis.ZP.rotationDegrees(state.drops.get(i) * 120 + (i - 1) * 6));
-                pose.scale(0.42F, 0.42F, 0.42F);
+                pose.scale(0.6F, 0.6F, 0.6F);
                 item.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
                 pose.popPose();
             }

@@ -153,6 +153,7 @@ public class IgnemAdFerrum {
         net.picklejar.ignemadferrum.knowledge.Knowledge.register(modEventBus);
         StartKit.register(modEventBus);
         Smithing.register(modEventBus);
+        net.picklejar.ignemadferrum.furniture.Furniture.register(modEventBus);
         net.picklejar.ignemadferrum.fire.Hearths.registerFactories();
         net.picklejar.ignemadferrum.fire.Hearths.register(modEventBus);
         VanillaGearRemoval.register(modEventBus);

@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.5.76] - 2026-12-22
+- shelf for every wood
+- items pile on items
+- blocks stack to 32
+- shelf needs support
+- pouches lie as sacks
+- two boards, 32 places
+- bigger items on stations
+
 ## [0.5.75] - 2026-12-22
 - game waits for mod copy
 - map loads in background

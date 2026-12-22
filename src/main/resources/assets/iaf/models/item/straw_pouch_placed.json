@@ -1,0 +1,22 @@
+{
+  "textures": { "sack": "iaf:item/straw_pouch", "particle": "iaf:item/straw_pouch" },
+  "elements": [
+    { "from": [3, 4, 4], "to": [13, 10, 12], "faces": {
+      "north": { "uv": [2, 7, 14, 13], "texture": "#sack" }, "south": { "uv": [2, 7, 14, 13], "texture": "#sack" },
+      "east": { "uv": [4, 7, 12, 13], "texture": "#sack" }, "west": { "uv": [4, 7, 12, 13], "texture": "#sack" },
+      "up": { "uv": [4, 6, 12, 10], "texture": "#sack" }, "down": { "uv": [4, 9, 12, 13], "texture": "#sack" } } },
+    { "from": [2, 5, 5], "to": [14, 9, 11], "faces": {
+      "north": { "uv": [1, 8, 15, 11], "texture": "#sack" }, "south": { "uv": [1, 8, 15, 11], "texture": "#sack" },
+      "east": { "uv": [5, 8, 11, 11], "texture": "#sack" }, "west": { "uv": [5, 8, 11, 11], "texture": "#sack" },
+      "up": { "uv": [2, 7, 14, 10], "texture": "#sack" }, "down": { "uv": [2, 10, 14, 13], "texture": "#sack" } } },
+    { "from": [6, 10, 6.5], "to": [10, 11.5, 9.5], "faces": {
+      "north": { "uv": [5, 4, 11, 5], "texture": "#sack" }, "south": { "uv": [5, 4, 11, 5], "texture": "#sack" },
+      "east": { "uv": [5, 4, 9, 5], "texture": "#sack" }, "west": { "uv": [5, 4, 9, 5], "texture": "#sack" },
+      "up": { "uv": [6, 4, 10, 6], "texture": "#sack" }, "down": { "uv": [6, 4, 10, 6], "texture": "#sack" } } },
+    { "from": [5.5, 11.5, 6], "to": [10.5, 12.5, 10], "faces": {
+      "north": { "uv": [4, 2, 11, 3], "texture": "#sack" }, "south": { "uv": [4, 2, 11, 3], "texture": "#sack" },
+      "east": { "uv": [5, 2, 10, 3], "texture": "#sack" }, "west": { "uv": [5, 2, 10, 3], "texture": "#sack" },
+      "up": { "uv": [4, 2, 11, 4], "texture": "#sack" }, "down": { "uv": [4, 3, 11, 5], "texture": "#sack" } } }
+  ],
+  "display": { "fixed": { "scale": [0.75, 0.75, 0.75] } }
+}

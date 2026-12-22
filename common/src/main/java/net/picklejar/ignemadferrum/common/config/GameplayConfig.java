@@ -42,6 +42,10 @@ public final class GameplayConfig {
             """)
     @Setter
     private Map<String, Boolean> features = new LinkedHashMap<>();
+    @ConfigValue("block_stack_size")
+    @Comment("How many full blocks (stone, planks, logs) make one stack: 16, 32 or 64. Needs a restart; keep it the same on server n clients.")
+    private int blockStackSize = 32;
+
     @ConfigValue("hearth_capacity")
     @Comment("How much fuel a hearth holds: a stick takes 1, a split log 2 (fuel sizes are data: data/<ns>/iaf_hearth/fuel).")
     private int hearthCapacity = 16;

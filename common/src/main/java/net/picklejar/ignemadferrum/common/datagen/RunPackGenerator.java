@@ -46,6 +46,7 @@ public final class RunPackGenerator {
         for (int i = 0; i < args.length - 1; i++) {
             if (args[i].equals("--output")) {
                 MetalData.generate(Path.of(args[i + 1]));
+                net.picklejar.ignemadferrum.common.catalog.blocks.ShelfBlocks.generate(Path.of(args[i + 1]));
                 vanillaChanges(Path.of(args[i + 1]));
             }
         }
