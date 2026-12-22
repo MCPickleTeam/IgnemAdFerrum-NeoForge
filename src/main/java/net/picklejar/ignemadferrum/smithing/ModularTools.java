@@ -629,6 +629,10 @@ public final class ModularTools {
         return new Stats(Math.max(1, Math.round(durability)), speed, metal.training() >= 0 ? 0 : Math.max(0.5F, damage));
     }
 
+    public static float partFactor(ItemStack tool, String slot) {
+        return factorIn(tool, slot);
+    }
+
     private static float factorIn(ItemStack tool, String slot) {
         int quality = partQuality(tool, slot);
         if (quality < 0 && slot.equals(ToolSlots.HEAD) && tool.has(Smithing.QUALITY.get())) {

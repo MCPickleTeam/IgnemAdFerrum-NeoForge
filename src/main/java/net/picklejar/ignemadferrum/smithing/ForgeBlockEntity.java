@@ -249,6 +249,10 @@ public class ForgeBlockEntity extends BlockEntity {
                     continue;
                 }
                 Metals.Metal metal = Metals.of(piece);
+                if (metal != null && before < metal.workMin() && t >= metal.workMin() && level.getRandom().nextFloat() < Forging.scale()) {
+                    Amounts.lose(piece);
+                    forge.changed();
+                }
                 if (metal != null && t > metal.burns()) {
                     Quality.add(piece, -1);
                     if (before <= metal.burns()) {

@@ -250,6 +250,10 @@ neoForge.runs.configureEach {
     taskBefore syncRunMods
 }
 
+tasks.matching { it.name in ['runClient', 'runClient2', 'runServer', 'runData'] }.configureEach {
+    dependsOn(syncRunMods)
+}
+
 publishing {
     publications {
         register('mavenJava', MavenPublication) {

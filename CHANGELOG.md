@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.5.74] - 2026-12-22
+- guard and wrap help blocking
+- blade quality helps blocking
+- block shown on weapons
+- blunt quality hits harder
+- scale may eat a nugget
+- welding keeps quality dice
+- padding always softens
+
 ## [0.5.73] - 2026-12-21
 - leather jerkin
 - buff coat

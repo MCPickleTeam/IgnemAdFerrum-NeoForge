@@ -3,7 +3,8 @@ package net.picklejar.ignemadferrum.combat;
 import com.google.gson.JsonObject;
 
 public record WeaponStats(DamageProfile panel, double baseImpact, double blockImpactMitigation, double armorBreak,
-                          double attackSpeedMultiplier, int style, double reach, double training) {
+                          double attackSpeedMultiplier, int style, double reach, double training,
+                          java.util.List<String> fittings) {
     public static final int ONE_HANDED = 0;
     public static final int LONGSWORD = 1;
     public static final int POLEARM = 2;
@@ -14,11 +15,11 @@ public record WeaponStats(DamageProfile panel, double baseImpact, double blockIm
     public static final double DEFAULT_REACH = 2.3;
 
     public static final WeaponStats UNARMED = new WeaponStats(new DamageProfile(0, 1.0, 0), 8, 0.2, 0.5, 1.25,
-            FISTS, 1.6, -1);
+            FISTS, 1.6, -1, java.util.List.of());
 
     public WeaponStats(DamageProfile panel, double baseImpact, double blockImpactMitigation, double armorBreak,
             double attackSpeedMultiplier) {
-        this(panel, baseImpact, blockImpactMitigation, armorBreak, attackSpeedMultiplier, ONE_HANDED, 1.6, -1);
+        this(panel, baseImpact, blockImpactMitigation, armorBreak, attackSpeedMultiplier, ONE_HANDED, 1.6, -1, java.util.List.of());
     }
 
     static WeaponStats read(JsonObject json) {
@@ -30,7 +31,8 @@ public record WeaponStats(DamageProfile panel, double baseImpact, double blockIm
                 number(json, "attack_speed_multiplier", 1.0),
                 style(json.has("style") ? json.get("style").getAsString() : ""),
                 number(json, "reach", DEFAULT_REACH),
-                number(json, "training", -1));
+                number(json, "training", -1),
+                json.has("fittings") ? json.getAsJsonArray("fittings").asList().stream().map(element -> element.getAsString()).toList() : java.util.List.of());
     }
 
     public boolean isTraining() {

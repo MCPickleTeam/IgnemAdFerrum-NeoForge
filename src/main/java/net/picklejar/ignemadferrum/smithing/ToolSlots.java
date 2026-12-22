@@ -32,7 +32,7 @@ public final class ToolSlots {
 
     public record Slot(String id, int order, List<String> needs, boolean blade, String handleLength, boolean starts,
             boolean required, float weight, int work, Identifier sound, float volume, Factors missing,
-            List<Integer> place, String widenedBy) {
+            List<Integer> place, String widenedBy, net.picklejar.ignemadferrum.combat.Fittings.Guarding guarding) {
         public String lang(String what) {
             int colon = id.indexOf(':');
             return "smithing." + (colon < 0 ? IgnemAdFerrum.MODID : id.substring(0, colon)) + "." + what + "_" + id.substring(colon + 1);
@@ -65,6 +65,14 @@ public final class ToolSlots {
         return json.has(name) ? json.get(name).getAsString() : other;
     }
 
+    private static net.picklejar.ignemadferrum.combat.Fittings.Guarding guarding(JsonObject json) {
+        if (!json.has("guarding")) {
+            return net.picklejar.ignemadferrum.combat.Fittings.Guarding.NONE;
+        }
+        JsonObject from = json.getAsJsonObject("guarding");
+        return new net.picklejar.ignemadferrum.combat.Fittings.Guarding(number(from, "block", 0), number(from, "cost", 0), number(from, "window", 0));
+    }
+
     private static Slot parse(String id, JsonObject json) {
         List<String> needs = new ArrayList<>();
         if (json.has("needs")) {
@@ -79,7 +87,8 @@ public final class ToolSlots {
                 flag(json, "starts"), flag(json, "required"), number(json, "weight", 0), Math.clamp((int) number(json, "work", 4), 1, 10),
                 Identifier.parse(text(json, "sound", "minecraft:block.wood.hit")), number(json, "volume", 0.8F),
                 Factors.parse(json, "missing"), place,
-                json.has("widened_by") ? Identifier.parse(json.get("widened_by").getAsString()).toString() : "");
+                json.has("widened_by") ? Identifier.parse(json.get("widened_by").getAsString()).toString() : "",
+                guarding(json));
     }
 
     public static final class Loader extends SimplePreparableReloadListener<Map<String, Slot>> {

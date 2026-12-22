@@ -57,7 +57,7 @@ public final class FistGuard {
             return;
         }
         long held = defender.level().getGameTime() - RAISED_SINCE.get(defender.getUUID());
-        double impact = CombatData.weapon(attacker.getMainHandItem()).baseImpact();
+        double impact = Fittings.impact(attacker.getMainHandItem());
         ServerLevel level = defender.level();
         if (held <= Skills.perfectWindow(defender) && Guard.guardsSide(defender, attacker)) {
             Skills.guarded(defender, WeaponStats.FISTS, true);

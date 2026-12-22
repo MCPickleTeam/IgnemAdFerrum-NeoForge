@@ -964,6 +964,7 @@
   "combat.iaf.tooltip.training": "Тренувальна: не завдає шкоди",
   "combat.iaf.tooltip.defense": "Захист:",
   "combat.iaf.tooltip.blow": " %s %s · пробиття %s",
+  "combat.iaf.tooltip.block": "Блок: зупиняє %s%% · витривалість ×%s · парирування %s с",
   "combat.iaf.tooltip.impact": "Сила удару %s",
   "combat.iaf.tooltip.reach": "Досяжність %s м",
   "combat.iaf.tooltip.covers": "Закриває: %s",

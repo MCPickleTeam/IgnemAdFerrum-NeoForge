@@ -964,6 +964,7 @@
   "combat.iaf.tooltip.training": "For training: does no harm",
   "combat.iaf.tooltip.defense": "Defense:",
   "combat.iaf.tooltip.blow": " %s %s · penetration %s",
+  "combat.iaf.tooltip.block": "Block: stops %s%% · stamina ×%s · parry %s s",
   "combat.iaf.tooltip.impact": "Impact %s",
   "combat.iaf.tooltip.reach": "Reach %s m",
   "combat.iaf.tooltip.covers": "Covers: %s",

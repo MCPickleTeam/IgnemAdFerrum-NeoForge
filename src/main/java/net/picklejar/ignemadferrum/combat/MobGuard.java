@@ -148,7 +148,7 @@ public final class MobGuard {
         boolean shielded = CombatData.isShield(offhand) && Guard.withinShield(mob, attacker, CombatData.shield(offhand));
         double chance = state.blockChance + (shielded ? 0.25 : 0.0);
         if ((state.guard == direction || shielded) && mob.getRandom().nextDouble() < chance) {
-            double impact = CombatData.weapon(attacker.getMainHandItem()).baseImpact();
+            double impact = Fittings.impact(attacker.getMainHandItem());
             double mitigation = shielded ? CombatData.shield(offhand).blockImpactMitigation()
                     : CombatData.weapon(mob.getMainHandItem()).blockImpactMitigation();
             double cost = impact * (1.0 - mitigation * 0.5)

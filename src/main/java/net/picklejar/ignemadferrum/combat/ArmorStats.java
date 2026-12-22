@@ -5,10 +5,10 @@ import java.util.EnumMap;
 import java.util.Map;
 
 public record ArmorStats(DamageProfile defense, Map<BodyPart, Cover> parts, double staminaCostIncrease,
-                         double attackSpeedPenalty, double movementSpeedPenalty) {
+                         double attackSpeedPenalty, double movementSpeedPenalty, double floor) {
     public record Cover(double protection, double impactMitigation) {}
 
-    public static final ArmorStats NONE = new ArmorStats(DamageProfile.NONE, Map.of(), 0, 0, 0);
+    public static final ArmorStats NONE = new ArmorStats(DamageProfile.NONE, Map.of(), 0, 0, 0, 0);
 
     public Cover coverOf(BodyPart part) {
         for (BodyPart candidate : part.withNeighbours()) {
@@ -36,6 +36,7 @@ public record ArmorStats(DamageProfile defense, Map<BodyPart, Cover> parts, doub
         return new ArmorStats(DamageProfile.read(json.getAsJsonObject("defense"), DamageProfile.NONE), Map.copyOf(parts),
                 WeaponStats.number(json, "stamina_cost_increase", 0),
                 WeaponStats.number(json, "attack_speed_penalty", 0),
-                WeaponStats.number(json, "movement_speed_penalty", 0));
+                WeaponStats.number(json, "movement_speed_penalty", 0),
+                WeaponStats.number(json, "floor", 0));
     }
 }

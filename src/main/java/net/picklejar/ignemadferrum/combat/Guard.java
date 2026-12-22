@@ -97,7 +97,7 @@ public final class Guard {
         }
         double damage = event.getOriginalBlockedDamage();
         LivingEntity attacker = event.getDamageSource().getEntity() instanceof LivingEntity living ? living : null;
-        double impact = attacker == null ? 10 : CombatData.weapon(attacker.getMainHandItem()).baseImpact();
+        double impact = attacker == null ? 10 : Fittings.impact(attacker.getMainHandItem());
         WeaponStats weapon = CombatData.weapon(guard);
         boolean rightSide;
         if (isShield) {
@@ -109,8 +109,10 @@ public final class Guard {
         } else {
             rightSide = attacker == null || guardsSide(defender, attacker);
         }
-        int window = (int) Math.round(Skills.perfectWindow(defender) * (isShield ? shield.perfectWindow() : 1.0));
-        double guardMitigation = isShield ? shield.blockImpactMitigation() : weapon.blockImpactMitigation();
+        Fittings.Defence fitted = isShield ? null : Fittings.of(guard);
+        int window = (int) Math.round(Skills.perfectWindow(defender) * (isShield ? shield.perfectWindow() : 1.0)
+                + (isShield ? 0 : fitted.window() * 20));
+        double guardMitigation = isShield ? shield.blockImpactMitigation() : fitted.block();
         if (rightSide && defender.getTicksUsingItem() <= window) {
             Skills.guarded(defender, isShield ? WeaponStats.SHIELD : weapon.style(), true);
             event.setBlockedDamage((float) damage);
@@ -129,7 +131,7 @@ public final class Guard {
             return;
         }
         double cost = impact * (1.0 - guardMitigation * 0.5) * (1 + Stamina.armourCostIncrease(defender))
-                * Skills.blockCost(defender, weapon.style())
+                * Skills.blockCost(defender, weapon.style()) * (isShield ? 1.0 : fitted.cost())
                 * (attacker != null && Skills.has(attacker, Perk.Kind.BRUTE) ? 1.25 : 1.0);
         if (!Stamina.spend(defender, cost)) {
             event.setBlockedDamage(0.0F);
@@ -172,7 +174,7 @@ public final class Guard {
     }
 
     public static void afterHit(LivingEntity attacker, LivingEntity target, CombatDamage.Hit hit) {
-        double impact = CombatData.weapon(attacker.getMainHandItem()).baseImpact() * (1 - hit.impactMitigation());
+        double impact = Fittings.impact(attacker.getMainHandItem()) * (1 - hit.impactMitigation());
         Stamina.spend(target, impact * 0.2);
         if (impact >= STAGGER_IMPACT) {
             stagger(target, (int) Math.min(30, 6 + impact * 0.4));

@@ -203,7 +203,7 @@ public final class CombatData {
                 }
             }
             stats = new ArmorStats(defense, Map.copyOf(parts), stats.staminaCostIncrease(), stats.attackSpeedPenalty(),
-                    stats.movementSpeedPenalty());
+                    stats.movementSpeedPenalty(), stats.floor());
         }
         return stats;
     }

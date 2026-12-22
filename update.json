@@ -1,10 +1,11 @@
 {
   "homepage": "https://github.com/MCPickleTeam/IgnemAdFerrum-NeoForge",
   "promos": {
-    "26.1.2-latest": "0.5.73",
-    "26.1.2-recommended": "0.5.73"
+    "26.1.2-latest": "0.5.74",
+    "26.1.2-recommended": "0.5.74"
   },
   "26.1.2": {
+    "0.5.74": "weapon defence",
     "0.5.73": "leather armour",
     "0.5.72": "forging quality",
     "0.5.71": "weapon wear, repair",

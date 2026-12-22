@@ -36,8 +36,17 @@ public final class CombatTooltips {
             blow(lines, "thrust", base, panel.thrust(), panel.total(), piercing);
             blow(lines, "slash", base, panel.slash(), panel.total(), piercing);
             blow(lines, "strike", base, panel.strike(), panel.total(), piercing);
-            lines.add(Component.translatable("combat.iaf.tooltip.impact", EquipmentItem.format(weapon.baseImpact()))
+            lines.add(Component.translatable("combat.iaf.tooltip.impact", EquipmentItem.format(net.picklejar.ignemadferrum.combat.Fittings.impact(stack)))
                     .withStyle(ChatFormatting.DARK_GRAY));
+            if (!CombatData.isShield(stack)) {
+                var fitted = net.picklejar.ignemadferrum.combat.Fittings.of(stack);
+                var player = net.minecraft.client.Minecraft.getInstance().player;
+                double window = (player == null ? net.picklejar.ignemadferrum.combat.Guard.PERFECT_WINDOW_TICKS
+                        : net.picklejar.ignemadferrum.skills.Skills.perfectWindow(player)) / 20.0 + fitted.window();
+                lines.add(Component.translatable("combat.iaf.tooltip.block", Math.round(fitted.block() * 100),
+                        String.format(Locale.ROOT, "%.2f", fitted.cost()), String.format(Locale.ROOT, "%.2f", window))
+                        .withStyle(ChatFormatting.DARK_GRAY));
+            }
             lines.add(Component.translatable("combat.iaf.tooltip.reach",
                     String.format(Locale.ROOT, "%.1f", weapon.reach())).withStyle(ChatFormatting.DARK_GRAY));
         }

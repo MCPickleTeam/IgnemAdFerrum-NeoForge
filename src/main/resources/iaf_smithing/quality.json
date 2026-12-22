@@ -25,10 +25,11 @@
     "rhythm": 0.65, "sweet": [0.55, 0.8], "sweet_bonus": 0.21,
     "pulse": [16, 28], "spread": [6, 2], "wander": [0.35, 0.08], "best": 0.6,
     "guesses": 3,
+    "scale": 0.1,
     "refine": [0.6, 1.1],
     "bands": { "good": 0.45, "fine": 0.25, "masterwork": 0.12 },
     "purity": { "dirty": -12, "clean": 2 },
     "purity_metals": { "iaf:rusty_iron": -1 }
   },
-  "effects": { "speed": 0.2, "damage": 0.15, "durability": 1.0, "penetration": 0.4 }
+  "effects": { "speed": 0.2, "damage": 0.15, "durability": 1.0, "penetration": 0.4, "block": 0.17, "fitting": 0.5, "impact": 0.4 }
 }

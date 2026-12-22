@@ -234,10 +234,11 @@ public final class CombatDamage {
             double protection = cover.protection() * defenseScale * worn.holds();
             double most = 1 - passThrough(worn, winded);
             double mostBlunt = 1 - bluntPassThrough(worn, winded);
-            thrust *= 1 - Math.min(most, reduction(penThrust, layer.defense().thrust() * protection));
+            double floor = layer.floor() * protection;
+            thrust *= 1 - Math.min(most, Math.max(floor, reduction(penThrust, layer.defense().thrust() * protection)));
             strike *= 1 - Math.min(mostBlunt, reduction(penStrike, layer.defense().strike() * protection));
             strike *= 1 - cover.impactMitigation() * BLUNT_SOAK * worn.holds() * defenseScale;
-            slash *= 1 - Math.min(most, reduction(penSlash, layer.defense().slash() * protection));
+            slash *= 1 - Math.min(most, Math.max(floor, reduction(penSlash, layer.defense().slash() * protection)));
             impact = Math.max(impact, cover.impactMitigation() * (EquipmentItem.broken(worn.stack()) ? EquipmentItem.BROKEN_SHARE : 1));
             double stopped = before <= 0 ? 1 : 1 - (thrust + strike + slash) / before;
             int result = stopped >= 0.9 ? BLOCKED : stopped >= 0.3 ? WORN : PIERCED;

@@ -143,6 +143,9 @@ public final class Forging {
     }
 
     public static void mix(ItemStack piece, int own, ItemStack added, int amount) {
+        if (!piece.has(Smithing.DICE.get()) && added.has(Smithing.DICE.get())) {
+            piece.set(Smithing.DICE.get(), added.get(Smithing.DICE.get()));
+        }
         int mixed = (int) Math.floor((purity(piece) * own + purity(added) * (float) amount) / (own + amount));
         if (mixed == 0) {
             piece.remove(Smithing.PURITY.get());
@@ -240,6 +243,10 @@ public final class Forging {
 
     public static int bandFrom(int level) {
         return Quality.from(BANDS.get(level - 1));
+    }
+
+    public static float scale() {
+        return number("scale", 0.1F);
     }
 
     public static int needed() {
