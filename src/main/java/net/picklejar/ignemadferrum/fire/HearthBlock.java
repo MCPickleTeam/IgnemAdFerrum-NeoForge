@@ -109,18 +109,6 @@ public class HearthBlock extends CampfireBlock {
             }
             return InteractionResult.SUCCESS;
         }
-        if (!state.getValue(LIT) && level.getBlockEntity(pos) instanceof HearthBlockEntity hearth) {
-            if (!level.isClientSide()) {
-                for (ItemStack piece : hearth.takeAll()) {
-                    if (!player.getInventory().add(piece)) {
-                        player.drop(piece, false);
-                    }
-                }
-                level.removeBlock(pos, false);
-                level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.3F, 1.2F);
-            }
-            return InteractionResult.SUCCESS;
-        }
         return InteractionResult.PASS;
     }
 

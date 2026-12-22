@@ -144,7 +144,7 @@ public class BuiltInBindings {
                     if (!(ctx.stack().getItem() instanceof BlockItem)) return false;
                     if (ctx.stack().getItem() instanceof DispensibleContainerItem) return false;
                     if (!ctx.hasBlockTarget()) return false;
-                    return true;
+                    return !ctx.player().level().getBlockState(ctx.targetPos()).hasBlockEntity();
                 }).build());
 
         resolver.exemptItemPredicate(BlockPredicates::isExempt);

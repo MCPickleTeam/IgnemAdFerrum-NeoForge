@@ -1,6 +1,6 @@
 # Ignem Ad Ferrum
 
-**Version:** 0.5.74 | **License:** [Pickle License](LICENSE.md) — code by Pickle.jar, the World of Terrumbra by Lyhvyn Maryn
+**Version:** 0.5.75 | **License:** [Pickle License](LICENSE.md) — code by Pickle.jar, the World of Terrumbra by Lyhvyn Maryn
 
 A Renaissance-era survival mod for Minecraft (NeoForge 26.1.2). Think Kingdom Come: Deliverance-ish combat and smithing,
 done in the world instead of crafting windows. Almost everything can be turned off if it's too much for you.

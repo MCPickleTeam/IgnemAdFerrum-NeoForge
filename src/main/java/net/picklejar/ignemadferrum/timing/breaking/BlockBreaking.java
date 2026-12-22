@@ -60,6 +60,11 @@ public final class BlockBreaking {
     }
 
     public static final TagKey<Block> HURTS_BARE_HAND = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "hurts_bare_hand"));
+
+    public static boolean bareHanded(net.minecraft.world.item.ItemStack held) {
+        return held.isEmpty() || !held.has(net.minecraft.core.component.DataComponents.TOOL)
+                && !net.picklejar.ignemadferrum.combat.CombatData.isWeapon(held);
+    }
     public static final ResourceKey<DamageType> BARE_HAND = ResourceKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "bare_hand"));
 
     private static final Map<UUID, Blow> BLOWS = new HashMap<>();
@@ -195,7 +200,7 @@ public final class BlockBreaking {
         level.playSound(null, blow.pos(), sound.getHitSound(), SoundSource.BLOCKS, (sound.getVolume() + 1) * (float) (0.4 + 0.6 * part), sound.getPitch() * 0.8F);
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), blow.pos().getX() + 0.5, blow.pos().getY() + 0.5,
                 blow.pos().getZ() + 0.5, (int) (3 + 5 * part), 0.3, 0.3, 0.3, 0.05);
-        if (ModConfigs.getTiming().isBreakingBareHandHurts() && player.getMainHandItem().isEmpty() && state.is(HURTS_BARE_HAND)) {
+        if (ModConfigs.getTiming().isBreakingBareHandHurts() && bareHanded(player.getMainHandItem()) && state.is(HURTS_BARE_HAND)) {
             float hurt = (float) (ModConfigs.getTiming().getBreakBareHandDamage() * part);
             if (hurt > 0) {
                 player.hurtServer(level, level.damageSources().source(BARE_HAND), hurt);

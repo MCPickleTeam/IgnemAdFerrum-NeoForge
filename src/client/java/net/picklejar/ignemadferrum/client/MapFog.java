@@ -148,12 +148,22 @@ public final class MapFog {
         ClientSettings.save();
     }
 
-    public static void paint(int[] source, int[] target, short[] pixelPack, String[] packNames, int width, int height) {
-        Theme style = theme();
+    public record Painter(Theme style, int[] cells, Set<String> charted) {
+        public void paint(int[] source, int[] target, short[] pixelPack, String[] packNames, int width, int height) {
+            MapFog.paint(this, source, target, pixelPack, packNames, width, height);
+        }
+    }
+
+    public static Painter painter() {
+        return new Painter(theme(), explored.toIntArray(), Set.copyOf(charted));
+    }
+
+    private static void paint(Painter painter, int[] source, int[] target, short[] pixelPack, String[] packNames, int width, int height) {
+        Theme style = painter.style();
         int cellsWide = (width + MapCells.CELL_PIXELS - 1) / MapCells.CELL_PIXELS;
         int cellsHigh = (height + MapCells.CELL_PIXELS - 1) / MapCells.CELL_PIXELS;
         boolean[] cellKnown = new boolean[cellsWide * cellsHigh];
-        for (int key : explored) {
+        for (int key : painter.cells()) {
             int cx = MapCells.x(key);
             int cz = MapCells.z(key);
             if (cx < cellsWide && cz < cellsHigh) {
@@ -200,7 +210,7 @@ public final class MapFog {
             MapPackInfo.Pack info = MapPackInfo.get(packNames[pack]);
             boolean water = info != null && info.water();
             complete[pack] = packPixels[pack] > 0 && packKnown[pack] >= packPixels[pack] * COMPLETE_SHARE;
-            packCharted[pack] = charted.contains(packNames[pack]);
+            packCharted[pack] = painter.charted().contains(packNames[pack]);
             packSeen[pack] = complete[pack] || packCharted[pack] || (!water && packKnown[pack] > 0);
             anyComplete |= complete[pack];
         }

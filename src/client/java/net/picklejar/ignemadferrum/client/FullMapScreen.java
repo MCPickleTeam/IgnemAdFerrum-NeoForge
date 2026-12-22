@@ -168,12 +168,45 @@ public class FullMapScreen extends Screen {
         }
     }
 
+    private record Loaded(NativeImage image, MapProjection projection) {
+    }
+
+    private static final java.util.concurrent.ExecutorService WORKER = java.util.concurrent.Executors.newSingleThreadExecutor(task -> {
+        Thread thread = new Thread(task, "IAF map");
+        thread.setDaemon(true);
+        thread.setPriority(Thread.MIN_PRIORITY);
+        return thread;
+    });
+    private static java.util.concurrent.CompletableFuture<Loaded> loading;
+    private static java.util.concurrent.CompletableFuture<Integer> painting;
+
+    public static void preload(Minecraft minecraft) {
+        if (loading == null && !mapLoadAttempted) {
+            loading = java.util.concurrent.CompletableFuture.supplyAsync(() -> read(minecraft), WORKER);
+        }
+    }
+
     private static void loadMap(Minecraft minecraft) {
         if (mapLoadAttempted) {
             return;
         }
+        preload(minecraft);
+        Loaded loaded = loading.join();
         mapLoadAttempted = true;
+        loading = null;
+        if (loaded == null) {
+            return;
+        }
+        mapPixels = loaded.image().getPixels();
+        mapTexture = new DynamicTexture(() -> "IAF world map", loaded.image());
+        minecraft.getTextureManager().register(MAP_TEXTURE_ID, mapTexture);
+        mapWidth = loaded.image().getWidth();
+        mapHeight = loaded.image().getHeight();
+        projection = loaded.projection();
+        refreshFog();
+    }
 
+    private static Loaded read(Minecraft minecraft) {
         try {
             MapDescriptor config = MapDescriptorLoader.load(minecraft.getResourceManager(), MAP_CONFIG_ID);
             Identifier mapId = Identifier.tryParse(config.map());
@@ -203,14 +236,10 @@ public class FullMapScreen extends Screen {
             MapProjection loadedProjection = new MapProjection(
                     config.blocksPerPixel(), config.originX(), config.originZ(), loadedMapWidth, loadedMapHeight);
             readPackNames(minecraft, image, loadedMapWidth, loadedMapHeight);
-            mapPixels = image.getPixels();
-            mapTexture = new DynamicTexture(() -> "IAF world map", image);
-            minecraft.getTextureManager().register(MAP_TEXTURE_ID, mapTexture);
-            mapWidth = loadedMapWidth;
-            mapHeight = loadedMapHeight;
-            projection = loadedProjection;
+            return new Loaded(image, loadedProjection);
         } catch (IOException | RuntimeException exception) {
             loadError = exception.getMessage() == null ? exception.getClass().getSimpleName() : exception.getMessage();
+            return null;
         }
     }
 
@@ -238,15 +267,26 @@ public class FullMapScreen extends Screen {
             long[] sumX = new long[list.size()];
             long[] sumZ = new long[list.size()];
             long[] count = new long[list.size()];
+            int lastArgb = 0;
+            int lastPack = -1;
+            boolean any = false;
             for (int z = 0; z < height; z++) {
                 for (int x = 0; x < width; x++) {
                     int argb = image.getPixel(x, z);
-                    Integer index = indexByColor.get(argb & 0xFFFFFF);
-                    if (index == null) {
-                        int abgr = (argb & 0xFF00FF00) | ((argb & 0xFF) << 16) | ((argb >> 16) & 0xFF);
-                        index = indexByColor.get(abgr & 0xFFFFFF);
+                    int pack;
+                    if (any && argb == lastArgb) {
+                        pack = lastPack;
+                    } else {
+                        Integer index = indexByColor.get(argb & 0xFFFFFF);
+                        if (index == null) {
+                            int abgr = (argb & 0xFF00FF00) | ((argb & 0xFF) << 16) | ((argb >> 16) & 0xFF);
+                            index = indexByColor.get(abgr & 0xFFFFFF);
+                        }
+                        pack = index == null ? -1 : index;
+                        lastArgb = argb;
+                        lastPack = pack;
+                        any = true;
                     }
-                    int pack = index == null ? -1 : index;
                     packs[z * width + x] = (short) pack;
                     if (pack >= 0) {
                         sumX[pack] += x;
@@ -278,39 +318,57 @@ public class FullMapScreen extends Screen {
         return pack < 0 || !MapFog.packSeen(pack) ? null : packNames[pack];
     }
 
+    private static boolean fogReady() {
+        return paintedFogVersion != Integer.MIN_VALUE;
+    }
+
     private static void refreshFog() {
         if (mapTexture == null || mapPixels == null) {
             return;
         }
-        if (!MapFog.active()) {
-            if (paintedFogVersion != NO_FOG) {
-                NativeImage image = mapTexture.getPixels();
-                for (int z = 0; z < mapHeight; z++) {
-                    for (int x = 0; x < mapWidth; x++) {
-                        image.setPixel(x, z, mapPixels[z * mapWidth + x]);
-                    }
-                }
-                mapTexture.upload();
-                paintedFogVersion = NO_FOG;
+        if (painting != null) {
+            if (!painting.isDone()) {
+                return;
             }
+            paintedFogVersion = painting.join();
+            painting = null;
+            mapTexture.upload();
+        }
+        boolean fog = MapFog.active();
+        int version = fog ? MapFog.version() : NO_FOG;
+        long now = System.currentTimeMillis();
+        if (version == paintedFogVersion || fog && paintedFogVersion != NO_FOG && fogReady()
+                && now - lastFogPaint < FOG_REPAINT_INTERVAL_MS) {
             return;
         }
-        int version = MapFog.version();
-        long now = System.currentTimeMillis();
-        if (version != paintedFogVersion
-                && (paintedFogVersion == Integer.MIN_VALUE || paintedFogVersion == NO_FOG
-                        || now - lastFogPaint >= FOG_REPAINT_INTERVAL_MS)) {
-            int[] fogged = new int[mapPixels.length];
-            MapFog.paint(mapPixels, fogged, pixelPack, packNames, mapWidth, mapHeight);
-            NativeImage image = mapTexture.getPixels();
-            for (int z = 0; z < mapHeight; z++) {
-                for (int x = 0; x < mapWidth; x++) {
-                    image.setPixel(x, z, fogged[z * mapWidth + x]);
-                }
+        lastFogPaint = now;
+        NativeImage image = mapTexture.getPixels();
+        int[] source = mapPixels;
+        int width = mapWidth;
+        int height = mapHeight;
+        if (!fog) {
+            painting = java.util.concurrent.CompletableFuture.supplyAsync(() -> {
+                copy(image, source, width, height);
+                return NO_FOG;
+            }, WORKER);
+            return;
+        }
+        MapFog.Painter painter = MapFog.painter();
+        short[] packs = pixelPack;
+        String[] names = packNames;
+        painting = java.util.concurrent.CompletableFuture.supplyAsync(() -> {
+            int[] fogged = new int[source.length];
+            painter.paint(source, fogged, packs, names, width, height);
+            copy(image, fogged, width, height);
+            return version;
+        }, WORKER);
+    }
+
+    private static void copy(NativeImage image, int[] pixels, int width, int height) {
+        for (int z = 0; z < height; z++) {
+            for (int x = 0; x < width; x++) {
+                image.setPixel(x, z, pixels[z * width + x]);
             }
-            mapTexture.upload();
-            paintedFogVersion = version;
-            lastFogPaint = now;
         }
     }
 
@@ -445,9 +503,11 @@ public class FullMapScreen extends Screen {
                 0xFF000000 | style.paper);
         graphics.enableScissor(viewportX, viewportY, viewportX + viewportWidth, viewportY + viewportHeight);
         refreshFog();
-        graphics.blit(RenderPipelines.GUI_TEXTURED, MAP_TEXTURE_ID, mapX, mapY,
-                0.0F, 0.0F, drawnMapWidth, drawnMapHeight, mapWidth, mapHeight, mapWidth, mapHeight);
-        if (MapFog.active()) {
+        if (fogReady()) {
+            graphics.blit(RenderPipelines.GUI_TEXTURED, MAP_TEXTURE_ID, mapX, mapY,
+                    0.0F, 0.0F, drawnMapWidth, drawnMapHeight, mapWidth, mapHeight, mapWidth, mapHeight);
+        }
+        if (MapFog.active() && fogReady()) {
             MapFog.drawClouds(graphics, mapX, mapY, drawnMapWidth / (double) mapWidth,
                     viewportX, viewportY, viewportX + viewportWidth, viewportY + viewportHeight);
         }

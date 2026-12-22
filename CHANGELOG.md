@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.75] - 2026-12-22
+- game waits for mod copy
+- map loads in background
+- fog drawn in background
+- held items hurt like hands
+- hearth not picked by hand
+- no place timer on stations
+
 ## [0.5.74] - 2026-12-22
 - guard and wrap help blocking
 - blade quality helps blocking

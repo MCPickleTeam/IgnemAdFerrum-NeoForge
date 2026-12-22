@@ -191,6 +191,8 @@ public class IgnemAdFerrumClient {
                 event.addListener(net.picklejar.ignemadferrum.client.InfoChapters.ID, new net.picklejar.ignemadferrum.client.InfoChapters.Loader()));
         container.registerExtensionPoint(IConfigScreenFactory.class,
                 (mod, parent) -> new IafSettingsScreen(parent));
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingIn event) ->
+                net.picklejar.ignemadferrum.client.FullMapScreen.preload(Minecraft.getInstance()));
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
             MapFog.clear();
             StatusHud.clear();

@@ -99,23 +99,6 @@ public class HearthBlockEntity extends CampfireBlockEntity {
         return true;
     }
 
-    public List<ItemStack> takeAll() {
-        List<ItemStack> all = new ArrayList<>();
-        if (brushwood > 0) {
-            all.add(new ItemStack(getBlockState().getBlock().asItem(), brushwood));
-        }
-        all.addAll(pieces);
-        for (ItemStack food : getItems()) {
-            if (!food.isEmpty()) {
-                all.add(food.copy());
-            }
-        }
-        brushwood = 0;
-        pieces.clear();
-        getItems().clear();
-        return all;
-    }
-
     private void changed() {
         setChanged();
         if (level != null) {
