@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.5.83] - 2026-12-23
+- block cracks dont follow into another world
+
 ## [0.5.82] - 2026-12-23
 - armour material from data, not names
 - diamond n netherite ring like metal

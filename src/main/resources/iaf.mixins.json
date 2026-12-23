@@ -20,7 +20,8 @@
     "ItemStackRenderStateMixin",
     "ItemLayerInvoker",
     "CreativeInventoryMixin",
-    "ClientPacketListenerMixin"
+    "ClientPacketListenerMixin",
+    "LevelRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
