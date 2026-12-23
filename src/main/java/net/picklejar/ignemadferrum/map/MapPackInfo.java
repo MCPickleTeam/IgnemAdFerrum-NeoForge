@@ -9,6 +9,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.TreeMap;
+import net.picklejar.ignemadferrum.IgnemAdFerrum;
 
 public final class MapPackInfo {
     private static final String INDEX = "/data/iaf/maps/terrumbra_biome_index.json";
@@ -37,7 +38,8 @@ public final class MapPackInfo {
                                 pack.getAsJsonArray("biomes").size()));
                     }
                 }
-            } catch (Exception ignored) {
+            } catch (Exception exception) {
+                IgnemAdFerrum.LOGGER.warn("Couldnt read the map packs " + INDEX + ": " + exception);
             }
             packs = Collections.unmodifiableMap(new LinkedHashMap<>(loaded));
         }

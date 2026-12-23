@@ -10,6 +10,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
+import net.picklejar.ignemadferrum.combat.CombatData;
 
 public final class HeadKinds {
     public record Kind(String id, float speed, float blow, double swing, String mines, String action, String holds, boolean blade,
@@ -77,6 +78,7 @@ public final class HeadKinds {
         protected void apply(Map<String, Kind> loaded, ResourceManager resources, ProfilerFiller profiler) {
             KINDS.clear();
             KINDS.putAll(loaded);
+            CombatData.forget();
         }
     }
 }

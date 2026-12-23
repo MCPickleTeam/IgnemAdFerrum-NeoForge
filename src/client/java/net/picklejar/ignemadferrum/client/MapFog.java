@@ -435,7 +435,8 @@ public final class MapFog {
                         }
                     }
                 }
-            } catch (IOException | RuntimeException ignored) {
+            } catch (IOException | RuntimeException exception) {
+                IgnemAdFerrum.LOGGER.warn("Couldnt read maps/clouds.json: " + exception);
             }
         }
         return sprites;

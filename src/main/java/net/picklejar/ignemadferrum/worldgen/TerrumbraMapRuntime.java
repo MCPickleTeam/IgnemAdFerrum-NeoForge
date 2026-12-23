@@ -1,15 +1,37 @@
 package net.picklejar.ignemadferrum.worldgen;
 
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import net.picklejar.ignemadferrum.IgnemAdFerrum;
+import net.picklejar.ignemadferrum.handler.ServerState;
 
 import java.io.IOException;
 
 public final class TerrumbraMapRuntime {
     private static volatile RuntimeData cached;
 
+    private static volatile boolean warned;
+
+    static {
+        ServerState.onStop(() -> warned = false);
+    }
+
     private TerrumbraMapRuntime() {
+    }
+
+    public static TerrumbraMapData.MapLocation under(ServerPlayer player) {
+        try {
+            RuntimeData runtime = current();
+            return runtime.map().locationAt(player.getBlockX(), player.getBlockZ(), runtime.seed());
+        } catch (RuntimeException exception) {
+            if (!warned) {
+                warned = true;
+                IgnemAdFerrum.LOGGER.warn("Couldnt read the map under a player: " + exception);
+            }
+            return null;
+        }
     }
 
     public static RuntimeData current() {

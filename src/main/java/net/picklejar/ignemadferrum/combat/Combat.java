@@ -5,6 +5,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
+import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.picklejar.ignemadferrum.network.CombatDataS2C;
 import net.picklejar.ignemadferrum.skills.Skills;
@@ -37,6 +38,7 @@ public final class Combat {
                 event.addListener(CombatData.Loader.ID, new CombatData.Loader()));
         NeoForge.EVENT_BUS.addListener((AddServerReloadListenersEvent event) ->
                 event.addListener(net.picklejar.ignemadferrum.smithing.Arms.Loader.ID, new net.picklejar.ignemadferrum.smithing.Arms.Loader()));
+        NeoForge.EVENT_BUS.addListener((TagsUpdatedEvent event) -> CombatData.forget());
         NeoForge.EVENT_BUS.addListener(CombatDamage::onIncomingDamage);
         NeoForge.EVENT_BUS.addListener((OnDatapackSyncEvent event) ->
                 event.getRelevantPlayers().forEach(Combat::sendData));

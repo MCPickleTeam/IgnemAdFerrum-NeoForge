@@ -41,6 +41,7 @@ import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
+import net.picklejar.ignemadferrum.combat.CombatData;
 
 public final class ModularTools {
     private static final Identifier MODULAR_TOOL = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "modular_tool");
@@ -855,6 +856,7 @@ public final class ModularTools {
         protected void apply(Map<String, T> loaded, ResourceManager resources, ProfilerFiller profiler) {
             target.clear();
             target.putAll(loaded);
+            CombatData.forget();
         }
     }
 
@@ -901,6 +903,7 @@ public final class ModularTools {
             PLAIN.clear();
             loaded.values().stream().filter(module -> !module.becomes().isEmpty()).forEach(module -> PLAIN.put(module.becomes(), module));
             loaded.values().stream().sorted(Comparator.comparing(Module::item)).forEach(module -> KEYS.putIfAbsent(module.key(), module));
+            CombatData.forget();
         }
     }
 

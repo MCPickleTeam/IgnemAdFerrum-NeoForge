@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
 import net.minecraft.client.Minecraft;
+import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.settings.Features;
 
 public final class ClientSettings {
@@ -40,9 +41,13 @@ public final class ClientSettings {
         if (!Files.exists(file)) {
             file = file.resolveSibling("iaf-map.properties");
         }
+        if (!Files.exists(file)) {
+            return;
+        }
         try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
             properties.load(reader);
-        } catch (IOException ignored) {
+        } catch (IOException | IllegalArgumentException exception) {
+            IgnemAdFerrum.LOGGER.warn("Couldnt read " + file + ", using defaults: " + exception);
             return;
         }
         fogTheme = properties.getProperty("fog_theme", fogTheme);
@@ -82,7 +87,8 @@ public final class ClientSettings {
             try (Writer writer = Files.newBufferedWriter(file(), StandardCharsets.UTF_8)) {
                 properties.store(writer, "Ignem Ad Ferrum: this player's settings");
             }
-        } catch (IOException ignored) {
+        } catch (IOException exception) {
+            IgnemAdFerrum.LOGGER.warn("Couldnt save " + file() + ": " + exception);
         }
     }
 

@@ -24,6 +24,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.level.block.Block;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.smithing.HeadKinds;
@@ -34,35 +35,82 @@ import net.picklejar.ignemadferrum.smithing.Smithing;
 public final class CombatData {
     private record Entry(String key, JsonObject json) {}
 
+    private record WeaponKey(Item item, Tool tool, String head, boolean pole) {}
+
+    private record Weapon(WeaponStats stats, WeaponStats heavy, double heavyFrom) {
+        private static final Weapon NONE = new Weapon(WeaponStats.UNARMED, null, 0);
+    }
+
+    private record Cache(Map<WeaponKey, Weapon> weapons, Map<Item, ArmorStats> armor, Map<Item, ShieldStats> shields) {
+        private Cache() {
+            this(new ConcurrentHashMap<>(), new ConcurrentHashMap<>(), new ConcurrentHashMap<>());
+        }
+    }
+
     private static volatile List<Entry> weapons = List.of();
     private static volatile List<Entry> armor = List.of();
     private static volatile List<Entry> shields = List.of();
-    private static final Map<Item, WeaponStats> weaponCache = new ConcurrentHashMap<>();
-    private static final Map<Item, ArmorStats> armorCache = new ConcurrentHashMap<>();
+    private static final int CACHE_LIMIT = 4096;
+    private static volatile Cache cache = new Cache();
     private static volatile String serialized = "{}";
 
     private CombatData() {
+    }
+
+    public static void forget() {
+        cache = new Cache();
     }
 
     public static WeaponStats weapon(ItemStack stack) {
         if (stack.isEmpty()) {
             return WeaponStats.UNARMED;
         }
+        Weapon weapon = cached(stack);
+        if (weapon.heavy() == null) {
+            return weapon.stats();
+        }
+        double damage = stack.getAttributeModifiers().compute(Attributes.ATTACK_DAMAGE, 1.0, EquipmentSlot.MAINHAND);
+        return damage >= weapon.heavyFrom() ? weapon.heavy() : weapon.stats();
+    }
+
+    private static Weapon cached(ItemStack stack) {
+        Cache current = cache;
+        Tool tool = stack.get(DataComponents.TOOL);
+        String head = tool != null && ModularTools.isTool(stack) ? ModularTools.in(stack, "head") : null;
+        WeaponKey key = new WeaponKey(stack.getItem(), tool, head, tool != null && ModularTools.isPole(stack));
+        Weapon weapon = current.weapons().get(key);
+        if (weapon == null) {
+            weapon = resolve(stack, key);
+            if (current.weapons().size() >= CACHE_LIMIT) {
+                current.weapons().clear();
+            }
+            current.weapons().put(key, weapon);
+        }
+        return weapon;
+    }
+
+    private static Weapon resolve(ItemStack stack, WeaponKey key) {
         JsonObject json = find(weapons, stack);
         if (json == null) {
-            json = byTool(stack);
+            json = byTool(key);
         }
-        if (json == null) {
-            json = byTag(stack);
-        }
-        return json == null ? WeaponStats.UNARMED : WeaponStats.read(json);
+        return json == null ? byTag(stack) : new Weapon(WeaponStats.read(json), null, 0);
     }
 
     private static TagKey<Item> itemTag(String id) {
         return TagKey.create(Registries.ITEM, Identifier.parse(id));
     }
 
-    private static JsonObject byTag(ItemStack stack) {
+    private static JsonObject template(String key) {
+        for (Entry entry : weapons) {
+            if (entry.key().equals(key)) {
+                return entry.json();
+            }
+        }
+        return null;
+    }
+
+    private static Weapon byTag(ItemStack stack) {
         for (Entry alias : weapons) {
             if (!alias.json().has("as") || !alias.key().startsWith("#")) {
                 continue;
@@ -71,20 +119,15 @@ public final class CombatData {
             if (tag == null || !stack.is(TagKey.create(Registries.ITEM, tag))) {
                 continue;
             }
-            String template = alias.json().get("as").getAsString();
-            if (alias.json().has("heavy")) {
-                double damage = stack.getAttributeModifiers().compute(Attributes.ATTACK_DAMAGE, 1.0, EquipmentSlot.MAINHAND);
-                if (damage >= alias.json().get("heavy_from").getAsDouble()) {
-                    template = alias.json().get("heavy").getAsString();
-                }
+            JsonObject json = template(alias.json().get("as").getAsString());
+            if (json == null) {
+                continue;
             }
-            for (Entry entry : weapons) {
-                if (entry.key().equals(template)) {
-                    return entry.json();
-                }
-            }
+            JsonObject heavy = alias.json().has("heavy") ? template(alias.json().get("heavy").getAsString()) : null;
+            return new Weapon(WeaponStats.read(json), heavy == null ? null : WeaponStats.read(heavy),
+                    heavy == null ? 0 : alias.json().get("heavy_from").getAsDouble());
         }
-        return null;
+        return Weapon.NONE;
     }
 
     private static final Map<TagKey<Block>, String> TOOL_KINDS = Map.of(
@@ -93,15 +136,12 @@ public final class CombatData {
             BlockTags.MINEABLE_WITH_SHOVEL, "#iaf:vanilla_shovels",
             BlockTags.MINEABLE_WITH_HOE, "#iaf:vanilla_hoes");
 
-    private static JsonObject byTool(ItemStack stack) {
-        var tool = stack.get(DataComponents.TOOL);
-        if (tool == null) {
+    private static JsonObject byTool(WeaponKey weapon) {
+        if (weapon.tool() == null) {
             return null;
         }
         List<JsonObject> kinds = new ArrayList<>();
-        String head = ModularTools.isTool(stack)
-                ? ModularTools.in(stack, "head") : null;
-        var module = head == null ? null : ModularTools.module(head);
+        var module = weapon.head() == null ? null : ModularTools.module(weapon.head());
         var headKind = module == null ? null : HeadKinds.of(module.kind());
         String template = headKind == null ? null : headKind.combat();
         if (template != null) {
@@ -111,17 +151,17 @@ public final class CombatData {
                     if (headKind.combatSet() != null) {
                         headKind.combatSet().entrySet().forEach(e -> json.add(e.getKey(), e.getValue()));
                     }
-                    if (headKind.combatShort() != null && !ModularTools.isPole(stack)) {
+                    if (headKind.combatShort() != null && !weapon.pole()) {
                         headKind.combatShort().entrySet().forEach(e -> json.add(e.getKey(), e.getValue()));
                     }
                     if (ModularTools.training(module) >= 0) {
                         json.addProperty("training", ModularTools.training(module));
                     }
-                    return polearm(stack, json);
+                    return polearm(weapon.pole(), json);
                 }
             }
         }
-        for (var rule : tool.rules()) {
+        for (var rule : weapon.tool().rules()) {
             if (rule.correctForDrops().orElse(false)) {
                 rule.blocks().unwrapKey().map(TOOL_KINDS::get).ifPresent(key -> {
                     for (Entry entry : weapons) {
@@ -136,12 +176,12 @@ public final class CombatData {
             return null;
         }
         JsonObject merged = kinds.get(0).deepCopy();
-        if (ModularTools.isPole(stack)) {
+        if (weapon.pole()) {
             merged.addProperty("style", "polearm");
             merged.addProperty("reach", 3.0);
         }
         if (kinds.size() == 1) {
-            return polearm(stack, merged);
+            return polearm(weapon.pole(), merged);
         }
         for (String field : List.of("base_impact", "block_impact_mitigation", "armor_break_multiplier", "attack_speed_multiplier")) {
             double sum = 0;
@@ -162,11 +202,11 @@ public final class CombatData {
             panel.addProperty(blow, best);
         }
         merged.add("damage_panel", panel);
-        return polearm(stack, merged);
+        return polearm(weapon.pole(), merged);
     }
 
-    private static JsonObject polearm(ItemStack stack, JsonObject json) {
-        if (ModularTools.isPole(stack)) {
+    private static JsonObject polearm(boolean pole, JsonObject json) {
+        if (pole) {
             json.addProperty("base_impact", WeaponStats.number(json, "base_impact", 25) * 1.25);
             json.addProperty("attack_speed_multiplier", WeaponStats.number(json, "attack_speed_multiplier", 1.0) * 0.85);
         }
@@ -177,11 +217,13 @@ public final class CombatData {
         if (stack.isEmpty()) {
             return ArmorStats.NONE;
         }
-        JsonObject json = find(armor, stack);
-        if (json == null) {
-            return ArmorStats.NONE;
+        ArmorStats stats = cache.armor().computeIfAbsent(stack.getItem(), item -> {
+            JsonObject json = find(armor, stack);
+            return json == null ? ArmorStats.NONE : ArmorStats.read(json);
+        });
+        if (stats == ArmorStats.NONE) {
+            return stats;
         }
-        ArmorStats stats = ArmorStats.read(json);
         boolean lined = stack.has(Smithing.LINING.get());
         boolean chained = Boolean.TRUE.equals(stack.get(Smithing.CHAINED.get()));
         String construction = stack.get(Smithing.CONSTRUCTION.get());
@@ -212,16 +254,18 @@ public final class CombatData {
         if (stack.isEmpty()) {
             return ShieldStats.NONE;
         }
-        JsonObject json = find(shields, stack);
-        return json == null ? ShieldStats.NONE : ShieldStats.read(json);
+        return cache.shields().computeIfAbsent(stack.getItem(), item -> {
+            JsonObject json = find(shields, stack);
+            return json == null ? ShieldStats.NONE : ShieldStats.read(json);
+        });
     }
 
     public static boolean isShield(ItemStack stack) {
-        return !stack.isEmpty() && find(shields, stack) != null;
+        return shield(stack) != ShieldStats.NONE;
     }
 
     public static boolean isWeapon(ItemStack stack) {
-        return !stack.isEmpty() && (find(weapons, stack) != null || byTool(stack) != null || byTag(stack) != null);
+        return !stack.isEmpty() && cached(stack) != Weapon.NONE;
     }
 
     private static JsonObject find(List<Entry> entries, ItemStack stack) {
@@ -269,8 +313,7 @@ public final class CombatData {
         weapons = List.copyOf(newWeapons);
         armor = List.copyOf(newArmor);
         shields = List.copyOf(newShields);
-        weaponCache.clear();
-        armorCache.clear();
+        forget();
         JsonObject root = new JsonObject();
         root.add("weapons", toJson(newWeapons));
         root.add("armor", toJson(newArmor));

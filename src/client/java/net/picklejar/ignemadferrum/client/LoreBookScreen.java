@@ -324,7 +324,8 @@ public class LoreBookScreen extends Screen {
                     }
                 }
             }
-        } catch (Exception ignored) {
+        } catch (Exception exception) {
+            IgnemAdFerrum.LOGGER.warn("Couldnt read lore/" + language + ".json: " + exception);
         }
     }
 }

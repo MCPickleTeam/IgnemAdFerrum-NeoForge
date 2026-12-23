@@ -139,16 +139,9 @@ public final class MapExploration {
     }
 
     private static String discover(ServerPlayer player, Explored explored) {
-        try {
-            TerrumbraMapRuntime.RuntimeData runtime = TerrumbraMapRuntime.current();
-            TerrumbraMapData.MapLocation location = runtime.map().locationAt(player.getBlockX(), player.getBlockZ(),
-                    runtime.seed());
-            if (location.hasBiomePack() && location.inBounds() && explored.discovered.add(location.name())) {
-                return location.name();
-            }
-        } catch (RuntimeException ignored) {
-        }
-        return null;
+        TerrumbraMapData.MapLocation location = TerrumbraMapRuntime.under(player);
+        return location != null && location.hasBiomePack() && location.inBounds()
+                && explored.discovered.add(location.name()) ? location.name() : null;
     }
 
     private static void sendAll(Player entity) {

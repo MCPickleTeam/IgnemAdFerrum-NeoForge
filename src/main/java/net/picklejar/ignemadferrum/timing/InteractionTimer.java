@@ -34,7 +34,6 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import net.picklejar.ignemadferrum.guide.Guide;
 import net.picklejar.ignemadferrum.handler.ServerState;
 import net.picklejar.ignemadferrum.network.ConfirmCancelS2C;
@@ -97,12 +96,7 @@ public class InteractionTimer {
                         player.getScoreboardName(), describeTarget(state));
                 activeInteractions.remove(uuid);
                 PacketDistributor.sendToPlayer(player, new ConfirmCompleteS2C());
-                ServerLifecycleHooks.getCurrentServer()
-                        .getPlayerList().getPlayers().forEach(p -> {
-                            if (p != player) {
-                                PacketDistributor.sendToPlayer(p, new SwingArmS2C(player.getId()));
-                            }
-                        });
+                PacketDistributor.sendToPlayersTrackingEntity(player, new SwingArmS2C(player.getId()));
 
                 InteractionContext.Kind stateKind = state.getKind();
                 TimerClass stateTimerClass = state.getTimerClass();

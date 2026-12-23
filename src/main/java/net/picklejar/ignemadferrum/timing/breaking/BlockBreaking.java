@@ -38,6 +38,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.combat.Stamina;
 import net.picklejar.ignemadferrum.common.config.ModConfigs;
+import net.picklejar.ignemadferrum.handler.ServerState;
 import net.picklejar.ignemadferrum.network.BreakS2C;
 import net.picklejar.ignemadferrum.skills.Skill;
 import net.picklejar.ignemadferrum.skills.Skills;
@@ -67,8 +68,8 @@ public final class BlockBreaking {
     }
     public static final ResourceKey<DamageType> BARE_HAND = ResourceKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "bare_hand"));
 
-    private static final Map<UUID, Blow> BLOWS = new HashMap<>();
-    private static final Map<ResourceKey<Level>, Long2ObjectOpenHashMap<Damage>> DAMAGE = new HashMap<>();
+    private static final Map<UUID, Blow> BLOWS = ServerState.perServer(new HashMap<>());
+    private static final Map<ResourceKey<Level>, Long2ObjectOpenHashMap<Damage>> DAMAGE = ServerState.perServer(new HashMap<>());
     private static volatile List<Rule> rules = List.of();
 
     private BlockBreaking() {

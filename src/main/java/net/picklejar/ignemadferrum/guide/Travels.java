@@ -37,13 +37,8 @@ final class Travels {
 
     private static String place(ServerPlayer player) {
         if (IgnemAdFerrum.isTerrumbra(player.level().dimension())) {
-            try {
-                TerrumbraMapRuntime.RuntimeData runtime = TerrumbraMapRuntime.current();
-                TerrumbraMapData.MapLocation location = runtime.map().locationAt(player.getBlockX(), player.getBlockZ(), runtime.seed());
-                return location.hasBiomePack() && location.inBounds() ? "region:" + location.name() : null;
-            } catch (RuntimeException ignored) {
-                return null;
-            }
+            TerrumbraMapData.MapLocation location = TerrumbraMapRuntime.under(player);
+            return location != null && location.hasBiomePack() && location.inBounds() ? "region:" + location.name() : null;
         }
         Holder<Biome> biome = player.level().getBiome(player.blockPosition());
         return biome.is(IGNORED) ? null : biome.unwrapKey().map(key -> "biome:" + key.identifier()).orElse(null);

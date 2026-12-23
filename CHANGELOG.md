@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.5.81] - 2026-12-23
+- block damage stays in its world
+- combat stats cached
+- arm swing sent only nearby
+- read errors go to the log
+
 ## [0.5.80] - 2026-12-23
 - gameplay settings per world
 - config folder is defaults

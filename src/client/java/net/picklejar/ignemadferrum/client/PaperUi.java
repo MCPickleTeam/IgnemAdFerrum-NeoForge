@@ -73,7 +73,8 @@ public final class PaperUi {
                     }
                 }
             }
-        } catch (IOException | RuntimeException ignored) {
+        } catch (IOException | RuntimeException exception) {
+            IgnemAdFerrum.LOGGER.warn("Couldnt read the paper edge of " + style.name().toLowerCase() + ": " + exception);
         }
         return null;
     }
