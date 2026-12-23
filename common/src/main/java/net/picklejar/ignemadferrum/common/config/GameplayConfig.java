@@ -38,7 +38,9 @@ public final class GameplayConfig {
     @ConfigValue("features")
     @Comment("""
             The mod's systems, each on (true) or off (false):
-              stamina, wounds, soiling, carrying, skills, smithing_aim, smithing_heat, weapon_blood
+              stamina, wounds, soiling, carrying, skills, knowledge, smithing_aim, smithing_heat, combat,
+              directional_combat, body_aim, layer_rules, map_fog, weapon_blood, guide, start_kit
+            knowledge off = everything can be made without learning it; what players learnt is kept
             """)
     @Setter
     private Map<String, Boolean> features = new LinkedHashMap<>();

@@ -47,6 +47,9 @@ public final class BlueprintItem extends Item {
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        if (Knowledge.off()) {
+            return InteractionResult.FAIL;
+        }
         if (!(player instanceof ServerPlayer serverPlayer)) {
             List<String> grants = grants(stack);
             return !grants.isEmpty() && Knowledge.known(player).containsAll(grants) ? InteractionResult.FAIL : InteractionResult.SUCCESS;
@@ -65,8 +68,7 @@ public final class BlueprintItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> tooltip, TooltipFlag flag) {
         for (String id : grants(stack)) {
-            tooltip.accept(Component.translatable("knowledge." + id.replace(':', '.').replace('/', '.'))
-                    .withStyle(ChatFormatting.GRAY));
+            tooltip.accept(Knowledge.name(id).copy().withStyle(ChatFormatting.GRAY));
         }
     }
 }

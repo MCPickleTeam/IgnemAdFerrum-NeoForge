@@ -2,7 +2,6 @@ package net.picklejar.ignemadferrum.client;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 import java.util.function.Supplier;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
@@ -59,7 +58,7 @@ public class IafSettingsScreen extends Screen {
         int rowCount = switch (page) {
             case 0 -> 6;
             case 1 -> 8;
-            default -> 2 + Features.Feature.values().length + 4;
+            default -> 1 + Features.Feature.values().length + 9;
         };
         int headingCount = page == 2 ? 3 : 2;
         int sheetHeight = 30 + 16 + headingCount * 16 + rowCount * ROW_HEIGHT + 34;
@@ -149,8 +148,6 @@ public class IafSettingsScreen extends Screen {
         boolean edit = canEdit();
         headings.add(new Heading(edit ? "settings.iaf.section.gameplay" : "settings.iaf.section.gameplay_server", y));
         y += 16;
-        y = add(y, "settings.iaf.preset", true, () -> Component.translatable("settings.iaf.preset." + Preset.current().name().toLowerCase()).getString(),
-                () -> Preset.current().next().apply(edit));
         y = add(y, "settings.iaf.inventory", edit,
                 () -> Component.translatable("settings.iaf.inventory." + Carrying.preset.name().toLowerCase()).getString(),
                 () -> send("inventory", Carrying.Preset.values()[(Carrying.preset.ordinal() + 1) % Carrying.Preset.values().length].name()));
@@ -181,68 +178,6 @@ public class IafSettingsScreen extends Screen {
         y = add(y, "settings.iaf.crafting_duration", edit, () -> "×" + trim(TimerModulesS2C.craftingMultiplier),
                 () -> send("timing.crafting_multiplier", Double.toString(nextMultiplier(TimerModulesS2C.craftingMultiplier))));
         return y;
-    }
-
-    private enum Preset {
-        SIMPLE(Carrying.Preset.CASUAL, Set.of(Features.Feature.STAMINA, Features.Feature.WOUNDS, Features.Feature.SOILING,
-                Features.Feature.SMITHING_AIM, Features.Feature.SMITHING_HEAT, Features.Feature.DIRECTIONAL_COMBAT, Features.Feature.BODY_AIM,
-                Features.Feature.LAYER_RULES), false, false),
-        NORMAL(Carrying.Preset.STANDARD, Set.of(), true, true),
-        HARD(Carrying.Preset.HARD, Set.of(), true, true),
-        CUSTOM(null, null, true, true);
-
-        private static final Set<Features.Feature> NOT_DIFFICULTY = Set.of(Features.Feature.GUIDE, Features.Feature.START_KIT);
-
-        private final Carrying.Preset inventory;
-        private final Set<Features.Feature> off;
-        private final boolean timing;
-        private final boolean look;
-
-        Preset(Carrying.Preset inventory, Set<Features.Feature> off, boolean timing, boolean look) {
-            this.inventory = inventory;
-            this.off = off;
-            this.timing = timing;
-            this.look = look;
-        }
-
-        static Preset current() {
-            for (Preset preset : new Preset[] {SIMPLE, NORMAL, HARD}) {
-                boolean match = Carrying.preset == preset.inventory && InteractionProgressRenderer.isEnabled() == preset.timing
-                        && ClientSettings.wornSoiling == preset.look;
-                for (Features.Feature feature : Features.Feature.values()) {
-                    match &= NOT_DIFFICULTY.contains(feature) || Features.on(feature) != preset.off.contains(feature);
-                }
-                if (match) {
-                    return preset;
-                }
-            }
-            return CUSTOM;
-        }
-
-        Preset next() {
-            return switch (this) {
-                case SIMPLE -> NORMAL;
-                case NORMAL -> HARD;
-                default -> SIMPLE;
-            };
-        }
-
-        void apply(boolean server) {
-            ClientSettings.wornSoiling = look;
-            ClientSettings.gradeLook = true;
-            ClientSettings.stationLean = true;
-            ClientSettings.smoke = true;
-            WornLayer.clear();
-            if (server) {
-                send("inventory", inventory.name());
-                for (Features.Feature feature : Features.Feature.values()) {
-                    if (!NOT_DIFFICULTY.contains(feature)) {
-                        send("feature." + feature.key(), Boolean.toString(!off.contains(feature)));
-                    }
-                }
-                send("timing.enabled", Boolean.toString(timing));
-            }
-        }
     }
 
     private final class TabButton extends AbstractButton {

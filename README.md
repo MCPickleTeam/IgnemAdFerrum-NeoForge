@@ -1,6 +1,6 @@
 # Ignem Ad Ferrum
 
-**Version:** 0.5.78 | **License:** [Pickle License](LICENSE.md) — code by Pickle.jar, the World of Terrumbra by Lyhvyn Maryn
+**Version:** 0.5.79 | **License:** [Pickle License](LICENSE.md) — code by Pickle.jar, the World of Terrumbra by Lyhvyn Maryn
 
 A Renaissance-era survival mod for Minecraft (NeoForge 26.1.2). Think Kingdom Come: Deliverance-ish combat and smithing,
 done in the world instead of crafting windows. Almost everything can be turned off if it's too much for you.
@@ -38,16 +38,15 @@ the bench is crafted 2x2 in the inventory's crafting tab; the vanilla crafting t
 
 **For modpacks and addons** — vanilla changes can be switched off (`vanilla_changes: false`), the KCD fight too; [CHANGELOG.md](CHANGELOG.md).
 
-**Inventory** — what you carry is limited (hands + a pouch). presets: Hard 5+7, Standard 9+9, Casual 9+9+9.
+**Inventory** — what you carry is limited (hands + a pouch). modes change only the slots: Hard 5+7, Standard 9+9, Casual 9+9+9.
 
 ### Settings
 
 `N` opens the IAF menu → Settings (or Mods → Ignem Ad Ferrum → Config). Three tabs:
 - **Map** and **Look** — yours only (map style, HUD, station camera lean, grade gleam, dirt on clothes, smoke)
-- **Server** — gameplay switches (stamina, wounds, dirt, carrying, skills, aiming at the anvil, cooling metal, weapon
+- **Server** — gameplay switches (stamina, wounds, dirt, carrying, skills, knowledge, aiming at the anvil, cooling metal, weapon
   blood, directional combat, body-part aiming, layer rules, map fog), inventory size, interaction timing.
   only the world's owner or an operator can change these
-- **Presets** (Simple / Normal / Hardcore) flip a bunch at once, graphics too
 
 Files: `config/ignemadferrum/gameplay.yml`, `timing.yml`, `ores.yml`.
 

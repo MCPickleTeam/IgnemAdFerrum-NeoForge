@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.79] - 2026-12-23
+- modes change only slots
+- mixed settings preset gone
+- knowledge can be off
+- blueprint names combos
+- settings sheet fits all rows
+
 ## [0.5.78] - 2026-12-22
 - rack holds by handle
 

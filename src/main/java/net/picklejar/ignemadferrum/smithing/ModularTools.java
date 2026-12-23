@@ -99,7 +99,8 @@ public final class ModularTools {
     }
 
     private static boolean knowsAny(net.minecraft.world.entity.player.Player player, java.util.function.Predicate<String> which) {
-        return net.picklejar.ignemadferrum.knowledge.Knowledge.known(player).stream().anyMatch(which);
+        return net.picklejar.ignemadferrum.knowledge.Knowledge.off()
+                || net.picklejar.ignemadferrum.knowledge.Knowledge.known(player).stream().anyMatch(which);
     }
 
     public static boolean knowsKind(net.minecraft.world.entity.player.Player player, String kind) {

@@ -202,6 +202,9 @@ public final class Shaping {
     }
 
     public static boolean recognized(net.minecraft.world.entity.player.Player player, AnvilWork.Work work) {
+        if (net.picklejar.ignemadferrum.knowledge.Knowledge.off()) {
+            return true;
+        }
         ModularTools.Module head = headOf(work);
         if (head != null && !head.knowledge().isEmpty()) {
             return ModularTools.knowsPart(player, head);

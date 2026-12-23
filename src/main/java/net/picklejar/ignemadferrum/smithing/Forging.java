@@ -266,6 +266,9 @@ public final class Forging {
         Map<String, Integer> all = new HashMap<>(player.getData(GUESSES));
         all.put(form, now);
         player.setData(GUESSES, all);
+        if (net.picklejar.ignemadferrum.knowledge.Knowledge.off()) {
+            return;
+        }
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new net.picklejar.ignemadferrum.network.NoticeS2C(
                 "smithing.iaf.guess", now >= need ? "smithing.iaf.guess_done" : "smithing.iaf.guess_more", List.of(String.valueOf(now), String.valueOf(need), "smithing.iaf.form." + form), now >= need ? item : ""));
     }

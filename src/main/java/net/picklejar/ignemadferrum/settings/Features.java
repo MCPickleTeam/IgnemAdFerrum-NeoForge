@@ -12,6 +12,7 @@ public final class Features {
         SOILING,
         CARRYING,
         SKILLS,
+        KNOWLEDGE,
         SMITHING_AIM,
         SMITHING_HEAT,
         COMBAT,

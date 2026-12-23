@@ -29,6 +29,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.api.IafEvents;
 import net.picklejar.ignemadferrum.network.KnowledgeS2C;
+import net.picklejar.ignemadferrum.settings.Features;
 
 public final class Knowledge {
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES =
@@ -109,8 +110,12 @@ public final class Knowledge {
         return player.level().isClientSide() ? clientKnown : Set.copyOf(player.getData(KNOWN.get()));
     }
 
+    public static boolean off() {
+        return !Features.on(Features.Feature.KNOWLEDGE);
+    }
+
     public static boolean knows(Player player, String id) {
-        return known(player).contains(id);
+        return off() || known(player).contains(id);
     }
 
     public static List<String> grant(ServerPlayer player, Collection<String> ids, String source) {
@@ -125,7 +130,7 @@ public final class Knowledge {
         for (String id : fresh) {
             NeoForge.EVENT_BUS.post(new IafEvents.KnowledgeGranted(player, id, source));
         }
-        sync(player, fresh);
+        sync(player, off() ? List.of() : fresh);
         return fresh;
     }
 
