@@ -1,6 +1,6 @@
 # Ignem Ad Ferrum
 
-**Version:** 0.5.79 | **License:** [Pickle License](LICENSE.md) — code by Pickle.jar, the World of Terrumbra by Lyhvyn Maryn
+**Version:** 0.5.80 | **License:** [Pickle License](LICENSE.md) — code by Pickle.jar, the World of Terrumbra by Lyhvyn Maryn
 
 A Renaissance-era survival mod for Minecraft (NeoForge 26.1.2). Think Kingdom Come: Deliverance-ish combat and smithing,
 done in the world instead of crafting windows. Almost everything can be turned off if it's too much for you.
@@ -48,12 +48,15 @@ the bench is crafted 2x2 in the inventory's crafting tab; the vanilla crafting t
   blood, directional combat, body-part aiming, layer rules, map fog), inventory size, interaction timing.
   only the world's owner or an operator can change these
 
-Files: `config/ignemadferrum/gameplay.yml`, `timing.yml`, `ores.yml`.
+Every world has its own gameplay settings: `<world>/serverconfig/ignemadferrum/gameplay.yml`, `timing.yml`.
+A new world copies them once from `config/ignemadferrum/`, so modpacks put their defaults there.
+For the whole game, only in `config/ignemadferrum/`: `ores.yml` and in `gameplay.yml` `vanilla_changes`, `vanilla_substitutes`,
+`block_stack_size`, `hearth_light`, food tints.
 
 ### Interaction timing
 
 Opening chests, working at stations etc takes a moment: hold right-click till the ring fills.
-`/iaf interaction status`; `/iaf interaction reload` and `/iaf config reload` (ops) re-read timing.yml and gameplay.yml.
+`/iaf interaction status`; `/iaf interaction reload` and `/iaf config reload` (ops) re-read this world's timing.yml and gameplay.yml.
 
 ### Dependencies
 
@@ -444,7 +447,7 @@ Enum that determines derived shapes: `NATURAL_STONE`, `ARTIFICIAL_STONE`, `PLANK
 
 ## Configuration
 
-The mod uses MagicUtils for configuration. Configs are stored in `config/ignemadferrum/` and support YAML format.
+The mod uses MagicUtils for configuration. Configs are YAML: defaults in `config/ignemadferrum/`, each world's own in `<world>/serverconfig/ignemadferrum/`.
 
 To view configuration in-game, use the `/magicutils config` command.
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.80] - 2026-12-23
+- gameplay settings per world
+- config folder is defaults
+- combat off keeps other switches
+- server timers sent to clients
+- start kit switch works at once
+
 ## [0.5.79] - 2026-12-23
 - modes change only slots
 - mixed settings preset gone

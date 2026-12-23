@@ -24,6 +24,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.storage.LevelData;
+import net.minecraft.world.level.storage.LevelResource;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -32,6 +33,8 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import net.picklejar.ignemadferrum.timing.breaking.BlockBreaking;
@@ -49,6 +52,7 @@ import net.picklejar.ignemadferrum.commands.MapCommands;
 import net.picklejar.ignemadferrum.common.config.ModConfigs;
 import net.picklejar.ignemadferrum.common.map.MapDescriptor;
 import net.picklejar.ignemadferrum.common.map.MapProjection;
+import net.picklejar.ignemadferrum.client.InteractionProgressRenderer;
 import net.picklejar.ignemadferrum.entity.ModEntities;
 import net.picklejar.ignemadferrum.equipment.Carrying;
 import net.picklejar.ignemadferrum.equipment.EquipmentItems;
@@ -58,6 +62,7 @@ import net.picklejar.ignemadferrum.equipment.PlayerEquipment;
 import net.picklejar.ignemadferrum.equipment.StartKit;
 import net.picklejar.ignemadferrum.equipment.Soiling;
 import net.picklejar.ignemadferrum.equipment.WornSync;
+import net.picklejar.ignemadferrum.fire.Hearths;
 import net.picklejar.ignemadferrum.guide.Guide;
 import net.picklejar.ignemadferrum.handler.ServerState;
 import net.picklejar.ignemadferrum.item.ModCreativeModeTabs;
@@ -83,6 +88,7 @@ import org.slf4j.LoggerFactory;
 public class IgnemAdFerrum {
     public static final String MODID = "iaf";
     private static final String MAGICUTILS_COMMAND_REGISTRY = "MagicUtils";
+    private static final LevelResource SERVER_CONFIG = new LevelResource("serverconfig");
     public static final ResourceKey<Level> TERRUMBRA_LEVEL = ResourceKey.create(
             Registries.DIMENSION, Identifier.fromNamespaceAndPath(MODID, "terrumbra"));
     public static final ResourceKey<Level> LEGACY_TERRUMBRA_LEVEL = ResourceKey.create(
@@ -111,7 +117,7 @@ public class IgnemAdFerrum {
         LOGGER = bootstrap.logger();
         LOGGER.info("MagicUtils runtime initialised for Ignem Ad Ferrum");
 
-        ModConfigs.init(bootstrap.configManager());
+        ModConfigs.init(bootstrap.configManager(), bootstrap.platform());
         ModConfigs.getStartupWarnings().forEach(w -> LOGGER.warn("[IAF config] " + w));
 
         BlockFactories.register("iaf:ground_litter", (entry, properties) -> new GroundLitterBlock(properties));
@@ -125,6 +131,15 @@ public class IgnemAdFerrum {
 
         modEventBus.register(new PacketRegistration());
         ServerState.register();
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (ServerAboutToStartEvent event) -> {
+            ModConfigs.openWorld(event.getServer().getWorldPath(SERVER_CONFIG).toAbsolutePath().normalize())
+                    .forEach(w -> LOGGER.warn("[IAF config] " + w));
+            applySettings();
+        });
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (ServerStoppedEvent event) -> {
+            ModConfigs.closeWorld();
+            applySettings();
+        });
 
         MapExploration.register(modEventBus);
         MapScrollItem.register(modEventBus);
@@ -272,26 +287,32 @@ public class IgnemAdFerrum {
                 timing.isSkipInCreative(),
                 timing.getGlobalMultiplier(),
                 classMults,
-                targetMults);
+                targetMults,
+                timing.getTimedItems());
     }
 
-    public static void loadGameplay() {
+    public static void applySettings() {
         var gameplay = ModConfigs.getGameplay();
-        if (gameplay == null) {
-            return;
-        }
         Carrying.preset = Carrying.Preset.of(gameplay.getInventory());
-        if (gameplay.getFeatures() != null) {
-            Features.apply(gameplay.getFeatures());
-        }
+        Features.apply(gameplay.getFeatures() == null ? Map.of() : gameplay.getFeatures());
+        Hearths.capacity = gameplay.getHearthCapacity();
+        var resolver = TimerResolver.instance();
+        resolver.setGlobalMultiplier(ModConfigs.getTiming().getGlobalMultiplier());
+        resolver.setTimedItems(ModConfigs.getTiming().getTimedItems());
+    }
+
+    public static void showDefaults() {
+        applySettings();
+        ConfigSyncS2C packet = buildConfigPacket();
+        InteractionProgressRenderer.syncConfig(packet.enabled(), packet.holdToUse(), packet.skipInCreative(),
+                packet.globalMultiplier(), packet.classMultipliers(), packet.targetMultipliers());
+        modules().show();
     }
 
     public static void storeGameplay() {
         var gameplay = ModConfigs.getGameplay();
-        if (gameplay != null) {
-            gameplay.setInventory(Carrying.preset.name().toLowerCase());
-            gameplay.setFeatures(new LinkedHashMap<>(Features.snapshot()));
-        }
+        gameplay.setInventory(Carrying.preset.name().toLowerCase());
+        gameplay.setFeatures(new LinkedHashMap<>(Features.snapshot()));
     }
 
     public static void applyGameplayChange(MinecraftServer server) {
@@ -308,9 +329,8 @@ public class IgnemAdFerrum {
     }
 
     private static void sendConfigSyncToPlayer(ServerPlayer player) {
-        loadGameplay();
         PacketDistributor.sendToPlayer(player, new InventoryPresetS2C(
-                Carrying.preset.name(), Features.snapshot()));
+                Carrying.preset.name(), Features.snapshot(), Hearths.capacity));
         ConfigSyncS2C packet = buildConfigPacket();
         PacketDistributor.sendToPlayer(player, packet);
         PacketDistributor.sendToPlayer(player, modules());

@@ -1248,6 +1248,7 @@
   "item.iaf.modular_tool.pole.hoe": "Long Hoe",
   "key.iaf.station_mode": "Station: workbench / assembly",
   "settings.iaf.section.gameplay": "Gameplay",
+  "settings.iaf.section.gameplay_defaults": "Gameplay for new worlds",
   "settings.iaf.section.gameplay_server": "Gameplay (server settings)",
   "settings.iaf.inventory": "Inventory",
   "settings.iaf.inventory.hard": "Hard: 5 + pouch 7",

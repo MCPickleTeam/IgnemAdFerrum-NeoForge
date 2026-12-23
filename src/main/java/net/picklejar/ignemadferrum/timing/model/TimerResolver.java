@@ -13,7 +13,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
-import net.picklejar.ignemadferrum.common.config.ModConfigs;
 import org.slf4j.LoggerFactory;
 
 public class TimerResolver {
@@ -38,6 +37,7 @@ public class TimerResolver {
 
     private final Map<String, Double> configClassMultipliers = new ConcurrentHashMap<>();
     private final Map<String, Double> configTargetMultipliers = new ConcurrentHashMap<>();
+    private volatile Map<String, String> timedItems = Map.of();
     private double globalMultiplier = 1.0;
 
     public void addBinding(TimerBinding binding) {
@@ -105,6 +105,14 @@ public class TimerResolver {
         this.globalMultiplier = multiplier;
     }
 
+    public void setTimedItems(Map<String, String> items) {
+        timedItems = items == null ? Map.of() : Map.copyOf(items);
+    }
+
+    public Map<String, String> getTimedItems() {
+        return timedItems;
+    }
+
     public Map<String, Double> getClassMultipliers() {
         return configClassMultipliers;
     }
@@ -167,7 +175,6 @@ public class TimerResolver {
         Identifier itemId = BuiltInRegistries.ITEM.getKey(item);
         String itemIdString = itemId.toString();
 
-        Map<String, String> timedItems = ModConfigs.getTiming().getTimedItems();
         String timerClassId = timedItems.get(itemIdString);
         if (timerClassId == null) return null;
 

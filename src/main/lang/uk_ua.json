@@ -1248,6 +1248,7 @@
   "item.iaf.modular_tool.pole.hoe": "Довга мотика",
   "key.iaf.station_mode": "Станція: верстак / збирання",
   "settings.iaf.section.gameplay": "Гра",
+  "settings.iaf.section.gameplay_defaults": "Гра (для нових світів)",
   "settings.iaf.section.gameplay_server": "Гра (налаштування сервера)",
   "settings.iaf.inventory": "Інвентар",
   "settings.iaf.inventory.hard": "Складно: 5 + мішечок 7",

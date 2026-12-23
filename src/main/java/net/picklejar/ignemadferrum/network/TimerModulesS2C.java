@@ -26,13 +26,15 @@ public record TimerModulesS2C(boolean breaking, boolean crafting, double breakin
     }
 
     public static void handle(TimerModulesS2C packet, IPayloadContext context) {
-        context.enqueueWork(() -> {
-            breakingOn = packet.breaking();
-            craftingOn = packet.crafting();
-            breakingMultiplier = packet.breakingScale();
-            craftingMultiplier = packet.craftingScale();
-            bareHandHurts = packet.bareHand();
-            breakingMinPartial = packet.minPartial();
-        });
+        context.enqueueWork(packet::show);
+    }
+
+    public void show() {
+        breakingOn = breaking;
+        craftingOn = crafting;
+        breakingMultiplier = breakingScale;
+        craftingMultiplier = craftingScale;
+        bareHandHurts = bareHand;
+        breakingMinPartial = minPartial;
     }
 }

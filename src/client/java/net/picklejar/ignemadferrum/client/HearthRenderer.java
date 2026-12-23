@@ -18,7 +18,6 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.phys.Vec3;
-import net.picklejar.ignemadferrum.common.config.ModConfigs;
 import net.picklejar.ignemadferrum.fire.HearthBlockEntity;
 import net.picklejar.ignemadferrum.fire.Hearths;
 import org.jspecify.annotations.Nullable;
@@ -64,7 +63,7 @@ public final class HearthRenderer implements BlockEntityRenderer<HearthBlockEnti
             resolver.updateForTopItem(one, twigs, ItemDisplayContext.FIXED, hearth.getLevel(), null, state.seed + i);
             state.brushwood.add(one);
         }
-        float capacity = Math.max(1, ModConfigs.getGameplay().getHearthCapacity());
+        float capacity = Math.max(1, Hearths.capacity);
         float used = 0;
         for (ItemStack piece : hearth.pieces()) {
             Hearths.Fuel fuel = Hearths.fuel(piece);

@@ -1,5 +1,6 @@
 package net.picklejar.ignemadferrum.settings;
 
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.Locale;
@@ -38,7 +39,7 @@ public final class Features {
         }
     }
 
-    private static final Map<Feature, Boolean> ON = new EnumMap<>(Feature.class);
+    private static volatile Map<Feature, Boolean> chosen = Map.of();
 
     public static volatile boolean smoke = true;
 
@@ -46,31 +47,43 @@ public final class Features {
     }
 
     public static boolean on(Feature feature) {
-        if ((feature == Feature.STAMINA || feature == Feature.DIRECTIONAL_COMBAT || feature == Feature.BODY_AIM)
-                && !ON.getOrDefault(Feature.COMBAT, true)) {
-            return false;
-        }
-        return ON.getOrDefault(feature, true);
+        return chosen(feature) && available(feature);
+    }
+
+    public static boolean chosen(Feature feature) {
+        return chosen.getOrDefault(feature, true);
+    }
+
+    public static boolean available(Feature feature) {
+        return switch (feature) {
+            case STAMINA, DIRECTIONAL_COMBAT, BODY_AIM -> chosen(Feature.COMBAT);
+            default -> true;
+        };
     }
 
     public static synchronized void set(Feature feature, boolean on) {
-        ON.put(feature, on);
+        Map<Feature, Boolean> next = new EnumMap<>(Feature.class);
+        next.putAll(chosen);
+        next.put(feature, on);
+        chosen = Collections.unmodifiableMap(next);
     }
 
     public static synchronized Map<String, Boolean> snapshot() {
         Map<String, Boolean> all = new LinkedHashMap<>();
         for (Feature feature : Feature.values()) {
-            all.put(feature.key(), on(feature));
+            all.put(feature.key(), chosen(feature));
         }
         return all;
     }
 
     public static synchronized void apply(Map<String, Boolean> all) {
+        Map<Feature, Boolean> next = new EnumMap<>(Feature.class);
         all.forEach((key, on) -> {
             Feature feature = Feature.byKey(key);
-            if (feature != null) {
-                ON.put(feature, on);
+            if (feature != null && on != null) {
+                next.put(feature, on);
             }
         });
+        chosen = Collections.unmodifiableMap(next);
     }
 }

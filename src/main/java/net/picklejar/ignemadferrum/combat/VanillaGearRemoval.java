@@ -46,7 +46,7 @@ public final class VanillaGearRemoval {
     }
 
     public static boolean active() {
-        var gameplay = ModConfigs.getGameplay();
+        var gameplay = ModConfigs.getInstall();
         return gameplay == null || gameplay.isVanillaChanges();
     }
 
@@ -71,7 +71,7 @@ public final class VanillaGearRemoval {
             return;
         }
         java.util.Map<String, String> swaps = new java.util.HashMap<>();
-        for (String line : ModConfigs.getGameplay().getVanillaSubstitutes()) {
+        for (String line : ModConfigs.getInstall().getVanillaSubstitutes()) {
             String[] parts = line.split("=", 2);
             if (parts.length == 2 && !parts[0].isBlank() && !parts[1].isBlank()) {
                 swaps.put(parts[0].trim(), parts[1].trim());

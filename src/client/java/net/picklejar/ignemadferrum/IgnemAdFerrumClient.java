@@ -17,6 +17,7 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import net.picklejar.ignemadferrum.client.PersonRenderer;
 import net.picklejar.ignemadferrum.client.BreakingClient;
 import net.picklejar.ignemadferrum.client.CraftingClient;
@@ -208,6 +209,9 @@ public class IgnemAdFerrumClient {
             HintNote.clear();
             InfoRecipes.forget();
             Smithing.forgetClicks();
+            if (ServerLifecycleHooks.getCurrentServer() == null) {
+                IgnemAdFerrum.showDefaults();
+            }
         });
     }
 

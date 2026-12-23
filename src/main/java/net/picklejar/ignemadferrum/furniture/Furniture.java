@@ -28,7 +28,7 @@ public final class Furniture {
         BlockFactories.register("iaf:shelf", (entry, properties) -> new ShelfBlock(properties));
         BLOCK_ENTITIES.register(modEventBus);
         modEventBus.addListener(EventPriority.LOWEST, (ModifyDefaultComponentsEvent event) -> {
-            int size = Math.clamp(ModConfigs.getGameplay().getBlockStackSize(), 1, 99);
+            int size = Math.clamp(ModConfigs.getInstall().getBlockStackSize(), 1, 99);
             event.modifyMatching((item, components) -> ShelfBlockEntity.fullBlock(item)
                     && components.getOrDefault(DataComponents.MAX_STACK_SIZE, 1) > size,
                     (builder, context, item) -> builder.set(DataComponents.MAX_STACK_SIZE, size));

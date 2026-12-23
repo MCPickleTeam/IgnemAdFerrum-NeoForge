@@ -2,6 +2,7 @@ package net.picklejar.ignemadferrum.client;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
@@ -11,6 +12,8 @@ import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.permissions.Permissions;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.equipment.Carrying;
 import net.picklejar.ignemadferrum.network.GuideS2C;
 import net.picklejar.ignemadferrum.network.SettingC2S;
@@ -53,6 +56,9 @@ public class IafSettingsScreen extends Screen {
     @Override
     protected void init() {
         ClientSettings.load();
+        if (minecraft.player == null && ServerLifecycleHooks.getCurrentServer() == null) {
+            IgnemAdFerrum.showDefaults();
+        }
         rows.clear();
         headings.clear();
         int rowCount = switch (page) {
@@ -146,7 +152,8 @@ public class IafSettingsScreen extends Screen {
 
     private int serverPage(int y) {
         boolean edit = canEdit();
-        headings.add(new Heading(edit ? "settings.iaf.section.gameplay" : "settings.iaf.section.gameplay_server", y));
+        headings.add(new Heading(edit ? "settings.iaf.section.gameplay"
+                : minecraft.player == null ? "settings.iaf.section.gameplay_defaults" : "settings.iaf.section.gameplay_server", y));
         y += 16;
         y = add(y, "settings.iaf.inventory", edit,
                 () -> Component.translatable("settings.iaf.inventory." + Carrying.preset.name().toLowerCase()).getString(),
@@ -154,8 +161,9 @@ public class IafSettingsScreen extends Screen {
         headings.add(new Heading("settings.iaf.section.systems", y));
         y += 16;
         for (Features.Feature feature : Features.Feature.values()) {
-            y = add(y, "settings.iaf.feature." + feature.key(), edit, () -> yesNo(Features.on(feature)),
-                    () -> send("feature." + feature.key(), Boolean.toString(!Features.on(feature))));
+            y = add(y, "settings.iaf.feature." + feature.key(), () -> edit && Features.available(feature),
+                    () -> yesNo(Features.chosen(feature)),
+                    () -> send("feature." + feature.key(), Boolean.toString(!Features.chosen(feature))));
         }
         headings.add(new Heading("settings.iaf.section.timing", y));
         y += 16;
@@ -213,12 +221,15 @@ public class IafSettingsScreen extends Screen {
     }
 
     private int add(int y, String key, boolean active, Supplier<String> value, Runnable change) {
-        Row row = new Row(sheetLeft + MARGIN_X, y, SHEET_WIDTH - 2 * MARGIN_X, Component.translatable(key), value,
+        return add(y, key, () -> active, value, change);
+    }
+
+    private int add(int y, String key, BooleanSupplier usable, Supplier<String> value, Runnable change) {
+        Row row = new Row(sheetLeft + MARGIN_X, y, SHEET_WIDTH - 2 * MARGIN_X, Component.translatable(key), usable, value,
                 () -> {
                     change.run();
                     ClientSettings.save();
                 });
-        row.active = active;
         addRenderableWidget(row);
         rows.add(row);
         return y + ROW_HEIGHT;
@@ -229,6 +240,7 @@ public class IafSettingsScreen extends Screen {
         PaperUi.sheet(graphics, "settings", sheetLeft, sheetTop, sheetRight, sheetBottom);
         PaperUi.heading(graphics, font, title.getString(), width / 2, sheetTop + 12,
                 sheetLeft + MARGIN_X, sheetRight - MARGIN_X);
+        rows.forEach(row -> row.active = row.usable.getAsBoolean());
         for (Heading heading : headings) {
             String text = Component.translatable(heading.key()).getString();
             graphics.text(font, text, sheetLeft + MARGIN_X, heading.y() + 3, PaperUi.accent(), false);
@@ -270,11 +282,14 @@ public class IafSettingsScreen extends Screen {
     }
 
     private final class Row extends AbstractButton {
+        private final BooleanSupplier usable;
         private final Supplier<String> value;
         private final Runnable change;
 
-        private Row(int x, int y, int width, Component label, Supplier<String> value, Runnable change) {
+        private Row(int x, int y, int width, Component label, BooleanSupplier usable, Supplier<String> value, Runnable change) {
             super(x, y, width, ROW_HEIGHT, label);
+            this.usable = usable;
+            this.active = usable.getAsBoolean();
             this.value = value;
             this.change = change;
         }

@@ -38,7 +38,7 @@ public final class Doneness {
     }
 
     public static int tint(int doneness) {
-        var config = ModConfigs.getGameplay();
+        var config = ModConfigs.getInstall();
         String hex = doneness >= BURNT ? config.getHearthBurntTint() : config.getHearthCookedTint();
         try {
             return 0xFF000000 | Integer.parseInt(hex.replace("#", ""), 16);

@@ -1,6 +1,5 @@
 package net.picklejar.ignemadferrum.timing.model;
 
-import java.util.Map;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -13,7 +12,6 @@ import net.minecraft.world.item.HangingEntityItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.ItemAbilities;
-import net.picklejar.ignemadferrum.common.config.ModConfigs;
 
 public final class InteractionPredicates {
     private static final TagKey<Item> EMPTY_BUCKETS = TagKey.create(
@@ -26,8 +24,7 @@ public final class InteractionPredicates {
         Item item = stack.getItem();
         Identifier itemId = BuiltInRegistries.ITEM.getKey(item);
         String itemIdString = itemId.toString();
-        Map<String, String> timedItems = ModConfigs.getTiming().getTimedItems();
-        return timedItems.containsKey(itemIdString);
+        return TimerResolver.instance().getTimedItems().containsKey(itemIdString);
     }
 
     public static boolean isHangingEntityItem(Item item) {

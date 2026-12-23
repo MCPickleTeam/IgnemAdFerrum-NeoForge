@@ -34,8 +34,9 @@ public class InteractionCommands {
             IgnemAdFerrum.LOGGER.warn("[IAF config] " + warning);
             source.sendFailure(Component.literal("[IAF] " + warning));
         }
+        IgnemAdFerrum.applySettings();
         IgnemAdFerrum.applyTimingChange(source.getServer());
-        source.sendSuccess(() -> Component.literal("[IAF] settings reloaded (timing, gameplay). vanilla_changes needs a world restart"), true);
+        source.sendSuccess(() -> Component.literal("[IAF] this world's settings reloaded (serverconfig/ignemadferrum: timing, gameplay). vanilla_changes is in config/ignemadferrum and needs a world restart"), true);
         return 1;
     }
 
