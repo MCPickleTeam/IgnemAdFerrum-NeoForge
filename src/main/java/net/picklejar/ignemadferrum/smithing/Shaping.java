@@ -23,7 +23,7 @@ import net.picklejar.ignemadferrum.knowledge.ItemRules;
 public final class Shaping {
     public static final List<String> VALUES = List.of("length", "width", "thickness", "edge", "point");
 
-    public record Action(String id, int order, Map<String, float[]> changes) {
+    public record Action(String id, int order, Map<String, float[]> changes, Target.Spec target) {
     }
 
     private record Stock(ItemRules.Rule rule, Map<String, Float> shape) {
@@ -465,6 +465,7 @@ public final class Shaping {
         AnvilWork.Work reached = matching(player, blank, horn);
         if (reached != null) {
             Making.teach(player, List.of(reached.make()));
+            AssemblyGuess.made(player, reached.make());
             ModularTools.Module head = headOf(reached);
             if (head != null && head.knowledge().isEmpty()) {
                 net.picklejar.ignemadferrum.knowledge.Knowledge.grant(player, List.of(forging(reached.form())), "iaf:forging");
@@ -556,7 +557,8 @@ public final class Shaping {
             read(resources, "smithing/stock", (id, json) -> json.getAsJsonArray("items")
                     .forEach(item -> stock.add(new Stock(new ItemRules.Rule(item.getAsString(), id), values(json.getAsJsonObject("shape"))))));
             read(resources, "smithing/actions", (id, json) -> action.add(new Action(id,
-                    json.has("order") ? json.get("order").getAsInt() : 100, ranges(json.getAsJsonObject("changes")))));
+                    json.has("order") ? json.get("order").getAsInt() : 100, ranges(json.getAsJsonObject("changes")),
+                    Target.Spec.read(json.getAsJsonObject("target")))));
             Map<String, Integer> tier = new HashMap<>();
             java.util.Set<String> horn = new java.util.HashSet<>();
             read(resources, "smithing/shapes", (id, json) -> {

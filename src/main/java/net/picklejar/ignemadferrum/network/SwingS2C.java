@@ -21,6 +21,7 @@ public record SwingS2C(int entityId, int kind, int direction, int durationTicks,
     public static final int EXECUTED = 6;
     public static final int HIT = 7;
     public static final int WORK = 8;
+    public static final int SMITH = 9;
 
     public static final Type<SwingS2C> TYPE = new Type<>(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "swing"));
     public static final StreamCodec<ByteBuf, SwingS2C> STREAM_CODEC = StreamCodec.composite(

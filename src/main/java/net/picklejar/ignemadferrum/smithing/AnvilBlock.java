@@ -74,6 +74,9 @@ public class AnvilBlock extends BaseEntityBlock {
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
             InteractionHand hand, BlockHitResult hit) {
         boolean hammer = Hammers.is(stack);
+        if (busy(player, pos)) {
+            return InteractionResult.SUCCESS;
+        }
         if (!Smithing.at(player, pos)) {
             boolean tongs = !hammer && TongsItem.in(player, stack) != null;
             boolean cold = !hammer && (Metals.of(stack) != null || AnvilWork.of(stack) != null);
@@ -148,6 +151,14 @@ public class AnvilBlock extends BaseEntityBlock {
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
+    private static boolean busy(Player player, BlockPos pos) {
+        if (!(player instanceof ServerPlayer server) || !Stations.takenByOther(player, pos)) {
+            return false;
+        }
+        Smithing.tell(server, "smithing.iaf.station_taken");
+        return true;
+    }
+
     private static ItemStack lift(ServerPlayer player, AnvilBlockEntity anvil) {
         if (!anvil.extra().isEmpty()) {
             return anvil.takeExtra();
@@ -160,11 +171,11 @@ public class AnvilBlock extends BaseEntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (busy(player, pos)) {
+            return InteractionResult.SUCCESS;
+        }
         if (player.isShiftKeyDown() && level.getBlockEntity(pos) instanceof AnvilBlockEntity turned && !turned.piece().isEmpty()) {
-            if (!level.isClientSide()) {
-                turned.setHorn(!turned.horn());
-                level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.7F, 0.9F);
-            }
+            turned.turn();
             return InteractionResult.SUCCESS;
         }
         if (!Smithing.at(player, pos) && TongsItem.in(player, ItemStack.EMPTY) == null) {

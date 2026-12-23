@@ -6,7 +6,13 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.resources.model.cuboid.ItemTransform;
+import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 import net.picklejar.ignemadferrum.client.smithing.HeatGlow;
 import net.picklejar.ignemadferrum.client.smithing.PieceLayers;
 import org.spongepowered.asm.mixin.Mixin;
@@ -14,7 +20,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ItemStackRenderState.class)
@@ -24,7 +29,20 @@ public abstract class ItemStackRenderStateMixin implements HeatGlow, PieceLayers
     @Shadow
     private ItemStackRenderState.LayerRenderState[] layers;
     @Unique
-    private boolean iaf$glowing;
+    private int iaf$glowing;
+
+    @Override
+    public int iaf$count() {
+        return activeLayerCount;
+    }
+
+    @Override
+    public void iaf$place(ItemTransform transform, Matrix4fc at) {
+        for (int i = 0; i < activeLayerCount; i++) {
+            layers[i].setItemTransform(transform);
+            layers[i].setLocalTransform(new Matrix4f(at).mul(((ItemLayerInvoker) layers[i]).iaf$localTransform()));
+        }
+    }
 
     @Override
     public void iaf$quads(java.util.function.BiConsumer<PoseStack.Pose, BakedQuad> into) {
@@ -36,8 +54,16 @@ public abstract class ItemStackRenderStateMixin implements HeatGlow, PieceLayers
     }
 
     @Override
+    public void iaf$only(java.util.function.Predicate<String> kept) {
+        ((ItemStackRenderState) (Object) this).appendModelIdentityElement(kept);
+        for (int i = 0; i < activeLayerCount; i++) {
+            layers[i].prepareQuadList().removeIf(quad -> !kept.test(quad.materialInfo().sprite().contents().name().getPath()));
+        }
+    }
+
+    @Override
     public void iaf$glow(int colour) {
-        iaf$glowing = true;
+        iaf$glowing = activeLayerCount;
         for (int i = 0; i < activeLayerCount; i++) {
             IntList tints = layers[i].tintLayers();
             if (tints.isEmpty()) {
@@ -67,7 +93,7 @@ public abstract class ItemStackRenderStateMixin implements HeatGlow, PieceLayers
                 layers[i].setFoilType(ItemStackRenderState.FoilType.STANDARD);
             }
         }
-        iaf$glowing |= bright;
+        iaf$glowing = bright ? activeLayerCount : iaf$glowing;
     }
 
     @Unique
@@ -122,11 +148,17 @@ public abstract class ItemStackRenderStateMixin implements HeatGlow, PieceLayers
 
     @Inject(method = "clear", at = @At("HEAD"))
     private void iaf$clearGlow(CallbackInfo info) {
-        iaf$glowing = false;
+        iaf$glowing = 0;
     }
 
-    @ModifyVariable(method = "submit", at = @At("HEAD"), argsOnly = true, ordinal = 0)
-    private int iaf$glowLight(int lightCoords) {
-        return iaf$glowing ? 0xF000F0 : lightCoords;
+    @WrapOperation(method = "submit", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState;submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;III)V"))
+    private void iaf$glowLight(ItemStackRenderState.LayerRenderState layer, PoseStack pose, SubmitNodeCollector collector, int light, int overlay,
+            int outline, Operation<Void> submit) {
+        boolean bright = false;
+        for (int i = 0; i < iaf$glowing; i++) {
+            bright |= layers[i] == layer;
+        }
+        submit.call(layer, pose, collector, bright ? 0xF000F0 : light, overlay, outline);
     }
 }

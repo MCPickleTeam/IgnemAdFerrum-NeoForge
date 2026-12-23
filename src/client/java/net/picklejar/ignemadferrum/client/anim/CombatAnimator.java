@@ -27,6 +27,7 @@ import net.picklejar.ignemadferrum.combat.Combos;
 import net.picklejar.ignemadferrum.combat.SpearItem;
 import net.picklejar.ignemadferrum.combat.Swing;
 import net.picklejar.ignemadferrum.combat.WeaponStats;
+import net.picklejar.ignemadferrum.client.smithing.HammerHand;
 import net.picklejar.ignemadferrum.network.SwingS2C;
 
 public final class CombatAnimator {
@@ -84,12 +85,19 @@ public final class CombatAnimator {
         HIT_STOPS.clear();
         STANCES.clear();
         STANCE_WEIGHT.clear();
+        StationPose.clear();
     }
 
     private static void onPacket(SwingS2C packet) {
         AttackDirection direction = AttackDirection.byIndex(packet.direction());
         Player local = Minecraft.getInstance().player;
         boolean self = local != null && local.getId() == packet.entityId();
+        if (packet.kind() == SwingS2C.SMITH) {
+            if (!self || !HammerHand.swing()) {
+                start(packet.entityId(), packet.kind(), direction, packet.durationTicks() / 20F, packet.style());
+            }
+            return;
+        }
         if (packet.kind() != SwingS2C.STANCE) {
             LAST_FIGHT_MS.put(packet.entityId(), System.currentTimeMillis());
         }
@@ -290,6 +298,7 @@ public final class CombatAnimator {
                 layer(model, stance, (now % 100000L) / 1000F, weight);
             }
         }
+        StationPose.apply(model, player);
         applyAction(model, action, entityId);
         react(model, entityId);
         lean(model, entityId);
@@ -298,7 +307,7 @@ public final class CombatAnimator {
     private static void applyAction(HumanoidModel<?> model, Action action, int entityId) {
         if (action != null) {
             String name = switch (action.kind()) {
-                case SwingS2C.ATTACK, SwingS2C.WORK -> "attack_" + action.direction().animationName + suffix(action.style());
+                case SwingS2C.ATTACK, SwingS2C.WORK, SwingS2C.SMITH -> "attack_" + action.direction().animationName + suffix(action.style());
                 case SwingS2C.BLOCK -> blockName(action.direction(), action.style());
                 case SwingS2C.COMBO -> Combos.ALL.get(
                         Math.clamp(action.style(), 0, Combos.ALL.size() - 1)).animation();
@@ -314,7 +323,8 @@ public final class CombatAnimator {
                     stop = null;
                 }
                 float progress = stop != null ? stop.progress() : action.progress();
-                boolean scaled = action.kind() == SwingS2C.ATTACK || action.kind() == SwingS2C.COMBO || action.kind() == SwingS2C.WORK;
+                boolean scaled = action.kind() == SwingS2C.ATTACK || action.kind() == SwingS2C.COMBO || action.kind() == SwingS2C.WORK
+                        || action.kind() == SwingS2C.SMITH;
                 float timeline = action.kind() == SwingS2C.WORK
                         ? (progress < WORK_REST ? 0 : progress < 0.8F ? (progress - WORK_REST) / (0.8F - WORK_REST) * 0.42F
                         : 0.42F + (progress - 0.8F) / 0.2F * 0.58F) : progress;

@@ -10,6 +10,9 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -24,6 +27,9 @@ import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.fluids.CauldronFluidContent;
 
 public class TongsItem extends Item {
@@ -34,6 +40,51 @@ public class TongsItem extends Item {
     public static ItemStack held(ItemStack tongs) {
         var held = tongs.get(Smithing.TONGS_HELD.get());
         return held == null ? ItemStack.EMPTY : held.copyOne();
+    }
+
+    public static boolean loaded(ItemStack stack) {
+        return stack.getItem() instanceof TongsItem && stack.has(Smithing.TONGS_HELD.get());
+    }
+
+    public static void register() {
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (PlayerInteractEvent.RightClickBlock event) -> {
+            var state = event.getLevel().getBlockState(event.getPos());
+            if (loaded(event.getItemStack()) && event.getLevel().getBlockEntity(event.getPos()) != null && !Smithing.station(state.getBlock())
+                    && !(state.getBlock() instanceof MouldBlock) && state.getMenuProvider(event.getLevel(), event.getPos()) == null) {
+                refuse(event.getEntity());
+                event.setCancellationResult(InteractionResult.FAIL);
+                event.setCanceled(true);
+            }
+        });
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (PlayerInteractEvent.EntityInteract event) -> {
+            if (loaded(event.getItemStack()) && keeps(event.getTarget())) {
+                refuse(event.getEntity());
+                event.setCancellationResult(InteractionResult.FAIL);
+                event.setCanceled(true);
+            }
+        });
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (PlayerInteractEvent.EntityInteractSpecific event) -> {
+            if (loaded(event.getItemStack()) && keeps(event.getTarget())) {
+                refuse(event.getEntity());
+                event.setCancellationResult(InteractionResult.FAIL);
+                event.setCanceled(true);
+            }
+        });
+    }
+
+    private static boolean keeps(Entity target) {
+        return target instanceof ItemFrame || target instanceof ArmorStand;
+    }
+
+    static void refuse(Player player) {
+        if (!player.level().isClientSide()) {
+            Smithing.tell(player, "smithing.iaf.tongs_loaded");
+        }
+    }
+
+    @Override
+    public boolean canFitInsideContainerItems(ItemStack stack) {
+        return !loaded(stack) && super.canFitInsideContainerItems(stack);
     }
 
     public static void hold(ItemStack tongs, ItemStack piece) {

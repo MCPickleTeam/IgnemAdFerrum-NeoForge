@@ -235,7 +235,7 @@ public class ForgeBlockEntity extends BlockEntity {
                     }
                     piece.set(Smithing.WORK.get(), baked);
                 }
-                var left = Salvage.burn(piece, t, 10, now, level.getRandom());
+                var left = Unmade.burn(piece, t, 10, now, level.getRandom());
                 if (left != null) {
                     forge.pieces.set(i, left.get(0));
                     for (int k = 1; k < left.size(); k++) {

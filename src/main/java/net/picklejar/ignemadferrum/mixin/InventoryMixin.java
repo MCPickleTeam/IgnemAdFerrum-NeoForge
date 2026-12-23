@@ -3,7 +3,7 @@ package net.picklejar.ignemadferrum.mixin;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.picklejar.ignemadferrum.equipment.Carrying;
+import net.picklejar.ignemadferrum.equipment.TooHeavyTho;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -27,7 +27,7 @@ public abstract class InventoryMixin {
     @Inject(method = "getFreeSlot", at = @At("HEAD"), cancellable = true)
     private void iaf$freeOpenSlot(CallbackInfoReturnable<Integer> cir) {
         for (int i = 0; i < Inventory.INVENTORY_SIZE; i++) {
-            if (Carrying.open(player, i) && getItem(i).isEmpty()) {
+            if (TooHeavyTho.open(player, i) && getItem(i).isEmpty()) {
                 cir.setReturnValue(i);
                 return;
             }
@@ -38,12 +38,12 @@ public abstract class InventoryMixin {
     @Inject(method = "getSlotWithRemainingSpace", at = @At("RETURN"), cancellable = true)
     private void iaf$roomOnlyInOpen(ItemStack stack, CallbackInfoReturnable<Integer> cir) {
         int found = cir.getReturnValue();
-        if (found < 0 || found >= Inventory.INVENTORY_SIZE || Carrying.open(player, found)) {
+        if (found < 0 || found >= Inventory.INVENTORY_SIZE || TooHeavyTho.open(player, found)) {
             return;
         }
         for (int i = 0; i < Inventory.INVENTORY_SIZE; i++) {
             ItemStack there = getItem(i);
-            if (Carrying.open(player, i) && !there.isEmpty() && ItemStack.isSameItemSameComponents(there, stack)
+            if (TooHeavyTho.open(player, i) && !there.isEmpty() && ItemStack.isSameItemSameComponents(there, stack)
                     && there.isStackable() && there.getCount() < there.getMaxStackSize()) {
                 cir.setReturnValue(i);
                 return;
@@ -60,9 +60,9 @@ public abstract class InventoryMixin {
 
     @Inject(method = "getSuitableHotbarSlot", at = @At("RETURN"), cancellable = true)
     private void iaf$handsOnly(CallbackInfoReturnable<Integer> cir) {
-        if (cir.getReturnValue() >= Carrying.hands()) {
+        if (cir.getReturnValue() >= TooHeavyTho.hands()) {
             int selected = getSelectedSlot();
-            cir.setReturnValue(selected < Carrying.hands() ? selected : 0);
+            cir.setReturnValue(selected < TooHeavyTho.hands() ? selected : 0);
         }
     }
 }

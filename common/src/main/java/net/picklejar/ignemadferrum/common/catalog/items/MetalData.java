@@ -134,8 +134,8 @@ public final class MetalData {
                             plate, shaped[1], shaped[0], metal.id, shaped[0], Math.round(metal.strikes * Float.parseFloat(shaped[2]))));
                 }
                 write(smithing.resolve("modules/" + metal.id + "_rod.json"), String.format(
-                        "{ \"item\": \"iaf:%s_rod\", \"slot\": \"handle\", \"key\": \"%s_rod\", \"durability\": %d, \"speed\": 0.95, \"damage\": 0.5, \"material\": \"%s\", \"knowledge\": \"iaf:part/handle/rod\" }",
-                        metal.id, metal.id, metal.durability / 3, metal.id));
+                        "{ \"item\": \"iaf:%s_rod\", \"slot\": \"handle\", \"key\": \"%s_rod\", \"durability\": %d, \"speed\": 0.95, \"damage\": 0.5, \"material\": \"%s\", \"knowledge\": \"iaf:part/handle/rod\", \"pair\": { \"becomes\": \"iaf:tongs\"%s } }",
+                        metal.id, metal.id, metal.durability / 3, metal.id, metal.id.equals("iron") ? ", \"with\": \"iaf:iron_spring\"" : ""));
             }
             if (metal.kind.wire && !metal.kind.mail) {
                 write(smithing.resolve("modules/" + metal.id + "_wire.json"), String.format(

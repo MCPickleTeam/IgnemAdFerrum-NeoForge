@@ -1,0 +1,1 @@
+{ "kind": "cut", "motion": "pull", "pause": 14, "target": { "points": 3, "radius": 0.05, "slack": 0.09 } }

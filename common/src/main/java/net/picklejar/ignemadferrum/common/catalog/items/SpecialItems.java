@@ -34,15 +34,13 @@ public final class SpecialItems {
                 .name("en_us", "Cancer Spawn Egg").name("uk_ua", "Яйце виклику жука-рака")),
         BOLOTNYK_SPAWN_EGG(ItemEntry.builder("bolotnyk_spawn_egg").factory("iaf:spawn_egg", "iaf:bolotnyk").tab(CatalogTabs.CREATURES_IAF)
                 .name("en_us", "Bolotnyk Spawn Egg").name("uk_ua", "Яйце виклику болотника")),
-        TONGS(ItemEntry.builder("tongs").factory("iaf:tongs").handheld().stack(1).durability(400)
-                .modelWhen("iaf:tongs_holding", "tongs_holding")
+        TONGS(ItemEntry.builder("tongs").factory("iaf:tongs").stack(1).durability(400).ownItemModel()
                 .tab(CatalogTabs.WEAPONS_IAF)
                 .name("en_us", "Tongs").name("uk_ua", "Ковальські кліщі")),
         DRAWPLATE(ItemEntry.builder("drawplate").factory("iaf:drawplate").stack(1).durability(240)
                 .tab(CatalogTabs.WEAPONS_IAF)
                 .name("en_us", "Draw Plate").name("uk_ua", "Волочильна дошка")),
-        WOODEN_TONGS(ItemEntry.builder("wooden_tongs").factory("iaf:tongs").handheld().stack(1).durability(24)
-                .modelWhen("iaf:tongs_holding", "wooden_tongs_holding")
+        WOODEN_TONGS(ItemEntry.builder("wooden_tongs").factory("iaf:tongs").stack(1).durability(24).ownItemModel()
                 .tab(CatalogTabs.WEAPONS_IAF)
                 .name("en_us", "Wooden Tongs").name("uk_ua", "Дерев'яні кліщі")),
         STONE_HAMMER(ItemEntry.builder("stone_hammer").handheld()

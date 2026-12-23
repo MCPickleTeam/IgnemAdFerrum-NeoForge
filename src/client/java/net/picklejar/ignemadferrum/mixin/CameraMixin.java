@@ -44,9 +44,8 @@ public abstract class CameraMixin {
     private void iaf$overTheShoulder(float partialTick, CallbackInfo ci) {
         Minecraft minecraft = Minecraft.getInstance();
         if (!isDetached() && entity() == minecraft.player
-                && StationView.blend() > 0) {
-            Vec3 from = position();
-            Vec3 at = from.add(StationView.lean(from));
+                && StationView.movesCamera()) {
+            Vec3 at = StationView.camera(position());
             setPosition(at.x, at.y, at.z);
             return;
         }

@@ -12,6 +12,9 @@ public final class Disassembly {
 
     public static java.util.function.Consumer<ItemStack> handOff(ServerPlayer player, ItemStack piece) {
         ItemStack whole = ModularTools.asTool(piece.copy());
+        if (ModularTools.isPair(whole)) {
+            return player.getInventory()::placeItemBackInInventory;
+        }
         String combo = ModularTools.comboOf(whole);
         double share = KnowledgeSources.number(player, KnowledgeSources.DISASSEMBLE, piece, "share", 0.6);
         return part -> {
@@ -35,7 +38,7 @@ public final class Disassembly {
         };
     }
 
-    public static void takeApart(ServerPlayer player, ItemStack piece) {
+    public static void takeApart(ServerPlayer player, ItemStack piece, java.util.function.UnaryOperator<ItemStack> harm) {
         double share = KnowledgeSources.number(player, KnowledgeSources.DISASSEMBLE, piece, "share", 0.6);
         KnowledgeSources.fire(player, KnowledgeSources.DISASSEMBLE, piece.copy());
         List<ItemStack> parts = new ArrayList<>();
@@ -57,7 +60,7 @@ public final class Disassembly {
         Making.teachParts(player, parts);
         for (ItemStack part : parts) {
             if (!part.isEmpty() && player.getRandom().nextDouble() < share) {
-                player.getInventory().placeItemBackInInventory(part);
+                player.getInventory().placeItemBackInInventory(harm.apply(part));
             }
         }
     }

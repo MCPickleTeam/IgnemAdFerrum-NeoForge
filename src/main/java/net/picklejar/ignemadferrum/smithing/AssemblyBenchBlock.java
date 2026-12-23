@@ -13,6 +13,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ItemStack;
@@ -38,6 +39,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.picklejar.ignemadferrum.skills.Skill;
 import net.picklejar.ignemadferrum.skills.Skills;
+import net.picklejar.ignemadferrum.equipment.TooHeavyTho;
 
 public class AssemblyBenchBlock extends BaseEntityBlock {
     public static final MapCodec<AssemblyBenchBlock> CODEC = simpleCodec(AssemblyBenchBlock::new);
@@ -170,15 +172,33 @@ public class AssemblyBenchBlock extends BaseEntityBlock {
             if (stack.isEmpty()) {
                 return InteractionResult.TRY_WITH_EMPTY_HAND;
             }
-            if (!level.isClientSide() && bench.shelve(shelf, stack)) {
+            if (TongsItem.loaded(stack)) {
+                TongsItem.refuse(player);
+            } else if (!level.isClientSide() && bench.shelve(shelf, stack)) {
                 level.playSound(null, pos, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.5F, 1.4F);
             }
             return InteractionResult.SUCCESS;
         }
-        if (craftingHalf(bench.getBlockState(), bench.getBlockPos(), hit.getLocation())) {
+        if (hand == InteractionHand.MAIN_HAND && TongsItem.loaded(stack)) {
+            TongsItem.refuse(player);
+            return InteractionResult.FAIL;
+        }
+        boolean half = craftingHalf(bench.getBlockState(), bench.getBlockPos(), hit.getLocation());
+        boolean there = Smithing.at(player, bench.getBlockPos());
+        if (hand == InteractionHand.MAIN_HAND && (there || !half) && bench.piece().isEmpty() && AssemblyBenchBlockEntity.workable(stack)) {
+            if (level.isClientSide()) {
+                if (!there) {
+                    Smithing.openStation.accept(bench.getBlockPos());
+                }
+            } else if (!Stations.takenByOther(player, bench.getBlockPos())) {
+                layFrom(level, player, bench, stack);
+            }
+            return InteractionResult.SUCCESS;
+        }
+        if (half && !(there && works(player, bench))) {
             return hand == InteractionHand.MAIN_HAND ? craft(level, bench.getBlockPos(), player) : InteractionResult.PASS;
         }
-        if (!Smithing.at(player, bench.getBlockPos())) {
+        if (!there) {
             if (level.isClientSide() && hand == InteractionHand.MAIN_HAND) {
                 Smithing.openStation.accept(bench.getBlockPos());
             }
@@ -190,22 +210,78 @@ public class AssemblyBenchBlock extends BaseEntityBlock {
         if (stack.isEmpty() || works(player, bench)) {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
-        if (!bench.piece().isEmpty() || !AssemblyBenchBlockEntity.workable(stack)) {
-            return InteractionResult.PASS;
-        }
         if (!level.isClientSide()) {
-            if (Heat.burns(stack, level.getGameTime())) {
-                Smithing.tell(player, "smithing.iaf.bench_hot");
-            } else if (bench.layAt(0, stack.copyWithCount(1))) {
-                stack.shrink(1);
-                level.playSound(null, bench.getBlockPos(), SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.7F, 1.2F);
-            }
+            Smithing.tell(player, bench.piece().isEmpty() ? "smithing.iaf.bench_wont" : "smithing.iaf.bench_busy");
         }
         return InteractionResult.SUCCESS;
     }
 
+    public static void layFromSlot(Player player, BlockPos station, int slot) {
+        if (player.level().getBlockEntity(station) instanceof AssemblyBenchBlockEntity bench && held(player, slot)
+                && bench.piece().isEmpty()) {
+            ItemStack stack = player.getInventory().getItem(slot);
+            if (AssemblyBenchBlockEntity.workable(stack)) {
+                layFrom(player.level(), player, bench, stack);
+                player.getInventory().setChanged();
+            }
+        }
+    }
+
+    public static void takeToSlot(Player player, BlockPos station, int slot) {
+        if (player.level().getBlockEntity(station) instanceof AssemblyBenchBlockEntity bench && !bench.piece().isEmpty()) {
+            ItemStack piece = bench.takeAt(0);
+            if (held(player, slot) && player.getInventory().getItem(slot).isEmpty()) {
+                player.getInventory().setItem(slot, piece);
+            } else {
+                player.getInventory().placeItemBackInInventory(piece);
+            }
+            player.level().playSound(null, station, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 0.6F, 1.3F);
+        }
+    }
+
+    private static boolean held(Player player, int slot) {
+        return slot == Inventory.SLOT_OFFHAND || slot >= 0 && slot < Inventory.INVENTORY_SIZE && TooHeavyTho.open(player, slot);
+    }
+
+    private static void layFrom(Level level, Player player, AssemblyBenchBlockEntity bench, ItemStack stack) {
+        if (Heat.burns(stack, level.getGameTime())) {
+            Smithing.tell(player, "smithing.iaf.bench_hot");
+        } else if (bench.layAt(0, stack.copyWithCount(1))) {
+            stack.shrink(1);
+            level.playSound(null, bench.getBlockPos(), SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.7F, 1.2F);
+        }
+    }
+
     public static boolean works(Player player, AssemblyBenchBlockEntity bench) {
         return bench.canWork(player);
+    }
+
+    static void finish(Level level, AssemblyBenchBlockEntity bench, Player player) {
+        String kind = bench.planned();
+        Carving.Carve carve = Carving.byOption(bench.plannedPart());
+        boolean whole = ModularTools.isTool(bench.piece()) && ModularTools.finished(bench.piece());
+        if (bench.work(player)) {
+            ToolSlots.Slot slot = ToolSlots.of(kind);
+            level.playSound(null, bench.getBlockPos(), slot != null ? SoundEvent.createVariableRangeEvent(slot.sound())
+                    : carve != null ? SoundEvent.createVariableRangeEvent(Identifier.parse(carve.sound())) : switch (kind) {
+                case "sew" -> SoundEvents.WOOL_PLACE;
+                case "weave", "garment", "mend" -> SoundEvents.CHAIN_PLACE;
+                case "cut" -> SoundEvents.SHEEP_SHEAR;
+                case "rivet" -> SoundEvents.ANVIL_HIT;
+                default -> SoundEvents.WOOD_HIT;
+            }, SoundSource.BLOCKS, slot != null ? slot.volume() : 0.8F, 1.1F);
+            if (ModularTools.headKind(bench.piece()) != null && ModularTools.isTool(bench.piece()) && ModularTools.finished(bench.piece())) {
+                net.picklejar.ignemadferrum.guide.Guide.did(player, ModularTools.axeHead(bench.piece()) ? "assembled_axe" : "assembled_tool");
+                if ((!whole || kind.equals(ToolSlots.HEAD)) && !bench.piece().has(Smithing.COUNTED.get())) {
+                    bench.piece().set(Smithing.COUNTED.get(), true);
+                    bench.setChanged();
+                    player.awardStat(Smithing.ASSEMBLED.get());
+                    net.picklejar.ignemadferrum.guide.Guide.did(player, "assembled");
+                }
+                level.playSound(null, bench.getBlockPos(), SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 0.6F, 1.0F);
+            }
+            Skills.gain(player, Skill.SMITHING, 3.0);
+        }
     }
 
     @Override
@@ -222,7 +298,8 @@ public class AssemblyBenchBlock extends BaseEntityBlock {
             }
             return InteractionResult.SUCCESS;
         }
-        if (craftingHalf(bench.getBlockState(), bench.getBlockPos(), hit.getLocation())) {
+        if (craftingHalf(bench.getBlockState(), bench.getBlockPos(), hit.getLocation())
+                && !(Smithing.at(player, bench.getBlockPos()) && works(player, bench))) {
             return craft(level, bench.getBlockPos(), player);
         }
         if (!Smithing.at(player, bench.getBlockPos())) {
@@ -232,33 +309,6 @@ public class AssemblyBenchBlock extends BaseEntityBlock {
             return InteractionResult.SUCCESS;
         }
         if (works(player, bench)) {
-            if (!level.isClientSide()) {
-                String kind = bench.planned();
-                Carving.Carve carve = Carving.byOption(bench.plannedPart());
-                boolean whole = ModularTools.isTool(bench.piece()) && ModularTools.finished(bench.piece());
-                if (bench.work(player)) {
-                    ToolSlots.Slot slot = ToolSlots.of(kind);
-                    level.playSound(null, bench.getBlockPos(), slot != null ? SoundEvent.createVariableRangeEvent(slot.sound())
-                            : carve != null ? SoundEvent.createVariableRangeEvent(Identifier.parse(carve.sound())) : switch (kind) {
-                        case "sew" -> SoundEvents.WOOL_PLACE;
-                        case "weave", "garment", "mend" -> SoundEvents.CHAIN_PLACE;
-                        case "cut" -> SoundEvents.SHEEP_SHEAR;
-                        case "rivet" -> SoundEvents.ANVIL_HIT;
-                        default -> SoundEvents.WOOD_HIT;
-                    }, SoundSource.BLOCKS, slot != null ? slot.volume() : 0.8F, 1.1F);
-                    if (ModularTools.isTool(bench.piece()) && ModularTools.finished(bench.piece())) {
-                        net.picklejar.ignemadferrum.guide.Guide.did(player, ModularTools.axeHead(bench.piece()) ? "assembled_axe" : "assembled_tool");
-                        if ((!whole || kind.equals(ToolSlots.HEAD)) && !bench.piece().has(Smithing.COUNTED.get())) {
-                            bench.piece().set(Smithing.COUNTED.get(), true);
-                            bench.setChanged();
-                            player.awardStat(Smithing.ASSEMBLED.get());
-                            net.picklejar.ignemadferrum.guide.Guide.did(player, "assembled");
-                        }
-                        level.playSound(null, bench.getBlockPos(), SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 0.6F, 1.0F);
-                    }
-                    Skills.gain(player, Skill.SMITHING, 3.0);
-                }
-            }
             return InteractionResult.SUCCESS;
         }
         if (bench.piece().isEmpty() || !player.getMainHandItem().isEmpty() || placeAt(bench.getBlockState(), bench.getBlockPos(), hit.getLocation()) < 0) {

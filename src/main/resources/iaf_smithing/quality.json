@@ -23,7 +23,7 @@
   "forging": {
     "base": 20, "craft": 30, "form": 3, "level": 1.35, "craft_start": 0.5, "craft_keep": 0.85,
     "rhythm": 0.65, "sweet": [0.55, 0.8], "sweet_bonus": 0.21,
-    "pulse": [16, 28], "spread": [6, 2], "wander": [0.35, 0.08], "best": 0.6,
+    "pulse": [24, 28], "spread": [6, 2], "wander": [0.35, 0.08], "best": 0.6,
     "guesses": 3,
     "scale": 0.1,
     "refine": [0.6, 1.1],

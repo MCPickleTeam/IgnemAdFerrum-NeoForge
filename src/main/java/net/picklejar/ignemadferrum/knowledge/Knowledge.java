@@ -106,6 +106,11 @@ public final class Knowledge {
         return net.minecraft.network.chat.Component.translatable("knowledge." + id.replace(':', '.').replace('/', '.'));
     }
 
+    public static List<String> implied(String id) {
+        KnowledgeGraph.Entry entry = entries.get(id);
+        return entry == null ? List.of() : entry.implies();
+    }
+
     public static Set<String> known(Player player) {
         return player.level().isClientSide() ? clientKnown : Set.copyOf(player.getData(KNOWN.get()));
     }

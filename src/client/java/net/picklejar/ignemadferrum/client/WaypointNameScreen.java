@@ -56,7 +56,7 @@ final class WaypointNameScreen extends Screen {
         int dialogWidth = Math.min(280, width - 24);
         int left = (width - dialogWidth) / 2;
         int top = height / 2 - 42;
-        MapFog.Theme style = MapFog.theme();
+        CloudyClouds.Theme style = CloudyClouds.theme();
         int ink = 0xFF000000 | style.ink;
         graphics.fill(left + 1, top + 1, left + dialogWidth + 3, top + 81, 0x60000000);
         graphics.fill(left - 2, top - 2, left + dialogWidth + 2, top + 80, 0xFF000000 | style.paper);

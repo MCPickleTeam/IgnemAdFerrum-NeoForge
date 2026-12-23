@@ -57,6 +57,6 @@ public enum EquipmentSlotKind {
         if (stack.getItem() instanceof EquipmentItem item) {
             return item.kind() == this;
         }
-        return stack.is(tag);
+        return stack.is(tag) && !net.picklejar.ignemadferrum.smithing.TongsItem.loaded(stack);
     }
 }

@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.picklejar.ignemadferrum.IgnemAdFerrumClient;
+import net.picklejar.ignemadferrum.client.smithing.StationView;
 import net.picklejar.ignemadferrum.network.HintsS2C;
 
 public final class HintNote {
@@ -93,7 +94,7 @@ public final class HintNote {
         long now = System.currentTimeMillis();
         long passed = Math.min(now - last, 100);
         last = now;
-        if (minecraft.player == null || minecraft.options.hideGui || minecraft.screen != null
+        if (minecraft.player == null || minecraft.options.hideGui || minecraft.screen != null || StationView.working()
                 || minecraft.getDebugOverlay().showDebugScreen()) {
             return;
         }

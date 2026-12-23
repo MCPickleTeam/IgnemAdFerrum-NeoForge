@@ -77,11 +77,6 @@ Bloom "steel"
 (Recolour (Vanilla "item/gunpowder") @("#5E5A56", "#78736E", "#938E88", "#AEA9A2") $null $null).Save((Join-Path $root "item/ash.png"), [System.Drawing.Imaging.ImageFormat]::Png)
 (Recolour (Vanilla "item/string") @("#2E4A1E", "#3F6428", "#58823A", "#7AA04E") $null $null).Save((Join-Path $root "item/plant_fiber.png"), [System.Drawing.Imaging.ImageFormat]::Png)
 (Recolour (Vanilla "item/string") @("#6E5A34", "#8C7444", "#A88E58", "#C4AA70") $null $null).Save((Join-Path $root "item/dried_fiber.png"), [System.Drawing.Imaging.ImageFormat]::Png)
-$woodPal = @("#3E2A16", "#5E4222", "#7E5C30", "#9C7840")
-(Recolour (Ours "item/tongs") $woodPal $null $null).Save((Join-Path $root "item/wooden_tongs.png"), [System.Drawing.Imaging.ImageFormat]::Png)
-$srcT = Ours "item/tongs_holding"
-$hot = { param($x, $y) $p = $srcT.GetPixel($x, $y); ([Math]::Max($p.R, [Math]::Max($p.G, $p.B)) - [Math]::Min($p.R, [Math]::Min($p.G, $p.B))) -gt 40 }
-(Recolour $srcT $woodPal $hot $null).Save((Join-Path $root "item/wooden_tongs_holding.png"), [System.Drawing.Imaging.ImageFormat]::Png)
 (Recolour (Ours "item/crucible_fireclay") @("#7E8290", "#949AA8", "#A8AEBC", "#BCC2CE") $null $null).Save((Join-Path $root "item/crucible_raw_clay.png"), [System.Drawing.Imaging.ImageFormat]::Png)
 (Recolour (Vanilla "block/gravel") @("#55514D", "#6C6863", "#86817B", "#A09A93") $null $null).Save((Join-Path $root "block/forge_ash.png"), [System.Drawing.Imaging.ImageFormat]::Png)
 $glass = { param($x, $y, $n) if ((Hash $x $y 29) -gt 0.88) { return C "#6A6E82" }; return $n }

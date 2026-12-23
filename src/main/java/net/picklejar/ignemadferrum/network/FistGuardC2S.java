@@ -8,7 +8,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
-import net.picklejar.ignemadferrum.combat.FistGuard;
+import net.picklejar.ignemadferrum.combat.HandsUp;
 
 
 public record FistGuardC2S(boolean raised) implements CustomPacketPayload {
@@ -24,7 +24,7 @@ public record FistGuardC2S(boolean raised) implements CustomPacketPayload {
     public static void handle(FistGuardC2S packet, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
-                FistGuard.set(player, packet.raised());
+                HandsUp.set(player, packet.raised());
             }
         });
     }

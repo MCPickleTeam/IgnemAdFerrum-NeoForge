@@ -56,11 +56,30 @@ public final class ModularTools {
 
     public record Module(String item, String slot, String key, String kind, String material, int durability, float speed,
             String style, float damage, int sides, String length, String holds,
-            String becomes, List<String> madeWith, boolean retired, String knowledge) {
+            String becomes, List<String> madeWith, boolean retired, String knowledge, float clasp, Pair pair) {
+    }
+
+    public record Pair(String becomes, String with) {
     }
 
     public record ToolMaterial(String material, String tier, float speed, int durability, float damage,
-            double training) {
+            double training, boolean primitive) {
+    }
+
+    private static boolean primitive(Module head) {
+        return head != null && head.slot().equals(ToolSlots.HEAD) && material(head).primitive();
+    }
+
+    static boolean basic(String kind) {
+        return MODULES.values().stream().anyMatch(head -> primitive(head) && head.kind().equals(kind));
+    }
+
+    private static boolean basic(Module part) {
+        return MODULES.values().stream().anyMatch(head -> primitive(head) && head.madeWith().contains(part.item()));
+    }
+
+    private static boolean basicLength(String length) {
+        return MODULES.values().stream().anyMatch(part -> part.slot().equals(ToolSlots.HANDLE) && part.length().equals(length) && basic(part));
     }
 
     public static double training(Module head) {
@@ -105,7 +124,7 @@ public final class ModularTools {
     }
 
     public static boolean knowsKind(net.minecraft.world.entity.player.Player player, String kind) {
-        return knowsAny(player, id -> id.startsWith(COMBO + kind + "/"));
+        return basic(kind) || knowsAny(player, id -> id.startsWith(COMBO + kind + "/"));
     }
 
     public static boolean knowsKind(net.minecraft.world.entity.player.Player player, ItemStack tool) {
@@ -113,8 +132,12 @@ public final class ModularTools {
         return kind == null || knowsKind(player, kind);
     }
 
-    private static boolean knowsLength(net.minecraft.world.entity.player.Player player, String length) {
-        return knowsAny(player, id -> id.startsWith(COMBO) && id.endsWith("/" + length));
+    static boolean isCombo(String id) {
+        return id.startsWith(COMBO);
+    }
+
+    static boolean knowsLength(net.minecraft.world.entity.player.Player player, String length) {
+        return basicLength(length) || knowsAny(player, id -> id.startsWith(COMBO) && id.endsWith("/" + length));
     }
 
     private static boolean widened(net.minecraft.world.entity.player.Player player, String slot) {
@@ -123,7 +146,7 @@ public final class ModularTools {
     }
 
     private static boolean knowsCombo(net.minecraft.world.entity.player.Player player, Module head, Module handle) {
-        if (head == null || handle == null || net.picklejar.ignemadferrum.knowledge.Knowledge.knows(player, combo(head.kind(), handle.length()))) {
+        if (head == null || handle == null || basic(head.kind()) && basic(handle) || net.picklejar.ignemadferrum.knowledge.Knowledge.knows(player, combo(head.kind(), handle.length()))) {
             return true;
         }
         return widened(player, ToolSlots.HANDLE) && knowsKind(player, head.kind()) && knowsLength(player, handle.length());
@@ -134,7 +157,7 @@ public final class ModularTools {
     }
 
     public static boolean knowsPart(net.minecraft.world.entity.player.Player player, Module module) {
-        if (module.knowledge().isEmpty() || net.picklejar.ignemadferrum.knowledge.Knowledge.knows(player, module.knowledge())) {
+        if (module.knowledge().isEmpty() || basic(module) || net.picklejar.ignemadferrum.knowledge.Knowledge.knows(player, module.knowledge())) {
             return true;
         }
         if (!widened(player, module.slot())) {
@@ -183,6 +206,10 @@ public final class ModularTools {
         return module == null || knows(player, module);
     }
 
+    public static boolean knows(net.minecraft.world.entity.player.Player player, ItemStack tool, String slot, ItemStack part) {
+        return slot.equals(ToolSlots.PAIR) || isPair(tool) || knows(player, part);
+    }
+
     public static boolean combines(net.minecraft.world.entity.player.Player player, ItemStack tool, String slot, ItemStack part) {
         Module module = of(part);
         if (module == null) {
@@ -193,9 +220,13 @@ public final class ModularTools {
         return (head == null || knowsPart(player, head)) && knowsCombo(player, head, handle);
     }
 
+    public static boolean offers(net.minecraft.world.entity.player.Player player, ItemStack tool, String slot, ItemStack part) {
+        return knowsKind(player, tool) && fits(tool, slot, part) && knows(player, tool, slot, part) && combines(player, tool, slot, part);
+    }
+
     private static boolean sees(net.minecraft.world.entity.player.Player player, ItemStack tool, String slot, String part) {
         Module module = module(part);
-        if (player == null || module == null) {
+        if (player == null || module == null || isPair(tool)) {
             return true;
         }
         if (!knowsPart(player, module)) {
@@ -227,12 +258,22 @@ public final class ModularTools {
         if (assembly != null) {
             return assembly;
         }
-        Module head = plain(tool);
-        return head != null ? standard(head) : Assembly.EMPTY;
+        Module base = plain(tool);
+        return base == null ? Assembly.EMPTY : base.pair() == null ? standard(base) : couple(base);
     }
 
     private static Module plain(ItemStack stack) {
         return PLAIN.isEmpty() ? null : PLAIN.get(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+    }
+
+    private static Assembly couple(Module half) {
+        Assembly.Part part = new Assembly.Part(half.item(), -1);
+        return Assembly.EMPTY.with(ToolSlots.HANDLE, part).with(ToolSlots.PAIR, part)
+                .with(ToolSlots.BINDING, new Assembly.Part(half.pair().with(), -1));
+    }
+
+    public static boolean isPair(ItemStack tool) {
+        return in(tool, ToolSlots.PAIR) != null;
     }
 
     private static Assembly standard(Module head) {
@@ -273,7 +314,7 @@ public final class ModularTools {
 
     public static String keyIn(ItemStack tool, String slot) {
         Module module = moduleIn(tool, slot);
-        return module == null ? null : module.key();
+        return module == null ? null : slot.equals(ToolSlots.PAIR) ? module.key() + "_" + slot : module.key();
     }
 
     public static Module module(String item) {
@@ -313,7 +354,7 @@ public final class ModularTools {
 
     public static boolean workable(ItemStack stack) {
         Module module = of(stack);
-        return isTool(stack) || slotOf(module) != null && slotOf(module).starts();
+        return TongsItem.held(stack).isEmpty() && (isTool(stack) || slotOf(module) != null && slotOf(module).starts());
     }
 
     public static boolean isBlade(String kind) {
@@ -332,6 +373,7 @@ public final class ModularTools {
         return switch (holds) {
             case "eye" -> isEyed(kind);
             case "tang" -> !isEyed(kind);
+            case "pair" -> false;
             default -> true;
         };
     }
@@ -381,7 +423,7 @@ public final class ModularTools {
 
     public static boolean fits(String slot, ItemStack part) {
         Module module = of(part);
-        return module != null && module.slot().equals(slot);
+        return module != null && (slot.equals(ToolSlots.PAIR) ? module.pair() != null : module.slot().equals(slot));
     }
 
     public static boolean fits(ItemStack tool, String slot, ItemStack part) {
@@ -389,6 +431,12 @@ public final class ModularTools {
             return false;
         }
         Module module = of(part);
+        if (slot.equals(ToolSlots.PAIR)) {
+            return module.item().equals(in(tool, ToolSlots.HANDLE));
+        }
+        if (slot.equals(ToolSlots.BINDING) && isPair(tool)) {
+            return module.clasp() > 0;
+        }
         if (!slot.equals(ToolSlots.HEAD)) {
             Module head = moduleIn(tool, ToolSlots.HEAD);
             return head == null || holds(module.holds(), head.kind());
@@ -402,10 +450,22 @@ public final class ModularTools {
         return true;
     }
 
+    public static boolean shut(ItemStack tool, String slot) {
+        ToolSlots.Slot rules = ToolSlots.of(slot);
+        return rules == null || rules.unless().stream().anyMatch(other -> in(tool, other) != null);
+    }
+
     public static boolean open(ItemStack tool, String slot) {
         ToolSlots.Slot rules = ToolSlots.of(slot);
-        if (rules == null) {
+        if (shut(tool, slot)) {
             return false;
+        }
+        if (!rules.any().isEmpty() && rules.any().stream().allMatch(need -> in(tool, need) == null)) {
+            return false;
+        }
+        if (slot.equals(ToolSlots.PAIR)) {
+            Module half = moduleIn(tool, ToolSlots.HANDLE);
+            return half != null && half.pair() != null && (!isPair(tool) || half.item().equals(in(tool, slot)));
         }
         for (String need : rules.needs()) {
             if (in(tool, need) == null) {
@@ -452,11 +512,22 @@ public final class ModularTools {
         put(result, slot, part);
         dropLoose(result, old);
         rebuild(result);
-        if (slot.equals("head")) {
+        if (carriesWear(result, slot)) {
             wearFrom(result, part);
+        }
+        if (slot.equals("head")) {
             counted(part, result);
         }
         return settle(result);
+    }
+
+    private static boolean carriesWear(ItemStack tool, String slot) {
+        return slot.equals(ToolSlots.HEAD) || in(tool, ToolSlots.HEAD) == null && (slot.equals(ToolSlots.HANDLE) || slot.equals(ToolSlots.PAIR));
+    }
+
+    private static float worn(ItemStack tool) {
+        return tool.has(DataComponents.MAX_DAMAGE) && tool.getDamageValue() > 0 ? (float) tool.getDamageValue() / tool.getMaxDamage()
+                : tool.getOrDefault(Smithing.WEAR.get(), 0F);
     }
 
     private static float kindSpeed(String kind) {
@@ -495,12 +566,16 @@ public final class ModularTools {
             return result;
         }
         old.accept(partOf(result, slot));
+        float worn = isPair(result) ? worn(result) : 0;
         if (slot.equals(ToolSlots.HEAD)) {
             result.remove(Smithing.COUNTED.get());
         }
         set(result, assembly(result).with(slot, null));
         dropLoose(result, old);
         rebuild(result);
+        if (worn > 0) {
+            result.set(Smithing.WEAR.get(), worn);
+        }
         return settle(result);
     }
 
@@ -516,10 +591,8 @@ public final class ModularTools {
         } else if (slot.equals("head")) {
             Quality.set(part, Quality.of(tool));
         }
-        if (slot.equals("head") && tool.has(DataComponents.MAX_DAMAGE) && tool.getDamageValue() > 0) {
-            part.set(Smithing.WEAR.get(), (float) tool.getDamageValue() / tool.getMaxDamage());
-        } else if (slot.equals("head") && tool.has(Smithing.WEAR.get())) {
-            part.set(Smithing.WEAR.get(), tool.get(Smithing.WEAR.get()));
+        if (carriesWear(tool, slot) && worn(tool) > 0) {
+            part.set(Smithing.WEAR.get(), worn(tool));
         }
         if (slot.equals(ToolSlots.HEAD)) {
             counted(tool, part);
@@ -552,7 +625,7 @@ public final class ModularTools {
     }
 
     public static boolean finished(ItemStack tool) {
-        if (in(tool, ToolSlots.HEAD) == null || in(tool, ToolSlots.HANDLE) == null) {
+        if (in(tool, ToolSlots.HEAD) == null && !isPair(tool) || in(tool, ToolSlots.HANDLE) == null) {
             return false;
         }
         for (ToolSlots.Slot slot : ToolSlots.all()) {
@@ -564,6 +637,12 @@ public final class ModularTools {
     }
 
     private static ItemStack settle(ItemStack tool) {
+        if (isPair(tool) && finished(tool)) {
+            Item item = BuiltInRegistries.ITEM.getValue(Identifier.parse(moduleIn(tool, ToolSlots.HANDLE).pair().becomes()));
+            ItemStack settled = tool.is(item) ? tool : tool.transmuteCopy(item, 1);
+            settled.set(DataComponents.ITEM_MODEL, item.components().get(DataComponents.ITEM_MODEL));
+            return settled;
+        }
         Module head = moduleIn(tool, ToolSlots.HEAD);
         Identifier own = head == null || head.becomes().isEmpty() || !finished(tool) || !usualLength(tool, head) ? null : Identifier.tryParse(head.becomes());
         Item item = own != null && BuiltInRegistries.ITEM.containsKey(own) ? BuiltInRegistries.ITEM.getValue(own)
@@ -594,7 +673,7 @@ public final class ModularTools {
     }
 
     private static ToolMaterial material(Module head) {
-        return MATERIALS.getOrDefault(head.material(), new ToolMaterial("", "stone", 4, 131, 1, -1));
+        return MATERIALS.getOrDefault(head.material(), new ToolMaterial("", "stone", 4, 131, 1, -1, false));
     }
 
     public static Stats stats(ItemStack tool) {
@@ -647,6 +726,18 @@ public final class ModularTools {
         return base < 1 ? 1 - (1 - base) / effect : base * effect;
     }
 
+    public static int pairDurability(ItemStack tool) {
+        Module binding = moduleIn(tool, ToolSlots.BINDING);
+        if (!isPair(tool) || binding == null) {
+            return 0;
+        }
+        float halves = 0;
+        for (String slot : List.of(ToolSlots.HANDLE, ToolSlots.PAIR)) {
+            halves += moduleIn(tool, slot).durability() * Quality.effect("durability", factorIn(tool, slot));
+        }
+        return Math.max(1, Math.round(halves * binding.clasp() * Quality.effect("durability", factorIn(tool, ToolSlots.BINDING))));
+    }
+
     private static TagKey<Block> incorrectFor(String tier) {
         Identifier tag = tier.contains(":") ? Identifier.parse(tier.replace("#", "")) : Identifier.withDefaultNamespace("incorrect_for_" + tier + "_tool");
         return TagKey.create(net.minecraft.core.registries.Registries.BLOCK, tag);
@@ -659,6 +750,14 @@ public final class ModularTools {
             Quality.set(tool, headQuality);
         }
         Stats stats = stats(tool);
+        int held = pairDurability(tool);
+        if (held > 0) {
+            float worn = worn(tool);
+            tool.remove(Smithing.WEAR.get());
+            tool.set(DataComponents.MAX_DAMAGE, held);
+            tool.set(DataComponents.DAMAGE, Math.min(held - 1, Math.round(worn * held)));
+            return;
+        }
         if (stats == null) {
             if (in(tool, ToolSlots.HEAD) != null && tool.has(DataComponents.MAX_DAMAGE) && tool.getDamageValue() > 0) {
                 tool.set(Smithing.WEAR.get(), (float) tool.getDamageValue() / tool.getMaxDamage());
@@ -777,6 +876,9 @@ public final class ModularTools {
         @Override
         public Component getName(ItemStack stack) {
             Module head = moduleIn(stack, "head");
+            if (isPair(stack)) {
+                return Component.translatable("item.iaf.modular_tool.pair");
+            }
             if (head == null) {
                 return Component.translatable(in(stack, "handle") != null ? "item.iaf.modular_tool.bare_handle" : "item.iaf.modular_tool.unfinished");
             }
@@ -796,7 +898,6 @@ public final class ModularTools {
         }
 
         @Override
-        // TODO appendHoverText депрекейтед колись перевести на тултіп компоненти. ваніла ще сама так робить тож не горить
         public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip,
                 TooltipFlag flag) {
             describeParts(stack, tooltip);
@@ -880,7 +981,16 @@ public final class ModularTools {
                     json.has("holds") ? json.get("holds").getAsString() : "any",
                     json.has("becomes") ? json.get("becomes").getAsString() : "", strings(json, "made_with"),
                     json.has("retired") && json.get("retired").getAsBoolean(),
-                    json.has("knowledge") ? Identifier.parse(json.get("knowledge").getAsString()).toString() : "");
+                    json.has("knowledge") ? Identifier.parse(json.get("knowledge").getAsString()).toString() : "",
+                    json.has("clasp") ? json.get("clasp").getAsFloat() : 0, pair(json));
+        }
+
+        private static Pair pair(JsonObject json) {
+            if (!json.has("pair")) {
+                return null;
+            }
+            JsonObject from = json.getAsJsonObject("pair");
+            return new Pair(from.get("becomes").getAsString(), from.has("with") ? from.get("with").getAsString() : "");
         }
 
         private static List<String> strings(JsonObject json, String field) {
@@ -902,6 +1012,8 @@ public final class ModularTools {
             KEYS.clear();
             PLAIN.clear();
             loaded.values().stream().filter(module -> !module.becomes().isEmpty()).forEach(module -> PLAIN.put(module.becomes(), module));
+            loaded.values().stream().filter(module -> module.pair() != null && !module.pair().with().isEmpty())
+                    .forEach(module -> PLAIN.put(module.pair().becomes(), module));
             loaded.values().stream().sorted(Comparator.comparing(Module::item)).forEach(module -> KEYS.putIfAbsent(module.key(), module));
             CombatData.forget();
         }
@@ -918,7 +1030,8 @@ public final class ModularTools {
         ToolMaterial parse(JsonObject json) {
             return new ToolMaterial(json.get("material").getAsString(), json.get("tier").getAsString(), json.get("speed").getAsFloat(),
                     json.get("durability").getAsInt(), json.get("damage").getAsFloat(),
-                    json.has("training") ? json.get("training").getAsDouble() : -1);
+                    json.has("training") ? json.get("training").getAsDouble() : -1,
+                    json.has("primitive") && json.get("primitive").getAsBoolean());
         }
 
         @Override

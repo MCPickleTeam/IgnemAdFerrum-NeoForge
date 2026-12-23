@@ -11,6 +11,8 @@
   ],
   "client": [
     "CameraMixin",
+    "GuiMixin",
+    "ClientInputAccessor",
     "HumanoidModelMixin",
     "HumanoidRenderStateMixin",
     "LivingEntityRendererMixin",
@@ -21,7 +23,9 @@
     "ItemLayerInvoker",
     "CreativeInventoryMixin",
     "ClientPacketListenerMixin",
-    "LevelRendererMixin"
+    "LevelRendererMixin",
+    "MinecraftMixin",
+    "MouseHandlerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -40,27 +40,4 @@ for ($y = 0; $y -lt 16; $y++) { for ($x = 0; $x -lt 16; $x++) {
 } }
 $b.Save("$root\block\tub_water.png", [System.Drawing.Imaging.ImageFormat]::Png)
 
-function Tongs($name, $piece) {
-  $b = New16
-  $dark = C "#2E2B28"; $iron = C "#6A6660"; $light = C "#9A958C"
-  for ($i = 0; $i -lt 16; $i++) {
-    $spread = if ($i -lt 9) { [int]((9 - $i) / 3) } else { 0 }
-    foreach ($s in @(-1, 1)) {
-      $x = $i + $(if ($s -lt 0) { -$spread } else { 0 }); $y = 15 - $i + $(if ($s -gt 0) { $spread } else { 0 })
-      if ($x -ge 0 -and $x -lt 16 -and $y -ge 0 -and $y -lt 16) { $b.SetPixel($x, $y, $(if ($i % 3 -eq 0) { $light } else { $iron })) }
-      if ($x + 1 -lt 16 -and $y -ge 0 -and $y -lt 16) { $b.SetPixel($x + 1, $y, $dark) }
-    }
-  }
-  $b.SetPixel(9, 6, (C "#C8C2B6"))                                               # the rivet
-  $b.SetPixel(14, 0, $iron); $b.SetPixel(15, 2, $iron); $b.SetPixel(13, 1, (C "#00000000"))
-  if ($piece) {                                                                 # a glowing piece held in the jaws
-    foreach ($p in @(@(12, 1), @(13, 1), @(12, 2), @(13, 2), @(14, 2), @(13, 3))) {
-      $b.SetPixel($p[0], $p[1], $(if (($p[0] + $p[1]) % 2 -eq 0) { C "#FFB040" } else { C "#E8601A" }))
-    }
-    $b.SetPixel(12, 3, (C "#B8340E"))
-  }
-  $b.Save("$root\item\$name.png", [System.Drawing.Imaging.ImageFormat]::Png)
-}
-Tongs "tongs" $false
-Tongs "tongs_holding" $true
 "smithy textures done"

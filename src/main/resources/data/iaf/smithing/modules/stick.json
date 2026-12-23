@@ -1,1 +1,1 @@
-{ "item": "minecraft:stick", "slot": "handle", "key": "handle", "length": "normal", "durability": 25, "speed": 1.0 }
+{ "item": "minecraft:stick", "slot": "handle", "key": "handle", "length": "normal", "durability": 25, "speed": 1.0, "pair": { "becomes": "iaf:wooden_tongs", "with": "iaf:fiber_twine" } }

@@ -72,7 +72,7 @@ public final class Forging {
     }
 
     public static float period(float skill) {
-        return between("pulse", 16, 28, skill);
+        return between("pulse", 24, 28, skill);
     }
 
     public static float wave(double time, float seedX, float seedZ, float skill) {
@@ -271,6 +271,28 @@ public final class Forging {
         }
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new net.picklejar.ignemadferrum.network.NoticeS2C(
                 "smithing.iaf.guess", now >= need ? "smithing.iaf.guess_done" : "smithing.iaf.guess_more", List.of(String.valueOf(now), String.valueOf(need), "smithing.iaf.form." + form), now >= need ? item : ""));
+    }
+
+    private static final String ASSEMBLY = "assembly/";
+
+    static List<String> assemblies(Player player) {
+        return player.getData(GUESSES).keySet().stream().filter(key -> key.startsWith(ASSEMBLY)).map(key -> key.substring(ASSEMBLY.length())).toList();
+    }
+
+    static boolean guessAssembly(Player player, String kind) {
+        Map<String, Integer> all = new HashMap<>(player.getData(GUESSES));
+        if (all.put(ASSEMBLY + kind, 1) != null) {
+            return false;
+        }
+        player.setData(GUESSES, all);
+        return true;
+    }
+
+    static void closeAssembly(Player player, String kind) {
+        Map<String, Integer> all = new HashMap<>(player.getData(GUESSES));
+        if (all.remove(ASSEMBLY + kind) != null) {
+            player.setData(GUESSES, all);
+        }
     }
 
     public static Map<String, Integer> reached(Player player) {

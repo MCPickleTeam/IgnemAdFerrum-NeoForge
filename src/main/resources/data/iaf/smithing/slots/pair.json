@@ -1,0 +1,1 @@
+{ "order": 15, "needs": ["handle"], "unless": ["head", "wrap"], "work": 3, "sound": "minecraft:block.wood.hit", "place": [52, 62] }

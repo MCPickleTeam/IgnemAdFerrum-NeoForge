@@ -59,7 +59,8 @@ public final class FirstPersonSwing {
         CombatAnimator.Action action = CombatAnimator.action(player.getId());
         AttackDirection direction = CombatAnimator.stance(player);
         Pose stance = CombatAnimator.armed(player) ? stance(direction) : Pose.REST;
-        if (action != null && (action.kind() == SwingS2C.ATTACK || action.kind() == SwingS2C.WORK)) {
+        if (action != null && (action.kind() == SwingS2C.ATTACK || action.kind() == SwingS2C.WORK
+                || action.kind() == SwingS2C.SMITH)) {
             float p = action.progress();
             AttackDirection swing = action.direction();
             if (action.kind() == SwingS2C.WORK) {
@@ -109,7 +110,8 @@ public final class FirstPersonSwing {
         lastMs = now;
         Pose target = target(player);
         CombatAnimator.Action working = CombatAnimator.action(player.getId());
-        boolean swinging = CombatAnimator.swinging(player.getId()) || working != null && working.kind() == SwingS2C.WORK;
+        boolean swinging = CombatAnimator.swinging(player.getId()) || working != null && (working.kind() == SwingS2C.WORK
+                || working.kind() == SwingS2C.SMITH);
         shown = swinging ? target : shown.lerp(target, Math.min(1, frame * 14));
         poseStack.translate(0, 0, shown.z);
         poseStack.mulPose(Axis.YP.rotationDegrees(shown.yaw));

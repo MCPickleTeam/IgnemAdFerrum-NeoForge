@@ -73,7 +73,7 @@ public class IafMenuScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-        MapFog.Theme style = MapFog.theme();
+        CloudyClouds.Theme style = CloudyClouds.theme();
         int ink = 0xFF000000 | style.ink;
         int accent = 0xFF000000 | style.accent;
         PaperUi.sheet(graphics, "menu", sheetLeft, sheetTop, sheetRight, sheetBottom);

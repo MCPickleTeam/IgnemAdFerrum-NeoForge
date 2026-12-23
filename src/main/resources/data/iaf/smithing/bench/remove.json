@@ -1,0 +1,1 @@
+{ "kind": "remove", "motion": "pull", "pause": 16, "target": { "points": 2, "radius": 0.06, "slack": 0.1 } }

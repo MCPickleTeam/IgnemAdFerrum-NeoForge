@@ -54,12 +54,12 @@ import net.picklejar.ignemadferrum.common.map.MapDescriptor;
 import net.picklejar.ignemadferrum.common.map.MapProjection;
 import net.picklejar.ignemadferrum.client.InteractionProgressRenderer;
 import net.picklejar.ignemadferrum.entity.ModEntities;
-import net.picklejar.ignemadferrum.equipment.Carrying;
+import net.picklejar.ignemadferrum.equipment.TooHeavyTho;
 import net.picklejar.ignemadferrum.equipment.EquipmentItems;
 import net.picklejar.ignemadferrum.equipment.IafInventoryMenu;
 import net.picklejar.ignemadferrum.equipment.Layering;
 import net.picklejar.ignemadferrum.equipment.PlayerEquipment;
-import net.picklejar.ignemadferrum.equipment.StartKit;
+import net.picklejar.ignemadferrum.equipment.TormozokVidMamy;
 import net.picklejar.ignemadferrum.equipment.Soiling;
 import net.picklejar.ignemadferrum.equipment.WornSync;
 import net.picklejar.ignemadferrum.fire.Hearths;
@@ -72,7 +72,7 @@ import net.picklejar.ignemadferrum.map.MapExploration;
 import net.picklejar.ignemadferrum.map.MapScrollItem;
 import net.picklejar.ignemadferrum.network.ConfigSyncS2C;
 import net.picklejar.ignemadferrum.network.InventoryPresetS2C;
-import net.picklejar.ignemadferrum.network.PacketRegistration;
+import net.picklejar.ignemadferrum.network.PackRegistrat;
 import net.picklejar.ignemadferrum.registry.ModCatalogContent;
 import net.picklejar.ignemadferrum.settings.Features;
 import net.picklejar.ignemadferrum.smithing.Smithing;
@@ -129,7 +129,7 @@ public class IgnemAdFerrum {
         ModCreativeModeTabs.register(modEventBus);
         modEventBus.addListener(ModCatalogContent::populateCreativeTabs);
 
-        modEventBus.register(new PacketRegistration());
+        modEventBus.register(new PackRegistrat());
         ServerState.register();
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (ServerAboutToStartEvent event) -> {
             ModConfigs.openWorld(event.getServer().getWorldPath(SERVER_CONFIG).toAbsolutePath().normalize())
@@ -158,7 +158,7 @@ public class IgnemAdFerrum {
         Soiling.register();
         TerrumbraWolves.register();
         net.picklejar.ignemadferrum.commands.IafPermissions.register();
-        Carrying.register(modEventBus);
+        TooHeavyTho.register(modEventBus);
         net.picklejar.ignemadferrum.equipment.Patching.register(modEventBus);
         net.picklejar.ignemadferrum.smithing.QuickTool.register(modEventBus);
         Layering.register();
@@ -166,7 +166,7 @@ public class IgnemAdFerrum {
         Combat.register(modEventBus);
         Guide.register(modEventBus);
         net.picklejar.ignemadferrum.knowledge.Knowledge.register(modEventBus);
-        StartKit.register(modEventBus);
+        TormozokVidMamy.register(modEventBus);
         Smithing.register(modEventBus);
         net.picklejar.ignemadferrum.furniture.Furniture.register(modEventBus);
         net.picklejar.ignemadferrum.fire.Hearths.registerFactories();
@@ -293,7 +293,7 @@ public class IgnemAdFerrum {
 
     public static void applySettings() {
         var gameplay = ModConfigs.getGameplay();
-        Carrying.preset = Carrying.Preset.of(gameplay.getInventory());
+        TooHeavyTho.preset = TooHeavyTho.Preset.of(gameplay.getInventory());
         Features.apply(gameplay.getFeatures() == null ? Map.of() : gameplay.getFeatures());
         Hearths.capacity = gameplay.getHearthCapacity();
         var resolver = TimerResolver.instance();
@@ -311,7 +311,7 @@ public class IgnemAdFerrum {
 
     public static void storeGameplay() {
         var gameplay = ModConfigs.getGameplay();
-        gameplay.setInventory(Carrying.preset.name().toLowerCase());
+        gameplay.setInventory(TooHeavyTho.preset.name().toLowerCase());
         gameplay.setFeatures(new LinkedHashMap<>(Features.snapshot()));
     }
 
@@ -330,7 +330,7 @@ public class IgnemAdFerrum {
 
     private static void sendConfigSyncToPlayer(ServerPlayer player) {
         PacketDistributor.sendToPlayer(player, new InventoryPresetS2C(
-                Carrying.preset.name(), Features.snapshot(), Hearths.capacity));
+                TooHeavyTho.preset.name(), Features.snapshot(), Hearths.capacity));
         ConfigSyncS2C packet = buildConfigPacket();
         PacketDistributor.sendToPlayer(player, packet);
         PacketDistributor.sendToPlayer(player, modules());

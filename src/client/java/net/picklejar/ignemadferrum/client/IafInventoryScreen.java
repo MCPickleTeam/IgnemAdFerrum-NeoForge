@@ -17,7 +17,7 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.combat.CombatDamage;
 import net.picklejar.ignemadferrum.combat.DamageProfile;
 import net.picklejar.ignemadferrum.combat.Wounds;
-import net.picklejar.ignemadferrum.equipment.Carrying;
+import net.picklejar.ignemadferrum.equipment.TooHeavyTho;
 import net.picklejar.ignemadferrum.equipment.EquipmentItem;
 import net.picklejar.ignemadferrum.equipment.EquipmentSlotKind;
 import net.picklejar.ignemadferrum.equipment.IafInventoryMenu;
@@ -78,10 +78,10 @@ public class IafInventoryScreen extends AbstractContainerScreen<IafInventoryMenu
     private static final int STRIP_END = 207;
 
     private void extractRows(GuiGraphicsExtractor graphics) {
-        int places = Carrying.mainPlaces(minecraft.player);
+        int places = TooHeavyTho.mainPlaces(minecraft.player);
         int onPage = Math.max(0, Math.min(9, places - menu.page() * 9));
         recess(graphics, BOX_MAIN_Y, onPage);
-        recess(graphics, BOX_HOTBAR_Y, Carrying.hands());
+        recess(graphics, BOX_HOTBAR_Y, TooHeavyTho.hands());
         if (places == 0) {
             Component none = Component.translatable("equipment.iaf.no_bag_short");
             graphics.text(font, none, leftPos + (STRIP_X + STRIP_END - font.width(none)) / 2, topPos + BOX_MAIN_Y + 5,
@@ -182,7 +182,7 @@ public class IafInventoryScreen extends AbstractContainerScreen<IafInventoryMenu
 
     private void extractBoxes(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         int page = menu.page() + 1;
-        int places = Carrying.mainPlaces(minecraft.player);
+        int places = TooHeavyTho.mainPlaces(minecraft.player);
         if (menu.pages() > 1) {
             centred(graphics, "‹", BOX_LEFT_X, BOX_MAIN_Y, over(mouseX, mouseY, BOX_LEFT_X, BOX_MAIN_Y));
             centred(graphics, "›", BOX_RIGHT_X, BOX_MAIN_Y, over(mouseX, mouseY, BOX_RIGHT_X, BOX_MAIN_Y));
@@ -194,7 +194,7 @@ public class IafInventoryScreen extends AbstractContainerScreen<IafInventoryMenu
             graphics.item(bag, leftPos + BOX_LEFT_X + (BOX_WIDTH - 16) / 2, topPos + BOX_MAIN_Y + 1);
             int used = 0;
             for (int i = 0; i < places; i++) {
-                if (!minecraft.player.getInventory().getItem(Carrying.BAG_START + i).isEmpty()) {
+                if (!minecraft.player.getInventory().getItem(TooHeavyTho.BAG_START + i).isEmpty()) {
                     used++;
                 }
             }
@@ -227,7 +227,7 @@ public class IafInventoryScreen extends AbstractContainerScreen<IafInventoryMenu
         ScreenTabs.render(graphics, font, ScreenTabs.Page.INVENTORY, leftPos, topPos, imageWidth, imageHeight, mouseX, mouseY);
         if (mouseY >= topPos + IafInventoryMenu.MAIN_Y && mouseY < topPos + IafInventoryMenu.MAIN_Y + 16
                 && mouseX >= leftPos + IafInventoryMenu.ROW_X && mouseX < leftPos + IafInventoryMenu.ROW_X + 162
-                && Carrying.mainPlaces(minecraft.player) == 0 && menu.getCarried().isEmpty()) {
+                && TooHeavyTho.mainPlaces(minecraft.player) == 0 && menu.getCarried().isEmpty()) {
             graphics.setTooltipForNextFrame(font, Component.translatable("equipment.iaf.no_bag"), mouseX, mouseY);
         }
         if (over(mouseX, mouseY, BOX_RIGHT_X, BOX_HOTBAR_Y) && menu.getCarried().isEmpty()) {

@@ -152,7 +152,7 @@ public class ForgeBlock extends BaseEntityBlock {
             }
             return InteractionResult.SUCCESS_SERVER;
         }
-        if ((Metals.of(stack) != null || Crucibles.is(stack) || Salvage.burnable(stack)) && !Heat.burns(stack, now)) {
+        if ((Metals.of(stack) != null || Crucibles.is(stack) || Unmade.burnable(stack)) && !Heat.burns(stack, now)) {
             if (forge.put(stack.split(1), forge.quarterAt(hit.getLocation()))) {
                 level.playSound(null, pos, SoundEvents.LAVA_POP, SoundSource.BLOCKS, 0.6F, 1.2F);
             } else {

@@ -152,7 +152,6 @@ foreach ($kind in $kinds.Keys) {
     $sides = @("left", "right")
     $icon = New16
     if ($oneSided -contains $kind) {
-      # the poll (обух): a one-sided head is not a blade floating on the haft: the root of it by the eye shows on the
       $pollLeft = New16; $pollRight = New16
       for ($y = 0; $y -lt 16; $y++) { for ($x = 0; $x -lt 16; $x++) {
         $c = $left.GetPixel($x, $y); if ($c.A -lt 128 -or ($x + $y) -lt $(if ($kind -eq "pick") { 13 } else { 14 })) { continue }
@@ -445,3 +444,4 @@ $byHead = "{ `"type`": `"minecraft:select`", `"property`": `"iaf:part`", `"slot`
 $tool = "{ `"model`": { `"type`": `"minecraft:select`", `"property`": `"iaf:part`", `"slot`": `"handle`", `"cases`": [ { `"when`": `"haft`", `"model`": $poleLook } ], `"fallback`": $byHead } }"
 Set-Content -Path "$assets\items\modular_tool.json" -Value $tool -Encoding ascii
 "parts done"
+. "$PSScriptRoot\tongs.ps1"

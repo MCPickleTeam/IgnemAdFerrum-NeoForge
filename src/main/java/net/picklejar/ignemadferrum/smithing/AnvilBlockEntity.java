@@ -114,8 +114,8 @@ public class AnvilBlockEntity extends BlockEntity {
             }
         }
         this.piece = piece;
-        if (fresh && level != null) {
-            newMark(level.getRandom());
+        if (level != null && !piece.isEmpty() && (fresh || !level.isClientSide() && !aim().equals(target.spec()))) {
+            newTarget(level.getRandom());
         }
         changed();
     }
@@ -145,22 +145,24 @@ public class AnvilBlockEntity extends BlockEntity {
     }
 
     public int streak;
-    private float markX;
-    private float markZ;
-    private float markAngle;
-    public static final float MARK_RADIUS = 0.05F;
+    private final Target target = new Target();
     private static final double REACH = 0.36;
 
+    public Target target() {
+        return target;
+    }
+
     public float markX() {
-        return markX;
+        return target.current().x();
     }
 
     public float markZ() {
-        return markZ;
+        return target.current().z();
     }
 
-    public float markAngle() {
-        return markAngle;
+    private Target.Spec aim() {
+        Shaping.Action action = Shaping.action(piece.getOrDefault(Smithing.ACTION.get(), ""));
+        return action == null ? Target.Spec.DEFAULT : action.target();
     }
 
     private boolean horn;
@@ -175,33 +177,45 @@ public class AnvilBlockEntity extends BlockEntity {
         return new double[] {facing.getStepX() * along, facing.getStepZ() * along};
     }
 
-    public void setHorn(boolean horn) {
-        if (this.horn != horn && level != null) {
-            this.horn = horn;
-            newMark(level.getRandom());
+    public void turn() {
+        if (level != null && !level.isClientSide() && !piece.isEmpty()) {
+            setHorn(!horn);
+            level.playSound(null, worldPosition, net.minecraft.sounds.SoundEvents.CHAIN_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 0.7F, 0.9F);
         }
     }
 
-    public void newMark(RandomSource random) {
+    public void setHorn(boolean horn) {
+        if (this.horn != horn && level != null) {
+            this.horn = horn;
+            newTarget(level.getRandom());
+        }
+    }
+
+    public void nextMark(RandomSource random) {
+        if (aim().equals(target.spec()) && target.next()) {
+            changed();
+        } else {
+            newTarget(random);
+        }
+    }
+
+    private void newTarget(RandomSource random) {
         double[] centre = centre();
         float spread = horn ? 0.1F : 0.3F;
-        markX = (float) centre[0] + (random.nextFloat() - 0.5F) * spread;
-        markZ = (float) centre[1] + (random.nextFloat() - 0.5F) * spread;
-        markAngle = random.nextFloat() * 180;
+        target.roll(aim(), () -> new Target.Point((float) centre[0] + (random.nextFloat() - 0.5F) * spread,
+                (float) centre[1] + (random.nextFloat() - 0.5F) * spread));
         changed();
     }
 
     public void seen(float x, float z) {
         double[] centre = centre();
         if (Math.hypot(x - centre[0], z - centre[1]) <= REACH) {
-            markX = x;
-            markZ = z;
+            target.seen(new Target.Point(x, z));
         }
     }
 
     public float accuracy(Vec3 hit) {
-        double distance = Math.hypot(hit.x - (worldPosition.getX() + 0.5) - markX, hit.z - (worldPosition.getZ() + 0.5) - markZ);
-        return (float) Math.clamp(1 - (distance - MARK_RADIUS * 0.5) / 0.15, 0, 1);
+        return target.accuracy(hit.x - (worldPosition.getX() + 0.5), hit.z - (worldPosition.getZ() + 0.5));
     }
 
     public long struckAt;
@@ -227,9 +241,7 @@ public class AnvilBlockEntity extends BlockEntity {
         extra = input.read("Extra", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
         horn = input.getBooleanOr("Horn", false);
         weld = input.getIntOr("Weld", 0);
-        markX = input.getFloatOr("MarkX", 0);
-        markZ = input.getFloatOr("MarkZ", 0);
-        markAngle = input.getFloatOr("MarkAngle", 0);
+        target.load(input);
         if (synced && before.isEmpty() && !piece.isEmpty()) {
             laidAt = System.currentTimeMillis();
         }
@@ -243,9 +255,7 @@ public class AnvilBlockEntity extends BlockEntity {
         output.store("Extra", ItemStack.OPTIONAL_CODEC, extra);
         output.putBoolean("Horn", horn);
         output.putInt("Weld", weld);
-        output.putFloat("MarkX", markX);
-        output.putFloat("MarkZ", markZ);
-        output.putFloat("MarkAngle", markAngle);
+        target.save(output);
     }
 
     @Override

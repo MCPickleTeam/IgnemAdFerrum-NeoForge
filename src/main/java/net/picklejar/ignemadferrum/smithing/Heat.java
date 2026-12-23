@@ -38,6 +38,12 @@ public record Heat(float temperature, long at) {
         }
     }
 
+    static void forget(ItemStack stack, long now) {
+        if (stack.has(Smithing.HEAT.get()) && of(stack, now) < AIR + 15) {
+            stack.remove(Smithing.HEAT.get());
+        }
+    }
+
     public static boolean burns(ItemStack stack, long now) {
         return stack.has(Smithing.HEAT.get()) && of(stack, now) >= BURNS;
     }

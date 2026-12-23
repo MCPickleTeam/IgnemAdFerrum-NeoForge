@@ -62,7 +62,6 @@ function Sprite($name, $rows, $chars, $hexes) {
   $cols = $hexes | ForEach-Object { [System.Drawing.ColorTranslator]::FromHtml($_) }
   [TexGen]::Save([TexGen]::Sprite([string[]]$rows, $chars, $cols), "$out\$name.png")
 }
-# cattail (рогіз): o outline, s/S stem, l/L leaf, h/H head, t tip, r root - the colours of swamp bushes
 $cattailChars = "osSlLhHtr"
 $cattailCols = "#16220F", "#233A1D", "#35502A", "#1C2E17", "#3E5A30", "#33231A", "#4A3424", "#6E6650", "#2C251C"
 Sprite "block\cattail_lower" @(
@@ -86,7 +85,6 @@ Sprite "item\cattail" @(
 ".....ohHo.ohhHo.", "....oSSo.ohhHo..", "...oSso.ohHo....", "..oLso.oSSo.....",
 ".oLlsooSso......", ".olsooSso.......", "..ooSSso........", "....ooo.........") $cattailChars $cattailCols
 
-# bulrush (комиш): o outline, s/S round stem, b/B brown spikelets, r root - slender stems, no cattail heads
 $bulrushChars = "osSbBr"
 $bulrushCols = "#16220F", "#253D1E", "#3A5530", "#3F2E1E", "#5A4229", "#2C251C"
 Sprite "block\bulrush_lower" @(
@@ -110,7 +108,6 @@ Sprite "item\bulrush" @(
 ".oSo..oSSo......", ".oSSooSSo.......", "..oSSSSo........", "...oSSso........",
 "...osso.........", "..oSso..........", "..ooo...........", "................") $bulrushChars $bulrushCols
 
-# pondweed (рдест): o dark, w/W leaf, s stem - wavy ribbons with oval leaves, fully under water
 $pondChars = "owWs"
 $pondCols = "#22361E", "#3C5A2E", "#5E7E42", "#2E4724"
 Sprite "block\pondweed" @(
@@ -159,7 +156,6 @@ Sprite "block\lavender" @(
 
 (Get-ChildItem -Recurse -Filter *.png $out).Count
 
-# ---- feather grass (ковила): o dark base, s/S stem, f/F silver plumes, w plume tips ----
 $fgChars = "osSfFw"
 $fgCols = "#4A5236", "#6E7650", "#8E956A", "#A9A894", "#C9C7B6", "#E6E4D8"
 Sprite "block\feather_grass" @(

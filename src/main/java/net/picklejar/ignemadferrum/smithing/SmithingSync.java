@@ -46,6 +46,7 @@ public final class SmithingSync {
         loaders.put(Drawing.Loader.ID, new Drawing.Loader());
         loaders.put(Crushing.Loader.ID, new Crushing.Loader());
         loaders.put(Carving.Loader.ID, new Carving.Loader());
+        loaders.put(BenchWork.Loader.ID, new BenchWork.Loader());
         loaders.put(BloomeryBlockEntity.Loader.ID, new BloomeryBlockEntity.Loader());
         loaders.put(Crucibles.MeltLoader.ID, new Crucibles.MeltLoader());
         loaders.put(Crucibles.CementLoader.ID, new Crucibles.CementLoader());

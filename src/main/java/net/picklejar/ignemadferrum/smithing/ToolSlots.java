@@ -17,6 +17,8 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
 public final class ToolSlots {
     public static final String HEAD = "head";
     public static final String HANDLE = "handle";
+    public static final String PAIR = "pair";
+    public static final String BINDING = "binding";
 
     public record Factors(float durability, float speed, float damage) {
         static final Factors NONE = new Factors(1, 1, 1);
@@ -30,7 +32,7 @@ public final class ToolSlots {
         }
     }
 
-    public record Slot(String id, int order, List<String> needs, boolean blade, String handleLength, boolean starts,
+    public record Slot(String id, int order, List<String> needs, List<String> any, List<String> unless, boolean blade, String handleLength, boolean starts,
             boolean required, float weight, int work, Identifier sound, float volume, Factors missing,
             List<Integer> place, String widenedBy, net.picklejar.ignemadferrum.combat.Fittings.Guarding guarding) {
         public String lang(String what) {
@@ -73,17 +75,21 @@ public final class ToolSlots {
         return new net.picklejar.ignemadferrum.combat.Fittings.Guarding(number(from, "block", 0), number(from, "cost", 0), number(from, "window", 0));
     }
 
-    private static Slot parse(String id, JsonObject json) {
-        List<String> needs = new ArrayList<>();
-        if (json.has("needs")) {
-            json.getAsJsonArray("needs").forEach(need -> needs.add(need.getAsString()));
+    private static List<String> names(JsonObject json, String name) {
+        List<String> found = new ArrayList<>();
+        if (json.has(name)) {
+            json.getAsJsonArray(name).forEach(one -> found.add(one.getAsString()));
         }
+        return List.copyOf(found);
+    }
+
+    private static Slot parse(String id, JsonObject json) {
         List<Integer> place = null;
         if (json.has("place")) {
             var at = json.getAsJsonArray("place");
             place = List.of(at.get(0).getAsInt(), at.get(1).getAsInt());
         }
-        return new Slot(id, (int) number(json, "order", 100), List.copyOf(needs), flag(json, "blade"), text(json, "handle_length", null),
+        return new Slot(id, (int) number(json, "order", 100), names(json, "needs"), names(json, "any"), names(json, "unless"), flag(json, "blade"), text(json, "handle_length", null),
                 flag(json, "starts"), flag(json, "required"), number(json, "weight", 0), Math.clamp((int) number(json, "work", 4), 1, 10),
                 Identifier.parse(text(json, "sound", "minecraft:block.wood.hit")), number(json, "volume", 0.8F),
                 Factors.parse(json, "missing"), place,

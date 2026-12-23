@@ -35,6 +35,8 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
+import net.picklejar.ignemadferrum.client.StillItems;
+import net.picklejar.ignemadferrum.client.PaperUi;
 import net.picklejar.ignemadferrum.network.HammerStrikeC2S;
 import net.picklejar.ignemadferrum.smithing.AnvilBlock;
 import net.picklejar.ignemadferrum.smithing.AnvilBlockEntity;
@@ -50,6 +52,7 @@ import net.picklejar.ignemadferrum.smithing.ModularTools;
 import net.picklejar.ignemadferrum.smithing.Hammers;
 import net.picklejar.ignemadferrum.smithing.Heat;
 import net.picklejar.ignemadferrum.smithing.Forging;
+import net.picklejar.ignemadferrum.smithing.Metals;
 import net.picklejar.ignemadferrum.smithing.MouldBlockEntity;
 import net.picklejar.ignemadferrum.smithing.Shaping;
 import net.picklejar.ignemadferrum.smithing.Smithing;
@@ -71,7 +74,6 @@ public final class SmithingClient {
     }
 
     public static void registerProperties(RegisterConditionalItemModelPropertyEvent event) {
-        event.register(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "tongs_holding"), Holding.MAP_CODEC);
         event.register(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "crucible_filled"), Filled.MAP_CODEC);
     }
 
@@ -86,27 +88,25 @@ public final class SmithingClient {
         if (event.getLevel().isClientSide()
                 && event.getAction() == PlayerInteractEvent.LeftClickBlock.Action.START
                 && Hammers.is(event.getEntity().getMainHandItem())) {
-            ClientPacketDistributor.sendToServer(
-                    strike(event.getPos()));
+            if (event.getLevel().getBlockState(event.getPos()).getBlock() instanceof AnvilBlock) {
+                StationView.enter(event.getPos());
+            } else {
+                var hit = Minecraft.getInstance().hitResult;
+                ClientPacketDistributor.sendToServer(strike(event.getPos(), hit != null ? hit.getLocation() : Vec3.atCenterOf(event.getPos())));
+            }
         }
     }
 
-    private static HammerStrikeC2S strike(BlockPos pos) {
-        var hit = Minecraft.getInstance().hitResult;
-        Vec3 at = hit != null ? hit.getLocation() : Vec3.atCenterOf(pos);
-        var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
-        Vec3 from = camera.position();
-        Vec3 look = Vec3.directionFromRotation(camera.xRot(), camera.yRot());
-        double top = at.y;
-        if (Math.abs(look.y) > 1e-4) {
-            double k = (top - from.y) / look.y;
-            if (k > 0 && k < 6) {
-                Vec3 onFace = from.add(look.scale(k));
-                if (Math.abs(onFace.x - (pos.getX() + 0.5)) < 0.75 && Math.abs(onFace.z - (pos.getZ() + 0.5)) < 0.75) {
-                    at = onFace;
-                }
-            }
+    static void strikeAtCursor(BlockPos pos) {
+        Vec3 at = StationView.face(0.25);
+        if (at != null && Hammers.is(Minecraft.getInstance().player.getMainHandItem())) {
+            HammerHand.aimed(at);
+            ClientPacketDistributor.sendToServer(strike(pos, at));
         }
+    }
+
+    private static HammerStrikeC2S strike(BlockPos pos, Vec3 at) {
+        Vec3 from = Minecraft.getInstance().gameRenderer.getMainCamera().position();
         float markX = 0;
         float markZ = 0;
         if (Minecraft.getInstance().level.getBlockEntity(pos) instanceof AnvilBlockEntity anvil) {
@@ -147,20 +147,6 @@ public final class SmithingClient {
         }
     }
 
-    public record Holding() implements ConditionalItemModelProperty {
-        public static final MapCodec<Holding> MAP_CODEC = MapCodec.unit(new Holding());
-
-        @Override
-        public boolean get(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity owner, int seed, ItemDisplayContext context) {
-            return !TongsItem.held(stack).isEmpty();
-        }
-
-        @Override
-        public MapCodec<Holding> type() {
-            return MAP_CODEC;
-        }
-    }
-
     static float drop(long laidAt) {
         float t = (System.currentTimeMillis() - laidAt) / 1000F;
         if (laidAt == 0 || t > 0.7F) {
@@ -187,11 +173,22 @@ public final class SmithingClient {
         final List<Float> shelfDrops = new ArrayList<>();
         int hover = -1;
         boolean marked;
+        BenchScene.Stage stage;
         float markX;
         float markZ;
         float markY;
+        float markRadius;
+        List<float[]> later = List.of();
         float wave;
+        float turn;
+        AnvilGrip grip;
+        ItemStackRenderState tongs;
+        org.joml.Matrix4f move = new org.joml.Matrix4f();
         int flash;
+        float fades;
+        float struckX;
+        float struckZ;
+        boolean unfit;
         float layers = 1;
         boolean loose;
         int laid;
@@ -266,13 +263,27 @@ public final class SmithingClient {
             state.items.clear();
             state.drops.clear();
             state.facing = bench.getBlockState().getValue(AssemblyBenchBlock.FACING);
-            state.hover = bench.getBlockPos().equals(StationView.station()) ? StationView.hoveredPlace : -1;
+            boolean here = StationView.working() && bench.getBlockPos().equals(StationView.station());
+            state.hover = !here || !bench.piece().isEmpty() && !StationTray.lifted(bench.getBlockPos()) ? -1
+                    : !StationTray.offering() ? here && !StationTray.ready().isEmpty() ? 1 : 0 : StationView.hoveredPlace >= 0 ? 2 : 1;
             int seed = (int) bench.getBlockPos().asLong();
             for (int i = 0; i < bench.parts().size(); i++) {
                 ItemStackRenderState item = new ItemStackRenderState();
-                resolver.updateForTopItem(item, bench.parts().get(i), ItemDisplayContext.FIXED, bench.getLevel(), null, seed + i);
+                resolver.updateForTopItem(item, StationTray.lifted(bench.getBlockPos()) ? ItemStack.EMPTY : bench.parts().get(i), ItemDisplayContext.FIXED, bench.getLevel(), null, seed + i);
                 state.items.add(item);
                 state.drops.add(drop(bench.laidAt[i]));
+            }
+            state.stage = BenchScene.stage(bench, resolver);
+            if (state.stage != null) {
+                state.items.clear();
+                state.drops.clear();
+            }
+            ItemStack ready = here ? StationTray.ready() : ItemStack.EMPTY;
+            if (!ready.isEmpty()) {
+                ItemStackRenderState item = new ItemStackRenderState();
+                resolver.updateForTopItem(item, ready, ItemDisplayContext.FIXED, bench.getLevel(), null, seed);
+                state.items.add(item);
+                state.drops.add(0.14F + 0.02F * (float) Math.sin(System.currentTimeMillis() / 300.0));
             }
             state.shelf.clear();
             state.shelfDrops.clear();
@@ -293,16 +304,17 @@ public final class SmithingClient {
         public void submit(PiecesState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
             Direction along = state.facing.getCounterClockWise();
             if (state.hover >= 0) {
-                double o = 1.0;
-                float cx = (float) (0.5 + along.getStepX() * o);
-                float cz = (float) (0.5 + along.getStepZ() * o);
-                float h = 0.32F;
-                float y = 16.05F / 16;
-                collector.submitCustomGeometry(pose, RenderTypes.lightning(), (p, buffer) -> {
-                    buffer.addVertex(p, cx - h, y, cz - h).setColor(255, 240, 200, 70);
-                    buffer.addVertex(p, cx - h, y, cz + h).setColor(255, 240, 200, 70);
-                    buffer.addVertex(p, cx + h, y, cz + h).setColor(255, 240, 200, 70);
-                    buffer.addVertex(p, cx + h, y, cz - h).setColor(255, 240, 200, 70);
+                float cx = 0.5F + along.getStepX();
+                float cz = 0.5F + along.getStepZ();
+                float pulse = state.hover == 1 ? 0.5F + 0.5F * (float) Math.sin(System.currentTimeMillis() / 180.0) : 0;
+                float size = state.hover == 2 ? 0.40F : 0.36F + 0.02F * pulse;
+                int ink = PaperUi.accent() & 0xFFFFFF;
+                int line = state.hover == 0 ? 0x90 : 0xE0;
+                int fill = state.hover == 2 ? 0x70 : state.hover == 1 ? 0x28 + (int) (0x20 * pulse) : 0x14;
+                collector.submitCustomGeometry(pose, RenderTypes.debugQuads(), (p, buffer) -> {
+                    diamond(buffer, p, cx, cz, 0, size - 0.03F, fill << 24 | ink);
+                    diamond(buffer, p, cx, cz, size - 0.03F, size, line << 24 | ink);
+                    diamond(buffer, p, cx, cz, size - 0.065F, size - 0.055F, line << 24 | ink);
                 });
             }
             for (int i = 0; i < state.items.size(); i++) {
@@ -310,17 +322,19 @@ public final class SmithingClient {
                 if (item.isEmpty()) {
                     continue;
                 }
-                double offset = 1.0;
                 pose.pushPose();
-                pose.translate(0.5 + along.getStepX() * offset, 16.1 / 16.0 + state.drops.get(i), 0.5 + along.getStepZ() * offset);
-                pose.mulPose(Axis.YP.rotationDegrees(-state.facing.toYRot()));
-                if (item.usesBlockLight()) {
-                    pose.translate(0, 0.1, 0);
-                } else {
-                    pose.mulPose(Axis.XP.rotationDegrees(90));
-                }
-                pose.scale(0.75F, 0.75F, 0.75F);
+                place(state, item, pose, state.drops.get(i));
                 item.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+                pose.popPose();
+            }
+            if (state.stage != null) {
+                pose.pushPose();
+                pose.translate(0.5 + along.getStepX(), 16.1 / 16.0, 0.5 + along.getStepZ());
+                pose.mulPose(Axis.YP.rotationDegrees(-state.facing.toYRot()));
+                BenchScene.submit(state.stage, pose, collector, state.lightCoords);
+                for (BenchScene.Ring ring : state.stage.rings()) {
+                    AnvilRenderer.ring(pose, collector, ring.at().x, ring.at().z, ring.at().y, ring.radius(), ring.alpha(), ring.colour());
+                }
                 pose.popPose();
             }
             for (int i = 0; i < state.shelf.size(); i++) {
@@ -342,10 +356,35 @@ public final class SmithingClient {
                 pose.popPose();
             }
         }
+
+        private static void place(PiecesState state, ItemStackRenderState item, PoseStack pose, float drop) {
+            Direction along = state.facing.getCounterClockWise();
+            pose.translate(0.5 + along.getStepX(), 16.1 / 16.0 + drop, 0.5 + along.getStepZ());
+            pose.mulPose(Axis.YP.rotationDegrees(-state.facing.toYRot()));
+            if (item.usesBlockLight()) {
+                pose.translate(0, 0.1, 0);
+            } else {
+                pose.mulPose(Axis.XP.rotationDegrees(90));
+            }
+            pose.scale(0.75F, 0.75F, 0.75F);
+        }
+    }
+
+    private static void diamond(VertexConsumer buffer, PoseStack.Pose p, float cx, float cz, float inner, float outer, int colour) {
+        float y = 16.06F / 16;
+        int[][] tips = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
+        for (int i = 0; i < 4; i++) {
+            int[] a = tips[i];
+            int[] b = tips[(i + 1) % 4];
+            buffer.addVertex(p, cx + a[0] * inner, y, cz + a[1] * inner).setColor(colour);
+            buffer.addVertex(p, cx + a[0] * outer, y, cz + a[1] * outer).setColor(colour);
+            buffer.addVertex(p, cx + b[0] * outer, y, cz + b[1] * outer).setColor(colour);
+            buffer.addVertex(p, cx + b[0] * inner, y, cz + b[1] * inner).setColor(colour);
+        }
     }
 
     public static final class AnvilRenderer implements BlockEntityRenderer<AnvilBlockEntity, PiecesState> {
-        private static final float FACE = 16.3F / 16;
+        static final float FACE = 16.3F / 16;
         private static final float STEP = 0.026F;
         private static final double[][] PILE = {{0, 0}, {0.06, -0.05}, {-0.06, 0.04}, {0.02, 0.07}};
         private final ItemModelResolver resolver;
@@ -385,17 +424,39 @@ public final class SmithingClient {
             state.count = layers(state.layers);
             state.laid = anvil.extra().isEmpty() ? 0 : Math.min(3, anvil.extra().getCount());
             state.marked = !anvil.piece().isEmpty() && Heat.burns(anvil.piece(), Smithing.clientNow);
-            if (state.marked) {
+            ItemStack tongs = AnvilGrip.tongs(anvil);
+            state.turn = 0;
+            state.grip = null;
+            state.tongs = null;
+            if (!tongs.isEmpty() && state.drops.get(0) == 0) {
                 PoseStack placed = new PoseStack();
                 place(state, placed, 0, 0);
-                var mark = AnvilMark.of(anvil, item, placed.last(), FACE + 0.04F + STEP * (state.count + state.laid - 1));
+                state.grip = AnvilGrip.of(anvil, item, placed.last(), state.layers, state.loose, 90 - state.facing.toYRot());
+                state.turn = state.grip.turn();
+                state.tongs = new ItemStackRenderState();
+                resolver.updateForTopItem(state.tongs, tongs, ItemDisplayContext.NONE, anvil.getLevel(), null, 0);
+            }
+            state.move = AnvilGrip.moved(state.grip, FACE, anvil.struckAt);
+            if (state.marked && state.drops.get(0) == 0) {
+                PoseStack placed = new PoseStack();
+                place(state, placed, 0, 0);
+                var mark = AnvilMark.of(anvil, item, placed.last(), FACE + 0.04F + STEP * (state.count + state.laid - 1), 0.01F + STEP * (state.count + state.laid - 1), state.turn);
                 state.markX = mark.x();
                 state.markZ = mark.z();
                 state.markY = mark.y();
+                state.markRadius = anvil.target().spec().radius();
+                state.later = mark.later();
                 var mc = Minecraft.getInstance();
                 double time = mc.level.getGameTime() + mc.getDeltaTracker().getGameTimeDeltaPartialTick(true);
                 state.wave = Forging.wave(time, anvil.markX(), anvil.markZ(), mc.player == null ? 0 : Forging.skill(mc.player));
-                state.flash = System.currentTimeMillis() - anvil.struckAt < 450 ? anvil.flash : 0;
+                state.fades = (System.currentTimeMillis() - anvil.struckAt) / 450F;
+                state.flash = state.fades < 1 ? anvil.flash : 0;
+                var struck = AnvilMark.struck(anvil);
+                state.struckX = struck == null ? mark.x() : struck.x();
+                state.struckZ = struck == null ? mark.z() : struck.z();
+                var metal = Metals.of(anvil.piece());
+                float heat = Heat.of(anvil.piece(), Smithing.clientNow);
+                state.unfit = metal != null && (heat < metal.workMin() || heat > metal.workMax());
             }
         }
 
@@ -404,6 +465,14 @@ public final class SmithingClient {
             ItemStackRenderState item = state.items.isEmpty() ? null : state.items.get(0);
             if (item == null || item.isEmpty()) {
                 return;
+            }
+            pose.pushPose();
+            pose.mulPose(state.move);
+            if (state.grip != null) {
+                pose.pushPose();
+                state.grip.place(pose, FACE + STEP * (state.count - 1) / 2);
+                state.tongs.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+                pose.popPose();
             }
             for (int n = 0; n < state.count; n++) {
                 pose.pushPose();
@@ -424,6 +493,7 @@ public final class SmithingClient {
             if (state.marked && state.drops.get(0) == 0) {
                 mark(state, pose, collector);
             }
+            pose.popPose();
         }
 
         private static int layers(float amount) {
@@ -436,7 +506,7 @@ public final class SmithingClient {
             float part = Math.clamp(state.layers - n, 0.25F, 1);
             float size = 0.4F * (float) Math.sqrt(part > 0.98F ? 1 : part);
             pose.translate(0.5 + state.offX + off[0], FACE + state.drops.get(0) + s * 0.02 + n * STEP, 0.5 + state.offZ + off[1]);
-            pose.mulPose(Axis.YP.rotationDegrees(-state.facing.toYRot() + 90 + (state.loose ? n * 47 : 0)));
+            pose.mulPose(Axis.YP.rotationDegrees(-state.facing.toYRot() + 90 + state.turn + (state.loose ? n * 47 : 0)));
             pose.mulPose(Axis.XP.rotationDegrees(90));
             pose.scale(size * (1 + 0.22F * s), size * (1 + 0.22F * s), 0.4F * (1 - 0.55F * s));
         }
@@ -444,17 +514,30 @@ public final class SmithingClient {
         private static void mark(PiecesState state, PoseStack pose, SubmitNodeCollector collector) {
             float pulse = state.wave;
             int alpha = (int) (170 + 50 * pulse);
-            float radius = AnvilBlockEntity.MARK_RADIUS * (1 + 0.45F * pulse);
-            int colour = switch (state.flash) {
+            float least = state.markRadius * 0.55F;
+            float radius = least + state.markRadius * 0.6F * (1 + pulse);
+            int colour = state.unfit ? 0x7FA8FF : pulse < NOW ? 0x8CF58C : 0xFFFFFF;
+            int grade = switch (state.flash) {
                 case 1 -> 0x50E65A;
                 case 2 -> 0xF0C83C;
                 case 3 -> 0xE6463C;
-                default -> 0xFFFFFF;
+                default -> 0;
             };
+            if (grade != 0) {
+                ring(pose, collector, 0.5F + state.struckX, 0.5F + state.struckZ, state.markY, state.markRadius * (1 + 1.4F * state.fades), (int) (240 * (1 - state.fades)), grade);
+            }
+            for (float[] next : state.later) {
+                ring(pose, collector, 0.5F + next[0], 0.5F + next[1], state.markY, state.markRadius * 0.7F, LATER_ALPHA, 0xFFFFFF);
+            }
+            ring(pose, collector, 0.5F + state.markX, 0.5F + state.markZ, state.markY, least, 110, colour);
+            ring(pose, collector, 0.5F + state.markX, 0.5F + state.markZ, state.markY, radius, alpha, colour);
+        }
+
+        private static final float NOW = -0.55F;
+        private static final int LATER_ALPHA = 80;
+
+        private static void ring(PoseStack pose, SubmitNodeCollector collector, float cx, float cz, float y, float radius, int alpha, int colour) {
             float ring = 0.012F;
-            float y = state.markY;
-            float cx = 0.5F + state.markX;
-            float cz = 0.5F + state.markZ;
             collector.submitCustomGeometry(pose, RenderTypes.lightning(), (p, buffer) -> {
                 int segments = 16;
                 for (int s = 0; s < segments; s++) {
@@ -567,8 +650,9 @@ public final class SmithingClient {
         }
     }
 
-    public static final class FiberRackRenderer implements BlockEntityRenderer<FiberRackBlockEntity, PiecesState> {
+    public static final class FiberRackRenderer implements BlockEntityRenderer<FiberRackBlockEntity, FiberRackRenderer.RackState> {
         private static final double[] PEG_X = {3.5 / 16, 8 / 16.0, 12.5 / 16};
+        private static final long FALL_MS = 700;
         private final ItemModelResolver resolver;
 
         public FiberRackRenderer(BlockEntityRendererProvider.Context context) {
@@ -576,39 +660,59 @@ public final class SmithingClient {
         }
 
         @Override
-        public PiecesState createRenderState() {
-            return new PiecesState();
+        public RackState createRenderState() {
+            return new RackState();
         }
 
         @Override
-        public void extractRenderState(FiberRackBlockEntity rack, PiecesState state, float partialTicks,
+        public void extractRenderState(FiberRackBlockEntity rack, RackState state, float partialTicks,
                 Vec3 camera, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
             BlockEntityRenderer.super.extractRenderState(rack, state, partialTicks, camera, breakProgress);
-            state.items.clear();
-            state.drops.clear();
-            state.facing = rack.getBlockState().getValue(FiberRackBlock.FACING);
-            for (int i = 0; i < FiberRackBlockEntity.PEGS; i++) {
-                ItemStackRenderState item = new ItemStackRenderState();
-                resolver.updateForTopItem(item, rack.hung().get(i), ItemDisplayContext.FIXED, rack.getLevel(), null, i);
-                state.items.add(item);
-                state.drops.add(drop(rack.hungAt[i]));
+            Direction facing = rack.getBlockState().getValue(FiberRackBlock.FACING);
+            long signature = facing.ordinal();
+            for (ItemStack hung : rack.hung()) {
+                signature = StillItems.sign(signature, hung);
             }
+            state.still = StillItems.of(rack, signature, state.lightCoords, resolver, () -> {
+                List<Hung> all = new ArrayList<>();
+                for (int i = 0; i < FiberRackBlockEntity.PEGS; i++) {
+                    if (!rack.hung().get(i).isEmpty()) {
+                        all.add(new Hung(rack.hung().get(i), i, facing, rack.hungAt[i]));
+                    }
+                }
+                return all;
+            });
         }
 
         @Override
-        public void submit(PiecesState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
-            for (int i = 0; i < state.items.size(); i++) {
-                ItemStackRenderState item = state.items.get(i);
-                if (item.isEmpty()) {
-                    continue;
-                }
+        public void submit(RackState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+            state.still.submit(pose, collector, state.lightCoords);
+        }
+
+        public static final class RackState extends BlockEntityRenderState {
+            StillItems still;
+        }
+
+        private record Hung(ItemStack stack, int seed, Direction facing, long hungAt) implements StillItems.Placed {
+            @Override
+            public float drop() {
+                return SmithingClient.drop(hungAt);
+            }
+
+            @Override
+            public boolean falling() {
+                return hungAt != 0 && System.currentTimeMillis() - hungAt <= FALL_MS;
+            }
+
+            @Override
+            public void at(PoseStack pose, ItemStackRenderState item, float drop, Runnable each) {
                 pose.pushPose();
                 pose.translate(0.5, 0, 0.5);
-                pose.mulPose(Axis.YP.rotationDegrees(-state.facing.toYRot() + 180));
-                pose.translate(PEG_X[i] - 0.5, 8.5 / 16.0, 0.5 - 2.6 / 16.0);
-                pose.mulPose(Axis.ZP.rotationDegrees(135 + state.drops.get(i) * 120 + (i - 1) * 6));
+                pose.mulPose(Axis.YP.rotationDegrees(-facing.toYRot() + 180));
+                pose.translate(PEG_X[seed] - 0.5, 8.5 / 16.0, 0.5 - 2.6 / 16.0);
+                pose.mulPose(Axis.ZP.rotationDegrees(135 + drop * 120 + (seed - 1) * 6));
                 pose.scale(0.6F, 0.6F, 0.6F);
-                item.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+                each.run();
                 pose.popPose();
             }
         }

@@ -75,4 +75,9 @@ public class WorldGameplayConfig {
     @ConfigValue("fire_drill_stamina")
     @Comment("Stamina each rub of a fire drill costs.")
     private double fireDrillStamina = 2.0;
+
+    @ConfigValue("station_enter_ticks")
+    @Comment("How long stepping up to an anvil or an assembly bench takes, in ticks (20 = a second), 0-100. 0 = at once.")
+    @Setter
+    private int stationEnterTicks = 10;
 }

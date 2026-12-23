@@ -27,13 +27,13 @@ public final class Combat {
         Swing.register();
         Wounds.register(modEventBus);
         Archery.register();
-        FistGuard.register();
+        HandsUp.register();
         MobSwing.register();
         BeastLunge.register();
         Threat.register();
         WeaponBlood.register();
         MobGuard.register();
-        Executions.register();
+        Executition.register();
         NeoForge.EVENT_BUS.addListener((AddServerReloadListenersEvent event) ->
                 event.addListener(CombatData.Loader.ID, new CombatData.Loader()));
         NeoForge.EVENT_BUS.addListener((AddServerReloadListenersEvent event) ->

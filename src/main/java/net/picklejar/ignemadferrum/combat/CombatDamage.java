@@ -340,7 +340,6 @@ public final class CombatDamage {
         return Math.max(0, 0.5 * (1 - (over - 10) / Math.max(10, defense)));
     }
 
-    // TODO грубо як сокирою. броня середнім по тілу потім підкрутити шоб не було імбою
     static double plainProtection(LivingEntity target) {
         double held = 0;
         int parts = BodyPart.values().length;

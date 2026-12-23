@@ -103,7 +103,7 @@ public final class PlayerEquipment implements Container {
 
     private void bagLeaving(int slot) {
         if (slot == BAG && owner instanceof ServerPlayer && !items.get(slot).isEmpty()) {
-            Carrying.pack(owner, items.get(slot));
+            TooHeavyTho.pack(owner, items.get(slot));
         }
     }
 
@@ -127,7 +127,7 @@ public final class PlayerEquipment implements Container {
             bagLeaving(slot);
             items.set(slot, stack);
             if (slot == BAG && owner instanceof ServerPlayer) {
-                Carrying.unpack(owner, stack);
+                TooHeavyTho.unpack(owner, stack);
             }
         }
         setChanged();

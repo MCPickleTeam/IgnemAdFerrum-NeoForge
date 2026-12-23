@@ -10,7 +10,7 @@ import net.minecraft.server.permissions.Permissions;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.common.config.ModConfigs;
-import net.picklejar.ignemadferrum.equipment.Carrying;
+import net.picklejar.ignemadferrum.equipment.TooHeavyTho;
 import net.picklejar.ignemadferrum.settings.Features;
 
 public record SettingC2S(String key, String value) implements CustomPacketPayload {
@@ -36,7 +36,6 @@ public record SettingC2S(String key, String value) implements CustomPacketPayloa
         }
     }
 
-    // FIXME тільки оп або власник. треба ноди пермішенів шоб лакперми могли роздавати по ролях
     public static void handle(SettingC2S packet, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player) || !allowed(player)) {
@@ -46,7 +45,7 @@ public record SettingC2S(String key, String value) implements CustomPacketPayloa
             String key = packet.key();
             String value = packet.value();
             if (key.equals("inventory")) {
-                Carrying.preset = Carrying.Preset.of(value);
+                TooHeavyTho.preset = TooHeavyTho.Preset.of(value);
                 IgnemAdFerrum.applyGameplayChange(server);
             } else if (key.startsWith("feature.")) {
                 Features.Feature feature = Features.Feature.byKey(key.substring("feature.".length()));

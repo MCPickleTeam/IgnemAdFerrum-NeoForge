@@ -22,6 +22,7 @@ import net.picklejar.ignemadferrum.smithing.Amounts;
 import net.picklejar.ignemadferrum.smithing.AnvilBlockEntity;
 import net.picklejar.ignemadferrum.smithing.AnvilWork;
 import net.picklejar.ignemadferrum.smithing.AssemblyBenchBlockEntity;
+import net.picklejar.ignemadferrum.smithing.Hammers;
 import net.picklejar.ignemadferrum.smithing.Heat;
 import net.picklejar.ignemadferrum.smithing.MailWork;
 import net.picklejar.ignemadferrum.smithing.Metals;
@@ -73,13 +74,15 @@ public final class StationBook {
         }
     }
 
-    private record Row(int y, String action, String value) {
+    private record Row(int y, int h, String action, String value) {
     }
 
     private static final List<Row> ROWS = new ArrayList<>();
     private static int selected;
     private static BlockPos snapped;
     private static boolean pointing;
+    private static int bottom;
+    private static int first;
     private static Component footer;
 
     private StationBook() {
@@ -92,8 +95,27 @@ public final class StationBook {
         graphics.pose().popMatrix();
     }
 
+    public static boolean message(GuiGraphicsExtractor graphics, net.minecraft.client.gui.Font font, Component text, int y, int colour) {
+        if (bottom <= 0) {
+            return false;
+        }
+        int edge = (int) ((LEFT + W) * SCALE) + 6;
+        int room = graphics.guiWidth() - edge - 6;
+        var lines = font.split(text, Math.max(60, room));
+        for (int i = 0; i < lines.size(); i++) {
+            graphics.text(font, lines.get(i), edge + (room - font.width(lines.get(i))) / 2 - graphics.guiWidth() / 2,
+                    y - (lines.size() - 1 - i) * (font.lineHeight + 1), colour, true);
+        }
+        return true;
+    }
+
+    static boolean over(double mx, double my) {
+        return bottom > 0 && mx >= LEFT * SCALE && my >= TOP * SCALE && mx < (LEFT + W) * SCALE && my < bottom * SCALE;
+    }
+
     private static void draw(GuiGraphicsExtractor graphics) {
         Minecraft mc = Minecraft.getInstance();
+        bottom = 0;
         ROWS.clear();
         if (!StationView.working() || mc.player == null || mc.options.hideGui || mc.screen instanceof BenchCraftingScreen) {
             return;
@@ -133,9 +155,14 @@ public final class StationBook {
         int to = actionHeights.size() - 1;
         int used = actionHeights.stream().mapToInt(Integer::intValue).sum();
         if (fixed + used > room && !actionHeights.isEmpty()) {
-            from = selected;
-            to = selected;
+            from = Math.min(first, selected);
+            int seen = selected;
             used = actionHeights.get(selected) + 20;
+            while (seen > from && fixed + used + actionHeights.get(seen - 1) <= room) {
+                used += actionHeights.get(--seen);
+            }
+            from = seen;
+            to = selected;
             while (true) {
                 boolean grew = false;
                 if (to + 1 < actionHeights.size() && fixed + used + actionHeights.get(to + 1) <= room) {
@@ -151,12 +178,15 @@ public final class StationBook {
                 }
             }
         }
+        first = from;
         boolean windowed = from > 0 || to < actionHeights.size() - 1;
         int height = 26 + 16 + fixed + used + 24;
+        bottom = TOP + height;
         PaperUi.sheet(graphics, "info", LEFT, TOP, LEFT + W, TOP + height);
         PaperUi.band(graphics, LEFT + 2, LEFT + W - 2, TOP + 22);
         PaperUi.heading(graphics, font, Component.translatable(title).getString(), LEFT + W / 2, TOP + 8, 14, W - 6);
         int y = TOP + 38;
+        double pointer = over(StationView.mouseX(), StationView.mouseY()) ? StationView.mouseY() / SCALE + 1 : -1;
         int listTop = Integer.MAX_VALUE;
         int listBottom = 0;
         int index = -1;
@@ -167,7 +197,7 @@ public final class StationBook {
             if (entry.action() != null) {
                 index++;
                 if (index < from || index > to) {
-                    ROWS.add(new Row(-1, entry.action(), entry.value()));
+                    ROWS.add(new Row(-1, 0, entry.action(), entry.value()));
                     if (!dotted) {
                         boolean above = index < from;
                         int hidden = above ? from : actionHeights.size() - 1 - to;
@@ -190,12 +220,15 @@ public final class StationBook {
                 graphics.pose().scale(SMALL, SMALL);
                 graphics.pose().translate(-x, -y);
             }
+            if (!marked && entry.action() != null && y <= pointer && pointer < y + h) {
+                graphics.fill(LEFT + 4, y - 2, LEFT + W - 4, y + h - 1, 0x18A0703A);
+            }
             if (marked) {
                 graphics.fill(LEFT + 4, y - 2, LEFT + W - 4, y + h - 1, 0x30A0703A);
                 graphics.text(font, Component.literal("›"), LEFT + 3, y + (h - 9) / 2 - 1, PaperUi.accent(), false);
             }
             if (entry.action() != null) {
-                ROWS.add(new Row(y, entry.action(), entry.value()));
+                ROWS.add(new Row(y, h, entry.action(), entry.value()));
             }
             int colour = marked ? PaperUi.accent() : entry.colour() != 0 ? entry.colour() | 0xFF000000
                     : entry.action() != null ? PaperUi.ink() : PaperUi.faded(0xC0);
@@ -535,6 +568,15 @@ public final class StationBook {
                 String.format("%.1f", stats.damage()));
     }
 
+    private static Component strength(ItemStack tool) {
+        if (ModularTools.isPair(tool)) {
+            int durability = ModularTools.pairDurability(tool);
+            return durability > 0 ? Component.translatable("smithing.iaf.pair_stats", durability) : Component.translatable("smithing.iaf.pair_loose");
+        }
+        ModularTools.Stats stats = ModularTools.stats(tool);
+        return stats == null ? Component.translatable("smithing.iaf.tool_unfinished") : statsLine(stats);
+    }
+
     private static Component moduleName(String key) {
         return key == null ? Component.literal("—") : ModularTools.name(key);
     }
@@ -546,9 +588,17 @@ public final class StationBook {
 
     private static String bench(List<Entry> entries) {
         var player = Minecraft.getInstance().player;
-        if (!(player.level().getBlockEntity(StationView.station()) instanceof AssemblyBenchBlockEntity bench) || bench.piece().isEmpty()) {
+        if (!(player.level().getBlockEntity(StationView.station()) instanceof AssemblyBenchBlockEntity bench)) {
             openSlot = null;
             return null;
+        }
+        if (bench.piece().isEmpty()) {
+            openSlot = null;
+            footer = Component.translatable("smithing.iaf.bench_empty_keys", StationView.MODE_KEY.getTranslatedKeyMessage());
+            ItemStack ready = StationTray.ready();
+            entries.add(ready.isEmpty() ? Entry.line(Component.translatable("smithing.iaf.bench_empty"))
+                    : Entry.line(Component.translatable("smithing.iaf.bench_ready", ready.getHoverName())));
+            return "smithing.iaf.bench_book";
         }
         boolean carved = MailWork.workable(bench.piece());
         if (carved && !ModularTools.workable(bench.piece())) {
@@ -565,7 +615,7 @@ public final class StationBook {
                         "pick", AssemblyBenchBlockEntity.DISASSEMBLE + "|", 0, 0));
                 if (planned) {
                     entries.add(Entry.line(Component.empty()));
-                    entries.add(Entry.line(Component.translatable("smithing.iaf.bench_work"), GOOD));
+                    entries.add(Entry.line(how(bench), GOOD));
                 }
             }
             return "smithing.iaf.bench_book";
@@ -579,12 +629,15 @@ public final class StationBook {
         }
         ModularTools.Stats now = ModularTools.stats(tool);
         boolean hasHead = ModularTools.in(tool, "head") != null;
-        entries.add(Entry.line(now != null ? statsLine(now)
+        entries.add(Entry.line(now != null || ModularTools.isPair(tool) ? strength(tool)
                 : Component.translatable(hasHead ? "smithing.iaf.tool_part" : "smithing.iaf.tool_unfinished")));
         for (ToolSlots.Slot rules : ToolSlots.all()) {
             String slot = rules.id();
             String there = ModularTools.in(tool, slot);
             boolean open = slot.equals(openSlot);
+            if (there == null && ModularTools.shut(tool, slot)) {
+                continue;
+            }
             boolean usable = ModularTools.open(tool, slot);
             var text = Component.literal(open ? "▼ " : "▶ ").append(Component.translatable(rules.lang("slot"))).append(": ")
                     .append(moduleName(there));
@@ -603,7 +656,7 @@ public final class StationBook {
                 continue;
             }
             Map<String, ItemStack> fitting = new LinkedHashMap<>();
-            for (ItemStack stack : Stock.of(player, bench).kinds(s -> ModularTools.fits(tool, slot, s) && ModularTools.knows(player, s))) {
+            for (ItemStack stack : Stock.of(player, bench).kinds(s -> ModularTools.offers(player, tool, slot, s))) {
                 fitting.putIfAbsent(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(), stack);
             }
             for (var option : fitting.entrySet()) {
@@ -620,14 +673,15 @@ public final class StationBook {
                         "pick", slot + "|", 8, 0));
             }
             if (fitting.isEmpty() && there == null) {
-                entries.add(new Entry(List.of(), Component.translatable(rules.lang("slot_nothing")), null, null, 8, WARM));
+                boolean unknown = !Stock.of(player, bench).kinds(s -> ModularTools.fits(tool, slot, s)).isEmpty();
+                entries.add(new Entry(List.of(), Component.translatable(unknown ? "smithing.iaf.slot_unknown" : rules.lang("slot_nothing")), null, null, 8, WARM));
             }
         }
         String kind = bench.planned();
         if (kind != null && bench.plannedSlot().equals("work")) {
             boolean can = bench.canWork(player);
             entries.add(Entry.line(Component.empty()));
-            entries.add(Entry.line(Component.translatable(can ? "smithing.iaf.bench_work" : "smithing.iaf.bench_no_part"), can ? GOOD : BAD));
+            entries.add(Entry.line(can ? how(bench) : Component.translatable("smithing.iaf.bench_no_part"), can ? GOOD : BAD));
         } else if (kind != null && !kind.equals(AssemblyBenchBlockEntity.DISASSEMBLE)) {
             entries.add(Entry.line(Component.empty()));
             ItemStack after;
@@ -638,15 +692,26 @@ public final class StationBook {
                 after = ModularTools.install(tool, bench.plannedSlot(), part, old -> { });
             }
             entries.add(Entry.line(Component.literal("▶ ").append(Component.translatable(
-                    ToolSlots.of(kind) != null ? ToolSlots.of(kind).lang("work") : "smithing.iaf.work_" + kind,
+                    kind.equals(ToolSlots.BINDING) && ModularTools.isPair(tool) ? "smithing.iaf.work_pair_binding"
+                            : ToolSlots.of(kind) != null ? ToolSlots.of(kind).lang("work") : "smithing.iaf.work_" + kind,
                     Component.translatable(ToolSlots.of(bench.plannedSlot()).lang("slot")))), PaperUi.accent() & 0xFFFFFF));
-            ModularTools.Stats then = ModularTools.stats(after);
-            entries.add(Entry.picture(List.of(after), then != null ? Component.translatable("smithing.iaf.will_be").append(statsLine(then))
-                    : Component.translatable("smithing.iaf.tool_unfinished"), 0));
+            boolean works = ModularTools.stats(after) != null || ModularTools.pairDurability(after) > 0;
+            entries.add(Entry.picture(List.of(after), works ? Component.translatable("smithing.iaf.will_be").append(strength(after)) : strength(after), 0));
             boolean can = bench.canWork(player);
-            entries.add(Entry.line(Component.translatable(can ? "smithing.iaf.bench_work" : "smithing.iaf.bench_no_part"), can ? GOOD : BAD));
+            entries.add(Entry.line(can ? how(bench) : Component.translatable("smithing.iaf.bench_no_part"), can ? GOOD : BAD));
         }
         return "smithing.iaf.bench_book";
+    }
+
+    private static Component how(AssemblyBenchBlockEntity bench) {
+        if (bench.act() == null || bench.target().empty()) {
+            return Component.translatable("smithing.iaf.bench_work");
+        }
+        if (bench.act().motion().hammered() && !Hammers.is(Minecraft.getInstance().player.getMainHandItem())) {
+            return Component.translatable("smithing.iaf.bench_hammer");
+        }
+        return bench.spoilt() == 0 ? Component.translatable("smithing.iaf.bench_strokes", bench.target().left())
+                : Component.translatable("smithing.iaf.bench_misses", bench.target().left(), bench.spoilt(), AssemblyBenchBlockEntity.forgiven(bench.act()));
     }
 
     private static void mail(List<Entry> entries, AssemblyBenchBlockEntity bench, Player player, boolean whole) {
@@ -687,7 +752,7 @@ public final class StationBook {
         if (bench.planned() != null) {
             boolean can = bench.canWork(player);
             entries.add(Entry.line(Component.empty()));
-            entries.add(Entry.line(Component.translatable(can ? "smithing.iaf.bench_work" : "smithing.iaf.bench_no_part"), can ? GOOD : BAD));
+            entries.add(Entry.line(can ? how(bench) : Component.translatable("smithing.iaf.bench_no_part"), can ? GOOD : BAD));
         }
     }
 
@@ -704,8 +769,28 @@ public final class StationBook {
         pointing = false;
     }
 
+    public static boolean listed() {
+        return !ROWS.isEmpty();
+    }
+
     public static boolean pointing() {
         return pointing && !ROWS.isEmpty();
+    }
+
+    static boolean click(double mx, double my) {
+        if (!over(mx, my)) {
+            return false;
+        }
+        double y = my / SCALE + 1;
+        for (int i = 0; i < ROWS.size(); i++) {
+            Row row = ROWS.get(i);
+            if (row.y() >= 0 && row.y() <= y && y < row.y() + row.h()) {
+                selected = i;
+                activate();
+                break;
+            }
+        }
+        return true;
     }
 
     public static void activate() {

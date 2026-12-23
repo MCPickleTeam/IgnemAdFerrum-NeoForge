@@ -47,7 +47,7 @@ import net.picklejar.ignemadferrum.client.InteractionProgressBarRenderer;
 import net.picklejar.ignemadferrum.client.InteractionTimingClientHandler;
 import net.picklejar.ignemadferrum.client.LockOn;
 import net.picklejar.ignemadferrum.client.LoreBookScreen;
-import net.picklejar.ignemadferrum.client.MapFog;
+import net.picklejar.ignemadferrum.client.CloudyClouds;
 import net.picklejar.ignemadferrum.client.SkillsScreen;
 import net.picklejar.ignemadferrum.client.SpearDraw;
 import net.picklejar.ignemadferrum.client.StaminaHud;
@@ -57,18 +57,21 @@ import net.picklejar.ignemadferrum.client.HintNote;
 import net.picklejar.ignemadferrum.client.InfoChapters;
 import net.picklejar.ignemadferrum.client.InfoScreen;
 import net.picklejar.ignemadferrum.client.TerritoryToast;
-import net.picklejar.ignemadferrum.client.ThreatHud;
+import net.picklejar.ignemadferrum.client.SeeYa;
 import net.picklejar.ignemadferrum.client.ThrownSpearRenderer;
 import net.picklejar.ignemadferrum.client.WornLayer;
 import net.picklejar.ignemadferrum.client.anim.BoneAnimations;
 import net.picklejar.ignemadferrum.client.anim.CombatAnimator;
 import net.picklejar.ignemadferrum.client.anim.FirstPersonBody;
+import net.picklejar.ignemadferrum.client.StillItems;
 import net.picklejar.ignemadferrum.client.smithing.SmithingClient;
 import net.picklejar.ignemadferrum.client.smithing.StationBook;
 import net.picklejar.ignemadferrum.client.smithing.PartProperty;
+import net.picklejar.ignemadferrum.client.smithing.StationTray;
 import net.picklejar.ignemadferrum.client.smithing.StationView;
 import net.picklejar.ignemadferrum.map.LoreBookItem;
 import net.picklejar.ignemadferrum.network.GuideS2C;
+import net.picklejar.ignemadferrum.network.StationS2C;
 import net.picklejar.ignemadferrum.smithing.Smithing;
 import org.lwjgl.glfw.GLFW;
 
@@ -95,7 +98,7 @@ public class IgnemAdFerrumClient {
 
         InteractionTimingClientHandler.install();
         LockOn.installFoeStamina();
-        ThreatHud.install();
+        SeeYa.install();
         HintNote.install();
         net.picklejar.ignemadferrum.smithing.ModularTools.viewer = () -> net.minecraft.client.Minecraft.getInstance().player;
         InfoRecipes.init();
@@ -108,7 +111,7 @@ public class IgnemAdFerrumClient {
         NeoForge.EVENT_BUS.addListener(this::onScreenOpening);
         NeoForge.EVENT_BUS.addListener(IafMenuScreens::onScreenBackground);
 
-        MapFog.install();
+        CloudyClouds.install();
         modEventBus.addListener(IafInventoryScreens::registerScreens);
         NeoForge.EVENT_BUS.addListener(IafInventoryScreens::onScreenOpening);
         NeoForge.EVENT_BUS.addListener(IafInventoryScreens::onForeground);
@@ -120,11 +123,16 @@ public class IgnemAdFerrumClient {
         NeoForge.EVENT_BUS.addListener(SmithingClient::onClientTick);
         NeoForge.EVENT_BUS.addListener(SmithingClient::onTooltip);
         NeoForge.EVENT_BUS.addListener(StationView::onTick);
+        NeoForge.EVENT_BUS.addListener(StationView::onFrame);
+        NeoForge.EVENT_BUS.addListener(StationView::onMovement);
         NeoForge.EVENT_BUS.addListener(StationView::onFov);
         NeoForge.EVENT_BUS.addListener(StationView::onScreenOpening);
         NeoForge.EVENT_BUS.addListener(StationView::onMouseButton);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, StationView::onInteraction);
+        NeoForge.EVENT_BUS.addListener(StationView::onRenderLayer);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, StationView::onScroll);
         Smithing.openStation = StationView::enter;
+        StationS2C.clientHandler = StationView::receive;
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, true,
                 SmithingClient::onLeftClick);
         NeoForge.EVENT_BUS.addListener(CombatFeedback::onCameraAngles);
@@ -168,7 +176,12 @@ public class IgnemAdFerrumClient {
         modEventBus.addListener(ThrownSpearRenderer::registerRenderers);
         modEventBus.addListener(SpearDraw::registerProperties);
         modEventBus.addListener(SmithingClient::registerProperties);
+        modEventBus.addListener(net.picklejar.ignemadferrum.client.smithing.HeldPiece::register);
         modEventBus.addListener(SmithingClient::registerRenderers);
+        modEventBus.addListener(StillItems::registerPipelines);
+        NeoForge.EVENT_BUS.addListener(StillItems::onLeave);
+        NeoForge.EVENT_BUS.addListener(StillItems::beforeFeatures);
+        NeoForge.EVENT_BUS.addListener(StillItems::afterFeatures);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.ItemTooltipEvent event) -> {
             int doneness = event.getItemStack().getOrDefault(net.picklejar.ignemadferrum.fire.Hearths.DONENESS.get(), 0);
             if (doneness > 0) {
@@ -195,13 +208,14 @@ public class IgnemAdFerrumClient {
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingIn event) ->
                 net.picklejar.ignemadferrum.client.FullMapScreen.preload(Minecraft.getInstance()));
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
-            MapFog.clear();
+            StationView.clear();
+            CloudyClouds.clear();
             StatusHud.clear();
             WornLayer.clear();
             CombatAnimator.clear();
             SwingTrail.clear();
             BodyBlood.clear();
-            ThreatHud.clear();
+            SeeYa.clear();
             BoneAnimations.clear();
             CombatRose.clear();
             GuideS2C.shown = GuideS2C.NOTHING;
@@ -283,7 +297,7 @@ public class IgnemAdFerrumClient {
         event.registerAboveAll(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "hit_flow"),
                 (gui, deltaTracker) -> HitFlowHud.render(gui));
         event.registerAboveAll(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "threat"),
-                (gui, deltaTracker) -> ThreatHud.render(gui));
+                (gui, deltaTracker) -> SeeYa.render(gui));
         event.registerAboveAll(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "wound_flash"),
                 (gui, deltaTracker) -> CombatFeedback.render(gui));
         event.registerAboveAll(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "incoming_attack"),
@@ -291,7 +305,10 @@ public class IgnemAdFerrumClient {
         event.registerAboveAll(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "status"),
                 (gui, deltaTracker) -> StatusHud.render(gui));
         event.registerAboveAll(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "station_book"),
-                (gui, deltaTracker) -> StationBook.render(gui));
+                (gui, deltaTracker) -> {
+                    StationBook.render(gui);
+                    StationTray.render(gui);
+                });
         event.registerAboveAll(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "guide"),
                 (gui, deltaTracker) -> GuideHud.render(gui));
     }

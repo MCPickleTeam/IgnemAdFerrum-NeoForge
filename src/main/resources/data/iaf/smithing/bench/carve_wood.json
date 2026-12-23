@@ -1,0 +1,1 @@
+{ "kind": "carve", "part": ["carve_iaf:stick_*", "carve_iaf:planks_*", "carve_iaf:log_*"], "motion": "scrape", "pause": 14, "target": { "points": 5, "radius": 0.05, "slack": 0.09 } }

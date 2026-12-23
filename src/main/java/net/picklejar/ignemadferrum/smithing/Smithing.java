@@ -5,7 +5,6 @@ import dev.theroer.datacraft.neoforge.registry.BlockFactories;
 import dev.theroer.datacraft.neoforge.registry.ItemFactories;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -41,7 +40,6 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import net.picklejar.ignemadferrum.guide.Guide;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.equipment.EquipmentItem;
 import net.picklejar.ignemadferrum.handler.ServerState;
@@ -184,6 +182,8 @@ public final class Smithing {
         ItemFactories.register("iaf:drawplate", (entry, properties) -> new Drawing.Plate(properties));
         NeoForge.EVENT_BUS.addListener((AddServerReloadListenersEvent event) -> SmithingSync.loaders().forEach(event::addListener));
         SmithingSync.register();
+        TongsItem.register();
+        AssemblyGuess.register();
         net.picklejar.ignemadferrum.knowledge.Knowledge.generated(ModularTools::combos);
         net.picklejar.ignemadferrum.knowledge.Knowledge.generated(Shaping::forgingIds);
         NeoForge.EVENT_BUS.addListener(Smithing::onPlayerTick);
@@ -192,28 +192,19 @@ public final class Smithing {
         NeoForge.EVENT_BUS.addListener(Smithing::onUseItemAtStation);
         NeoForge.EVENT_BUS.addListener(Smithing::onEntityTick);
         Strikes.register();
+        Batches.register(modEventBus);
+        Stations.register();
     }
 
     public static void tell(Player player, String key) {
         player.sendOverlayMessage(Component.translatable(key));
     }
 
-    private static final Map<UUID, BlockPos> STATIONS = ServerState.perServer(new ConcurrentHashMap<>());
-
-    public static void setStation(Player player, BlockPos station) {
-        if (station == null) {
-            STATIONS.remove(player.getUUID());
-        } else {
-            STATIONS.put(player.getUUID(), station.immutable());
-            Guide.did(player, "at_" + BuiltInRegistries.BLOCK.getKey(player.level().getBlockState(station).getBlock()).getPath());
-        }
-    }
-
     public static boolean at(Player player, BlockPos station) {
         if (player.level().isClientSide()) {
             return station.equals(clientStation);
         }
-        return station.equals(STATIONS.get(player.getUUID()));
+        return Stations.at(player, station);
     }
 
     public static volatile BlockPos clientStation;
@@ -227,14 +218,15 @@ public final class Smithing {
 
     private static void onPlayerTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
-        if (player.level().isClientSide() || player.tickCount % 10 != 0 || player.isCreative()) {
+        if (player.level().isClientSide() || player.tickCount % 10 != 0) {
             return;
         }
         long now = player.level().getGameTime();
         var inventory = player.getInventory();
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             ItemStack stack = inventory.getItem(i);
-            if (!stack.isEmpty() && Heat.burns(stack, now)) {
+            Heat.forget(stack, now);
+            if (!player.isCreative() && Heat.burns(stack, now)) {
                 inventory.setItem(i, ItemStack.EMPTY);
                 player.drop(stack, true);
                 burn(player);
@@ -244,7 +236,7 @@ public final class Smithing {
 
     private static final Map<String, Long> STATION_CLICK = ServerState.perServer(new ConcurrentHashMap<>());
 
-    private static boolean station(Block block) {
+    static boolean station(Block block) {
         return block instanceof ForgeBlock || block instanceof AssemblyBenchBlock || block instanceof AnvilBlock
                 || block instanceof QuenchTubBlock || block instanceof CrateBlock || block instanceof BloomeryBlock;
     }

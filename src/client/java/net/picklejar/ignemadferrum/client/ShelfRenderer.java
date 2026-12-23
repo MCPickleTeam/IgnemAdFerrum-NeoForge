@@ -12,9 +12,6 @@ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.core.Direction;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.picklejar.ignemadferrum.furniture.ShelfBlock;
@@ -23,22 +20,18 @@ import org.jspecify.annotations.Nullable;
 
 public final class ShelfRenderer implements BlockEntityRenderer<ShelfBlockEntity, ShelfRenderer.State> {
     private static final float SIZE = 0.5F;
+    private static final long FALL_MS = 700;
     private static final double[][] JITTER = {{0, 0}, {0.03, -0.02}, {-0.025, 0.025}, {0.02, 0.03}, {-0.03, -0.02}, {0.025, 0.01}};
 
     private final ItemModelResolver resolver;
 
     public ShelfRenderer(BlockEntityRendererProvider.Context context) {
         resolver = context.itemModelResolver();
-    }
-
-    record Layer(ItemStackRenderState item, int pieces, float height, boolean upright, boolean full, boolean bulky) {
+        StillItems.forgetAll();
     }
 
     public static final class State extends BlockEntityRenderState {
-        final List<List<Layer>> cells = new ArrayList<>();
-        final List<Float> drops = new ArrayList<>();
-        Direction facing = Direction.NORTH;
-        int seed;
+        StillItems still;
     }
 
     @Override
@@ -66,61 +59,77 @@ public final class ShelfRenderer implements BlockEntityRenderer<ShelfBlockEntity
     public void extractRenderState(ShelfBlockEntity shelf, State state, float partialTicks, Vec3 camera,
             ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(shelf, state, partialTicks, camera, breakProgress);
-        state.cells.clear();
-        state.drops.clear();
-        state.facing = shelf.getBlockState().getValue(ShelfBlock.FACING);
-        state.seed = (int) shelf.getBlockPos().asLong();
+        long signature = shelf.getBlockState().hashCode();
         for (int i = 0; i < ShelfBlockEntity.CELLS; i++) {
-            List<Layer> layers = new ArrayList<>();
-            int n = 0;
+            signature = signature * 31 + i;
             for (ItemStack stack : shelf.cell(i)) {
-                ItemStackRenderState item = new ItemStackRenderState();
-                resolver.updateForTopItem(item, stack, ItemDisplayContext.FIXED, shelf.getLevel(), null, state.seed + i * 16 + n++);
-                layers.add(new Layer(item, ShelfBlockEntity.pieces(stack), ShelfBlockEntity.height(stack),
-                        ShelfBlockEntity.upright(stack), ShelfBlockEntity.fullBlock(stack.getItem()),
-                        ShelfBlockEntity.bulky(stack)));
+                signature = StillItems.sign(signature, stack);
             }
-            state.cells.add(layers);
-            state.drops.add(drop(shelf.placedAt[i]));
         }
+        state.still = StillItems.of(shelf, signature, state.lightCoords, resolver, () -> lay(shelf));
+    }
+
+    private static List<Layer> lay(ShelfBlockEntity shelf) {
+        List<Layer> laid = new ArrayList<>();
+        int seed = (int) shelf.getBlockPos().asLong();
+        for (int i = 0; i < ShelfBlockEntity.CELLS; i++) {
+            double[] spot = ShelfBlockEntity.spot(shelf.getBlockState().getValue(ShelfBlock.FACING), i);
+            float y = ShelfBlockEntity.board(i);
+            List<ItemStack> pile = shelf.cell(i);
+            for (int l = 0; l < pile.size(); l++) {
+                ItemStack stack = pile.get(l);
+                laid.add(new Layer(stack, seed + i * 16 + l, i, l, mix(seed ^ mix(i * 31 + l * 977)), spot, y,
+                        l == pile.size() - 1 ? shelf.placedAt[i] : 0, ShelfBlockEntity.pieces(stack), ShelfBlockEntity.upright(stack),
+                        ShelfBlockEntity.fullBlock(stack.getItem()), ShelfBlockEntity.bulky(stack)));
+                y += ShelfBlockEntity.height(stack);
+            }
+        }
+        return laid;
     }
 
     @Override
     public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
-        for (int i = 0; i < state.cells.size(); i++) {
-            List<Layer> layers = state.cells.get(i);
-            double[] spot = ShelfBlockEntity.spot(state.facing, i);
-            float y = ShelfBlockEntity.board(i);
-            for (int l = 0; l < layers.size(); l++) {
-                Layer layer = layers.get(l);
-                float fall = l == layers.size() - 1 ? state.drops.get(i) : 0;
-                int hash = mix(state.seed ^ mix(i * 31 + l * 977));
-                float turn = (hash & 1023) * 360F / 1024;
-                double shiftA = ((hash >> 6 & 15) - 7.5) * 0.006;
-                double shiftB = ((hash >> 10 & 15) - 7.5) * 0.006;
-                for (int p = 0; p < layer.pieces(); p++) {
-                    double[] off = JITTER[(p + l + i) % JITTER.length];
-                    int piece = mix(hash + p);
-                    float tilt = ((piece >>> 20 & 7) - 3.5F) * 1.6F;
-                    pose.pushPose();
-                    float lift = layer.bulky() ? ShelfBlockEntity.BULKY / 2
-                            : layer.full() ? ShelfBlockEntity.BLOCK_SIZE / 4
-                            : layer.upright() ? ShelfBlockEntity.BLOCK_MODEL / 2
-                            : ShelfBlockEntity.FLAT_SLICE * (p + 0.5F);
-                    pose.translate(spot[0] + off[0] + shiftA, y + lift + fall, spot[1] + off[1] + shiftB);
-                    pose.mulPose(Axis.YP.rotationDegrees(turn + (p == 0 ? 0 : (piece >>> 8 & 255) * 360F / 256)));
-                    if (!layer.upright() && !layer.full()) {
-                        pose.mulPose(Axis.ZP.rotationDegrees(tilt));
-                        if (!layer.item().usesBlockLight()) {
-                            pose.mulPose(Axis.XP.rotationDegrees(90));
-                        }
+        state.still.submit(pose, collector, state.lightCoords);
+    }
+
+    private record Layer(ItemStack stack, int seed, int cell, int level, int hash, double[] spot, float y, long placedAt, int pieces,
+            boolean upright, boolean full, boolean bulky) implements StillItems.Placed {
+        @Override
+        public float drop() {
+            return ShelfRenderer.drop(placedAt);
+        }
+
+        @Override
+        public boolean falling() {
+            return placedAt != 0 && System.currentTimeMillis() - placedAt <= FALL_MS;
+        }
+
+        @Override
+        public void at(PoseStack pose, ItemStackRenderState item, float drop, Runnable each) {
+            float turn = (hash & 1023) * 360F / 1024;
+            double shiftA = ((hash >> 6 & 15) - 7.5) * 0.006;
+            double shiftB = ((hash >> 10 & 15) - 7.5) * 0.006;
+            for (int p = 0; p < pieces; p++) {
+                double[] off = JITTER[(p + level + cell) % JITTER.length];
+                int piece = mix(hash + p);
+                float tilt = ((piece >>> 20 & 7) - 3.5F) * 1.6F;
+                pose.pushPose();
+                float lift = bulky ? ShelfBlockEntity.BULKY / 2
+                        : full ? ShelfBlockEntity.BLOCK_SIZE / 4
+                        : upright ? ShelfBlockEntity.BLOCK_MODEL / 2
+                        : ShelfBlockEntity.FLAT_SLICE * (p + 0.5F);
+                pose.translate(spot[0] + off[0] + shiftA, y + lift + drop, spot[1] + off[1] + shiftB);
+                pose.mulPose(Axis.YP.rotationDegrees(turn + (p == 0 ? 0 : (piece >>> 8 & 255) * 360F / 256)));
+                if (!upright && !full) {
+                    pose.mulPose(Axis.ZP.rotationDegrees(tilt));
+                    if (!item.usesBlockLight()) {
+                        pose.mulPose(Axis.XP.rotationDegrees(90));
                     }
-                    float size = layer.full() ? ShelfBlockEntity.BLOCK_SIZE : SIZE;
-                    pose.scale(size, size, size);
-                    layer.item().submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
-                    pose.popPose();
                 }
-                y += layer.height();
+                float size = full ? ShelfBlockEntity.BLOCK_SIZE : SIZE;
+                pose.scale(size, size, size);
+                each.run();
+                pose.popPose();
             }
         }
     }

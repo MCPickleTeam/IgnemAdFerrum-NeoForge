@@ -23,7 +23,7 @@ public final class PaperUi {
     }
 
     public static void sheet(GuiGraphicsExtractor graphics, String name, int left, int top, int right, int bottom) {
-        MapFog.Theme style = MapFog.theme();
+        CloudyClouds.Theme style = CloudyClouds.theme();
         int pad = 12;
         int w = right - left + 2 * pad;
         int h = bottom - top + 2 * pad;
@@ -62,7 +62,7 @@ public final class PaperUi {
                 x, y, x + w, y + h, 0.0F, 1.0F, 0.0F, 1.0F);
     }
 
-    public static int[] band(MapFog.Theme style) {
+    public static int[] band(CloudyClouds.Theme style) {
         try {
             var resource = Minecraft.getInstance().getResourceManager().getResource(Identifier.fromNamespaceAndPath(
                     IgnemAdFerrum.MODID, "textures/gui/map/edge_band_" + style.name().toLowerCase() + ".png"));
@@ -80,15 +80,15 @@ public final class PaperUi {
     }
 
     public static int ink() {
-        return 0xFF000000 | MapFog.theme().ink;
+        return 0xFF000000 | CloudyClouds.theme().ink;
     }
 
     public static int accent() {
-        return 0xFF000000 | MapFog.theme().accent;
+        return 0xFF000000 | CloudyClouds.theme().accent;
     }
 
     public static int faded(int alpha) {
-        return (alpha << 24) | MapFog.theme().ink;
+        return (alpha << 24) | CloudyClouds.theme().ink;
     }
 
     public static void heading(GuiGraphicsExtractor graphics, Font font, String text, int centreX, int y,
@@ -100,7 +100,7 @@ public final class PaperUi {
     }
 
     public static void note(GuiGraphicsExtractor graphics, int left, int top, int right, int bottom) {
-        MapFog.Theme style = MapFog.theme();
+        CloudyClouds.Theme style = CloudyClouds.theme();
         graphics.fill(left + 2, top + 2, right + 2, bottom + 2, 0x50000000);
         graphics.fill(left, top, right, bottom, 0xFF000000 | lighten(style.paper, 0.35));
         graphics.outline(left, top, right - left, bottom - top, ink());
@@ -120,7 +120,7 @@ public final class PaperUi {
     }
 
     public static void book(GuiGraphicsExtractor graphics, int left, int top, int right, int bottom) {
-        MapFog.Theme style = MapFog.theme();
+        CloudyClouds.Theme style = CloudyClouds.theme();
         graphics.fill(left - 9, top - 6, right + 11, bottom + 10, 0x60000000);
         tile(graphics, LEATHER, left - 10, top - 10, right + 10, bottom + 8);
         graphics.outline(left - 10, top - 10, right - left + 20, bottom - top + 18, 0xFF24150D);
@@ -143,7 +143,7 @@ public final class PaperUi {
 
     public static void pageFrame(GuiGraphicsExtractor graphics, int left, int top, int right, int bottom) {
         graphics.outline(left, top, right - left, bottom - top, faded(0xC0));
-        graphics.outline(left + 2, top + 2, right - left - 4, bottom - top - 4, (0x90 << 24) | MapFog.theme().accent);
+        graphics.outline(left + 2, top + 2, right - left - 4, bottom - top - 4, (0x90 << 24) | CloudyClouds.theme().accent);
         int[][] corners = {{left + 1, top + 1}, {right - 2, top + 1}, {left + 1, bottom - 2}, {right - 2, bottom - 2}};
         for (int[] corner : corners) {
             diamond(graphics, corner[0], corner[1], accent());
@@ -157,7 +157,7 @@ public final class PaperUi {
     }
 
     public static void initial(GuiGraphicsExtractor graphics, Font font, String letter, int x, int y, int size) {
-        MapFog.Theme style = MapFog.theme();
+        CloudyClouds.Theme style = CloudyClouds.theme();
         graphics.fill(x, y, x + size, y + size, 0xFF000000 | lighten(style.paper, 0.2));
         graphics.fill(x + 2, y + 2, x + size - 2, y + size - 2, (0x30 << 24) | style.accent);
         graphics.outline(x, y, size, size, ink());
@@ -181,7 +181,7 @@ public final class PaperUi {
     public static void band(GuiGraphicsExtractor graphics, int left, int right, int y) {
         graphics.fill(left, y, right, y + 1, ink());
         graphics.fill(left, y + 8, right, y + 9, ink());
-        graphics.fill(left + 1, y + 2, right - 1, y + 7, (0x40 << 24) | MapFog.theme().accent);
+        graphics.fill(left + 1, y + 2, right - 1, y + 7, (0x40 << 24) | CloudyClouds.theme().accent);
         int count = Math.max(1, (right - left) / 14);
         int step = (right - left) / count;
         for (int i = 0; i < count; i++) {

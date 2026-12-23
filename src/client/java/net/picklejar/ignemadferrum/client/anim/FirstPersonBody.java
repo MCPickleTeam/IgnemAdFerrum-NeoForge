@@ -16,6 +16,8 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.picklejar.ignemadferrum.client.WornLayer;
+import net.picklejar.ignemadferrum.client.smithing.HammerHand;
+import net.picklejar.ignemadferrum.client.smithing.StationArms;
 import net.picklejar.ignemadferrum.combat.CombatData;
 
 public final class FirstPersonBody {
@@ -27,6 +29,12 @@ public final class FirstPersonBody {
     }
 
     public static void onRenderHand(RenderHandEvent event) {
+        if (StationArms.renderBench(event)) {
+            return;
+        }
+        if (HammerHand.render(event)) {
+            return;
+        }
         Minecraft minecraft = Minecraft.getInstance();
         AbstractClientPlayer player = minecraft.player;
         if (player == null || !CombatAnimator.armed(player) || player.isScoping()) {

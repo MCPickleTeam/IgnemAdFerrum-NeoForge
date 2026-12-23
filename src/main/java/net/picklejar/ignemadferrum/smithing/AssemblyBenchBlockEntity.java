@@ -7,7 +7,13 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
 import net.minecraft.world.entity.player.Player;
@@ -48,6 +54,7 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
         parts.set(place, part);
         this.slot = "";
         this.part = "";
+        reset();
         changed();
         return true;
     }
@@ -60,6 +67,7 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
         parts.set(place, ItemStack.EMPTY);
         this.slot = "";
         this.part = "";
+        reset();
         changed();
         return part;
     }
@@ -92,10 +100,14 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
         return part;
     }
 
-    public void plan(String slot, String part) {
+    public void plan(Player player, String slot, String part) {
         boolean same = this.slot.equals(slot) && this.part.equals(part);
         this.slot = same ? "" : slot;
         this.part = same ? "" : part;
+        prepare(player);
+        if (player instanceof ServerPlayer server && act() != null && act().motion().hammered()) {
+            Hammers.take(server);
+        }
         changed();
     }
 
@@ -152,8 +164,7 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
             return false;
         }
         ItemStack found = kind.equals("remove") ? ItemStack.EMPTY : findPart(stock);
-        return kind.equals("remove") || found != null && !found.isEmpty() && ModularTools.knows(player, found)
-                && ModularTools.combines(player, ModularTools.asTool(piece()), slot, found);
+        return kind.equals("remove") || found != null && !found.isEmpty() && ModularTools.offers(player, ModularTools.asTool(piece()), slot, found);
     }
 
     public boolean work(Player player) {
@@ -163,17 +174,18 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
         if (slot.equals(DISASSEMBLE)) {
             ItemStack piece = piece();
             if (player instanceof net.minecraft.server.level.ServerPlayer server) {
-                Disassembly.takeApart(server, piece);
+                Disassembly.takeApart(server, piece, this::harmed);
             }
             parts.set(0, ItemStack.EMPTY);
             slot = "";
             part = "";
+            reset();
             changed();
             return true;
         }
         Stock stock = Stock.of(player, this);
         if (mailPlan()) {
-            ItemStack after = MailWork.perform(player, stock, piece(), part);
+            ItemStack after = harmed(MailWork.perform(player, stock, piece(), part));
             parts.set(0, after);
             if (!(part.equals("row") && MailWork.isSheet(after) && MailWork.woven(after) < MailWork.ROWS) && !part.equals("begin")) {
                 slot = "";
@@ -181,6 +193,7 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
             } else {
                 part = "row";
             }
+            prepare(player);
             changed();
             return true;
         }
@@ -188,18 +201,146 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
         Consumer<ItemStack> back = player instanceof net.minecraft.server.level.ServerPlayer server
                 ? Disassembly.handOff(server, piece()) : player.getInventory()::placeItemBackInInventory;
         if (part.isEmpty()) {
-            tool = ModularTools.remove(tool, slot, back);
+            tool = ModularTools.remove(tool, slot, off -> back.accept(harmed(off)));
         } else {
             ItemStack found = findPart(stock);
-            ItemStack used = found.split(1);
+            ItemStack used = harmed(found.split(1));
             stock.changed();
             tool = ModularTools.install(tool, slot, used, back);
         }
         parts.set(0, ModularTools.collapse(tool));
         slot = "";
         part = "";
+        reset();
         changed();
         return true;
+    }
+
+    private static final float SPREAD = 0.26F;
+    private final Target target = new Target();
+    private long readyAt;
+    private int strokes;
+    private int strokeMotion;
+    private boolean strokeHit;
+    public long struckAt;
+
+    private static final int HARM = 3;
+    private int spoilt;
+
+    public int spoilt() {
+        return spoilt;
+    }
+
+    public static int forgiven(BenchWork.Act act) {
+        return Math.max(2, act.target().points());
+    }
+
+    private void reset() {
+        target.clear();
+        spoilt = 0;
+    }
+
+    private ItemStack harmed(ItemStack made) {
+        if (spoilt > 0 && !made.isEmpty()) {
+            Quality.add(made, -HARM * spoilt);
+        }
+        return made;
+    }
+
+    private boolean ruined(ServerPlayer player, BenchWork.Act act) {
+        spoilt++;
+        if (act.motion() == BenchWork.Motion.PULL || spoilt <= forgiven(act)) {
+            spoilt = Math.min(spoilt, forgiven(act));
+            return false;
+        }
+        Stock stock = Stock.of(player, this);
+        if (!mailPlan()) {
+            findPart(stock).shrink(1);
+            stock.changed();
+        } else if (Carving.byOption(part) != null) {
+            parts.set(0, ItemStack.EMPTY);
+            slot = "";
+            part = "";
+        } else {
+            MailWork.waste(stock, piece(), part);
+        }
+        prepare(player);
+        level.playSound(null, worldPosition, SoundEvents.ITEM_BREAK.value(), SoundSource.BLOCKS, 0.8F, 0.9F);
+        Smithing.tell(player, "smithing.iaf.bench_ruined");
+        return true;
+    }
+
+    public Target target() {
+        return target;
+    }
+
+    public long readyAt() {
+        return readyAt;
+    }
+
+    public boolean struckHit() {
+        return strokeHit;
+    }
+
+    public BenchWork.Motion struckMotion() {
+        return BenchWork.Motion.values()[Math.clamp(strokeMotion, 0, BenchWork.Motion.values().length - 1)];
+    }
+
+    public BenchWork.Act act() {
+        return BenchWork.of(planned(), part);
+    }
+
+    private void prepare(Player player) {
+        BenchWork.Act act = act();
+        reset();
+        if (act != null && level != null) {
+            RandomSource random = level.getRandom();
+            target.roll(act.target(), () -> {
+                double turn = random.nextDouble() * Math.PI * 2;
+                double far = Math.sqrt(random.nextDouble()) * SPREAD;
+                return new Target.Point((float) (Math.cos(turn) * far), (float) (Math.sin(turn) * far));
+            });
+            readyAt = level.getGameTime() + SmithingTimers.ticks(player, act.pause());
+        }
+    }
+
+    public void stroke(ServerPlayer player, float x, float z) {
+        BenchWork.Act act = act();
+        long now = level.getGameTime();
+        if (act == null || now < readyAt || !canWork(player)) {
+            return;
+        }
+        if (act.motion().hammered() && !Hammers.is(player.getMainHandItem())) {
+            Smithing.tell(player, "smithing.iaf.bench_hammer");
+            return;
+        }
+        if (target.empty()) {
+            prepare(player);
+            changed();
+            return;
+        }
+        readyAt = now + SmithingTimers.ticks(player, act.pause());
+        strokes++;
+        strokeMotion = act.motion().ordinal();
+        strokeHit = target.accuracy(x, z) > 0;
+        if (!strokeHit && ruined(player, act)) {
+            changed();
+            return;
+        }
+        if (strokeHit && !target.next()) {
+            AssemblyBenchBlock.finish(level, this, player);
+        } else {
+            level.playSound(null, worldPosition, !strokeHit ? SoundEvents.WOOD_STEP : switch (act.motion()) {
+                case HEW -> Carving.byOption(part) instanceof Carving.Carve carve
+                        ? SoundEvent.createVariableRangeEvent(Identifier.parse(carve.sound())) : SoundEvents.WOOD_HIT;
+                case SCRAPE -> SoundEvents.AXE_STRIP;
+                case JOIN, PULL -> SoundEvents.WOOD_PLACE;
+                case WRAP, SEW -> SoundEvents.WOOL_PLACE;
+                case DRIVE -> SoundEvents.WOOD_HIT;
+                case RIVET -> SoundEvents.CHAIN_HIT;
+            }, SoundSource.BLOCKS, strokeHit ? 0.8F : 0.5F, strokeHit ? 1.0F + 0.06F * (target.spec().points() - target.left()) : 0.7F);
+        }
+        changed();
     }
 
     public static final int SHELF = 12;
@@ -212,7 +353,7 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
     }
 
     public boolean shelve(int place, ItemStack stack) {
-        if (place < 0 || place >= SHELF || stack.isEmpty()) {
+        if (place < 0 || place >= SHELF || stack.isEmpty() || TongsItem.loaded(stack)) {
             return false;
         }
         ItemStack there = shelf.get(place);
@@ -276,6 +417,16 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
         }
         slot = input.getStringOr("plan_slot", "");
         part = input.getStringOr("plan_part", "");
+        target.load(input);
+        readyAt = input.getLongOr("ReadyAt", 0);
+        spoilt = input.getIntOr("Spoilt", 0);
+        int before = strokes;
+        strokes = input.getIntOr("Strokes", strokes);
+        strokeMotion = input.getIntOr("StrokeMotion", 0);
+        strokeHit = input.getBooleanOr("StrokeHit", false);
+        if (synced && strokes != before) {
+            struckAt = System.currentTimeMillis();
+        }
         for (int i = 0; i < SLOTS; i++) {
             if (synced && wasEmpty[i] && !parts.get(i).isEmpty()) {
                 laidAt[i] = System.currentTimeMillis();
@@ -291,6 +442,7 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
         ContainerHelper.saveAllItems(output.child("Shelf"), shelf, true);
         output.putString("plan_slot", slot);
         output.putString("plan_part", part);
+        target.save(output);
     }
 
     @Override
@@ -302,6 +454,11 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
         saveAdditional(output);
+        output.putLong("ReadyAt", readyAt);
+        output.putInt("Spoilt", spoilt);
+        output.putInt("Strokes", strokes);
+        output.putInt("StrokeMotion", strokeMotion);
+        output.putBoolean("StrokeHit", strokeHit);
         return output.buildResult();
     }
 

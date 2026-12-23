@@ -1,28 +1,36 @@
 package net.picklejar.ignemadferrum.smithing;
 
-import java.util.Map;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
+import net.picklejar.ignemadferrum.common.config.ModConfigs;
 import net.picklejar.ignemadferrum.skills.Skill;
 import net.picklejar.ignemadferrum.skills.Skills;
 import net.picklejar.ignemadferrum.timing.api.TimerBindings;
 import net.picklejar.ignemadferrum.timing.model.InteractionContext;
 import net.picklejar.ignemadferrum.timing.model.TimerClass;
+import net.picklejar.ignemadferrum.timing.model.TimerResolver;
 
 public final class SmithingTimers {
-    private static final Map<String, Double> WORKS = Map.ofEntries(Map.entry("remove", 2.0), Map.entry("carve", 5.0),
-            Map.entry("weave", 6.0), Map.entry("garment", 10.0), Map.entry("sew", 6.0), Map.entry("mend", 4.0), Map.entry("cut", 3.0),
-            Map.entry("rivet", 5.0));
-
     private SmithingTimers() {
     }
 
     private static double pace(InteractionContext ctx) {
-        int level = Skills.level(ctx.player(), Skill.SMITHING);
+        return pace(ctx.player());
+    }
+
+    private static double pace(Player player) {
+        int level = Skills.level(player, Skill.SMITHING);
         return level < 5 ? 1.0 : level < 15 ? 0.75 : 0.55;
+    }
+
+    static int ticks(Player player, int own) {
+        TimerResolver timers = TimerResolver.instance();
+        return !ModConfigs.getTiming().isEnabled() ? 0 : (int) Math.round(own * pace(player) * timers.getGlobalMultiplier()
+                * timers.getClassMultipliers().getOrDefault(TimerClass.SMITHING.getId().getPath(), 1.0));
     }
 
     private static AssemblyBenchBlockEntity benchAt(BlockState state, InteractionContext ctx) {
@@ -41,23 +49,6 @@ public final class SmithingTimers {
     }
 
     public static void register() {
-        for (double pace : new double[] {1.0, 0.75, 0.55}) {
-            for (int i = 1; i <= 10; i++) {
-                int work = i;
-                TimerBindings.forBlock(TimerClass.SMITHING, work * pace, (state, ctx) -> {
-                    AssemblyBenchBlockEntity bench = benchAt(state, ctx);
-                    ToolSlots.Slot slot = bench == null || bench.planned() == null ? null : ToolSlots.of(bench.planned());
-                    return slot != null && slot.work() == work && pace(ctx) == pace && AssemblyBenchBlock.works(ctx.player(), bench);
-                });
-            }
-            for (var work : WORKS.entrySet()) {
-                TimerBindings.forBlock(TimerClass.SMITHING, work.getValue() * pace, (state, ctx) -> {
-                    AssemblyBenchBlockEntity bench = benchAt(state, ctx);
-                    return bench != null && pace(ctx) == pace && AssemblyBenchBlock.works(ctx.player(), bench)
-                            && work.getKey().equals(bench.planned());
-                });
-            }
-        }
         TimerBindings.forBlock(TimerClass.SMITHING, 0.5, (state, ctx) -> {
             if (!(state.getBlock() instanceof AssemblyBenchBlock) || ctx.hand() != InteractionHand.MAIN_HAND) {
                 return false;
@@ -77,7 +68,7 @@ public final class SmithingTimers {
             if (place(bench, ctx) < 0) {
                 return false;
             }
-            return ctx.stack().isEmpty() ? !bench.piece().isEmpty() : bench.piece().isEmpty() && AssemblyBenchBlockEntity.workable(ctx.stack());
+            return ctx.stack().isEmpty() && !bench.piece().isEmpty();
         });
         TimerBindings.forBlock(TimerClass.SMITHING, 0.7, (state, ctx) -> {
             if (!(state.getBlock() instanceof ForgeBlock)
@@ -96,7 +87,7 @@ public final class SmithingTimers {
             if (tongs != null) {
                 return !TongsItem.held(tongs).isEmpty() || !forge.at(forge.quarterAt(ctx.hitResult().getLocation())).isEmpty();
             }
-            return !stack.isEmpty() && (Metals.of(stack) != null || Crucibles.is(stack) || Salvage.burnable(stack)
+            return !stack.isEmpty() && (Metals.of(stack) != null || Crucibles.is(stack) || Unmade.burnable(stack)
                     || Crucibles.is(forge.at(forge.quarterAt(ctx.hitResult().getLocation()))));
         });
         TimerBindings.forBlock(TimerClass.SMITHING, 0.8, (state, ctx) -> {

@@ -111,7 +111,7 @@ public final class MailWork {
     public static boolean workable(ItemStack stack) {
         return !stack.isEmpty() && (isRings(stack) || isWire(stack) || isSheet(stack) || isGarment(stack) || isPlate(stack) || isArmorPlate(stack)
                 || isPlateArmour(stack) || isShapedPart(stack) || !Carving.of(stack).isEmpty()
-                || Salvage.isPlate(stack) || Salvage.isMail(stack) || Patching.of(stack) != null);
+                || Unmade.isPlate(stack) || Unmade.isMail(stack) || Patching.of(stack) != null);
     }
 
     private static void crafted(Player player, ItemStack made) {
@@ -205,7 +205,7 @@ public final class MailWork {
         String work = workOf(armor);
         List<ItemStack> parts = new ArrayList<>();
         if (isGarment(armor)) {
-            return Salvage.unpick(armor, net.minecraft.util.RandomSource.create());
+            return Unmade.unpick(armor, net.minecraft.util.RandomSource.create());
         }
         if ("brigandine".equals(work)) {
             String plate = "moremian".equals(armor.get(Smithing.CONSTRUCTION.get())) ? "moremian_armor_plate" : "armor_plate";
@@ -240,13 +240,13 @@ public final class MailWork {
             options.add(new Option(carve.option(), "carve", carve.result().getHoverName(),
                     carve.count() > 1 ? List.of(new Need(carve.from(), carve.count() - 1)) : List.of()));
         }
-        if (Salvage.hasFittings(piece)) {
+        if (Unmade.hasFittings(piece)) {
             options.add(new Option("strip", "remove", Component.translatable("smithing.iaf.strip_fittings"), List.of()));
         }
-        if (Salvage.isMail(piece)) {
+        if (Unmade.isMail(piece)) {
             options.add(new Option("unpick", "cut", Component.translatable("smithing.iaf.unpick_mail"), List.of()));
         }
-        if (Salvage.rusty(piece) && (Salvage.isPlate(piece) || Salvage.isMail(piece))) {
+        if (Unmade.rusty(piece) && (Unmade.isPlate(piece) || Unmade.isMail(piece))) {
             return options;
         }
         if (isWire(piece)) {
@@ -324,7 +324,7 @@ public final class MailWork {
         }
         for (var item : BuiltInRegistries.ITEM) {
             ItemStack piece = new ItemStack(item);
-            if (!id(piece).startsWith("iaf:") || !workable(piece) || Salvage.rusty(piece)) {
+            if (!id(piece).startsWith("iaf:") || !workable(piece) || Unmade.rusty(piece)) {
                 continue;
             }
             String metal = "iaf:" + metal(piece) + "_";
@@ -416,6 +416,13 @@ public final class MailWork {
         PLATE.put("brigandine", new PlateRecipe("cuirass", 4, 8, 2, 0));
     }
 
+    static void waste(Stock stock, ItemStack piece, String id) {
+        Option option = option(piece, id);
+        if (option != null && !option.needs().isEmpty()) {
+            take(stock, new Need(option.needs().getFirst().item(), 1), used -> { });
+        }
+    }
+
     public static ItemStack perform(Player player, Stock stock, ItemStack piece, String id) {
         Option option = option(piece, id);
         if (option == null || !can(stock, piece, id) || !allowed(player, piece, option)) {
@@ -495,10 +502,10 @@ public final class MailWork {
             net.picklejar.ignemadferrum.knowledge.KnowledgeSources.fire(server, net.picklejar.ignemadferrum.knowledge.KnowledgeSources.DISASSEMBLE, piece.copy());
         }
         if (id.equals("strip")) {
-            return Salvage.strip(piece, player.getInventory()::placeItemBackInInventory, player.getRandom());
+            return Unmade.strip(piece, player.getInventory()::placeItemBackInInventory, player.getRandom());
         }
         if (id.equals("unpick")) {
-            var sheets = Salvage.unpick(piece, player.getRandom());
+            var sheets = Unmade.unpick(piece, player.getRandom());
             if (player instanceof net.minecraft.server.level.ServerPlayer server) {
                 Making.teach(server, sheets);
             }
@@ -537,9 +544,9 @@ public final class MailWork {
     }
 
     public static void describe(ItemStack stack, Consumer<Component> lines) {
-        if (Salvage.burnable(stack) && !Salvage.hasFittings(stack) && Salvage.rusty(stack)) {
+        if (Unmade.burnable(stack) && !Unmade.hasFittings(stack) && Unmade.rusty(stack)) {
             lines.accept(Component.translatable("smithing.iaf.salvage_forge").withColor(0x9A7A50));
-        } else if (Salvage.hasFittings(stack) && Salvage.rusty(stack)) {
+        } else if (Unmade.hasFittings(stack) && Unmade.rusty(stack)) {
             lines.accept(Component.translatable("smithing.iaf.salvage_strip_first").withColor(0x9A7A50));
         }
         if (isSheet(stack) && woven(stack) < ROWS) {

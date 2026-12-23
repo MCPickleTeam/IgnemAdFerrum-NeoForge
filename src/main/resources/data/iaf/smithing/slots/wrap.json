@@ -1,1 +1,1 @@
-{ "widened_by": "iaf:inventive", "order": 40, "needs": ["handle"], "work": 5, "guarding": { "cost": -0.15 }, "sound": "minecraft:block.wool.place", "place": [8, 66] }
+{ "widened_by": "iaf:inventive", "order": 40, "needs": ["handle"], "unless": ["pair"], "work": 5, "guarding": { "cost": -0.15 }, "sound": "minecraft:block.wool.place", "place": [8, 66] }

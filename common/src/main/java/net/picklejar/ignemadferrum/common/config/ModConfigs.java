@@ -126,6 +126,12 @@ public final class ModConfigs {
             warnings.add("gameplay.yml inventory: '" + gameplay.getInventory() + "' is not hard/standard/casual, using " + fallback);
             gameplay.setInventory(fallback);
         }
+        int enterTicks = gameplay.getStationEnterTicks();
+        if (enterTicks < 0 || enterTicks > 100) {
+            int fallback = new WorldGameplayConfig().getStationEnterTicks();
+            warnings.add("gameplay.yml station_enter_ticks: " + enterTicks + " is out of 0..100, using " + fallback);
+            gameplay.setStationEnterTicks(fallback);
+        }
         double multiplier = timing.getGlobalMultiplier();
         if (!validMultiplier(multiplier)) {
             warnings.add("timing.yml globalMultiplier: " + multiplier + " is out of 0..20, using 1.0");

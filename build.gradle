@@ -323,7 +323,7 @@ var checkTimingForbiddenPatterns = tasks.register('checkTimingForbiddenPatterns'
             "iaf:hang", "iaf:shelf", "iaf:plant", "iaf:bone_meal", "iaf:mount",
             "iaf:shear", "iaf:milk", "iaf:place_block", "iaf:bucket", "iaf:harvest",
             "TimerTags",
-            "PacketRegistration",
+            "PackRegistrat",
         ]
 
         var errors = []

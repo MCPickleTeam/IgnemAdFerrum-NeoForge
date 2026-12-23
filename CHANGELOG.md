@@ -1,5 +1,50 @@
 # Changelog
 
+## [0.5.84] - 2026-12-23
+- one worker per station
+- stepping up to a station
+- station frees itself when left
+- bench work stands on the right
+- one click lays a piece
+- view stands still at stations, cursor is free
+- drag pieces from your things onto the bench
+- hammer follows the cursor and strikes there
+- hammer blows swing from the shoulder, as others see them
+- hammer hand stays over the anvil
+- hammer heads redrawn as solid blocks
+- full shelves and racks no longer drop the frame rate
+- both hands lie on the workbench and follow the cursor
+- others see you work at a station
+- hammering is no longer a combat swing, no attack warning nearby
+- anvil is struck only from its working spot
+- targets can come in a series, drawing out has three
+- cooled metal of the same quality stacks by hand, whichever piece it came from
+- cooled things forget their last warmth and stack again
+- weapon and tool heads no longer stack
+- bench work by hand: hewing, scraping, joining, hammering in, riveting, wrapping, sewing and taking apart, each with its own motion
+- a missed ring on the bench lowers quality, too many ruin the material
+- anvil ring turns green when the rings meet, it was always red
+- tongs are put together on the bench: two sticks or metal rods and a spring or twine
+- new look for tongs, the held piece is seen in the jaws
+- tongs with a piece in them cannot be hung or stored
+- tongs in your things hold the piece on the anvil and move with it
+- springs are forged from a rod on the horn
+- work on the horn is no longer hidden behind the menu
+- a plain click no longer moves the piece to the horn, Shift+RMB does and now works with a hammer in hand
+- rings close slower for beginners
+- messages at stations stand beside the sheet, not under it
+- books and hints tell about the rings, the horn, bench work, tongs and springs
+- another player can no longer take from or lay on an anvil someone works at
+- strike mark no longer hangs above a piece just laid
+- flint and stone tools are carved and assembled without any knowledge
+- whoever assembles a basic tool assembles it with a metal head too
+- forging a head gives an assembly guess, a known fitting handle closes it
+- workbench offers only parts you know how to join
+- no false build height message at stations
+- hints wait until you step away from a station
+- station menu rows can be clicked
+- wheel picks what to lay on an empty bench
+
 ## [0.5.83] - 2026-12-23
 - block cracks dont follow into another world
 

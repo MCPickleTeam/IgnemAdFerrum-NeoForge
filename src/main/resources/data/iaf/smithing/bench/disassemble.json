@@ -1,0 +1,1 @@
+{ "kind": "disassemble", "motion": "pull", "pause": 16, "target": { "points": 3, "radius": 0.06, "slack": 0.1 } }

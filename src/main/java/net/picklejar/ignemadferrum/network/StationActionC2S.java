@@ -29,9 +29,25 @@ public record StationActionC2S(BlockPos station, String action, String value) im
         return TYPE;
     }
 
+    private static int slot(String value) {
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    private static float number(String value) {
+        try {
+            return Float.parseFloat(value);
+        } catch (NumberFormatException e) {
+            return Float.NaN;
+        }
+    }
+
     public static void handle(StationActionC2S packet, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (!(context.player() instanceof ServerPlayer player) || player.distanceToSqr(packet.station().getCenter()) > 49
+            if (!(context.player() instanceof ServerPlayer player) || !Smithing.at(player, packet.station())
                     || !net.picklejar.ignemadferrum.smithing.Strikes.mayWork(player, packet.station())) {
                 return;
             }
@@ -47,6 +63,8 @@ public record StationActionC2S(BlockPos station, String action, String value) im
                         anvil.setHorn(net.picklejar.ignemadferrum.smithing.Shaping.horn(packet.value()));
                     }
                 }
+            } else if (packet.action().equals("turn") && level.getBlockEntity(packet.station()) instanceof AnvilBlockEntity anvil) {
+                anvil.turn();
             } else if (packet.action().equals("act") && level.getBlockEntity(packet.station()) instanceof AnvilBlockEntity anvil
                     && !anvil.piece().isEmpty() && net.picklejar.ignemadferrum.smithing.Shaping.action(packet.value()) != null) {
                 ItemStack piece = anvil.piece();
@@ -56,11 +74,20 @@ public record StationActionC2S(BlockPos station, String action, String value) im
             } else if (packet.action().equals("pick") && level.getBlockEntity(packet.station()) instanceof AssemblyBenchBlockEntity bench) {
                 String[] plan = packet.value().split("[|]", -1);
                 if (plan.length == 2 && (plan[0].equals("work") || plan[0].equals(AssemblyBenchBlockEntity.DISASSEMBLE) || ToolSlots.of(plan[0]) != null)) {
-                    bench.plan(plan[0], plan[1]);
+                    bench.plan(player, plan[0], plan[1]);
                 }
                 level.playSound(null, packet.station(), SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 0.6F, 1.0F);
+            } else if (packet.action().equals("stroke") && level.getBlockEntity(packet.station()) instanceof AssemblyBenchBlockEntity bench) {
+                String[] at = packet.value().split(" ", -1);
+                if (at.length == 2) {
+                    bench.stroke(player, number(at[0]), number(at[1]));
+                }
             } else if (packet.action().equals("craft") && level.getBlockEntity(packet.station()) instanceof AssemblyBenchBlockEntity) {
                 AssemblyBenchBlock.openCrafting(level, packet.station(), player);
+            } else if (packet.action().equals("lay")) {
+                AssemblyBenchBlock.layFromSlot(player, packet.station(), slot(packet.value()));
+            } else if (packet.action().equals("take")) {
+                AssemblyBenchBlock.takeToSlot(player, packet.station(), slot(packet.value()));
             }
         });
     }

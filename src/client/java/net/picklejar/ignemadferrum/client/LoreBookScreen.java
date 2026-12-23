@@ -73,7 +73,7 @@ public class LoreBookScreen extends Screen {
     private static List<Row> rows() {
         List<Row> found = new ArrayList<>();
         found.add(new Row(HEADER, Component.translatable("lore.iaf.territories").getString(), "territories"));
-        List<String> territories = MapFog.discovered();
+        List<String> territories = CloudyClouds.discovered();
         if (OPENED.contains("territories")) {
             if (territories.isEmpty()) {
                 found.add(new Row(NOTE, Component.translatable("lore.iaf.empty").getString(), null));

@@ -131,7 +131,7 @@ public final class Swing {
         if (Stamina.winded(player)) {
             return;
         }
-        if (CombatData.isWeapon(weapon) && Executions.tryStart(player)) {
+        if (CombatData.isWeapon(weapon) && Executition.tryStart(player)) {
             return;
         }
         AttackDirection.choose(player, direction);

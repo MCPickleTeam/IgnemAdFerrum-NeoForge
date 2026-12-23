@@ -83,7 +83,7 @@ public final class IafInventoryMenu extends AbstractContainerMenu {
     }
 
     public int pages() {
-        return Math.max(1, Math.min(PAGES, (Carrying.mainPlaces(player) + 8) / 9));
+        return Math.max(1, Math.min(PAGES, (TooHeavyTho.mainPlaces(player) + 8) / 9));
     }
 
     @Override

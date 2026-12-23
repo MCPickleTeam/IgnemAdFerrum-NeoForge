@@ -65,6 +65,31 @@ final class AssemblyCraft extends Craft<AssemblyCraft.Tool> {
             }
             tools.add(new Tool(parts, tool));
         }
+        for (ModularTools.Module half : ModularTools.modules("handle")) {
+            if (half.pair() == null) {
+                continue;
+            }
+            ItemStack one = stack(half.item(), 1);
+            ItemStack halves = ModularTools.install(ModularTools.asTool(one.copy()), ToolSlots.PAIR, one, old -> { });
+            List<ItemStack> binding = new ArrayList<>();
+            for (ModularTools.Module part : ModularTools.modules(ToolSlots.BINDING)) {
+                ItemStack stack = stack(part.item(), 1);
+                if (ModularTools.fits(halves, ToolSlots.BINDING, stack)) {
+                    if (part.item().equals(half.pair().with())) {
+                        binding.addFirst(stack);
+                    } else {
+                        binding.add(stack);
+                    }
+                }
+            }
+            if (!binding.isEmpty()) {
+                Map<String, List<ItemStack>> parts = new LinkedHashMap<>();
+                parts.put(ToolSlots.HANDLE, List.of(one));
+                parts.put(ToolSlots.PAIR, List.of(one));
+                parts.put(ToolSlots.BINDING, binding);
+                tools.add(new Tool(parts, ModularTools.install(halves, ToolSlots.BINDING, binding.getFirst(), old -> { })));
+            }
+        }
         return tools;
     }
 

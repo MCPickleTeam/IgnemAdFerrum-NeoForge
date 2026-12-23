@@ -11,6 +11,7 @@ import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.world.item.ItemStack;
 import net.picklejar.ignemadferrum.smithing.AnvilBlock;
 import net.picklejar.ignemadferrum.smithing.AnvilBlockEntity;
+import net.picklejar.ignemadferrum.smithing.Target;
 import org.joml.Vector3f;
 
 final class AnvilMark {
@@ -18,39 +19,76 @@ final class AnvilMark {
     private static final double HALF = 0.28;
     private static final Map<AnvilBlockEntity, Mark> MARKS = new WeakHashMap<>();
 
-    record Mark(float seedX, float seedZ, ItemStack piece, float x, float z, float y) {
+    private static final Map<AnvilBlockEntity, Mark> STRUCK = new WeakHashMap<>();
+
+    record Mark(float seedX, float seedZ, ItemStack piece, float flat, float turn, float x, float z, float y, List<float[]> later) {
     }
 
     private AnvilMark() {
+    }
+
+    static Mark struck(AnvilBlockEntity anvil) {
+        return STRUCK.get(anvil);
     }
 
     static Mark last(AnvilBlockEntity anvil) {
         return MARKS.get(anvil);
     }
 
-    static Mark of(AnvilBlockEntity anvil, ItemStackRenderState item, PoseStack.Pose placed, float y) {
+    static Mark of(AnvilBlockEntity anvil, ItemStackRenderState item, PoseStack.Pose placed, float flat, float rise, float turn) {
         Mark known = MARKS.get(anvil);
-        if (known != null && known.seedX() == anvil.markX() && known.seedZ() == anvil.markZ() && known.piece() == anvil.piece() && known.y() == y) {
+        if (known != null && known.seedX() == anvil.markX() && known.seedZ() == anvil.markZ() && known.piece() == anvil.piece() && known.flat() == flat && known.turn() == turn) {
             return known;
         }
         List<float[]> solid = solid(anvil, item, placed);
-        float x = anvil.markX();
-        float z = anvil.markZ();
-        if (!solid.isEmpty()) {
-            int seed = Float.floatToIntBits(x) * 31 + Float.floatToIntBits(z);
-            float[] at = solid.get(Math.floorMod(seed ^ seed >>> 15, solid.size()));
-            x = at[0];
-            z = at[1];
+        float[] at = snap(anvil.target().current(), solid);
+        List<float[]> later = anvil.target().later().stream().map(point -> snap(point, solid)).toList();
+        float y = flat;
+        for (float[] on : solid) {
+            y = Math.max(y, on[2] + rise);
         }
-        Mark mark = new Mark(anvil.markX(), anvil.markZ(), anvil.piece(), x, z, y);
+        if (known != null && (known.seedX() != anvil.markX() || known.seedZ() != anvil.markZ())) {
+            STRUCK.put(anvil, known);
+        }
+        Mark mark = new Mark(anvil.markX(), anvil.markZ(), anvil.piece(), flat, turn, at[0], at[1], y, later);
         MARKS.put(anvil, mark);
         return mark;
     }
 
+    static float[] snap(Target.Point point, List<float[]> solid) {
+        if (solid.isEmpty()) {
+            return new float[] {point.x(), point.z()};
+        }
+        int seed = Float.floatToIntBits(point.x()) * 31 + Float.floatToIntBits(point.z());
+        return solid.get(Math.floorMod(seed ^ seed >>> 15, solid.size()));
+    }
+
     private static List<float[]> solid(AnvilBlockEntity anvil, ItemStackRenderState item, PoseStack.Pose placed) {
-        List<float[]> found = new ArrayList<>();
         var facing = anvil.getBlockState().getValue(AnvilBlock.FACING);
         double[] centre = anvil.centre();
+        return solid(item, placed, (x, z) -> {
+            double along = x * facing.getStepX() + z * facing.getStepZ();
+            boolean side = anvil.horn() ? along < -0.22 : along > -0.18;
+            return side && Math.hypot(x - centre[0], z - centre[1]) <= HALF;
+        });
+    }
+
+    interface Spot {
+        boolean fits(float x, float z);
+    }
+
+    static float top(ItemStackRenderState item, PoseStack.Pose placed, float least) {
+        float[] top = {-1};
+        ((PieceLayers) item).iaf$quads((layer, quad) -> {
+            for (int i = 0; i < 4; i++) {
+                top[0] = Math.max(top[0], new Vector3f(quad.position(i)).mulPosition(layer.pose()).mulPosition(placed.pose()).y);
+            }
+        });
+        return Math.max(least, top[0]);
+    }
+
+    static List<float[]> solid(ItemStackRenderState item, PoseStack.Pose placed, Spot spot) {
+        List<float[]> found = new ArrayList<>();
         ((PieceLayers) item).iaf$quads((layer, quad) -> {
             Vector3f[] corner = new Vector3f[4];
             for (int i = 0; i < 4; i++) {
@@ -68,10 +106,8 @@ final class AnvilMark {
                 float b = (i / GRID + 0.5F) / GRID;
                 float x = corner[0].x + ax * a + bx * b - 0.5F;
                 float z = corner[0].z + az * a + bz * b - 0.5F;
-                double along = x * facing.getStepX() + z * facing.getStepZ();
-                boolean side = anvil.horn() ? along < -0.22 : along > -0.18;
-                if (side && Math.hypot(x - centre[0], z - centre[1]) <= HALF && opaque(quad, a, b)) {
-                    found.add(new float[] {x, z});
+                if (spot.fits(x, z) && opaque(quad, a, b)) {
+                    found.add(new float[] {x, z, corner[0].y + (corner[1].y - corner[0].y) * a + (corner[3].y - corner[0].y) * b});
                 }
             }
         });

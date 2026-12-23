@@ -18,7 +18,7 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.picklejar.ignemadferrum.client.smithing.CrateScreen;
-import net.picklejar.ignemadferrum.equipment.Carrying;
+import net.picklejar.ignemadferrum.equipment.TooHeavyTho;
 import net.picklejar.ignemadferrum.equipment.IafInventoryMenu;
 import net.picklejar.ignemadferrum.mixin.SlotPositionAccessor;
 import net.picklejar.ignemadferrum.network.OpenInventoryC2S;
@@ -107,14 +107,14 @@ public final class IafInventoryScreens {
         int top = screen.getTopPos();
         graphics.fill(left + x0 - 1, top + mainTop - 1, left + x0 + 9 * 18 - 1, top + mainTop + 3 * 18 - 1, PANEL);
         graphics.fill(left + x0 - 1, top + hotY - 1, left + x0 + 9 * 18 - 1, top + hotY + 17, PANEL);
-        int hands = Carrying.hands();
+        int hands = TooHeavyTho.hands();
         for (Slot slot : hotbar) {
             int i = slot.getContainerSlot();
             if (i < hands) {
                 place(graphics, slot, left, top, x0 + (9 - hands) * 9 + i * 18, hotY);
             }
         }
-        int open = Carrying.mainPlaces(minecraft.player);
+        int open = TooHeavyTho.mainPlaces(minecraft.player);
         for (Slot slot : main) {
             int k = slot.getContainerSlot() - Inventory.SELECTION_SIZE;
             if (k < open) {
@@ -141,7 +141,6 @@ public final class IafInventoryScreens {
         graphics.fill(sx, sy, sx + 16, sy + 16, 0xFF8B8B8B);
     }
 
-    // TODO перевірити в грі чи тінь лягає під предмети а не зверху. перейшов на нову подію а вона хз коли малюється
     public static void onForeground(ScreenEvent.Render.Foreground event) {
         if (!(event.getScreen() instanceof AbstractContainerScreen<?> screen) || screen instanceof IafInventoryScreen) {
             return;
@@ -153,7 +152,7 @@ public final class IafInventoryScreens {
             }
         }
         for (Slot slot : screen.getMenu().slots) {
-            if (slot.container instanceof Inventory inventory && !Carrying.open(inventory.player, slot.getContainerSlot())
+            if (slot.container instanceof Inventory inventory && !TooHeavyTho.open(inventory.player, slot.getContainerSlot())
                     && shown.add(((long) slot.x << 32) | (slot.y & 0xFFFFFFFFL))) {
                 int x = screen.getLeftPos() + slot.x;
                 int y = screen.getTopPos() + slot.y;

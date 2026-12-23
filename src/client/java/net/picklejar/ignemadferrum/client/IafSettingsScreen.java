@@ -14,7 +14,7 @@ import net.minecraft.server.permissions.Permissions;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
-import net.picklejar.ignemadferrum.equipment.Carrying;
+import net.picklejar.ignemadferrum.equipment.TooHeavyTho;
 import net.picklejar.ignemadferrum.network.GuideS2C;
 import net.picklejar.ignemadferrum.network.SettingC2S;
 import net.picklejar.ignemadferrum.network.TimerModulesS2C;
@@ -99,8 +99,8 @@ public class IafSettingsScreen extends Screen {
     private int mapPage(int y) {
         headings.add(new Heading("settings.iaf.section.map", y));
         y += 16;
-        y = add(y, "settings.iaf.fog_theme", true, () -> themeName(MapFog.theme()),
-                () -> MapFog.setTheme(nextTheme()));
+        y = add(y, "settings.iaf.fog_theme", true, () -> themeName(CloudyClouds.theme()),
+                () -> CloudyClouds.setTheme(nextTheme()));
         y = add(y, "settings.iaf.sepia", true, () -> yesNo(ClientSettings.sepiaMap),
                 () -> ClientSettings.sepiaMap = !ClientSettings.sepiaMap);
         y = add(y, "settings.iaf.labels", true, () -> yesNo(ClientSettings.showLabels),
@@ -156,8 +156,8 @@ public class IafSettingsScreen extends Screen {
                 : minecraft.player == null ? "settings.iaf.section.gameplay_defaults" : "settings.iaf.section.gameplay_server", y));
         y += 16;
         y = add(y, "settings.iaf.inventory", edit,
-                () -> Component.translatable("settings.iaf.inventory." + Carrying.preset.name().toLowerCase()).getString(),
-                () -> send("inventory", Carrying.Preset.values()[(Carrying.preset.ordinal() + 1) % Carrying.Preset.values().length].name()));
+                () -> Component.translatable("settings.iaf.inventory." + TooHeavyTho.preset.name().toLowerCase()).getString(),
+                () -> send("inventory", TooHeavyTho.Preset.values()[(TooHeavyTho.preset.ordinal() + 1) % TooHeavyTho.Preset.values().length].name()));
         headings.add(new Heading("settings.iaf.section.systems", y));
         y += 16;
         for (Features.Feature feature : Features.Feature.values()) {
@@ -255,12 +255,12 @@ public class IafSettingsScreen extends Screen {
         minecraft.setScreen(parent);
     }
 
-    private static MapFog.Theme nextTheme() {
-        MapFog.Theme[] all = MapFog.Theme.values();
-        return all[(MapFog.theme().ordinal() + 1) % all.length];
+    private static CloudyClouds.Theme nextTheme() {
+        CloudyClouds.Theme[] all = CloudyClouds.Theme.values();
+        return all[(CloudyClouds.theme().ordinal() + 1) % all.length];
     }
 
-    private static String themeName(MapFog.Theme theme) {
+    private static String themeName(CloudyClouds.Theme theme) {
         return Component.translatable("settings.iaf.fog_theme." + theme.name().toLowerCase()).getString();
     }
 

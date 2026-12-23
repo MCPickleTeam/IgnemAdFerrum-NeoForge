@@ -40,6 +40,7 @@ import net.picklejar.ignemadferrum.network.ConfirmCancelS2C;
 import net.picklejar.ignemadferrum.network.ConfirmCompleteS2C;
 import net.picklejar.ignemadferrum.network.ConfirmStartS2C;
 import net.picklejar.ignemadferrum.network.SwingArmS2C;
+import net.picklejar.ignemadferrum.smithing.Stations;
 import net.picklejar.ignemadferrum.timing.model.InteractionContext;
 import net.picklejar.ignemadferrum.timing.model.InteractionPredicates;
 import net.picklejar.ignemadferrum.timing.model.TimerClass;
@@ -121,7 +122,8 @@ public class InteractionTimer {
 
     private boolean validateBlockInteraction(ServerPlayer player, InteractionState state) {
         HitResult result = player.pick(player.blockInteractionRange(), 0.0f, false);
-        if (!(result instanceof BlockHitResult blockHit) || !blockHit.getBlockPos().equals(state.getTargetPos())) {
+        if (!Stations.holds(player, state.getTargetPos())
+                && (!(result instanceof BlockHitResult blockHit) || !blockHit.getBlockPos().equals(state.getTargetPos()))) {
             LOGGER.debug("[{}] Cancelled: {} raytrace no longer hits target block",
                     player.getScoreboardName(), state.getTargetPos());
             activeInteractions.remove(player.getUUID());

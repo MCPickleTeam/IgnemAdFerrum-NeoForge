@@ -1,55 +1,19 @@
-### Gradle ###
-.gradle
+.gradle/
 build/
-!gradle/wrapper/gradle-wrapper.jar
-!**/src/**/build/
-
-### IntelliJ IDEA ###
-.idea/
-*.iws
-*.iml
-*.ipr
 out/
-!**/src/**/out/
-
-.run/
-
-### Eclipse ###
-.apt_generated
-.classpath
-.eclipse/
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
 bin/
-!**/src/**/bin/
+run/
+logs/
+src/generated/
 
-### VS Code ###
+.idea/
+.run/
+*.iml
 .vscode/
-
-### Mac OS ###
 .DS_Store
 
-### Minecraft Modding ###
-net/minecraft/
-run/
-!**/src/**/run/
-src/generated/
-**/src/generated/**/.cache/
-repo/
-!**/src/**/repo/
-
-### DataCraft library (source subprojects — JAR in libs/) ###
 datacraft/
 datacraft-neoforge/
-
-### libs/ — only MagicUtils is ignored (resolved from Maven) ###
 libs/magicutils*.jar
-
-### Game logs ###
-logs/
-
-### Private lore notes ###
+repo/
 *.xlsx

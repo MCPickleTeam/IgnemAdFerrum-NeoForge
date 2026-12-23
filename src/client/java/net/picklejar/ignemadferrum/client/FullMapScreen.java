@@ -315,7 +315,7 @@ public class FullMapScreen extends Screen {
             return null;
         }
         int pack = pixelPack[pixelZ * mapWidth + pixelX];
-        return pack < 0 || !MapFog.packSeen(pack) ? null : packNames[pack];
+        return pack < 0 || !CloudyClouds.packSeen(pack) ? null : packNames[pack];
     }
 
     private static boolean fogReady() {
@@ -334,8 +334,8 @@ public class FullMapScreen extends Screen {
             painting = null;
             mapTexture.upload();
         }
-        boolean fog = MapFog.active();
-        int version = fog ? MapFog.version() : NO_FOG;
+        boolean fog = CloudyClouds.active();
+        int version = fog ? CloudyClouds.version() : NO_FOG;
         long now = System.currentTimeMillis();
         if (version == paintedFogVersion || fog && paintedFogVersion != NO_FOG && fogReady()
                 && now - lastFogPaint < FOG_REPAINT_INTERVAL_MS) {
@@ -353,7 +353,7 @@ public class FullMapScreen extends Screen {
             }, WORKER);
             return;
         }
-        MapFog.Painter painter = MapFog.painter();
+        CloudyClouds.Painter painter = CloudyClouds.painter();
         short[] packs = pixelPack;
         String[] names = packNames;
         painting = java.util.concurrent.CompletableFuture.supplyAsync(() -> {
@@ -482,7 +482,7 @@ public class FullMapScreen extends Screen {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         lastMouseX = mouseX;
         lastMouseY = mouseY;
-        MapFog.Theme style = MapFog.theme();
+        CloudyClouds.Theme style = CloudyClouds.theme();
         int ink = 0xFF000000 | style.ink;
         int accent = 0xFF000000 | style.accent;
 
@@ -507,14 +507,14 @@ public class FullMapScreen extends Screen {
             graphics.blit(RenderPipelines.GUI_TEXTURED, MAP_TEXTURE_ID, mapX, mapY,
                     0.0F, 0.0F, drawnMapWidth, drawnMapHeight, mapWidth, mapHeight, mapWidth, mapHeight);
         }
-        if (MapFog.active() && fogReady()) {
-            MapFog.drawClouds(graphics, mapX, mapY, drawnMapWidth / (double) mapWidth,
+        if (CloudyClouds.active() && fogReady()) {
+            CloudyClouds.drawClouds(graphics, mapX, mapY, drawnMapWidth / (double) mapWidth,
                     viewportX, viewportY, viewportX + viewportWidth, viewportY + viewportHeight);
         }
 
         if (ClientSettings.showLabels && zoom >= PACK_LABEL_MIN_ZOOM && pixelPack != null) {
             for (int pack = 0; pack < packNames.length; pack++) {
-                if (packCentreX[pack] < 0 || !MapFog.packSeen(pack)) {
+                if (packCentreX[pack] < 0 || !CloudyClouds.packSeen(pack)) {
                     continue;
                 }
                 int labelX = mapX + (int) Math.round((packCentreX[pack] + 0.5) * drawnMapWidth / mapWidth);
@@ -637,11 +637,11 @@ public class FullMapScreen extends Screen {
         }
     }
 
-    private void drawSheet(GuiGraphicsExtractor graphics, MapFog.Theme style) {
+    private void drawSheet(GuiGraphicsExtractor graphics, CloudyClouds.Theme style) {
         PaperUi.sheet(graphics, "map", sheetLeft, sheetTop, sheetRight, sheetBottom);
     }
 
-    private void drawMapRule(GuiGraphicsExtractor graphics, MapFog.Theme style) {
+    private void drawMapRule(GuiGraphicsExtractor graphics, CloudyClouds.Theme style) {
         int ink = 0xFF000000 | style.ink;
         int left = viewportX - 2;
         int top = viewportY - 2;
@@ -658,7 +658,7 @@ public class FullMapScreen extends Screen {
         }
     }
 
-    private void drawTitle(GuiGraphicsExtractor graphics, MapFog.Theme style) {
+    private void drawTitle(GuiGraphicsExtractor graphics, CloudyClouds.Theme style) {
         String text = title.getString();
         int textWidth = font.width(text);
         int y = viewportY - 15;
@@ -670,13 +670,13 @@ public class FullMapScreen extends Screen {
     }
 
     private static void drawNote(GuiGraphicsExtractor graphics, int left, int top, int right, int bottom,
-                                 MapFog.Theme style) {
+                                 CloudyClouds.Theme style) {
         graphics.fill(left + 2, top + 2, right + 2, bottom + 2, 0x50000000);
         graphics.fill(left, top, right, bottom, 0xFF000000 | lighten(style.paper, 0.35));
         graphics.outline(left, top, right - left, bottom - top, 0xFF000000 | style.ink);
     }
 
-    private void inkText(GuiGraphicsExtractor graphics, String text, int x, int y, int colour, MapFog.Theme style) {
+    private void inkText(GuiGraphicsExtractor graphics, String text, int x, int y, int colour, CloudyClouds.Theme style) {
         int halo = 0xFF000000 | lighten(style.paper, 0.2);
         graphics.text(font, text, x - 1, y, halo, false);
         graphics.text(font, text, x + 1, y, halo, false);
@@ -704,7 +704,7 @@ public class FullMapScreen extends Screen {
         return (r << 16) | (g << 8) | b;
     }
 
-    private void drawControls(GuiGraphicsExtractor graphics, int mouseX, int mouseY, MapFog.Theme style) {
+    private void drawControls(GuiGraphicsExtractor graphics, int mouseX, int mouseY, CloudyClouds.Theme style) {
         int ink = 0xFF000000 | style.ink;
         MapControl hoveredControl = null;
         for (MapControl control : controls) {
@@ -991,7 +991,7 @@ public class FullMapScreen extends Screen {
             case CENTER_PLAYER -> centerOnPlayer();
             case CLOSE -> onClose();
             case CYCLE_FOG_THEME -> {
-                MapFog.cycleTheme();
+                CloudyClouds.cycleTheme();
                 paintedFogVersion = Integer.MIN_VALUE;
             }
         }

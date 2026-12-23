@@ -9,7 +9,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
-import net.picklejar.ignemadferrum.equipment.Carrying;
+import net.picklejar.ignemadferrum.equipment.TooHeavyTho;
 import net.picklejar.ignemadferrum.fire.Hearths;
 import net.picklejar.ignemadferrum.settings.Features;
 
@@ -29,7 +29,7 @@ public record InventoryPresetS2C(String preset, Map<String, Boolean> features, i
 
     public static void handle(InventoryPresetS2C packet, IPayloadContext context) {
         context.enqueueWork(() -> {
-            Carrying.preset = Carrying.Preset.of(packet.preset());
+            TooHeavyTho.preset = TooHeavyTho.Preset.of(packet.preset());
             Features.apply(packet.features());
             Hearths.capacity = packet.hearthCapacity();
         });
