@@ -1,6 +1,7 @@
 {
     "items":  {
                   "minecraft:iron_chestplate":  {
+                                                    "material":  "plate",
                                                     "stamina_cost_increase":  0.05,
                                                     "attack_speed_penalty":  0.05,
                                                     "movement_speed_penalty":  0.04,
@@ -25,6 +26,7 @@
                                                                         }
                                                 },
                   "minecraft:iron_helmet":  {
+                                                "material":  "plate",
                                                 "stamina_cost_increase":  0.01,
                                                 "attack_speed_penalty":  0.0,
                                                 "movement_speed_penalty":  0.00,
@@ -49,6 +51,7 @@
                                                                     }
                                             },
                   "minecraft:iron_leggings":  {
+                                                  "material":  "plate",
                                                   "stamina_cost_increase":  0.03,
                                                   "attack_speed_penalty":  0.0,
                                                   "movement_speed_penalty":  0.05,
@@ -73,6 +76,7 @@
                                                                       }
                                               },
                   "minecraft:iron_boots":  {
+                                               "material":  "plate",
                                                "stamina_cost_increase":  0.00,
                                                "attack_speed_penalty":  0.0,
                                                "movement_speed_penalty":  0.03,
@@ -93,6 +97,7 @@
                                                                    }
                                            },
                   "minecraft:chainmail_chestplate":  {
+                                                         "material":  "mail",
                                                          "stamina_cost_increase":  0.01,
                                                          "attack_speed_penalty":  0.01,
                                                          "movement_speed_penalty":  0.01,
@@ -117,6 +122,7 @@
                                                                              }
                                                      },
                   "minecraft:chainmail_helmet":  {
+                                                     "material":  "mail",
                                                      "stamina_cost_increase":  0.01,
                                                      "attack_speed_penalty":  0.01,
                                                      "movement_speed_penalty":  0.01,
@@ -137,6 +143,7 @@
                                                                          }
                                                  },
                   "minecraft:chainmail_leggings":  {
+                                                       "material":  "mail",
                                                        "stamina_cost_increase":  0.01,
                                                        "attack_speed_penalty":  0.01,
                                                        "movement_speed_penalty":  0.01,
@@ -161,6 +168,7 @@
                                                                            }
                                                    },
                   "minecraft:chainmail_boots":  {
+                                                    "material":  "mail",
                                                     "stamina_cost_increase":  0.01,
                                                     "attack_speed_penalty":  0.01,
                                                     "movement_speed_penalty":  0.01,
@@ -181,6 +189,7 @@
                                                                         }
                                                 },
                   "minecraft:diamond_chestplate":  {
+                                                       "material":  "plate",
                                                        "stamina_cost_increase":  0.07,
                                                        "attack_speed_penalty":  0.07,
                                                        "movement_speed_penalty":  0.06,
@@ -205,6 +214,7 @@
                                                                            }
                                                    },
                   "minecraft:diamond_helmet":  {
+                                                   "material":  "plate",
                                                    "stamina_cost_increase":  0.03,
                                                    "attack_speed_penalty":  0.0,
                                                    "movement_speed_penalty":  0.00,
@@ -229,6 +239,7 @@
                                                                        }
                                                },
                   "minecraft:diamond_leggings":  {
+                                                     "material":  "plate",
                                                      "stamina_cost_increase":  0.04,
                                                      "attack_speed_penalty":  0.0,
                                                      "movement_speed_penalty":  0.09,
@@ -253,6 +264,7 @@
                                                                          }
                                                  },
                   "minecraft:diamond_boots":  {
+                                                  "material":  "plate",
                                                   "stamina_cost_increase":  0.03,
                                                   "attack_speed_penalty":  0.0,
                                                   "movement_speed_penalty":  0.04,
@@ -273,6 +285,7 @@
                                                                       }
                                               },
                   "minecraft:leather_horse_armor":  {
+                                                        "material":  "soft",
                                                         "stamina_cost_increase":  0.01,
                                                         "attack_speed_penalty":  0.0,
                                                         "movement_speed_penalty":  0.01,
@@ -337,6 +350,7 @@
                                                                             }
                                                     },
                   "minecraft:golden_horse_armor":  {
+                                                       "material":  "plate",
                                                        "stamina_cost_increase":  0.04,
                                                        "attack_speed_penalty":  0.04,
                                                        "movement_speed_penalty":  0.03,
@@ -401,6 +415,7 @@
                                                                            }
                                                    },
                   "minecraft:iron_horse_armor":  {
+                                                     "material":  "plate",
                                                      "stamina_cost_increase":  0.05,
                                                      "attack_speed_penalty":  0.05,
                                                      "movement_speed_penalty":  0.04,
@@ -465,6 +480,7 @@
                                                                          }
                                                  },
                   "minecraft:diamond_horse_armor":  {
+                                                        "material":  "plate",
                                                         "stamina_cost_increase":  0.07,
                                                         "attack_speed_penalty":  0.07,
                                                         "movement_speed_penalty":  0.06,
@@ -529,6 +545,7 @@
                                                                             }
                                                     },
                   "minecraft:netherite_chestplate":  {
+                                                         "material":  "plate",
                                                          "stamina_cost_increase":  0.09,
                                                          "attack_speed_penalty":  0.09,
                                                          "movement_speed_penalty":  0.07,
@@ -553,6 +570,7 @@
                                                                              }
                                                      },
                   "minecraft:netherite_helmet":  {
+                                                     "material":  "plate",
                                                      "stamina_cost_increase":  0.05,
                                                      "attack_speed_penalty":  0.0,
                                                      "movement_speed_penalty":  0.02,
@@ -577,6 +595,7 @@
                                                                          }
                                                  },
                   "minecraft:netherite_leggings":  {
+                                                       "material":  "plate",
                                                        "stamina_cost_increase":  0.05,
                                                        "attack_speed_penalty":  0.0,
                                                        "movement_speed_penalty":  0.09,
@@ -601,6 +620,7 @@
                                                                            }
                                                    },
                   "minecraft:netherite_boots":  {
+                                                    "material":  "plate",
                                                     "stamina_cost_increase":  0.04,
                                                     "attack_speed_penalty":  0.0,
                                                     "movement_speed_penalty":  0.04,

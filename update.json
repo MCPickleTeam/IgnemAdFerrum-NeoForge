@@ -1,10 +1,11 @@
 {
   "homepage": "https://github.com/MCPickleTeam/IgnemAdFerrum-NeoForge",
   "promos": {
-    "26.1.2-latest": "0.5.81",
-    "26.1.2-recommended": "0.5.81"
+    "26.1.2-latest": "0.5.82",
+    "26.1.2-recommended": "0.5.82"
   },
   "26.1.2": {
+    "0.5.82": "armour material from data",
     "0.5.81": "code quality",
     "0.5.80": "settings per world",
     "0.5.79": "settings, knowledge switch",

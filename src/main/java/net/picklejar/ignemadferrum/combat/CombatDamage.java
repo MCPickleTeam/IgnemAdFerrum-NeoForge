@@ -6,7 +6,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -154,7 +153,7 @@ public final class CombatDamage {
         }
     }
 
-    public record LayerHit(ItemStack stack, int result) {
+    public record LayerHit(ItemStack stack, ArmorStats.Material material, int result) {
     }
 
     public static final int NONE = -1;
@@ -244,7 +243,7 @@ public final class CombatDamage {
             int result = stopped >= 0.9 ? BLOCKED : stopped >= 0.3 ? WORN : PIERCED;
             int column = Math.clamp(worn.column(), 0, 2);
             results[column] = results[column] == NONE ? result : Math.min(results[column], result);
-            hits.add(new LayerHit(worn.stack(), result));
+            hits.add(new LayerHit(worn.stack(), layer.material(), result));
         }
         double damage = (thrust + strike + slash) * part.damageMultiplier;
         if (winded && !hits.isEmpty()) {
@@ -284,14 +283,12 @@ public final class CombatDamage {
             if (layer.stack().isEmpty()) {
                 continue;
             }
-            String id = BuiltInRegistries.ITEM.getKey(layer.stack().getItem()).getPath();
             SoundEvent sound;
             float pitch;
-            if (id.contains("mail") || id.contains("chain") || id.contains("coif")) {
+            if (layer.material() == ArmorStats.Material.MAIL) {
                 sound = SoundEvents.CHAIN_HIT;
                 pitch = 1.1F;
-            } else if (id.contains("iron") || id.contains("steel") || id.contains("gold") || id.contains("copper")
-                    || net.picklejar.ignemadferrum.smithing.MailWork.metalOf(layer.stack()) != null) {
+            } else if (layer.material() == ArmorStats.Material.PLATE) {
                 sound = SoundEvents.ANVIL_PLACE;
                 pitch = 1.7F + target.getRandom().nextFloat() * 0.2F;
             } else {
@@ -314,13 +311,11 @@ public final class CombatDamage {
         if (worn.stack().isEmpty()) {
             return worn.column() <= 0 || worn.column() >= 3 ? 0.35 : winded ? (worn.column() == 1 ? 0.3 : 0.2) : 0;
         }
-        String path = BuiltInRegistries.ITEM.getKey(worn.stack().getItem()).getPath();
-        if (path.contains("mail")) {
-            return winded ? 0.3 : 0;
-        }
-        boolean metal = net.picklejar.ignemadferrum.smithing.MailWork.metalOf(worn.stack()) != null || path.startsWith("iron_") || path.startsWith("golden_")
-                || path.startsWith("diamond_") || path.startsWith("netherite_") || path.startsWith("copper_");
-        return metal ? (winded ? 0.2 : 0) : 0.35;
+        return switch (worn.stats().material()) {
+            case MAIL -> winded ? 0.3 : 0;
+            case PLATE -> winded ? 0.2 : 0;
+            case SOFT -> 0.35;
+        };
     }
 
     public static double bluntPassThrough(WornLayer worn, boolean winded) {

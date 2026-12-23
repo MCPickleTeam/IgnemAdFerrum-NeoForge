@@ -25,7 +25,9 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.Tool;
+import net.minecraft.world.item.enchantment.Repairable;
 import net.minecraft.world.level.block.Block;
+import net.neoforged.neoforge.common.Tags;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.smithing.HeadKinds;
 import net.picklejar.ignemadferrum.smithing.ModularTools;
@@ -219,7 +221,7 @@ public final class CombatData {
         }
         ArmorStats stats = cache.armor().computeIfAbsent(stack.getItem(), item -> {
             JsonObject json = find(armor, stack);
-            return json == null ? ArmorStats.NONE : ArmorStats.read(json);
+            return json == null ? ArmorStats.NONE : ArmorStats.read(json, material(stack, json));
         });
         if (stats == ArmorStats.NONE) {
             return stats;
@@ -245,9 +247,28 @@ public final class CombatData {
                 }
             }
             stats = new ArmorStats(defense, Map.copyOf(parts), stats.staminaCostIncrease(), stats.attackSpeedPenalty(),
-                    stats.movementSpeedPenalty(), stats.floor());
+                    stats.movementSpeedPenalty(), stats.floor(), stats.material());
         }
         return stats;
+    }
+
+    private static ArmorStats.Material material(ItemStack stack, JsonObject json) {
+        if (json.has("material")) {
+            String id = json.get("material").getAsString();
+            ArmorStats.Material material = ArmorStats.Material.byId(id);
+            if (material != null) {
+                return material;
+            }
+            IgnemAdFerrum.LOGGER.warn("Unknown armour material " + id + " of " + BuiltInRegistries.ITEM.getKey(stack.getItem()));
+        }
+        return repairMaterial(stack);
+    }
+
+    static ArmorStats.Material repairMaterial(ItemStack stack) {
+        Repairable repairable = stack.get(DataComponents.REPAIRABLE);
+        boolean hard = repairable != null && repairable.items().stream()
+                .anyMatch(item -> item.is(Tags.Items.INGOTS) || item.is(Tags.Items.GEMS));
+        return hard ? ArmorStats.Material.PLATE : ArmorStats.Material.SOFT;
     }
 
     public static ShieldStats shield(ItemStack stack) {

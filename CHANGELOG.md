@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.5.82] - 2026-12-23
+- armour material from data, not names
+- diamond n netherite ring like metal
+- padded coif sounds like cloth
+
 ## [0.5.81] - 2026-12-23
 - block damage stays in its world
 - combat stats cached
