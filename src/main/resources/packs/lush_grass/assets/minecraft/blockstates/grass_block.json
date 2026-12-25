@@ -1,0 +1,30 @@
+{ "multipart": [
+  { "when": { "snowy": "false" }, "apply": [{ "model": "minecraft:block/grass_block", "y": 0 }, { "model": "minecraft:block/grass_block", "y": 90 }, { "model": "minecraft:block/grass_block", "y": 180 }, { "model": "minecraft:block/grass_block", "y": 270 }] },
+  { "when": { "snowy": "false" }, "apply": [
+      { "model": "iaf:block/turf_0", "y": 0, "weight": 4 },
+      { "model": "iaf:block/turf_0", "y": 90, "weight": 4 },
+      { "model": "iaf:block/turf_0", "y": 180, "weight": 4 },
+      { "model": "iaf:block/turf_0", "y": 270, "weight": 4 },
+      { "model": "iaf:block/turf_1", "y": 0, "weight": 4 },
+      { "model": "iaf:block/turf_1", "y": 90, "weight": 4 },
+      { "model": "iaf:block/turf_1", "y": 180, "weight": 4 },
+      { "model": "iaf:block/turf_1", "y": 270, "weight": 4 },
+      { "model": "iaf:block/turf_2", "y": 0, "weight": 4 },
+      { "model": "iaf:block/turf_2", "y": 90, "weight": 4 },
+      { "model": "iaf:block/turf_2", "y": 180, "weight": 4 },
+      { "model": "iaf:block/turf_2", "y": 270, "weight": 4 },
+      { "model": "iaf:block/turf_3", "y": 0, "weight": 3 },
+      { "model": "iaf:block/turf_3", "y": 90, "weight": 3 },
+      { "model": "iaf:block/turf_3", "y": 180, "weight": 3 },
+      { "model": "iaf:block/turf_3", "y": 270, "weight": 3 },
+      { "model": "iaf:block/turf_4", "y": 0, "weight": 2 },
+      { "model": "iaf:block/turf_4", "y": 90, "weight": 2 },
+      { "model": "iaf:block/turf_4", "y": 180, "weight": 2 },
+      { "model": "iaf:block/turf_4", "y": 270, "weight": 2 },
+      { "model": "iaf:block/turf_5", "y": 0, "weight": 2 },
+      { "model": "iaf:block/turf_5", "y": 90, "weight": 2 },
+      { "model": "iaf:block/turf_5", "y": 180, "weight": 2 },
+      { "model": "iaf:block/turf_5", "y": 270, "weight": 2 }
+  ] },
+  { "when": { "snowy": "true" }, "apply": { "model": "minecraft:block/grass_block_snow" } }
+] }

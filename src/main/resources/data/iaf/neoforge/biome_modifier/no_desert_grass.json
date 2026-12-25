@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:remove_features",
+  "biomes": "#iaf:has_withered_grass",
+  "features": [ "minecraft:patch_dry_grass_desert", "minecraft:patch_dry_grass_badlands" ],
+  "steps": "vegetal_decoration"
+}

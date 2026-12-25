@@ -20,11 +20,13 @@ public final class ClientSettings {
     public static boolean showPlayerMarker = true;
     public static boolean showHitStrip;
     public static boolean showDoll = true;
-    public static boolean showHints = true;
+    public static boolean showNotices = true;
     public static boolean stationLean = true;
     public static boolean gradeLook = true;
     public static boolean wornSoiling = true;
     public static boolean smoke = true;
+    public static boolean lushGrass = true;
+    public static LeavesLook leaves = LeavesLook.STANDARD;
 
     private static boolean loaded;
 
@@ -58,11 +60,16 @@ public final class ClientSettings {
         showPlayerMarker = flag(properties, "show_player_marker", showPlayerMarker);
         showHitStrip = flag(properties, "show_hit_strip", showHitStrip);
         showDoll = flag(properties, "show_doll", showDoll);
-        showHints = flag(properties, "show_hints", showHints);
+        showNotices = flag(properties, "show_notices", showNotices);
+        for (Notices notice : Notices.values()) {
+            notice.chosen = flag(properties, notice.property, notice.chosen);
+        }
         stationLean = flag(properties, "station_lean", stationLean);
         gradeLook = flag(properties, "grade_look", gradeLook);
         wornSoiling = flag(properties, "worn_soiling", wornSoiling);
         smoke = flag(properties, "smoke", smoke);
+        lushGrass = flag(properties, "lush_grass", lushGrass);
+        leaves = LeavesLook.named(properties.getProperty("leaves"), leaves);
         Features.smoke = smoke;
     }
 
@@ -76,11 +83,16 @@ public final class ClientSettings {
         properties.setProperty("show_player_marker", Boolean.toString(showPlayerMarker));
         properties.setProperty("show_hit_strip", Boolean.toString(showHitStrip));
         properties.setProperty("show_doll", Boolean.toString(showDoll));
-        properties.setProperty("show_hints", Boolean.toString(showHints));
+        properties.setProperty("show_notices", Boolean.toString(showNotices));
+        for (Notices notice : Notices.values()) {
+            properties.setProperty(notice.property, Boolean.toString(notice.chosen));
+        }
         properties.setProperty("station_lean", Boolean.toString(stationLean));
         properties.setProperty("grade_look", Boolean.toString(gradeLook));
         properties.setProperty("worn_soiling", Boolean.toString(wornSoiling));
         properties.setProperty("smoke", Boolean.toString(smoke));
+        properties.setProperty("lush_grass", Boolean.toString(lushGrass));
+        properties.setProperty("leaves", leaves.id());
         Features.smoke = smoke;
         try {
             Files.createDirectories(file().getParent());

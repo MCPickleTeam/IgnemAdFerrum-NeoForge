@@ -1,0 +1,10 @@
+{
+  "ambientocclusion": false,
+  "textures": { "particle": "iaf:block/turf_2", "own": "iaf:block/turf_2", "other": "iaf:block/turf_3" },
+  "elements": [
+    { "from": [0, 16, 1.35], "to": [16, 22, 1.35], "shade": false, "faces": { "north": { "uv": [0, 10, 16, 16], "texture": "#own", "tintindex": 0, "cullface": "up", "neoforge_data": { "ambient_occlusion": false } }, "south": { "uv": [0, 10, 16, 16], "texture": "#own", "tintindex": 0, "cullface": "up", "neoforge_data": { "ambient_occlusion": false } } } },
+    { "from": [0, 16, 8.65], "to": [16, 22, 8.65], "shade": false, "faces": { "north": { "uv": [16, 10, 0, 16], "texture": "#own", "tintindex": 0, "cullface": "up", "neoforge_data": { "ambient_occlusion": false } }, "south": { "uv": [16, 10, 0, 16], "texture": "#own", "tintindex": 0, "cullface": "up", "neoforge_data": { "ambient_occlusion": false } } } },
+    { "from": [3.35, 16, 0], "to": [3.35, 24, 16], "shade": false, "faces": { "west": { "uv": [0, 8, 16, 16], "texture": "#other", "tintindex": 0, "cullface": "up", "neoforge_data": { "ambient_occlusion": false } }, "east": { "uv": [0, 8, 16, 16], "texture": "#other", "tintindex": 0, "cullface": "up", "neoforge_data": { "ambient_occlusion": false } } } },
+    { "from": [14.65, 16, 0], "to": [14.65, 24, 16], "shade": false, "faces": { "west": { "uv": [16, 8, 0, 16], "texture": "#other", "tintindex": 0, "cullface": "up", "neoforge_data": { "ambient_occlusion": false } }, "east": { "uv": [16, 8, 0, 16], "texture": "#other", "tintindex": 0, "cullface": "up", "neoforge_data": { "ambient_occlusion": false } } } }
+  ]
+}

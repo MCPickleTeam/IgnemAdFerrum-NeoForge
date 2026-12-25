@@ -1,5 +1,6 @@
 {
   "title": "settlement.iaf.ternus_village.named",
+  "sign": ["settlement.iaf.ternus_village.sign.1", "settlement.iaf.ternus_village.sign.2"],
   "patterns": [
     { "data": [
       ["name.iaf.ternus.root.verb", "name.iaf.ternus.root.dub", "name.iaf.ternus.root.hrush", "name.iaf.ternus.root.kalyn", "name.iaf.ternus.root.sosn", "name.iaf.ternus.root.berez", "name.iaf.ternus.root.tern", "name.iaf.ternus.root.vyshn", "name.iaf.ternus.root.iavor", "name.iaf.ternus.root.iasen", "name.iaf.ternus.root.hlyn", "name.iaf.ternus.root.loz", "name.iaf.ternus.root.mak", "name.iaf.ternus.root.buzyn", "name.iaf.ternus.root.barvink", "name.iaf.ternus.root.zhuravl", "name.iaf.ternus.root.sokol", "name.iaf.ternus.root.voron", "name.iaf.ternus.root.zozul", "name.iaf.ternus.root.lebed", "name.iaf.ternus.root.bobr", "name.iaf.ternus.root.khmel", "name.iaf.ternus.root.polyn"],

@@ -1,0 +1,1 @@
+{ "parent": "iaf:block/short_grass_full", "textures": { "particle": "iaf:block/short_grass_straw", "grass": "iaf:block/short_grass_straw" } }

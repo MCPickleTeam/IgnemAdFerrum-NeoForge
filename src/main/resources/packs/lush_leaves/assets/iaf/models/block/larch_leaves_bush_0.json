@@ -1,0 +1,1 @@
+{ "parent": "iaf:block/bush_0", "textures": { "particle": "iaf:block/larch_leaves", "one": "iaf:block/larch_leaves_bush_0", "two": "iaf:block/larch_leaves_bush_1" } }

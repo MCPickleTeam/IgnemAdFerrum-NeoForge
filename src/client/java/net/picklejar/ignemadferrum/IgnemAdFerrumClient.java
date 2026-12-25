@@ -31,6 +31,7 @@ import net.picklejar.ignemadferrum.client.CombatRose;
 import net.picklejar.ignemadferrum.client.CombatTooltips;
 import net.picklejar.ignemadferrum.client.QuestScreen;
 import net.picklejar.ignemadferrum.client.DodgeInput;
+import net.picklejar.ignemadferrum.client.SitInput;
 import net.picklejar.ignemadferrum.client.FistGuardInput;
 import net.picklejar.ignemadferrum.client.FullMapScreen;
 import net.picklejar.ignemadferrum.client.GuideHud;
@@ -58,6 +59,7 @@ import net.picklejar.ignemadferrum.client.SwingTrail;
 import net.picklejar.ignemadferrum.client.HintNote;
 import net.picklejar.ignemadferrum.client.InfoChapters;
 import net.picklejar.ignemadferrum.client.InfoScreen;
+import net.picklejar.ignemadferrum.client.Notices;
 import net.picklejar.ignemadferrum.client.TerritoryToast;
 import net.picklejar.ignemadferrum.client.SeeYa;
 import net.picklejar.ignemadferrum.client.ThrownSpearRenderer;
@@ -113,10 +115,14 @@ public class IgnemAdFerrumClient {
         modEventBus.addListener(net.picklejar.ignemadferrum.client.FramedModel::register);
         modEventBus.addListener(net.picklejar.ignemadferrum.client.GlazedModel::register);
         modEventBus.addListener(net.picklejar.ignemadferrum.client.MasonryModel::register);
+        net.picklejar.ignemadferrum.client.LushLook.register(modEventBus);
+        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterSpriteSourcesEvent event) -> event.register(net.minecraft.resources.Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "cut"), net.picklejar.ignemadferrum.client.CutTexture.MAP_CODEC));
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.BlockTintSources event) -> event.register(java.util.List.of(net.minecraft.client.color.block.BlockTintSources.grass()),
                 java.util.stream.Stream.concat(net.picklejar.ignemadferrum.common.catalog.blocks.BuildingBlocks.Entry.grassyIds().stream(),
                         net.picklejar.ignemadferrum.common.catalog.blocks.LitterBlocks.Entry.grassyIds().stream()).map(id -> net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, id))).toArray(net.minecraft.world.level.block.Block[]::new)));
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.ItemTintSources event) -> event.register(net.minecraft.resources.Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "texture_average"), net.picklejar.ignemadferrum.client.TextureAverageTint.MAP_CODEC));
+        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.BlockTintSources event) -> event.register(java.util.List.of(new net.picklejar.ignemadferrum.client.WitheredTint()),
+                net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "withered_grass"))));
         NeoForge.EVENT_BUS.addListener(this::onClientTick);
         NeoForge.EVENT_BUS.addListener(this::onScreenOpening);
         NeoForge.EVENT_BUS.addListener(IafMenuScreens::onScreenBackground);
@@ -158,13 +164,12 @@ public class IgnemAdFerrumClient {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, BreakingClient::onInteraction);
         NeoForge.EVENT_BUS.addListener(BreakingClient::onClientTick);
         BreakingClient.install();
-        net.picklejar.ignemadferrum.network.KnowledgeS2C.clientHandler = packet -> packet.fresh().forEach(id -> TerritoryToast.show(
-                net.minecraft.network.chat.Component.translatable("toast.iaf.knowledge").getString(),
+        net.picklejar.ignemadferrum.network.KnowledgeS2C.clientHandler = packet -> packet.fresh().forEach(id -> TerritoryToast.show(Notices.KNOWLEDGE,
                 net.picklejar.ignemadferrum.knowledge.Knowledge.name(id).getString()));
         net.picklejar.ignemadferrum.network.NoticeS2C.clientHandler = packet -> {
             var icon = packet.item().isEmpty() ? net.minecraft.world.item.ItemStack.EMPTY
                     : new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(packet.item())));
-            TerritoryToast.show(net.minecraft.network.chat.Component.translatable(packet.heading(), packet.args().toArray()).getString(),
+            TerritoryToast.show(Notices.SMITHING, net.minecraft.network.chat.Component.translatable(packet.heading(), packet.args().toArray()).getString(),
                     net.minecraft.network.chat.Component.translatable(packet.text(), packet.args().size() > 2
                     ? net.minecraft.network.chat.Component.translatableWithFallback(packet.args().get(2), icon.getHoverName().getString()) : "").getString(), icon);
         };
@@ -177,6 +182,7 @@ public class IgnemAdFerrumClient {
         NeoForge.EVENT_BUS.addListener(FirstPersonBody::onRenderHand);
         NeoForge.EVENT_BUS.addListener(LockOn::onClientTick);
         NeoForge.EVENT_BUS.addListener(DodgeInput::onClientTick);
+        NeoForge.EVENT_BUS.addListener(SitInput::onClientTick);
         HitFlowHud.install();
         StatusHud.install();
         WornLayer.install();
@@ -255,6 +261,7 @@ public class IgnemAdFerrumClient {
         event.register(CombatRose.READY_KEY);
         event.register(LockOn.LOCK_KEY);
         event.register(DodgeInput.DODGE_KEY);
+        event.register(SitInput.SIT_KEY);
         event.register(StationView.MODE_KEY);
     }
 

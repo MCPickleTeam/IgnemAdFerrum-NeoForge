@@ -253,6 +253,7 @@ public class FullMapScreen extends Screen {
             return new Loaded(image, config);
         } catch (IOException | RuntimeException exception) {
             loadError = exception.getMessage() == null ? exception.getClass().getSimpleName() : exception.getMessage();
+            IgnemAdFerrum.LOGGER.warn("[IAF map] The map could not be read: " + loadError);
             return null;
         }
     }

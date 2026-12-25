@@ -1,0 +1,1 @@
+{ "parent": "iaf:block/bush_1", "textures": { "particle": "minecraft:block/dark_oak_leaves", "one": "minecraft:block/dark_oak_leaves_bush_0", "two": "minecraft:block/dark_oak_leaves_bush_1" } }

@@ -9,7 +9,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import java.util.Arrays;
 
 final class Lanes {
-    private static final int PAD = 1;
+    static final int PAD = 1;
     private static final double VERGE = 2.2;
     private static final double BANK = 8.0;
 

@@ -1,0 +1,3 @@
+{ "replace": false, "values": [
+  "#iaf:temperate_lands", "#minecraft:is_forest",
+  { "id": "#c:is_plains", "required": false }, { "id": "#c:is_swamp", "required": false } ] }

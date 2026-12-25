@@ -51,7 +51,7 @@ public class IafSettingsScreen extends Screen {
         rebuildWidgets();
         return true;
     }
-    private static final String[] PAGES = {"settings.iaf.page.map", "settings.iaf.page.look", "settings.iaf.page.server"};
+    private static final String[] PAGES = {"settings.iaf.page.map", "settings.iaf.page.look", "settings.iaf.page.notices", "settings.iaf.page.server"};
 
     @Override
     protected void init() {
@@ -63,10 +63,11 @@ public class IafSettingsScreen extends Screen {
         headings.clear();
         int rowCount = switch (page) {
             case 0 -> 6;
-            case 1 -> 8;
+            case 1 -> 9;
+            case 2 -> 1 + Notices.values().length;
             default -> 1 + Features.Feature.values().length + 9;
         };
-        int headingCount = page == 2 ? 3 : 2;
+        int headingCount = page == 3 ? 3 : 2;
         int sheetHeight = 30 + 16 + headingCount * 16 + rowCount * ROW_HEIGHT + 34;
         sheetLeft = (width - SHEET_WIDTH) / 2;
         sheetRight = sheetLeft + SHEET_WIDTH;
@@ -89,6 +90,7 @@ public class IafSettingsScreen extends Screen {
         switch (page) {
             case 0 -> y = mapPage(y);
             case 1 -> y = lookPage(y);
+            case 2 -> y = noticePage(y);
             default -> y = serverPage(y);
         }
 
@@ -121,7 +123,6 @@ public class IafSettingsScreen extends Screen {
                 () -> ClientSettings.showHitStrip = !ClientSettings.showHitStrip);
         y = add(y, "settings.iaf.doll", true, () -> yesNo(ClientSettings.showDoll),
                 () -> ClientSettings.showDoll = !ClientSettings.showDoll);
-        y = add(y, "settings.iaf.hints", true, () -> yesNo(ClientSettings.showHints), () -> HintNote.turn(!ClientSettings.showHints));
         if (minecraft.player != null && Features.on(Features.Feature.GUIDE)) {
             y = add(y, "settings.iaf.guide", true, () -> yesNo(!GuideS2C.shown.skipped()),
                     () -> minecraft.player.connection.sendCommand(GuideS2C.shown.skipped() ? "iaf guide resume" : "iaf guide skip"));
@@ -138,6 +139,22 @@ public class IafSettingsScreen extends Screen {
         });
         y = add(y, "settings.iaf.smoke", true, () -> yesNo(ClientSettings.smoke),
                 () -> ClientSettings.smoke = !ClientSettings.smoke);
+        y = add(y, "settings.iaf.lush_grass", true, () -> yesNo(ClientSettings.lushGrass),
+                () -> ClientSettings.lushGrass = !ClientSettings.lushGrass);
+        y = add(y, "settings.iaf.leaves", true, () -> ClientSettings.leaves.label(),
+                () -> ClientSettings.leaves = ClientSettings.leaves.next());
+        return y;
+    }
+
+    private int noticePage(int y) {
+        headings.add(new Heading("settings.iaf.section.notices", y));
+        y += 16;
+        y = add(y, "settings.iaf.notices", true, () -> yesNo(ClientSettings.showNotices), Notices::turnAll);
+        headings.add(new Heading("settings.iaf.section.notice_kinds", y));
+        y += 16;
+        for (Notices notice : Notices.values()) {
+            y = add(y, notice.label(), () -> ClientSettings.showNotices, () -> yesNo(notice.chosen), notice::turn);
+        }
         return y;
     }
 
@@ -253,6 +270,7 @@ public class IafSettingsScreen extends Screen {
     @Override
     public void onClose() {
         minecraft.setScreen(parent);
+        LushLook.refresh();
     }
 
     private static CloudyClouds.Theme nextTheme() {

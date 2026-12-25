@@ -8,6 +8,8 @@ import java.util.Arrays;
 import java.util.List;
 
 public final class LitterBlocks {
+    private static final String LEAFY = "minecraft:oak_leaves";
+
     private LitterBlocks() {
     }
 
@@ -19,8 +21,10 @@ public final class LitterBlocks {
         IVY("ivy", "minecraft:vine", true, "iaf:creeper", true),
         TREE_MOSS("tree_moss", "minecraft:vine", true, "iaf:creeper"),
         TREE_LICHEN("tree_lichen", "minecraft:vine", true, "iaf:creeper"),
-        RASPBERRY_BUSH("raspberry_bush", "minecraft:sweet_berry_bush", true, "iaf:thorny_berry_bush", true),
-        CURRANT_BUSH("currant_bush", "minecraft:sweet_berry_bush", true, "iaf:berry_bush", true),
+        RASPBERRY_BUSH("raspberry_bush", LEAFY, true, "iaf:thorny_berry_bush", true),
+        CURRANT_BUSH("currant_bush", LEAFY, true, "iaf:berry_bush", true),
+        BLACKTHORN("blackthorn", LEAFY, true, "iaf:thicket", true),
+        WITHERED_GRASS("withered_grass", "minecraft:short_dry_grass", true, "iaf:dead_grass"),
         WILD_STRAWBERRY("wild_strawberry", "minecraft:sweet_berry_bush", true, "iaf:creeping_berries", true);
 
         private final String id;
@@ -56,6 +60,10 @@ public final class LitterBlocks {
 
         @Override
         public BlockEntry toEntry() {
+            if (LEAFY.equals(base)) {
+                return BlockEntry.builder(id).factory(plant).ownModel().baseBlock(base).strength(0.2f, 0.2f).dropSelf()
+                        .blockTag("minecraft:leaves").creativeTab(CatalogTabs.NATURE_IAF).build();
+            }
             if (plant != null) {
                 return BlockEntry.builder(id).factory(plant).ownModel().baseBlock(base).strength(0, 0).dropSelf()
                         .creativeTab(CatalogTabs.NATURE_IAF).build();

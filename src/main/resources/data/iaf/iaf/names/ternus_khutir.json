@@ -1,5 +1,6 @@
 {
   "title": "settlement.iaf.ternus_khutir.named",
+  "sign": ["settlement.iaf.ternus_khutir.sign.1", "settlement.iaf.ternus_khutir.sign.2"],
   "patterns": [
     { "data": [
       ["name.iaf.ternus.kin.hordiienk", "name.iaf.ternus.kin.kravchenk", "name.iaf.ternus.kin.tkachenk", "name.iaf.ternus.kin.bondarenk", "name.iaf.ternus.kin.kovalenk", "name.iaf.ternus.kin.myronenk", "name.iaf.ternus.kin.zakharchenk", "name.iaf.ternus.kin.ostapenk", "name.iaf.ternus.kin.iurchenk", "name.iaf.ternus.kin.panchenk", "name.iaf.ternus.kin.lytvynenk", "name.iaf.ternus.kin.savchenk", "name.iaf.ternus.kin.honcharenk", "name.iaf.ternus.kin.stepanenk", "name.iaf.ternus.kin.tymoshenk", "name.iaf.ternus.kin.onyshchenk", "name.iaf.ternus.kin.nazarenk", "name.iaf.ternus.kin.klymenk"],

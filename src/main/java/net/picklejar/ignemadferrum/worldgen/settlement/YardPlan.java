@@ -7,13 +7,15 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import java.util.List;
+import java.util.Optional;
 
 record YardPlan(int street, int side, double start, double end, int back, int depth, Building building, int x, int z, int floor,
-                Direction front, int walk, int door, boolean fenced, int nearBed, int farBed, boolean outlying) {
+                Direction front, int walk, int door, boolean fenced, int nearBed, int farBed, boolean outlying, Optional<Decay> decay) {
     private static final int BLEND = 6;
     private static final int EAVES = Room.EAVES;
     private static final int SHADE = 4;
@@ -26,7 +28,12 @@ record YardPlan(int street, int side, double start, double end, int back, int de
 
     YardPlan apart() {
         return new YardPlan(street, side, start, end, back, depth, building, x, z, floor, front, walk, door, false, nearBed,
-                farBed, true);
+                farBed, true, decay);
+    }
+
+    YardPlan ruined(Decay fall) {
+        return new YardPlan(street, side, start, end, back, depth, building, x, z, floor, front, walk, door, fenced, nearBed,
+                farBed, outlying, Optional.of(fall));
     }
 
     boolean covers(int blockX, int blockZ) {
@@ -71,13 +78,16 @@ record YardPlan(int street, int side, double start, double end, int back, int de
         return away > BLEND ? natural : Mth.lerp(Terrain.ease((away - EAVES) / (BLEND - EAVES)), floor, natural);
     }
 
-    void build(WorldGenLevel level, Terrain terrain, SettlementType type, BoundingBox area) {
-        int reach = Math.max(Math.max(walk, building.half() + EAVES), Math.max(building.sails().map(BuildingType.Sails::radius).orElse(0),
-                building.wheel().map(wheel -> Math.max(wheel.radius(), building.width() / 2 + WHEEL_OUT + 1)).orElse(0)));
+    void build(WorldGenLevel level, ChunkGenerator generator, Terrain terrain, SettlementType type, BoundingBox area) {
+        int reach = Math.max(Math.max(walk, building.half() + EAVES), building.wheel()
+                .map(wheel -> Math.max(wheel.radius(), building.width() / 2 + WHEEL_OUT + 1)).orElse(0));
         for (int blockX = Math.max(area.minX(), x - reach); blockX <= Math.min(area.maxX(), x + reach); blockX++) {
             for (int blockZ = Math.max(area.minZ(), z - reach); blockZ <= Math.min(area.maxZ(), z + reach); blockZ++) {
                 RandomSource random = RandomSource.create(level.getSeed() ^ Mth.getSeed(blockX, 1, blockZ));
-                if (walked(blockX, blockZ, 0) && !covers(blockX, blockZ)) {
+                int column = blockX;
+                int row = blockZ;
+                if (walked(blockX, blockZ, 0) && (building.layout().isPresent() || !covers(blockX, blockZ))
+                        && decay.filter(fall -> fall.ruin().overgrown(level.getSeed(), column, row)).isEmpty()) {
                     BlockPos ground = new BlockPos(blockX, terrain.found(level, blockX, blockZ), blockZ);
                     level.setBlock(ground, type.road().look(level, ground, level.getBlockState(ground), 1.0).surface()
                             .getState(level, random, ground), 2);
@@ -89,9 +99,7 @@ record YardPlan(int street, int side, double start, double end, int back, int de
                         && building.rooms().stream().noneMatch(room -> room.holds(side, forward))) {
                     put(level, random, building.paving().get(), new BlockPos(blockX, floor, blockZ));
                 }
-                if (building.sails().isPresent()) {
-                    turn(level, random, building.sails().get(), new BlockPos(blockX, floor, blockZ), side, forward);
-                }
+                building.layout().ifPresent(layout -> draw(level, type, random, layout, new BlockPos(column, floor, row), side, forward));
                 if (building.wheel().isPresent()) {
                     roll(level, random, building.wheel().get(), new BlockPos(blockX, floor, blockZ), side - building.width() / 2, forward);
                 }
@@ -106,6 +114,7 @@ record YardPlan(int street, int side, double start, double end, int back, int de
             building.rooms().get(i).furnish(level, this, i, area);
         }
         building.model().ifPresent(model -> building.place(level, model, x, floor, z, front, area));
+        decay.ifPresent(fall -> fall.crumble(level, generator, this, area));
     }
 
     private boolean hidden(int index, int side, int forward) {
@@ -114,26 +123,14 @@ record YardPlan(int street, int side, double start, double end, int back, int de
                 .anyMatch(other -> other != rooms.get(index) && other.holds(side, forward));
     }
 
-    private void turn(WorldGenLevel level, RandomSource random, BuildingType.Sails sails, BlockPos ground, int side,
-                      int forward) {
-        Room tower = building.rooms().getLast();
-        int ahead = forward - building.depth() / 2;
-        int hub = tower.size().height() - 1;
-        if (ahead == 1 && side == tower.side()) {
-            put(level, random, sails.axle(), ground.above(hub));
-        } else if (ahead == 2) {
-            for (int up = -sails.radius(); up <= sails.radius(); up++) {
-                int across = side - tower.side();
-                if (across == 0 && up == 0) {
-                    put(level, random, sails.axle(), ground.above(hub));
-                } else if (across == 0 && Math.abs(up) <= sails.radius() || up == 0 && Math.abs(across) <= sails.radius()) {
-                    Fence.put(level, random, sails.frame(), ground.above(hub + up));
-                } else if (across == Integer.signum(up) && Math.abs(up) > 1 || up == -Integer.signum(across)
-                        && Math.abs(across) > 1 && Math.abs(across) <= sails.radius()) {
-                    put(level, random, sails.cloth(), ground.above(hub + up));
-                }
-            }
+    private void draw(WorldGenLevel level, SettlementType type, RandomSource random, Layout layout, BlockPos ground, int side, int forward) {
+        int across = building.width() / 2 - side;
+        int deep = building.depth() / 2 - forward;
+        if (across < 0 || deep < 0 || across >= layout.width() || deep >= layout.depth()) {
+            return;
         }
+        layout.column(level, ground, across, deep, front.getOpposite());
+        layout.signed(across, deep).ifPresent(up -> building.type().ifPresent(holder -> type.signs().hang(level, random, ground.above(up), front, holder)));
     }
 
     private void roll(WorldGenLevel level, RandomSource random, BuildingType.Wheel wheel, BlockPos ground, int out, int forward) {

@@ -28,7 +28,7 @@ import java.util.stream.IntStream;
 
 public record BuildingType(int weight, Frame frame, boolean common, Optional<BlockStateProvider> paving, List<Saved> structures, WeightedList<Body> bodies,
                            List<Stack> contents, List<Module> modules,
-                           Optional<Sails> sails, Optional<Wheel> wheel, Optional<Holder<Item>> icon, Optional<Part> emblem, Optional<Cellar> cellar,
+                           WeightedList<Layout> layouts, Optional<Wheel> wheel, Optional<Holder<Item>> icon, Optional<Part> emblem, Optional<Cellar> cellar,
                            Optional<House.Extra> bedding) {
     public static final ResourceKey<Registry<BuildingType>> REGISTRY = ResourceKey.createRegistryKey(
             Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "building"));
@@ -44,7 +44,7 @@ public record BuildingType(int weight, Frame frame, boolean common, Optional<Blo
             WeightedList.codec(Body.CODEC).optionalFieldOf("bodies", WeightedList.of()).forGetter(BuildingType::bodies),
             Stack.CODEC.listOf().optionalFieldOf("contents", List.of()).forGetter(BuildingType::contents),
             Module.CODEC.listOf().optionalFieldOf("modules", List.of()).forGetter(BuildingType::modules),
-            Sails.CODEC.optionalFieldOf("sails").forGetter(BuildingType::sails),
+            WeightedList.codec(Layout.CODEC).optionalFieldOf("layouts", WeightedList.of()).forGetter(BuildingType::layouts),
             Wheel.CODEC.optionalFieldOf("wheel").forGetter(BuildingType::wheel),
             BuiltInRegistries.ITEM.holderByNameCodec().optionalFieldOf("icon").forGetter(BuildingType::icon),
             Part.CODEC.optionalFieldOf("emblem").forGetter(BuildingType::emblem),
@@ -114,15 +114,6 @@ public record BuildingType(int weight, Frame frame, boolean common, Optional<Blo
         boolean fits(Body house, House.Shape shape) {
             return (shape != House.Shape.ACROSS || house.depth() > size.depth()) && house.width() >= size.width() + 2 && house.depth() >= size.depth() && size.width() >= size.height() + 4;
         }
-    }
-
-    public record Sails(int radius, BlockStateProvider axle, BlockStateProvider frame, BlockStateProvider cloth) {
-        static final Codec<Sails> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                Codec.intRange(2, 10).fieldOf("radius").forGetter(Sails::radius),
-                BlockStateProvider.CODEC.fieldOf("axle").forGetter(Sails::axle),
-                BlockStateProvider.CODEC.fieldOf("frame").forGetter(Sails::frame),
-                BlockStateProvider.CODEC.fieldOf("cloth").forGetter(Sails::cloth)
-        ).apply(instance, Sails::new));
     }
 
     public record Wheel(int radius, int hub, BlockStateProvider axle, BlockStateProvider spoke, BlockStateProvider rim) {

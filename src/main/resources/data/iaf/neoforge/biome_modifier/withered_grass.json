@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": { "type": "neoforge:and", "values": [ "#iaf:has_ground_litter", "#iaf:has_withered_grass", { "type": "neoforge:not", "value": "#iaf:frozen" } ] },
+  "features": "iaf:withered_grass",
+  "step": "vegetal_decoration"
+}

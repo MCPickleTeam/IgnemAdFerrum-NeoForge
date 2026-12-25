@@ -32,19 +32,17 @@ public final class MapCommands {
         TerrumbraMapData.MapLocation mapLocation = runtime.map().locationAt(
                 position.getX(), position.getZ(), runtime.seed());
 
-        source.sendSuccess(() -> Component.literal("[IAF Map] Вимір: " + dimension
-                + "; координати: " + position.getX() + ", " + position.getY() + ", " + position.getZ()
-                + "; біом: " + biome), false);
+        source.sendSuccess(() -> Component.translatable("commands.iaf.map.position", dimension,
+                position.getX(), position.getY(), position.getZ(), biome), false);
 
         if (!mapLocation.inBounds()) {
-            source.sendSuccess(() -> Component.literal("[IAF Map] Поза картою Terrumbra"), false);
+            source.sendSuccess(() -> Component.translatable("commands.iaf.map.outside"), false);
             return 1;
         }
 
         String color = String.format(Locale.ROOT, "#%06X", mapLocation.color());
-        String packStatus = mapLocation.hasBiomePack() ? "" : " (біомпак ще не налаштований)";
-        source.sendSuccess(() -> Component.literal("[IAF Map] Піксель: " + mapLocation.pixelX() + ", "
-                + mapLocation.pixelZ() + "; " + color + " — " + mapLocation.name() + packStatus), false);
+        source.sendSuccess(() -> Component.translatable(mapLocation.hasBiomePack() ? "commands.iaf.map.pixel"
+                : "commands.iaf.map.pixel_bare", mapLocation.pixelX(), mapLocation.pixelZ(), color, mapLocation.name()), false);
         return 1;
     }
 }

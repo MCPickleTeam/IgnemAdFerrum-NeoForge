@@ -2,6 +2,27 @@
 
 ## [Unreleased]
 
+## [0.5.88] - 2026-12-25
+- camps by the roads: a brushwood fire with logs to sit on, sometimes with one or two thatched shelters and straw beds
+- Ternus: some hamlets and lone homesteads stand abandoned, with fallen roofs, broken fences and weeds; now and then a village has one empty house
+- a notice on the right when you find a village, hamlet or homestead
+- settings: a page of notices, all of them or each kind can be turned off
+- village and hamlet names are in real English now, with the Ukrainian ones as a translation
+- entrance signs show the name on a line of its own, so long names are no longer cut
+- press C to sit down where you stand, C again or a step to get up; in a fight C is still the dodge
+- windmills are rebuilt: a timber body over a narrow stone base, a steep roof, big lattice sails and a back stair
+- Ternus: a small whitewashed church with a bell tower and a graveyard in some villages, and rare church hamlets with a priest; no two are quite alike: long, wide or tiny hall, tower over the door or at the side, round or square altar end, chipped walls in different places
+- grass no longer looks like a lawn: the top of the grass block grows short blades cut from its own texture (resource packs included), short and tall grass are lower and denser, with several forms
+- leaves have three looks: vanilla, standard (block with leaves sticking out) and realism (leaves only); push through them slowly, with a rustle, or stand on top and sneak to sink in
+- withered grass: dry grass for green lands, in many shapes and faded shades; the brown desert grass stays in hot dry lands. It gives dried fiber just like dry grass
+- fix: strawberries and other plants no longer flicker against the lawn grass
+- fix: the map opens again (broken since 0.5.86)
+- reedgrass is a clump of grass with thin pale plumes and no longer stands out
+- wild raspberries, currants and blackthorn grow as small clumps of leaves with a few berries on them; ripe ones are picked as before, and you can push through them
+- fix: leaves falling from the mod's trees have the colour of the tree instead of grey
+- settings: lush grass can be turned off, back to the vanilla look
+- hazels, blackthorns and fallen trees no longer appear inside yards
+
 ## [0.5.87] - 2026-12-25
 - stone breaks into rocks of its own kind, four rocks make a block again; silk touch keeps the block whole
 - own cobbled stones smelt back into smooth ones

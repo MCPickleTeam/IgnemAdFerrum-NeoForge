@@ -146,6 +146,7 @@ public class PackRegistrat {
 
         builder.playToClient(InventoryPresetS2C.TYPE, InventoryPresetS2C.STREAM_CODEC, InventoryPresetS2C::handle);
         builder.playToServer(SettingC2S.TYPE, SettingC2S.STREAM_CODEC, DoNotSpamition.limit(SettingC2S::handle));
+        builder.playToServer(SitC2S.TYPE, SitC2S.STREAM_CODEC, DoNotSpamition.limit(SitC2S::handle));
         builder.playToClient(
                 ConfigSyncS2C.TYPE,
                 ConfigSyncS2C.STREAM_CODEC,

@@ -2,8 +2,10 @@
   "biomes": "#iaf:has_settlement/ternus",
   "placement": { "spacing": 1700, "chance": 0.6, "gap": 150 },
   "sizes": [
-    { "name": "iaf:ternus_homestead", "buildings": ["iaf:cottage"], "weight": 5, "radius": 48, "yards": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 3 } },
-    { "name": "iaf:ternus_khutir", "buildings": ["iaf:cottage", "iaf:stable", "iaf:cowshed", "iaf:pigsty", "iaf:henhouse"], "names": "iaf:ternus_khutir", "weight": 4, "radius": 96, "yards": { "type": "minecraft:uniform", "min_inclusive": 4, "max_inclusive": 9 }, "most_lanes": 1,
+    { "name": "iaf:ternus_homestead",
+      "abandoned": 0.25, "buildings": ["iaf:cottage"], "weight": 10, "radius": 48, "yards": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 3 } },
+    { "name": "iaf:ternus_khutir",
+      "abandoned": 0.25, "buildings": ["iaf:cottage", "iaf:stable", "iaf:cowshed", "iaf:pigsty", "iaf:henhouse"], "names": "iaf:ternus_khutir", "weight": 8, "radius": 96, "yards": { "type": "minecraft:uniform", "min_inclusive": 4, "max_inclusive": 9 }, "most_lanes": 1,
       "required": [[
         { "building": "iaf:tavern", "weight": 1 },
         { "building": "iaf:barracks", "weight": 1 },
@@ -23,12 +25,129 @@
         "garden": 22,
         "garden_chance": 0.75
       } },
-    { "name": "iaf:ternus_village", "names": "iaf:ternus_village", "weight": 2, "radius": 176, "yards": { "type": "minecraft:uniform", "min_inclusive": 12, "max_inclusive": 26 }, "lanes": 3, "most_lanes": 7,
-      "required": [[{ "building": "iaf:market" }], [{ "building": "iaf:tavern" }], [{ "building": "iaf:barracks" }]],
+    { "name": "iaf:ternus_church_khutir",
+      "names": "iaf:ternus_church_khutir", "weight": 1, "radius": 96, "yards": { "type": "minecraft:uniform", "min_inclusive": 4, "max_inclusive": 6 }, "most_lanes": 1,
+      "required": [[{ "building": "iaf:church" }], [{ "building": "iaf:priest" }]],
+      "buildings": ["iaf:cottage", "iaf:henhouse"] },
+    { "name": "iaf:ternus_village",
+      "empty_house": 0.25, "names": "iaf:ternus_village", "weight": 4, "radius": 176, "yards": { "type": "minecraft:uniform", "min_inclusive": 12, "max_inclusive": 26 }, "lanes": 3, "most_lanes": 7,
+      "required": [[{ "building": "iaf:market" }], [{ "weight": 4 }, { "building": "iaf:church" }], [{ "building": "iaf:tavern" }], [{ "building": "iaf:barracks" }]],
       "buildings": ["iaf:dwelling", "iaf:smithy", "iaf:weaver", "iaf:butcher", "iaf:tannery", "iaf:charcoal_burner", "iaf:farmer", "iaf:herder",
         "iaf:stable", "iaf:cowshed", "iaf:pigsty", "iaf:henhouse"],
       "outlying": [[{ "building": "iaf:windmill" }]] }
   ],
+  "ruins": {
+    "severity": { "type": "minecraft:uniform", "min_inclusive": 0.25, "max_exclusive": 0.85 },
+    "spared": "iaf:smithy",
+    "sturdy": ["iaf:limewash", "iaf:limewash_slab", "iaf:limewash_stairs", "iaf:chimney", "iaf:brick_chimney", "minecraft:pale_oak_trapdoor"],
+    "gone": ["iaf:brushwood", "minecraft:candle", "minecraft:potted_cornflower", "minecraft:potted_poppy", "minecraft:potted_oxeye_daisy", "minecraft:potted_dandelion"],
+    "furniture": 0.5,
+    "doors": 0.5,
+    "paths": 0.4,
+    "breach": 0.4,
+    "rubble": {
+      "chance": 0.45,
+      "blocks": {
+        "type": "minecraft:weighted_state_provider",
+        "entries": [
+          { "weight": 4, "data": { "Name": "iaf:straw_litter", "Properties": { "segment_amount": "3" } } },
+          { "weight": 3, "data": { "Name": "iaf:thatch_slab" } },
+          { "weight": 1, "data": { "Name": "iaf:thatch" } },
+          { "weight": 3, "data": { "Name": "iaf:maple_planks_slab" } },
+          { "weight": 2, "data": { "Name": "minecraft:moss_carpet" } }
+        ]
+      }
+    },
+    "webs": { "chance": 0.3, "blocks": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:cobweb" } } },
+    "growth": { "feature": "iaf:wall_weeds", "chance": 0.06 },
+    "yard": {
+      "fence": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:oak_fence" } },
+      "gaps": 0.5,
+      "props": {
+        "type": "minecraft:weighted_state_provider",
+        "entries": [
+          { "weight": 2, "data": { "Name": "minecraft:oak_log", "Properties": { "axis": "x" } } },
+          { "weight": 2, "data": { "Name": "minecraft:oak_log", "Properties": { "axis": "z" } } },
+          { "weight": 3, "data": { "Name": "minecraft:bush" } },
+          { "weight": 4, "data": { "Name": "iaf:nettle" } }
+        ]
+      },
+      "prop_chance": 0.5,
+      "lawn": {
+        "type": "minecraft:weighted_state_provider",
+        "entries": [
+          { "weight": 8, "data": { "Name": "minecraft:short_grass" } },
+          { "weight": 4, "data": { "Name": "minecraft:tall_grass", "Properties": { "half": "lower" } } },
+          { "weight": 4, "data": { "Name": "iaf:nettle" } },
+          { "weight": 2, "data": { "Name": "minecraft:bush" } },
+          { "weight": 1, "data": { "Name": "minecraft:fern" } }
+        ]
+      },
+      "lawn_chance": 0.6,
+      "tree": "iaf:orchard_oak",
+      "tree_chance": 1.0
+    },
+    "gardens": [
+      {
+        "weight": 1,
+        "rows": 7,
+        "density": 0.75,
+        "soil": {
+          "type": "minecraft:weighted_state_provider",
+          "entries": [
+            { "weight": 3, "data": { "Name": "minecraft:grass_block" } },
+            { "weight": 1, "data": { "Name": "minecraft:coarse_dirt" } }
+          ]
+        },
+        "furrow": {
+          "type": "minecraft:weighted_state_provider",
+          "entries": [
+            { "weight": 1, "data": { "Name": "minecraft:grass_block" } },
+            { "weight": 2, "data": { "Name": "minecraft:coarse_dirt" } }
+          ]
+        },
+        "plant": {
+          "type": "minecraft:weighted_state_provider",
+          "entries": [
+            { "weight": 6, "data": { "Name": "minecraft:short_grass" } },
+            { "weight": 4, "data": { "Name": "minecraft:tall_grass", "Properties": { "half": "lower" } } },
+            { "weight": 3, "data": { "Name": "iaf:nettle" } },
+            { "weight": 1, "data": { "Name": "minecraft:bush" } },
+            { "weight": 1, "data": { "Name": "minecraft:oxeye_daisy" } }
+          ]
+        }
+      },
+      {
+        "weight": 1,
+        "rows": 7,
+        "density": 0.7,
+        "soil": {
+          "type": "minecraft:weighted_state_provider",
+          "entries": [
+            { "weight": 2, "data": { "Name": "minecraft:grass_block" } },
+            { "weight": 1, "data": { "Name": "minecraft:dirt" } }
+          ]
+        },
+        "furrow": {
+          "type": "minecraft:weighted_state_provider",
+          "entries": [
+            { "weight": 1, "data": { "Name": "minecraft:grass_block" } },
+            { "weight": 2, "data": { "Name": "minecraft:coarse_dirt" } }
+          ]
+        },
+        "plant": {
+          "type": "minecraft:weighted_state_provider",
+          "entries": [
+            { "weight": 6, "data": { "Name": "minecraft:short_grass" } },
+            { "weight": 1, "data": { "Name": "minecraft:sunflower", "Properties": { "half": "lower" } } },
+            { "weight": 3, "data": { "Name": "iaf:nettle" } },
+            { "weight": 2, "data": { "Name": "minecraft:cornflower" } },
+            { "weight": 1, "data": { "Name": "minecraft:poppy" } }
+          ]
+        }
+      }
+    ]
+  },
   "layout": {
     "frontage": { "type": "minecraft:uniform", "min_inclusive": 18, "max_inclusive": 26 },
     "spacing": { "type": "minecraft:uniform", "min_inclusive": 4, "max_inclusive": 8 },
@@ -692,28 +811,6 @@
       "ladder": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:ladder" } }
     },
     {
-      "buildings": ["iaf:windmill"],
-      "bodies": [
-        { "data": { "width": 7, "depth": 7, "height": 9 }, "weight": 1 }
-      ],
-      "walls": [
-        { "data": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:daub", "Properties": { "paint": "white" } } }, "weight": 1 },
-        { "data": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:daub", "Properties": { "paint": "blue" } } }, "weight": 1 }
-      ],
-      "posts": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:oak_beam", "Properties": { "axis": "y" } } },
-      "timber": { "beam": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:oak_beam" } }, "brace": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:oak_stairs", "Properties": { "half": "top" } } } },
-      "roofs": [
-        { "data": { "shape": "hip", "cover": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:oak_stairs" } }, "ridge": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:oak_planks" } } }, "weight": 1 }
-      ],
-      "floor": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:packed_mud" } },
-      "foundation": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:cobblestone" } },
-      "steps": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:cobblestone_stairs" } },
-      "door": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:oak_door" } },
-      "window": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:oak_fence" } },
-      "shutters": { "blocks": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:oak_trapdoor", "Properties": { "open": "true" } } }, "chance": 0.6 },
-      "ladder": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:ladder" } }
-    },
-    {
       "buildings": ["iaf:watermill"],
       "bodies": [
         { "data": { "width": 9, "depth": 7, "height": 4 }, "weight": 1 }
@@ -893,7 +990,68 @@
         }
       }
     },
-    "roadside": { "reach": 72, "fence": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:oak_fence" } }, "fence_chance": 0.35, "stretch": 14, "props": { "type": "minecraft:weighted_state_provider", "entries": [{ "weight": 3, "data": { "Name": "iaf:thatch" } }, { "weight": 2, "data": { "Name": "minecraft:oak_log", "Properties": { "axis": "x" } } }, { "weight": 2, "data": { "Name": "minecraft:oak_log", "Properties": { "axis": "z" } } }, { "weight": 2, "data": { "Name": "minecraft:cobblestone" } }, { "weight": 1, "data": { "Name": "minecraft:pumpkin" } }] }, "prop_chance": 0.008 }
+    "roadside": { "reach": 72, "fence": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:oak_fence" } }, "fence_chance": 0.35, "stretch": 14, "props": { "type": "minecraft:weighted_state_provider", "entries": [{ "weight": 3, "data": { "Name": "iaf:thatch" } }, { "weight": 2, "data": { "Name": "minecraft:oak_log", "Properties": { "axis": "x" } } }, { "weight": 2, "data": { "Name": "minecraft:oak_log", "Properties": { "axis": "z" } } }, { "weight": 2, "data": { "Name": "minecraft:cobblestone" } }, { "weight": 1, "data": { "Name": "minecraft:pumpkin" } }] }, "prop_chance": 0.008 },
+    "camps": {
+      "spacing": 420,
+      "chance": 0.6,
+      "clear": 60,
+      "layouts": [
+        { "weight": 5, "data": {
+          "ground": { "blocks": { "type": "minecraft:weighted_state_provider", "entries": [{ "weight": 3, "data": { "Name": "minecraft:coarse_dirt" } }, { "weight": 1, "data": { "Name": "minecraft:packed_mud" } }] }, "chance": 0.6 },
+          "key": {
+            "F": { "block": { "type": "minecraft:weighted_state_provider", "entries": [{ "weight": 1, "data": { "Name": "iaf:brushwood", "Properties": { "lit": "true", "facing": "north" } } }, { "weight": 2, "data": { "Name": "iaf:brushwood", "Properties": { "lit": "false", "facing": "north" } } }, { "weight": 2, "data": { "Name": "iaf:ash_layer" } }] }, "data": { "Brushwood": 4 } },
+            "w": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:oak_firewood", "Properties": { "facing": "north", "count": "5" } } }, "chance": 0.6 },
+            "x": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:oak_log", "Properties": { "axis": "x" } } } },
+            "z": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:oak_log", "Properties": { "axis": "z" } } } }
+          },
+          "layers": [
+            ["z", "z F w", "", " xx"]
+          ]
+        } },
+        { "weight": 3, "data": {
+          "ground": { "blocks": { "type": "minecraft:weighted_state_provider", "entries": [{ "weight": 3, "data": { "Name": "minecraft:coarse_dirt" } }, { "weight": 1, "data": { "Name": "minecraft:packed_mud" } }] }, "chance": 0.6 },
+          "key": {
+            "F": { "block": { "type": "minecraft:weighted_state_provider", "entries": [{ "weight": 1, "data": { "Name": "iaf:brushwood", "Properties": { "lit": "true", "facing": "north" } } }, { "weight": 2, "data": { "Name": "iaf:brushwood", "Properties": { "lit": "false", "facing": "north" } } }, { "weight": 2, "data": { "Name": "iaf:ash_layer" } }] }, "data": { "Brushwood": 4 } },
+            "b": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:thatch_slab", "Properties": { "type": "bottom" } } } },
+            "c": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:oak_chopping_block" } }, "chance": 0.6 },
+            "f": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:straw_bed", "Properties": { "facing": "north", "part": "foot" } } } },
+            "h": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:straw_bed", "Properties": { "facing": "north", "part": "head" } } } },
+            "p": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:oak_fence" } } },
+            "s": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:straw_litter", "Properties": { "segment_amount": "3" } } }, "chance": 0.8 },
+            "t": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:thatch_slab", "Properties": { "type": "top" } } } },
+            "w": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:oak_firewood", "Properties": { "facing": "north", "count": "5" } } }, "chance": 0.6 },
+            "x": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:oak_log", "Properties": { "axis": "x" } } } },
+            "z": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:oak_log", "Properties": { "axis": "z" } } } }
+          },
+          "layers": [
+            ["", "z  F", "z     c", "", " pfsfpw", "  hsh", " xxxxx"],
+            ["", "", "", "", " p   p", " ttttt", " bbbbb"],
+            ["", "", "", "", " bbbbb"]
+          ]
+        } },
+        { "weight": 2, "data": {
+          "ground": { "blocks": { "type": "minecraft:weighted_state_provider", "entries": [{ "weight": 3, "data": { "Name": "minecraft:coarse_dirt" } }, { "weight": 1, "data": { "Name": "minecraft:packed_mud" } }] }, "chance": 0.6 },
+          "key": {
+            "F": { "block": { "type": "minecraft:weighted_state_provider", "entries": [{ "weight": 1, "data": { "Name": "iaf:brushwood", "Properties": { "lit": "true", "facing": "north" } } }, { "weight": 2, "data": { "Name": "iaf:brushwood", "Properties": { "lit": "false", "facing": "north" } } }, { "weight": 2, "data": { "Name": "iaf:ash_layer" } }] }, "data": { "Brushwood": 4 } },
+            "b": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:thatch_slab", "Properties": { "type": "bottom" } } } },
+            "c": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:oak_chopping_block" } }, "chance": 0.6 },
+            "f": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:straw_bed", "Properties": { "facing": "north", "part": "foot" } } } },
+            "h": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:straw_bed", "Properties": { "facing": "north", "part": "head" } } } },
+            "p": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:oak_fence" } } },
+            "s": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:straw_litter", "Properties": { "segment_amount": "3" } } }, "chance": 0.8 },
+            "t": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:thatch_slab", "Properties": { "type": "top" } } } },
+            "w": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:oak_firewood", "Properties": { "facing": "north", "count": "5" } } }, "chance": 0.6 },
+            "x": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:oak_log", "Properties": { "axis": "x" } } } },
+            "z": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:oak_log", "Properties": { "axis": "z" } } } }
+          },
+          "layers": [
+            ["", "   z", "   z  F  z", " c       z", "pfsfpw", " hsh   pfsfp", "xxxxx   hsh", "       xxxxx"],
+            ["", "", "", "", "p   p", "ttttt  p   p", "bbbbb  ttttt", "       bbbbb"],
+            ["", "", "", "", "bbbbb", "       bbbbb"]
+          ]
+        } }
+      ]
+    }
   },
   "waterside": [{
     "reach": 100,

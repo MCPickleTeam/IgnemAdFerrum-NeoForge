@@ -24,7 +24,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.IntStream;
 
-record Building(int width, int depth, int door, Optional<Holder<BuildingType>> type, List<Room> rooms, Optional<Model> model) {
+record Building(int width, int depth, int door, Optional<Holder<BuildingType>> type, List<Room> rooms, Optional<Model> model, Optional<Layout> layout) {
     private static final int UPDATE = 18;
 
     record Model(BuildingType.Saved entry, StructureTemplate template, BlockPos entrance, Direction facing) {
@@ -34,12 +34,16 @@ record Building(int width, int depth, int door, Optional<Holder<BuildingType>> t
         House.Look look = House.Look.of(House.fit(houses, Optional.empty(), random), random);
         BuildingType.Body body = look.house().bodies().getRandomOrThrow(random);
         return new Building(body.width(), body.depth(), 0, Optional.empty(), List.of(new Room(BuildingType.Frame.CLOSED, true, 0, 0,
-                body, Optional.empty(), List.of(), look, look.roof(), Optional.empty(), Optional.empty(), Optional.empty())), Optional.empty());
+                body, Optional.empty(), List.of(), look, look.roof(), Optional.empty(), Optional.empty(), Optional.empty())), Optional.empty(), Optional.empty());
     }
 
     static Building of(Holder<BuildingType> holder, List<House> houses, Map<BuildingType, List<Building>> saved,
                        RandomSource random) {
         List<Building> ready = saved.getOrDefault(holder.value(), List.of());
+        Optional<Layout> drawn = ready.isEmpty() ? holder.value().layouts().getRandom(random).map(layout -> layout.built(random)) : Optional.empty();
+        if (drawn.isPresent()) {
+            return new Building(drawn.get().width() | 1, drawn.get().depth() | 1, 0, Optional.of(holder), List.of(), Optional.empty(), drawn);
+        }
         return ready.isEmpty() ? assemble(holder, houses, random)
                 : ready.get(choose(ready.stream().mapToInt(found -> found.model().orElseThrow().entry().weight()).toArray(), random));
     }
@@ -103,7 +107,7 @@ record Building(int width, int depth, int door, Optional<Holder<BuildingType>> t
                 && random.nextFloat() < found.chance());
         rooms.add(new Room(type.frame(), type.frame() == BuildingType.Frame.CLOSED, middle, row, body, type.paving(), type.contents(), look, look.roof(),
                 cellar, type.bedding(), Optional.empty()));
-        return new Building(width, depth, middle, Optional.of(holder), List.copyOf(rooms), Optional.empty());
+        return new Building(width, depth, middle, Optional.of(holder), List.copyOf(rooms), Optional.empty(), Optional.empty());
     }
 
     static List<Building> load(Holder<BuildingType> holder, StructureTemplateManager templates) {
@@ -122,13 +126,9 @@ record Building(int width, int depth, int door, Optional<Holder<BuildingType>> t
             Vec3i size = template.get().getSize();
             boolean along = facing.getAxis() == Direction.Axis.X;
             loaded.add(new Building(along ? size.getZ() : size.getX(), along ? size.getX() : size.getZ(), 0, Optional.of(holder),
-                    List.of(), Optional.of(new Model(entry, template.get(), entrance.get().info().pos(), facing))));
+                    List.of(), Optional.of(new Model(entry, template.get(), entrance.get().info().pos(), facing)), Optional.empty()));
         }
         return List.copyOf(loaded);
-    }
-
-    Optional<BuildingType.Sails> sails() {
-        return model.isPresent() ? Optional.empty() : type.flatMap(holder -> holder.value().sails());
     }
 
     Optional<BuildingType.Wheel> wheel() {

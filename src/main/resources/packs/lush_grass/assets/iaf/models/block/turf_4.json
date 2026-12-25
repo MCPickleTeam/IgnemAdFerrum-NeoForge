@@ -1,0 +1,10 @@
+{
+  "ambientocclusion": false,
+  "textures": { "particle": "iaf:block/turf_4", "own": "iaf:block/turf_4", "other": "iaf:block/turf_2" },
+  "elements": [
+    { "from": [2, 16, 9.6], "to": [14, 26, 9.6], "rotation": { "origin": [8, 8, 8], "axis": "y", "angle": 45, "rescale": true }, "shade": false, "faces": { "north": { "uv": [2, 6, 14, 16], "texture": "#own", "tintindex": 0, "cullface": "up", "neoforge_data": { "ambient_occlusion": false } }, "south": { "uv": [2, 6, 14, 16], "texture": "#own", "tintindex": 0, "cullface": "up", "neoforge_data": { "ambient_occlusion": false } } } },
+    { "from": [6.1, 16, 2.3], "to": [6.1, 26, 13.7], "rotation": { "origin": [8, 8, 8], "axis": "y", "angle": 45, "rescale": true }, "shade": false, "faces": { "west": { "uv": [13.7, 6, 2.3, 16], "texture": "#own", "tintindex": 0, "cullface": "up", "neoforge_data": { "ambient_occlusion": false } }, "east": { "uv": [13.7, 6, 2.3, 16], "texture": "#own", "tintindex": 0, "cullface": "up", "neoforge_data": { "ambient_occlusion": false } } } },
+    { "from": [0, 16, 3.55], "to": [16, 22, 3.55], "shade": false, "faces": { "north": { "uv": [0, 10, 16, 16], "texture": "#other", "tintindex": 0, "cullface": "up", "neoforge_data": { "ambient_occlusion": false } }, "south": { "uv": [0, 10, 16, 16], "texture": "#other", "tintindex": 0, "cullface": "up", "neoforge_data": { "ambient_occlusion": false } } } },
+    { "from": [12.25, 16, 0], "to": [12.25, 22, 16], "shade": false, "faces": { "west": { "uv": [16, 10, 0, 16], "texture": "#other", "tintindex": 0, "cullface": "up", "neoforge_data": { "ambient_occlusion": false } }, "east": { "uv": [16, 10, 0, 16], "texture": "#other", "tintindex": 0, "cullface": "up", "neoforge_data": { "ambient_occlusion": false } } } }
+  ]
+}

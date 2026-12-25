@@ -68,7 +68,7 @@ record Trail(List<Router.Point> points, BitSet bridged, BoundingBox box) {
             BoundingBox here = new BoundingBox(point.x(), point.y(), point.z(), point.x(), point.y(), point.z());
             box = box == null ? here : BoundingBox.encapsulating(box, here);
         }
-        return new Trail(List.copyOf(points), bridged, box.inflatedBy(BANK + 4));
+        return new Trail(List.copyOf(points), bridged, box.inflatedBy(Math.max(BANK + 4, style.camps().map(Camp.Style::reach).orElse(0))));
     }
 
     Trail cut(int length, RoadStyle style, Terrain terrain) {
@@ -99,7 +99,7 @@ record Trail(List<Router.Point> points, BitSet bridged, BoundingBox box) {
         }
     }
 
-    record Pass(Trail trail, RoadStyle style, Closeness closeness, boolean settled, double[] distance, int[] nearest) {
+    record Pass(Trail trail, RoadStyle style, Closeness closeness, Closeness kept, boolean settled, double[] distance, int[] nearest) {
         int tread(Lanes lanes, int x, int z) {
             int index = lanes.index(x, z);
             boolean bridge = trail.bridged.get(nearest[index]);
@@ -151,7 +151,7 @@ record Trail(List<Router.Point> points, BitSet bridged, BoundingBox box) {
         }
     }
 
-    Pass measure(RoadStyle style, Lanes lanes, long seed, Closeness closeness, boolean settled) {
+    Pass measure(RoadStyle style, Lanes lanes, long seed, Closeness closeness, Closeness kept, boolean settled) {
         int reach = Mth.ceil(style.width() / 2.0) + BANK + 2;
         double[] distance = new double[lanes.size()];
         int[] nearest = new int[lanes.size()];
@@ -187,7 +187,7 @@ record Trail(List<Router.Point> points, BitSet bridged, BoundingBox box) {
                 distance[index] += style.ragged() * GradientNoise.sample(seed, x / WOBBLE, z / WOBBLE);
             }
         }
-        return new Pass(this, style, closeness, settled, distance, nearest);
+        return new Pass(this, style, closeness, kept, settled, distance, nearest);
     }
 
     private long part(RoadStyle style, int at, int x, int z, double close) {
@@ -224,6 +224,10 @@ record Trail(List<Router.Point> points, BitSet bridged, BoundingBox box) {
                         .ifPresent(rim -> level.setBlock(pos, rim, 2));
                 tuft(level, random, look, pos.above());
             }
+            return;
+        }
+        if (Ruin.overgrown(level.getSeed(), x, z, pass.kept().at(points.get(at)))) {
+            tuft(level, random, look, pos.above());
             return;
         }
         BlockStateProvider blocks = look.edge().filter(edge -> d > EDGE).orElse(look.surface());

@@ -18,7 +18,7 @@ import java.util.Map;
 import java.util.Optional;
 
 record Plots(SettlementType type, List<Street> streets, List<YardPlan> yards, List<Strip> strips,
-             Optional<Palisade> palisade) {
+             Optional<Palisade> palisade, Optional<Ruin> ruin) {
     static final int DEEPEST = 64;
     private static final double VERGE = 2.5;
     private static final double SHOULDER = 1.0;
@@ -30,13 +30,14 @@ record Plots(SettlementType type, List<Street> streets, List<YardPlan> yards, Li
     private static final int NONE = -1;
     private static final int AWAY = 12;
 
-    static Plots of(SettlementType type, Map<BuildingType, List<Building>> saved, SettlementType.Size size, List<Street> streets,
-                    Terrain terrain, RandomSource random, int wanted) {
+    static Plots of(SettlementType type, Map<BuildingType, List<Building>> saved, SettlementType.Size size, Optional<Ruin> ruin,
+                    List<Street> streets, Terrain terrain, RandomSource random, int wanted) {
         IntProvider width = size.palisade().map(Palisade.Style::frontage).orElse(type.layout().frontage());
         boolean walled = size.palisade().isPresent();
         List<YardPlan> yards = new ArrayList<>();
         List<Holder<BuildingType>> missing = new ArrayList<>();
-        size.required().forEach(choices -> missing.add(one(choices, random)));
+        size.required().stream().map(choices -> left(choices, ruin)).filter(choices -> !choices.isEmpty())
+                .forEach(choices -> one(choices, random).ifPresent(missing::add));
         double[] cursors = new double[streets.size() * 2];
         while (yards.size() < wanted) {
             int next = NONE;
@@ -52,7 +53,7 @@ record Plots(SettlementType type, List<Street> streets, List<YardPlan> yards, Li
             YardPlan yard = null;
             for (int turn = missing.isEmpty() ? 1 : 0; turn < 2 && yard == null; turn++) {
                 Building building = turn == 0 ? Building.of(missing.getFirst(), type.houses(), saved, random)
-                        : pick(type, size, saved, random);
+                        : pick(type, size, ruin, saved, random);
                 int wide = width.sample(random);
                 int least = building.half() * 2 + SettlementType.ROOM;
                 int frontage = building.common() ? least : Math.max(wide, least);
@@ -76,14 +77,35 @@ record Plots(SettlementType type, List<Street> streets, List<YardPlan> yards, Li
         List<Strip> strips = walled ? List.of() : Strip.between(type, streets, yards, random);
         Optional<Palisade> palisade = size.palisade().filter(style -> !yards.isEmpty())
                 .map(style -> Palisade.around(style, yards, random.nextLong()));
-        for (List<SettlementType.Choice> choices : size.outlying()) {
-            Building building = Building.of(one(choices, random), type.houses(), saved, random);
-            outlying(type, building, streets, terrain, random, yards).ifPresent(yards::add);
+        for (List<SettlementType.Choice> choices : ruin.isPresent() ? List.<List<SettlementType.Choice>>of() : size.outlying()) {
+            one(choices, random).map(chosen -> Building.of(chosen, type.houses(), saved, random))
+                    .flatMap(building -> outlying(type, building, streets, terrain, random, yards)).ifPresent(yards::add);
         }
-        return new Plots(type, streets, List.copyOf(yards), strips, palisade);
+        forsake(type, size, ruin, yards, random);
+        return new Plots(type, streets, List.copyOf(yards), strips, palisade, ruin);
     }
 
-    private static Holder<BuildingType> one(List<SettlementType.Choice> choices, RandomSource random) {
+    private static List<SettlementType.Choice> left(List<SettlementType.Choice> choices, Optional<Ruin> ruin) {
+        return ruin.isEmpty() ? choices : choices.stream().filter(choice -> choice.building().filter(ruin.get()::spares).isEmpty()).toList();
+    }
+
+    private static void forsake(SettlementType type, SettlementType.Size size, Optional<Ruin> ruin, List<YardPlan> yards,
+                                RandomSource random) {
+        RandomSource fate = RandomSource.create(random.nextLong());
+        if (ruin.isPresent()) {
+            yards.replaceAll(yard -> yard.ruined(ruin.get().decay(fate)));
+        } else if (type.ruins().isPresent() && fate.nextFloat() < size.emptyHouse()) {
+            List<YardPlan> homes = yards.stream().filter(yard -> !yard.outlying() && !yard.building().common() && yard.building().type()
+                    .filter(home -> type.ruins().get().spares(home) || size.required().stream().flatMap(List::stream)
+                            .anyMatch(choice -> choice.building().equals(Optional.of(home)))).isEmpty()).toList();
+            if (!homes.isEmpty()) {
+                YardPlan home = homes.get(fate.nextInt(homes.size()));
+                yards.set(yards.indexOf(home), home.ruined(type.ruins().get().decay(fate)));
+            }
+        }
+    }
+
+    private static Optional<Holder<BuildingType>> one(List<SettlementType.Choice> choices, RandomSource random) {
         return choices.get(Building.choose(choices.stream().mapToInt(SettlementType.Choice::weight).toArray(), random)).building();
     }
 
@@ -107,10 +129,11 @@ record Plots(SettlementType type, List<Street> streets, List<YardPlan> yards, Li
         return Optional.empty();
     }
 
-    private static Building pick(SettlementType type, SettlementType.Size size, Map<BuildingType, List<Building>> saved,
-                                 RandomSource random) {
-        return size.buildings().size() == 0 ? Building.plain(type.houses(), random)
-                : Building.of(size.buildings().get(Building.choose(size.buildings().stream()
+    private static Building pick(SettlementType type, SettlementType.Size size, Optional<Ruin> ruin,
+                                 Map<BuildingType, List<Building>> saved, RandomSource random) {
+        List<Holder<BuildingType>> fitting = size.buildings().stream().filter(holder -> ruin.isEmpty() || !ruin.get().spares(holder)).toList();
+        return fitting.isEmpty() ? Building.plain(type.houses(), random)
+                : Building.of(fitting.get(Building.choose(fitting.stream()
                 .mapToInt(holder -> holder.value().weight()).toArray(), random)), type.houses(), saved, random);
     }
 
@@ -162,7 +185,7 @@ record Plots(SettlementType type, List<Street> streets, List<YardPlan> yards, Li
                     front, walk(streets, building.depth(), x - front.getStepZ() * door,
                             z + front.getStepX() * door, front), door, !walled && !building.common() && random.nextFloat() < type.yard().fenceChance()
                             && whole(streets, street, side, start, frontage, depth),
-                    random.nextInt(beds), random.nextInt(beds), false);
+                    random.nextInt(beds), random.nextInt(beds), false, Optional.empty());
         }
         return null;
     }
@@ -248,15 +271,15 @@ record Plots(SettlementType type, List<Street> streets, List<YardPlan> yards, Li
                 if (yard != null) {
                     List<YardPlan> more = new ArrayList<>(yards);
                     more.add(yard.apart());
-                    return new Plots(type, List.copyOf(all), List.copyOf(more), strips, palisade);
+                    return new Plots(type, List.copyOf(all), List.copyOf(more), strips, palisade, ruin);
                 }
             }
         }
-        return new Plots(type, List.copyOf(all), yards, strips, palisade);
+        return new Plots(type, List.copyOf(all), yards, strips, palisade, ruin);
     }
 
     Plots along(List<Street> cut) {
-        return new Plots(type, cut, yards, strips, palisade);
+        return new Plots(type, cut, yards, strips, palisade, ruin);
     }
 
     double ground(int x, int z, int natural) {
@@ -323,7 +346,7 @@ record Plots(SettlementType type, List<Street> streets, List<YardPlan> yards, Li
     }
 
     boolean takes(List<Street> close, int x, int z) {
-        return Street.paved(close, x, z, near(type)) || owned(close, x, z);
+        return firm(x, z) || Street.paved(close, x, z, near(type)) || owned(close, x, z);
     }
 
     private int owner(Street.Spot spot) {
@@ -343,7 +366,7 @@ record Plots(SettlementType type, List<Street> streets, List<YardPlan> yards, Li
     void build(WorldGenLevel level, ChunkGenerator generator, Terrain terrain, Lanes lanes, int[] owners,
                Acres acres, BoundingBox area) {
         for (YardPlan yard : yards) {
-            yard.build(level, terrain, type, area);
+            yard.build(level, generator, terrain, type, area);
         }
         for (int x = area.minX(); x <= area.maxX(); x++) {
             for (int z = area.minZ(); z <= area.maxZ(); z++) {
@@ -354,50 +377,56 @@ record Plots(SettlementType type, List<Street> streets, List<YardPlan> yards, Li
                 boolean bed = acres.at(x, z) == Acres.BED;
                 if (owner >= yards.size()) {
                     if (!bed) {
-                        lawn(level, terrain, x, z);
+                        lawn(level, terrain, ruin, x, z);
                         continue;
                     }
                     Strip strip = strips.get(owner - yards.size());
-                    plant(level, generator, terrain, strip.bed(),
+                    plant(level, generator, terrain, ruin, strip.bed(),
                             acrossX(streets.get(strip.street()), (strip.start() + strip.end()) / 2.0) != strip.turned() ? x : z, x, z);
                     continue;
                 }
                 YardPlan yard = yards.get(owner);
+                Optional<Ruin> fallen = yard.decay().map(Decay::ruin);
+                SettlementType.Yard look = look(fallen);
                 RandomSource random = RandomSource.create(level.getSeed() ^ Mth.getSeed(x, 6, z));
                 if (border(owners, lanes, x, z, owner)) {
-                    if (yard.fenced() && random.nextFloat() >= type.yard().gaps()) {
-                        Fence.raise(level, terrain, random, type.yard().fence(), x, z);
+                    if (yard.fenced() && random.nextFloat() >= look.gaps()) {
+                        Fence.raise(level, terrain, random, look.fence(), x, z);
                     }
                     continue;
                 }
                 double into = lanes.depth(x, z) - yard.back();
                 if (bed && into >= 0.0) {
                     boolean near = into < (yard.depth() - yard.back()) / 2.0;
-                    plant(level, generator, terrain, near ? yard.nearBed() : yard.farBed(),
+                    plant(level, generator, terrain, fallen, near ? yard.nearBed() : yard.farBed(),
                             yard.front().getAxis() == Direction.Axis.X ? x : z, x, z);
                 } else if (yard.shaded(x, z)) {
                     BlockPos ground = Fields.soil(level, terrain, x, z);
-                    if (ground != null && type.yard().tree().isPresent() && random.nextFloat() < type.yard().treeChance()) {
-                        type.yard().tree().get().value().place(level, generator, random, ground.above());
+                    if (ground != null && look.tree().isPresent() && random.nextFloat() < look.treeChance()) {
+                        look.tree().get().value().place(level, generator, random, ground.above());
                     }
-                } else if (yard.beside(x, z) && random.nextFloat() < type.yard().propChance()) {
+                } else if (yard.beside(x, z) && random.nextFloat() < look.propChance()) {
                     BlockPos ground = Fields.soil(level, terrain, x, z);
                     if (ground != null) {
-                        level.setBlock(ground.above(), type.yard().props().getState(level, random, ground.above()), 2);
+                        level.setBlock(ground.above(), look.props().getState(level, random, ground.above()), 2);
                     }
                 } else {
-                    lawn(level, terrain, x, z);
+                    lawn(level, terrain, fallen, x, z);
                 }
             }
         }
-        palisade.ifPresent(wall -> wall.build(level, generator, terrain, lanes, type.gardens(), area));
+        palisade.ifPresent(wall -> wall.build(level, generator, terrain, lanes, ruin.map(Ruin::gardens).orElse(type.gardens()), ruin, area));
     }
 
-    private void lawn(WorldGenLevel level, Terrain terrain, int x, int z) {
+    private SettlementType.Yard look(Optional<Ruin> fallen) {
+        return fallen.map(Ruin::yard).orElse(type.yard());
+    }
+
+    private void lawn(WorldGenLevel level, Terrain terrain, Optional<Ruin> fallen, int x, int z) {
         RandomSource random = RandomSource.create(level.getSeed() ^ Mth.getSeed(x, 10, z));
-        BlockPos ground = random.nextFloat() < type.yard().lawnChance() ? Fields.soil(level, terrain, x, z) : null;
+        BlockPos ground = random.nextFloat() < look(fallen).lawnChance() ? Fields.soil(level, terrain, x, z) : null;
         if (ground != null) {
-            Fields.plant(level, random, type.yard().lawn(), ground.above());
+            Fields.plant(level, random, look(fallen).lawn(), ground.above());
         }
     }
 
@@ -412,11 +441,11 @@ record Plots(SettlementType type, List<Street> streets, List<YardPlan> yards, Li
                 ? NONE : owner;
     }
 
-    private void plant(WorldGenLevel level, ChunkGenerator generator, Terrain terrain, int bed, int across, int x, int z) {
+    private void plant(WorldGenLevel level, ChunkGenerator generator, Terrain terrain, Optional<Ruin> fallen, int bed, int across, int x, int z) {
         BlockPos ground = Fields.soil(level, terrain, x, z);
         if (ground != null) {
             Fields.crop(level, generator, RandomSource.create(level.getSeed() ^ Mth.getSeed(x, 9, z)),
-                    type.gardens().get(bed), ground, across);
+                    fallen.map(own -> own.garden(bed)).orElseGet(() -> type.gardens().get(bed)), ground, across);
         }
     }
 

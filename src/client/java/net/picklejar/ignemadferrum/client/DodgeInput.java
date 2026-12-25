@@ -1,5 +1,6 @@
 package net.picklejar.ignemadferrum.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -15,7 +16,8 @@ import net.picklejar.ignemadferrum.skills.Skills;
 import org.lwjgl.glfw.GLFW;
 
 public final class DodgeInput {
-    public static final KeyMapping DODGE_KEY = new KeyMapping("key.iaf.dodge", GLFW.GLFW_KEY_C, IgnemAdFerrumClient.KEYS);
+    public static final KeyMapping DODGE_KEY = new KeyMapping("key.iaf.dodge", FightKeys.FIGHT,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, IgnemAdFerrumClient.KEYS);
     private static final double PUSH = 0.85;
     private static final long COOLDOWN_MS = 700;
 

@@ -1,1 +1,4 @@
-{ "variants": { "": { "model": "iaf:block/blackthorn" } } }
+{ "multipart": [
+  { "apply": { "model": "minecraft:block/dark_oak_leaves" } },
+  { "apply": [ { "model": "iaf:block/blackthorn_berries", "y": 0 }, { "model": "iaf:block/blackthorn_berries", "y": 90 }, { "model": "iaf:block/blackthorn_berries", "y": 180 }, { "model": "iaf:block/blackthorn_berries", "y": 270 } ] }
+] }

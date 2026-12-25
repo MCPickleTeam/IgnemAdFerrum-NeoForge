@@ -84,10 +84,20 @@ public final class MapPlaces {
         Layer layer = packet.survey() ? SURVEY : KNOWN;
         if (packet.reset()) {
             layer.clear();
+        } else if (!packet.survey()) {
+            for (KnownSettlements.Place place : packet.places()) {
+                if (layer.places().stream().noneMatch(known -> known.x() == place.x() && known.z() == place.z())) {
+                    TerritoryToast.show(Notices.SETTLEMENT, title(place).getString());
+                }
+            }
         }
         layer.places().addAll(packet.places());
         layer.roads().addAll(packet.roads());
         revision++;
+    }
+
+    private static Component title(KnownSettlements.Place place) {
+        return place.name().orElseGet(() -> Component.translatable(place.id().toLanguageKey("settlement")));
     }
 
     public static void clear() {
@@ -117,7 +127,7 @@ public final class MapPlaces {
                 double x = view.x(place.x());
                 double y = view.y(place.z());
                 if (view.holds(x, y) && Math.abs(mouseX - x) <= HOVER && Math.abs(mouseY - y) <= HOVER) {
-                    hovered = place.name().orElseGet(() -> Component.translatable(place.id().toLanguageKey("settlement")));
+                    hovered = title(place);
                 }
             }
         }

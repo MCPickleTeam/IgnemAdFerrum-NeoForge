@@ -1,14 +1,218 @@
 {
   "icon": "iaf:millstone",
-  "contents": [
-    { "count": 1, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:millstone" } }] },
-    { "count": 3, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:barrel", "Properties": { "facing": "up" } } }] },
-    { "count": 3, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:thatch" } }] }
-  ],
-  "sails": {
-    "radius": 5,
-    "axle": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:stripped_oak_log", "Properties": { "axis": "y" } } },
-    "frame": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:oak_fence" } },
-    "cloth": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:white_wool" } }
-  }
+  "layouts": [{ "weight": 1, "data": {
+    "sunk": 1,
+    "sign": "S",
+    "key": {
+      "#": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:limestone_cobbled" } } },
+      "=": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:dirt_path" } } },
+      "D": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:oak_door", "Properties": { "facing": "north", "half": "lower" } } } },
+      "d": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:oak_door", "Properties": { "facing": "north", "half": "upper" } } } },
+      "E": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:oak_door", "Properties": { "facing": "south", "half": "lower" } } } },
+      "e": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:oak_door", "Properties": { "facing": "south", "half": "upper" } } } },
+      "1": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:oak_stairs", "Properties": { "facing": "north", "half": "top" } } } },
+      "2": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:oak_stairs", "Properties": { "facing": "east", "half": "top" } } } },
+      "3": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:oak_stairs", "Properties": { "facing": "west", "half": "top" } } } },
+      "4": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:oak_stairs", "Properties": { "facing": "south", "half": "top" } } } },
+      "P": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:oak_planks" } } },
+      "I": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:oak_beam", "Properties": { "axis": "y" } } } },
+      "X": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:oak_beam", "Properties": { "axis": "x" } } } },
+      "Z": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:oak_beam", "Properties": { "axis": "z" } } } },
+      "L": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:ladder", "Properties": { "facing": "south" } } } },
+      "|": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:oak_fence" } } },
+      "M": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:millstone" } } },
+      "b": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:barrel", "Properties": { "facing": "up" } } }, "chance": 0.7 },
+      "t": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:thatch" } }, "chance": 0.7 },
+      "R": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:spruce_stairs", "Properties": { "facing": "east" } } } },
+      "r": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:spruce_stairs", "Properties": { "facing": "west" } } } },
+      "-": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:spruce_slab", "Properties": { "type": "bottom" } } } },
+      "A": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:stripped_oak_log", "Properties": { "axis": "z" } } } },
+      "c": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:pale_oak_trapdoor", "Properties": { "facing": "south", "half": "bottom", "open": "true" } } } },
+      "g": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:oak_trapdoor", "Properties": { "facing": "south", "half": "bottom", "open": "true" } } } },
+      "s": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:oak_stairs", "Properties": { "facing": "south" } } } },
+      "u": { "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:oak_stairs", "Properties": { "facing": "north", "half": "top" } } } }
+    },
+    "layers": [
+      [
+        "       =",
+        "       =",
+        "       =",
+        "     #####",
+        "     #####",
+        "     #####",
+        "     #####",
+        "     #####"
+      ],
+      [
+        "",
+        "",
+        "",
+        "     ##D##",
+        "     #   #",
+        "     #   #",
+        "     #  L#",
+        "     #####",
+        "",
+        "       |",
+        "       |",
+        "       u",
+        "       s"
+      ],
+      [
+        "",
+        "",
+        "        S",
+        "     ##d##",
+        "     #   #",
+        "     #   #",
+        "     #  L#",
+        "     #####",
+        "",
+        "       |",
+        "       u",
+        "       s"
+      ],
+      [
+        "     gc|",
+        "",
+        "    1111111",
+        "    2#####3",
+        "    2#   #3",
+        "    2#   #3",
+        "    2#  L#3",
+        "    2#####3",
+        "    4444444",
+        "       u",
+        "       s"
+      ],
+      [
+        "     gc|",
+        "",
+        "    IXXXXXI",
+        "    ZPPPPPZ",
+        "    ZPPPPPZ",
+        "    ZPPPPPZ",
+        "    ZPPPLPZ",
+        "    ZPPPPPZ",
+        "    IXXXXXI",
+        "       s"
+      ],
+      [
+        "     gc|",
+        "",
+        "    IPPPPPI",
+        "    Pb   bP",
+        "    P    bP",
+        "    P  M  P",
+        "    Pt    P",
+        "    Pt    P",
+        "    IPPEPPI"
+      ],
+      [
+        "     gc|",
+        "",
+        "    IPPPPPI",
+        "    P     P",
+        "    P     P",
+        "    P  |  P",
+        "    P     P",
+        "    P     P",
+        "    IPPePPI"
+      ],
+      [
+        "     gc|",
+        "",
+        "    IPPPP|I",
+        "    P     P",
+        "    P     P",
+        "    |  |  |",
+        "    P     P",
+        "    P     P",
+        "    IPPPPPI"
+      ],
+      [
+        "     gc| gggggg",
+        "",
+        "    IPPPPPI",
+        "    P     P",
+        "    P     P",
+        "    P  |  P",
+        "    P     P",
+        "    P     P",
+        "    IPPPPPI"
+      ],
+      [
+        "       | cccccc",
+        "",
+        "   RIXXXXXIr",
+        "   RZ     Zr",
+        "   RZ     Zr",
+        "   RZ  |  Zr",
+        "   RZ     Zr",
+        "   RZ     Zr",
+        "   RIXXXXXIr",
+        "   R       r"
+      ],
+      [
+        "|||||||A|||||||",
+        "       A",
+        "    RPPAPPr",
+        "    R  A  r",
+        "    R  A  r",
+        "    R  A  r",
+        "    R     r",
+        "    R     r",
+        "    RPPPPPr",
+        "    R     r"
+      ],
+      [
+        "cccccc |",
+        "",
+        "     RPPPr",
+        "     R   r",
+        "     R   r",
+        "     R   r",
+        "     R   r",
+        "     R   r",
+        "     RPPPr",
+        "     R   r"
+      ],
+      [
+        "gggggg |cg",
+        "",
+        "      RZr",
+        "      RZr",
+        "      RZr",
+        "      RZr",
+        "      RZr",
+        "      RZr",
+        "      RZr",
+        "      RZr"
+      ],
+      [
+        "       |cg",
+        "",
+        "       -",
+        "       -",
+        "       -",
+        "       -",
+        "       -",
+        "       -",
+        "       -",
+        "       -"
+      ],
+      [
+        "       |cg"
+      ],
+      [
+        "       |cg"
+      ],
+      [
+        "       |cg"
+      ],
+      [
+        "       |cg"
+      ]
+    ]
+  } }]
 }

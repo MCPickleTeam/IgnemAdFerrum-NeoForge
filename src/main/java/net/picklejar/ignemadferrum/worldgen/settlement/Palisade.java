@@ -15,8 +15,10 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 record Palisade(Style style, List<double[]> hull, double middleX, double middleZ, int beds, long seed) {
+    private static final double BREACH = 5.0;
     private static final double GATE = 0.8;
     private static final double POST = 2.2;
     private static final int DITCH = 2;
@@ -125,7 +127,7 @@ record Palisade(Style style, List<double[]> hull, double middleX, double middleZ
     }
 
     void build(WorldGenLevel level, ChunkGenerator generator, Terrain terrain, Lanes lanes, List<Fields.Crop> gardens,
-               BoundingBox area) {
+               Optional<Ruin> ruin, BoundingBox area) {
         for (int x = area.minX(); x <= area.maxX(); x++) {
             for (int z = area.minZ(); z <= area.maxZ(); z++) {
                 if (terrain.wet(x, z)) {
@@ -134,7 +136,7 @@ record Palisade(Style style, List<double[]> hull, double middleX, double middleZ
                 RandomSource random = RandomSource.create(level.getSeed() ^ Mth.getSeed(x, 8, z));
                 double out = out(x, z);
                 if (rim(x, z)) {
-                    wall(level, terrain, random, x, z, lanes.edge(x, z));
+                    wall(level, terrain, random, ruin, x, z, lanes.edge(x, z));
                 } else if (lanes.edge(x, z) >= ROAD_GAP && sown(x, z, out)) {
                     garden(level, generator, terrain, random, gardens, x, z);
                 }
@@ -142,9 +144,16 @@ record Palisade(Style style, List<double[]> hull, double middleX, double middleZ
         }
     }
 
-    private void wall(WorldGenLevel level, Terrain terrain, RandomSource random, int x, int z, double road) {
+    private void wall(WorldGenLevel level, Terrain terrain, RandomSource random, Optional<Ruin> ruin, int x, int z,
+                      double road) {
+        if (ruin.isPresent() && road <= GATE) {
+            return;
+        }
+        double wear = ruin.isEmpty() ? 1.0 : Ruin.wear(level.getSeed(), x / BREACH, z / BREACH);
+        double breach = ruin.map(Ruin::breach).orElse(0.0F);
+        int lost = ruin.isEmpty() ? 0 : wear < breach ? style.height() - random.nextInt(2) : random.nextInt(2);
         int ground = terrain.found(level, x, z);
-        int top = ground + style.height() + (road <= POST ? 1 : 0);
+        int top = ground + style.height() - lost + (road <= POST ? 1 : 0);
         for (int y = road <= GATE ? top : ground + 1; y <= top; y++) {
             BlockPos pos = new BlockPos(x, y, z);
             level.setBlock(pos, style.wall().getState(level, random, pos), 2);

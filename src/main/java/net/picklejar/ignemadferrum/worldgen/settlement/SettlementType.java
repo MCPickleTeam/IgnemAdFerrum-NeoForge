@@ -24,7 +24,7 @@ import java.util.Optional;
 
 public record SettlementType(HolderSet<Biome> biomes, Placement placement, List<Size> sizes, Layout layout, Yard yard,
                              List<House> houses, List<Fields.Crop> gardens, Fields.Style fields, RoadStyle road, int roadReach,
-                             Signs signs, List<Jetty.Style> waterside) {
+                             Signs signs, List<Jetty.Style> waterside, Optional<Ruin> ruins) {
     static final int ROOM = 5;
     public static final ResourceKey<Registry<SettlementType>> REGISTRY = ResourceKey.createRegistryKey(
             Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "settlement"));
@@ -42,12 +42,16 @@ public record SettlementType(HolderSet<Biome> biomes, Placement placement, List<
                     RoadStyle.CODEC.fieldOf("road").forGetter(SettlementType::road),
                     Codec.intRange(0, 4096).fieldOf("road_reach").forGetter(SettlementType::roadReach),
                     Signs.CODEC.fieldOf("signs").forGetter(SettlementType::signs),
-                    Jetty.Style.CODEC.listOf().optionalFieldOf("waterside", List.of()).forGetter(SettlementType::waterside)
+                    Jetty.Style.CODEC.listOf().optionalFieldOf("waterside", List.of()).forGetter(SettlementType::waterside),
+                    Ruin.CODEC.optionalFieldOf("ruins").forGetter(SettlementType::ruins)
             ).apply(instance, SettlementType::new)).validate(SettlementType::validate);
 
     private DataResult<SettlementType> validate() {
         if (houses.stream().noneMatch(house -> house.buildings().isEmpty())) {
             return DataResult.error(() -> "there has to be a house without buildings, for ordinary homes");
+        }
+        if (ruins.isEmpty() && sizes.stream().anyMatch(size -> size.abandoned() > 0.0F || size.emptyHouse() > 0.0F)) {
+            return DataResult.error(() -> "abandoned places need ruins");
         }
         int least = houses.stream().filter(house -> house.buildings().isEmpty()).flatMap(house -> house.bodies().unwrap().stream())
                 .mapToInt(body -> Math.max(body.value().width(), body.value().depth())).max().orElse(0) / 2 * 2 + ROOM;
@@ -76,7 +80,7 @@ public record SettlementType(HolderSet<Biome> biomes, Placement placement, List<
     public record Size(Identifier name, int weight, int radius, IntProvider yards, int lanes, int mostLanes,
                        Optional<Palisade.Style> palisade, List<List<Choice>> required,
                        HolderSet<BuildingType> buildings, List<List<Choice>> outlying,
-                       Optional<Holder<NameBank>> names) {
+                       Optional<Holder<NameBank>> names, float abandoned, float emptyHouse) {
         static final Codec<Size> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Identifier.CODEC.fieldOf("name").forGetter(Size::name),
                 ExtraCodecs.POSITIVE_INT.fieldOf("weight").forGetter(Size::weight),
@@ -88,13 +92,15 @@ public record SettlementType(HolderSet<Biome> biomes, Placement placement, List<
                 ExtraCodecs.nonEmptyList(Choice.CODEC.listOf()).listOf().optionalFieldOf("required", List.of()).forGetter(Size::required),
                 RegistryCodecs.homogeneousList(BuildingType.REGISTRY).optionalFieldOf("buildings", HolderSet.empty()).forGetter(Size::buildings),
                 ExtraCodecs.nonEmptyList(Choice.CODEC.listOf()).listOf().optionalFieldOf("outlying", List.of()).forGetter(Size::outlying),
-                RegistryFixedCodec.create(NameBank.REGISTRY).optionalFieldOf("names").forGetter(Size::names)
+                RegistryFixedCodec.create(NameBank.REGISTRY).optionalFieldOf("names").forGetter(Size::names),
+                Codec.floatRange(0.0F, 1.0F).optionalFieldOf("abandoned", 0.0F).forGetter(Size::abandoned),
+                Codec.floatRange(0.0F, 1.0F).optionalFieldOf("empty_house", 0.0F).forGetter(Size::emptyHouse)
         ).apply(instance, Size::new));
     }
 
-    public record Choice(Holder<BuildingType> building, int weight) {
+    public record Choice(Optional<Holder<BuildingType>> building, int weight) {
         static final Codec<Choice> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                RegistryFixedCodec.create(BuildingType.REGISTRY).fieldOf("building").forGetter(Choice::building),
+                RegistryFixedCodec.create(BuildingType.REGISTRY).optionalFieldOf("building").forGetter(Choice::building),
                 ExtraCodecs.POSITIVE_INT.optionalFieldOf("weight", 1).forGetter(Choice::weight)
         ).apply(instance, Choice::new));
     }

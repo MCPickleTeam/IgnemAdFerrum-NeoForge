@@ -1,1 +1,4 @@
-{ "variants": { "": { "model": "iaf:block/reedgrass" } } }
+{ "multipart": [
+  { "apply": { "model": "minecraft:block/short_grass" } },
+  { "apply": { "model": "iaf:block/reedgrass_plume" } }
+] }

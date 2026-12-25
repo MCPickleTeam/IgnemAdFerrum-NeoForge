@@ -8,7 +8,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
@@ -41,24 +40,7 @@ public final class TextureAverageTint implements ItemTintSource {
     private int average() {
         Identifier file = texture.withPath(path -> "textures/" + path + ".png");
         try (InputStream in = Minecraft.getInstance().getResourceManager().open(file); NativeImage image = NativeImage.read(in)) {
-            int size = Math.min(image.getWidth(), image.getHeight());
-            long r = 0, g = 0, b = 0, n = 0;
-            for (int y = 0; y < size; y++) {
-                for (int x = 0; x < size; x++) {
-                    int pixel = image.getPixel(x, y);
-                    if (ARGB.alpha(pixel) > 0) {
-                        r += ARGB.red(pixel);
-                        g += ARGB.green(pixel);
-                        b += ARGB.blue(pixel);
-                        n++;
-                    }
-                }
-            }
-            if (n == 0) {
-                return -1;
-            }
-            float lift = 1.15F;
-            return ARGB.color(255, Math.min(255, (int) (r / n * lift)), Math.min(255, (int) (g / n * lift)), Math.min(255, (int) (b / n * lift)));
+            return AverageColor.of(image, 1.15F);
         } catch (Exception e) {
             return -1;
         }

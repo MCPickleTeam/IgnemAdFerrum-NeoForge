@@ -13,6 +13,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.util.valueproviders.IntProviders;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
@@ -173,7 +174,7 @@ record Jetty(Trail path, double x, double z, double headX, double headZ, int len
         Building building = Building.of(holder, type.houses(), Map.of(), random);
         int out = length + 1 + building.depth() / 2;
         return new YardPlan(0, 1, 0.0, 0.0, 0, 0, building, Mth.floor(x) + facing.getStepX() * out, Mth.floor(z) + facing.getStepZ() * out,
-                terrain.deckY() - 1, facing.getOpposite(), 0, building.door(), false, 0, 0, true);
+                terrain.deckY() - 1, facing.getOpposite(), 0, building.door(), false, 0, 0, true, Optional.empty());
     }
 
     private static boolean afloat(Terrain terrain, YardPlan house) {
@@ -238,7 +239,7 @@ record Jetty(Trail path, double x, double z, double headX, double headZ, int len
         return Optional.empty();
     }
 
-    void build(WorldGenLevel level, Terrain terrain, SettlementType type, BoundingBox area) {
+    void build(WorldGenLevel level, ChunkGenerator generator, Terrain terrain, SettlementType type, BoundingBox area) {
         int reach = length + ROOM;
         if (!area.inflatedBy(reach).isInside(Mth.floor(x), area.minY(), Mth.floor(z))) {
             return;
@@ -272,7 +273,7 @@ record Jetty(Trail path, double x, double z, double headX, double headZ, int len
                     }
                 }
             }
-            mill.build(level, terrain, type, area);
+            mill.build(level, generator, terrain, type, area);
             mill.building().wheel().ifPresent(wheel -> stilt(level, area, mill.at(wide + YardPlan.WHEEL_OUT + 1, 0).above(wheel.hub())));
         });
     }

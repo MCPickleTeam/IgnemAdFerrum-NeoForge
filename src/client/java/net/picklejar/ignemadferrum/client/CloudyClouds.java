@@ -94,7 +94,7 @@ public final class CloudyClouds {
             if (!discovered.contains(territory)) {
                 discovered.add(territory);
                 if (!packet.reset()) {
-                    TerritoryToast.show(territory);
+                    TerritoryToast.show(Notices.TERRITORY, territory);
                 }
             }
         }

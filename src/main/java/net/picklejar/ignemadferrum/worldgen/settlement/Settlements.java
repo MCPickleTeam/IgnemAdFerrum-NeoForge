@@ -2,6 +2,7 @@ package net.picklejar.ignemadferrum.worldgen.settlement;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
@@ -33,6 +34,7 @@ import java.util.TreeMap;
 import java.util.WeakHashMap;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 public final class Settlements {
     private static final Map<RandomState, Settlements> WORLDS = Collections.synchronizedMap(new WeakHashMap<>());
@@ -65,12 +67,20 @@ public final class Settlements {
     private final Map<Cell, Optional<Site>> candidates = cache(CACHE * 32);
     private final Map<BlockPos, Boolean> settled = cache(CACHE * 8);
     private final Map<Link, Optional<Trail>> roads = cache(CACHE);
+    private final Map<Link, List<Camp>> camps = cache(CACHE);
+    private final Map<BlockPos, Boolean> apart = cache(CACHE);
     private final Map<BlockPos, Plan> plans = cache(CACHE);
-    private final Map<BlockPos, Component> titles = cache(CACHE);
+    private final Map<BlockPos, List<String>> titles = cache(CACHE);
 
-    public record Site(SettlementType type, SettlementType.Size size, BlockPos centre, long rank) {
+    public record Site(SettlementType type, SettlementType.Size size, BlockPos centre, long rank, boolean abandoned) {
+        private static final String ABANDONED = "_abandoned";
+
         public Identifier name() {
-            return size.name();
+            return abandoned ? size.name().withSuffix(ABANDONED) : size.name();
+        }
+
+        Optional<Ruin> ruin() {
+            return abandoned ? type.ruins() : Optional.empty();
         }
 
         double distance(Site other) {
@@ -189,7 +199,8 @@ public final class Settlements {
             }
             SettlementType.Size size = size(type, random);
             return terrain.spread(x, z, size.radius() / 3) > type.layout().maxSlope() * 3 ? Optional.empty()
-                    : Optional.of(new Site(type, size, new BlockPos(x, terrain.top(x, z), z), random.nextLong()));
+                    : Optional.of(new Site(type, size, new BlockPos(x, terrain.top(x, z), z), random.nextLong(),
+                    random.nextFloat() < size.abandoned()));
         });
     }
 
@@ -297,6 +308,28 @@ public final class Settlements {
         });
     }
 
+    private Stream<Camp> camps(Road road, Predicate<Camp> close) {
+        return remember(camps, new Link(road.from().centre(), road.to().centre()), () -> road.from().type().road().camps()
+                .map(style -> style.along(road.trail(), road.from().type().road(), terrain, seed, camp -> secluded(style, camp)))
+                .orElse(List.of())).stream().filter(close).filter(camp -> apart(road, camp));
+    }
+
+    private boolean secluded(Camp.Style style, Camp camp) {
+        int x = camp.front().getX();
+        int z = camp.front().getZ();
+        return near(x, z, widest + sown + style.clear()).stream()
+                .noneMatch(site -> site.distance(x, z) <= site.size().radius() + site.type().outskirts() + style.clear());
+    }
+
+    private boolean apart(Road road, Camp camp) {
+        int x = camp.front().getX();
+        int z = camp.front().getZ();
+        int around = road.from().type().road().camps().map(Camp.Style::reach).orElse(0);
+        return remember(apart, camp.front(), () -> roadsIn(x - around, z - around, x + around, z + around).stream()
+                .noneMatch(other -> !(other.from().centre().equals(road.from().centre()) && other.to().centre().equals(road.to().centre()))
+                        && other.trail().passes(x, z, around)));
+    }
+
     private static double closeness(Road road, Router.Point point) {
         return road.from().type().road().roadside().map(side -> Math.max(
                 closeness(road.from(), point, side.reach()), closeness(road.to(), point, side.reach()))).orElse(0.0);
@@ -304,15 +337,21 @@ public final class Settlements {
 
     private static double closeness(Site site, Router.Point point, int reach) {
         double out = site.distance(point.x(), point.z()) - site.size().radius();
-        return Math.clamp(1.0 - out / Math.max(1, reach), 0.0, 1.0);
+        return site.abandoned() ? 0.0 : Math.clamp(1.0 - out / Math.max(1, reach), 0.0, 1.0);
+    }
+
+    private static double kept(Site site, Router.Point point) {
+        return site.ruin().filter(ruin -> site.distance(point.x(), point.z()) <= site.size().radius()).map(Ruin::paths).orElse(1.0F);
     }
 
     void build(WorldGenLevel level, BoundingBox area) {
         Lanes lanes = new Lanes(area);
         List<Road> roads = roadsIn(area.minX(), area.minZ(), area.maxX(), area.maxZ());
+        List<Camp> rests = roads.stream().flatMap(road -> camps(road, camp -> camp.touches(area))).toList();
         List<Trail.Pass> passes = new ArrayList<>();
         for (Road road : roads) {
-            passes.add(road.trail().measure(road.from().type().road(), lanes, seed, point -> closeness(road, point), false));
+            passes.add(road.trail().measure(road.from().type().road(), lanes, seed, point -> closeness(road, point),
+                    point -> Math.min(kept(road.from(), point), kept(road.to(), point)), false));
         }
         int x = area.getCenter().getX();
         int z = area.getCenter().getZ();
@@ -322,7 +361,7 @@ public final class Settlements {
         for (Site site : here) {
             for (Trail path : plan(site).paths()) {
                 if (path.box().intersects(area.minX(), area.minZ(), area.maxX(), area.maxZ())) {
-                    passes.add(path.measure(site.type().road(), lanes, seed, point -> 0.0, true));
+                    passes.add(path.measure(site.type().road(), lanes, seed, point -> 0.0, point -> kept(site, point), true));
                 }
             }
         }
@@ -334,12 +373,15 @@ public final class Settlements {
                     double own = plan(site).plots().ground(x, z, natural);
                     ground = own == natural ? ground : own;
                 }
+                for (Camp camp : rests) {
+                    ground = camp.ground(x, z, ground);
+                }
                 return ground;
             }
 
             @Override
             public boolean firm(int x, int z) {
-                return here.stream().anyMatch(site -> plan(site).plots().firm(x, z));
+                return here.stream().anyMatch(site -> plan(site).plots().firm(x, z)) || rests.stream().anyMatch(camp -> camp.near(x, z, 0));
             }
         });
         lanes.survey(level, terrain);
@@ -352,14 +394,16 @@ public final class Settlements {
             Plan plan = plan(here.get(i));
             plan.plots().build(level, generator, terrain, lanes, owners.get(i), plan.fields().acres(terrain), area);
             for (Jetty jetty : plan.jetties()) {
-                jetty.build(level, terrain, here.get(i).type(), area);
+                jetty.build(level, generator, terrain, here.get(i).type(), area);
             }
         }
+        rests.forEach(camp -> camp.build(level, terrain, area));
         roads.stream().findFirst().flatMap(road -> road.from().type().road().roadside())
                 .ifPresent(style -> roadside(level, style, lanes, area, here));
-        passes.forEach(pass -> pass.sides(level, generator, terrain, lanes, (sideX, sideZ) -> !trodden(here, sideX, sideZ)));
+        passes.forEach(pass -> pass.sides(level, generator, terrain, lanes, (sideX, sideZ) -> !trodden(here, sideX, sideZ)
+                && rests.stream().noneMatch(camp -> camp.near(sideX, sideZ, Trail.SHOULDER))));
         for (Site site : here) {
-            title(site).ifPresent(name -> site.type().signs().raise(level, terrain, area, plan(site).posts(), name));
+            named(site).ifPresent(names -> site.type().signs().raise(level, terrain, area, plan(site).posts(), names.value().board(words(site))));
         }
         for (int blockX = area.minX(); blockX <= area.maxX(); blockX++) {
             for (int blockZ = area.minZ(); blockZ <= area.maxZ(); blockZ++) {
@@ -476,10 +520,10 @@ public final class Settlements {
             lane(site, streets, branches, random);
         }
         long plotSeed = random.nextLong();
-        Plots plots = Plots.of(type, buildings, site.size(), List.copyOf(streets), terrain, RandomSource.create(plotSeed), wanted);
+        Plots plots = Plots.of(type, buildings, site.size(), site.ruin(), List.copyOf(streets), terrain, RandomSource.create(plotSeed), wanted);
         for (int lane = site.size().lanes(); lane < site.size().mostLanes() && plots.homes() < wanted; lane++) {
             lane(site, streets, branches, random);
-            plots = Plots.of(type, buildings, site.size(), List.copyOf(streets), terrain, RandomSource.create(plotSeed), wanted);
+            plots = Plots.of(type, buildings, site.size(), site.ruin(), List.copyOf(streets), terrain, RandomSource.create(plotSeed), wanted);
         }
         double[] used = new double[streets.size()];
         for (int i = 0; i < used.length; i++) {
@@ -497,7 +541,7 @@ public final class Settlements {
         plots = plots.along(List.copyOf(streets));
         List<Signs.Post> posts = posts(site, streets, plots);
         List<Jetty> jetties = new ArrayList<>();
-        for (Jetty.Style style : type.waterside()) {
+        for (Jetty.Style style : site.abandoned() ? List.<Jetty.Style>of() : type.waterside()) {
             if (style.sizes().isPresent() && !style.sizes().get().contains(site.name())) {
                 continue;
             }
@@ -537,7 +581,7 @@ public final class Settlements {
 
     private List<Signs.Post> posts(Site site, List<Street> streets, Plots plots) {
         List<Signs.Post> posts = new ArrayList<>();
-        if (site.size().names().isEmpty()) {
+        if (named(site).isEmpty()) {
             return posts;
         }
         double beside = site.type().road().width() / 2.0 + VERGE;
@@ -562,25 +606,37 @@ public final class Settlements {
         return List.copyOf(posts);
     }
 
+    private static Optional<Holder<NameBank>> named(Site site) {
+        return site.size().names().filter(names -> !site.abandoned());
+    }
+
     public Optional<Component> title(Site site) {
-        return site.size().names().map(names -> remember(titles, site.centre(), () -> {
+        return named(site).map(names -> names.value().spell(words(site)));
+    }
+
+    private List<String> words(Site site) {
+        return remember(titles, site.centre(), () -> {
             List<List<String>> around = near(site.centre().getX(), site.centre().getZ(), NAMESAKES).stream()
                     .filter(other -> !other.equals(site)).flatMap(other -> name(other, 0).stream()).toList();
             int turn = 0;
             while (turn < TURNS && around.contains(name(site, turn).orElseThrow())) {
                 turn++;
             }
-            return names.value().spell(name(site, turn).orElseThrow());
-        }));
+            return name(site, turn).orElseThrow();
+        });
     }
 
     private Optional<List<String>> name(Site site, int turn) {
-        return site.size().names().map(names -> names.value().pick(
+        return named(site).map(names -> names.value().pick(
                 RandomSource.create(seed ^ Mth.getSeed(site.centre().getX(), 40 + turn, site.centre().getZ()))));
     }
 
+    private boolean takes(Road road, int x, int z, int reach) {
+        return road.trail().passes(x, z, reach) || camps(road, camp -> camp.near(x, z, reach)).findAny().isPresent();
+    }
+
     public boolean onRoad(int x, int z, int reach) {
-        return roadsIn(x - reach, z - reach, x + reach, z + reach).stream().anyMatch(road -> road.trail().passes(x, z, reach))
+        return roadsIn(x - reach, z - reach, x + reach, z + reach).stream().anyMatch(road -> takes(road, x, z, reach))
                 || near(x, z, widest + sown + reach).stream()
                 .filter(site -> site.distance(x, z) <= site.size().radius() + site.type().outskirts() + reach)
                 .anyMatch(site -> plan(site).paths().stream().anyMatch(path -> path.passes(x, z, reach)));
@@ -588,7 +644,7 @@ public final class Settlements {
 
     public boolean keeps(int x, int z, int radius) {
         int reach = radius + KEEP;
-        if (roadsIn(x - reach, z - reach, x + reach, z + reach).stream().anyMatch(road -> road.trail().passes(x, z, reach))) {
+        if (roadsIn(x - reach, z - reach, x + reach, z + reach).stream().anyMatch(road -> takes(road, x, z, reach))) {
             return true;
         }
         for (Site site : near(x, z, widest + sown + reach)) {

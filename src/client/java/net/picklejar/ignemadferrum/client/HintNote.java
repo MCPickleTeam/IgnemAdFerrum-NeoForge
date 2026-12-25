@@ -35,12 +35,11 @@ public final class HintNote {
 
     public static void install() {
         HintsS2C.clientHandler = packet -> {
-            ClientSettings.load();
             if (!packet.fresh()) {
                 SEEN.clear();
             }
             SEEN.addAll(packet.hints());
-            if (packet.fresh() && ClientSettings.showHints) {
+            if (packet.fresh() && Notices.HINTS.on()) {
                 WAITING.addAll(packet.hints());
             }
         };
@@ -56,10 +55,8 @@ public final class HintNote {
         return SEEN;
     }
 
-    static void turn(boolean on) {
-        ClientSettings.showHints = on;
-        ClientSettings.save();
-        if (!on) {
+    static void silence() {
+        if (!Notices.HINTS.on()) {
             WAITING.clear();
             current = null;
         }

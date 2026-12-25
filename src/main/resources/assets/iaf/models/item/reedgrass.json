@@ -1,1 +1,1 @@
-{ "parent": "minecraft:item/generated", "textures": { "layer0": "iaf:block/reedgrass", "layer1": "iaf:block/reedgrass_detail" } }
+{ "parent": "minecraft:item/generated", "textures": { "layer0": "minecraft:block/short_grass", "layer1": "iaf:block/reedgrass_plume" } }

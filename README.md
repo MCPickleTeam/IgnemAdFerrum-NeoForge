@@ -1,6 +1,6 @@
 # Ignem Ad Ferrum
 
-**Version:** 0.5.87 | **License:** [Pickle License](LICENSE.md) — code by Pickle.jar, the World of Terrumbra by Lyhvyn Maryn
+**Version:** 0.5.88 | **License:** [Pickle License](LICENSE.md) — code by Pickle.jar, the World of Terrumbra by Lyhvyn Maryn
 
 Renaissance-era survival for Minecraft 26.1.2 (NeoForge). Kingdom Come-ish combat, smithing done by hand in the world,
 and Terrumbra, a world with its own map. Big systems can be switched off.
@@ -42,12 +42,12 @@ A station takes one worker at a time; others see what you are doing.
 | `J` / `H` | quests / show the current one |
 | `K` | skills |
 | `R` | ready the weapon, next foe |
-| `C` | dodge |
+| `C` | dodge in a fight, sit down otherwise |
 | `Left Alt` | lock on |
 
 ## Settings
 
-`N` → Settings. **Map** and **Look** are yours. **Server** belongs to the world: its owner or an operator changes it.
+`N` → Settings. **Map** and **Look** are yours. Look also has the leaves (vanilla, standard, realism) and lush grass. **Server** belongs to the world: its owner or an operator changes it.
 
 Each world keeps its own `gameplay.yml` and `timing.yml` in `<world>/serverconfig/ignemadferrum/`, copied from
 `config/ignemadferrum/` when the world is made. Modpacks put their defaults there. `ores.yml`, and in `gameplay.yml`

@@ -5,6 +5,7 @@
     { "type": "minecraft:in_square" },
     { "type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING_NO_LEAVES" },
     { "type": "minecraft:biome" },
+    { "type": "iaf:outside_settlements", "radius": 3 },
     { "type": "iaf:y_range", "min": 63, "max": 70 },
     { "type": "minecraft:block_predicate_filter", "predicate": { "type": "minecraft:all_of", "predicates": [
       { "type": "minecraft:matching_block_tag", "tag": "minecraft:air" },

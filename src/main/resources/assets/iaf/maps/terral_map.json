@@ -21,7 +21,7 @@
     "bed": [ "minecraft:gravel", "minecraft:coarse_dirt", "minecraft:dirt", "minecraft:mud" ],
     "bank": [ "minecraft:gravel", "minecraft:gravel", "minecraft:coarse_dirt", "minecraft:coarse_dirt" ],
     "marsh": [ "minecraft:mud", "minecraft:dirt", "iaf:quagmire", "minecraft:mud" ],
-    "cliff": "iaf:limestone"
+    "cliff": [ "iaf:limestone", "iaf:limestone", "iaf:limestone", "iaf:limestone", "iaf:limestone", "iaf:limestone", "iaf:grey_granite" ]
   },
   "color_names": {
     "#3B8F93": "Hot Ocean",

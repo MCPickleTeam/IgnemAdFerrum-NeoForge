@@ -30,7 +30,7 @@ import java.util.Map;
 import java.util.Optional;
 
 public record RoadStyle(List<Look> looks, Optional<BlockStateProvider> step, int width, float ragged, float winding, Bridge bridge,
-                        Optional<Roadside> roadside) {
+                        Optional<Roadside> roadside, Optional<Camp.Style> camps) {
     public static final Codec<RoadStyle> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             ExtraCodecs.nonEmptyList(Look.CODEC.listOf()).fieldOf("looks").forGetter(RoadStyle::looks),
             BlockStateProvider.CODEC.optionalFieldOf("step").forGetter(RoadStyle::step),
@@ -38,7 +38,8 @@ public record RoadStyle(List<Look> looks, Optional<BlockStateProvider> step, int
             Codec.floatRange(0.0F, 2.0F).optionalFieldOf("ragged", 0.5F).forGetter(RoadStyle::ragged),
             Codec.floatRange(0.0F, 4.0F).optionalFieldOf("winding", 1.0F).forGetter(RoadStyle::winding),
             Bridge.CODEC.fieldOf("bridge").forGetter(RoadStyle::bridge),
-            Roadside.CODEC.optionalFieldOf("roadside").forGetter(RoadStyle::roadside)
+            Roadside.CODEC.optionalFieldOf("roadside").forGetter(RoadStyle::roadside),
+            Camp.Style.CODEC.optionalFieldOf("camps").forGetter(RoadStyle::camps)
     ).apply(instance, RoadStyle::new));
 
     Look look(WorldGenLevel level, BlockPos pos, BlockState soil, double closeness) {

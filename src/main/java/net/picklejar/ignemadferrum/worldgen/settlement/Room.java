@@ -3,11 +3,10 @@ package net.picklejar.ignemadferrum.worldgen.settlement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.network.chat.Component;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -67,7 +66,27 @@ record Room(BuildingType.Frame frame, boolean main, int side, int forward, Build
         return Math.abs(blockSide - side) <= size.width() / 2 && Math.abs(blockForward - forward) <= size.depth() / 2;
     }
 
-    private int floor(YardPlan yard) {
+    boolean edge(int blockSide, int blockForward) {
+        return Math.abs(blockSide - side) == size.width() / 2 || Math.abs(blockForward - forward) == size.depth() / 2;
+    }
+
+    boolean corner(int blockSide, int blockForward) {
+        return Math.abs(blockSide - side) == size.width() / 2 && Math.abs(blockForward - forward) == size.depth() / 2;
+    }
+
+    boolean shelters(int blockSide, int blockForward) {
+        return Math.abs(blockSide - side) <= size.width() / 2 + EAVES && Math.abs(blockForward - forward) <= size.depth() / 2 + EAVES;
+    }
+
+    int nearestSide(int blockSide) {
+        return Math.clamp(blockSide, side - size.width() / 2, side + size.width() / 2);
+    }
+
+    int nearestForward(int blockForward) {
+        return Math.clamp(blockForward, forward - size.depth() / 2, forward + size.depth() / 2);
+    }
+
+    int floor(YardPlan yard) {
         return yard.floor() - (sunken.isPresent() ? 1 : 0);
     }
 
@@ -412,7 +431,7 @@ record Room(BuildingType.Frame frame, boolean main, int side, int forward, Build
         return yard.building().rooms().stream().anyMatch(room -> room.frame() == BuildingType.Frame.OPEN && room.holds(outSide, outAhead));
     }
 
-    private boolean heated() {
+    boolean heated() {
         return main && look.chimney().isPresent();
     }
 
@@ -519,15 +538,14 @@ record Room(BuildingType.Frame frame, boolean main, int side, int forward, Build
         BlockPos pos = ground.above(SILL);
         Optional<Holder<BuildingType>> trade = main && face ? yard.building().type() : Optional.empty();
         if (trade.isPresent() && across == 1 && trade.get().value().icon().isPresent()) {
-            Component name = Component.translatable(trade.get().unwrapKey().orElseThrow().identifier().toLanguageKey("building"));
             BlockPos over = ground.above(Math.max(SILL, Math.min(SILL + 1, size.height() - 1)));
-            type.signs().hang(level, random, over, out, name, new ItemStack(trade.get().value().icon().get()));
+            type.signs().hang(level, random, over, out, trade.get());
             return;
         }
         if (trade.isPresent() && across == -1 && trade.get().value().emblem().isPresent()) {
             BuildingType.Part emblem = trade.get().value().emblem().get();
             level.setBlock(pos, turned(emblem.block().getState(level, random, pos), out), 2);
-            fill(level, pos, emblem);
+            fill(level, pos, emblem.data());
             return;
         }
         int along = front ? across : ahead;
@@ -645,10 +663,11 @@ record Room(BuildingType.Frame frame, boolean main, int side, int forward, Build
                 }
             }
         }
+        float share = yard.decay().map(decay -> decay.ruin().furniture()).orElse(1.0F);
         for (BuildingType.Stack stack : stacks) {
             boolean hung = up == 0 && stack.parts().stream().allMatch(part -> part.up() > 0);
             for (int i = 0; i < stack.count(); i++) {
-                if (random.nextFloat() >= stack.chance()) {
+                if (random.nextFloat() >= stack.chance() * share) {
                     continue;
                 }
                 List<Spot> fitting = spots.stream().filter(spot -> !(hung && lit(spot)) && stack.parts().stream().allMatch(part -> free.contains(spot.cell(part))))
@@ -680,8 +699,8 @@ record Room(BuildingType.Frame frame, boolean main, int side, int forward, Build
             if (!state.hasProperty(BlockStateProperties.BED_PART)) {
                 level.getChunk(pos).markPosForPostprocessing(pos);
             }
-            fill(level, pos, part);
-            if (stack.loot().isPresent() && level.getBlockEntity(pos) instanceof StockedBlockEntity stocked) {
+            fill(level, pos, part.data());
+            if (stack.loot().isPresent() && yard.decay().isEmpty() && level.getBlockEntity(pos) instanceof StockedBlockEntity stocked) {
                 stocked.stock(stack.loot().get(), level.getSeed() ^ Mth.getSeed(pos));
             }
         }
@@ -702,13 +721,13 @@ record Room(BuildingType.Frame frame, boolean main, int side, int forward, Build
         });
     }
 
-    private static void fill(WorldGenLevel level, BlockPos pos, BuildingType.Part part) {
-        if (part.data().isPresent() && level.getBlockEntity(pos) instanceof BlockEntity block) {
-            block.loadCustomOnly(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), part.data().get()));
+    static void fill(WorldGenLevel level, BlockPos pos, Optional<CompoundTag> data) {
+        if (data.isPresent() && level.getBlockEntity(pos) instanceof BlockEntity block) {
+            block.loadCustomOnly(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), data.get()));
         }
     }
 
-    private static BlockState rotated(BlockState state, Direction inward) {
+    static BlockState rotated(BlockState state, Direction inward) {
         for (Rotation rotation : Rotation.values()) {
             if (rotation.rotate(Direction.NORTH) == inward) {
                 return state.rotate(rotation);

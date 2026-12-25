@@ -11,7 +11,7 @@ public final class TerritoryToast {
     private static final long SLIDE_MS = 350;
     private static final int TOP = 36;
 
-    private record Note(String heading, String text, net.minecraft.world.item.ItemStack icon) {
+    private record Note(Notices kind, String heading, String text, net.minecraft.world.item.ItemStack icon) {
     }
 
     private static final ArrayDeque<Note> queue = new ArrayDeque<>();
@@ -21,16 +21,22 @@ public final class TerritoryToast {
     private TerritoryToast() {
     }
 
-    public static void show(String territory) {
-        show(Component.translatable("toast.iaf.territory").getString(), territory);
+    public static void show(Notices kind, String text) {
+        show(kind, Component.translatable("toast.iaf." + kind.name().toLowerCase(java.util.Locale.ROOT)).getString(), text,
+                net.minecraft.world.item.ItemStack.EMPTY);
     }
 
-    public static void show(String heading, String text) {
-        show(heading, text, net.minecraft.world.item.ItemStack.EMPTY);
+    public static void show(Notices kind, String heading, String text, net.minecraft.world.item.ItemStack icon) {
+        if (kind.on()) {
+            queue.add(new Note(kind, heading, text, icon));
+        }
     }
 
-    public static void show(String heading, String text, net.minecraft.world.item.ItemStack icon) {
-        queue.add(new Note(heading, text, icon));
+    static void silence() {
+        queue.removeIf(note -> !note.kind().on());
+        if (current != null && !current.kind().on()) {
+            current = null;
+        }
     }
 
     static boolean showing() {

@@ -27,6 +27,10 @@ import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.LevelResource;
@@ -92,6 +96,8 @@ import net.picklejar.ignemadferrum.worldgen.MarshPlantBlock;
 import net.picklejar.ignemadferrum.worldgen.TerrumbraMapRuntime;
 import net.picklejar.ignemadferrum.worldgen.TerrumbraWolves;
 import net.picklejar.ignemadferrum.worldgen.TerrumbraWorldgenRegistration;
+import net.picklejar.ignemadferrum.worldgen.BerryThicketBlock;
+import net.picklejar.ignemadferrum.worldgen.ThicketBlock;
 import net.picklejar.ignemadferrum.worldgen.WildBerryBlock;
 import net.picklejar.ignemadferrum.worldgen.settlement.SettlementRegistration;
 import org.slf4j.LoggerFactory;
@@ -140,9 +146,12 @@ public class IgnemAdFerrum {
         BlockFactories.register("iaf:ground_litter", (entry, properties) -> new GroundLitterBlock(properties));
         BlockFactories.register("iaf:hanging_strands", (entry, properties) -> new HangingMossBlock(loose(properties)));
         BlockFactories.register("iaf:creeper", (entry, properties) -> new MultifaceBlock(loose(properties).replaceable()));
-        BlockFactories.register("iaf:berry_bush", (entry, properties) -> new WildBerryBlock(loose(properties).randomTicks(), 16, false));
-        BlockFactories.register("iaf:thorny_berry_bush", (entry, properties) -> new WildBerryBlock(loose(properties).randomTicks(), 16, true));
-        BlockFactories.register("iaf:creeping_berries", (entry, properties) -> new WildBerryBlock(loose(properties).randomTicks(), 7, false));
+        BlockFactories.register("iaf:thicket", (entry, properties) -> new ThicketBlock(leafy(properties)));
+        BlockFactories.register("iaf:berry_bush", (entry, properties) -> new BerryThicketBlock(leafy(properties), false));
+        BlockFactories.register("iaf:thorny_berry_bush", (entry, properties) -> new BerryThicketBlock(leafy(properties), true));
+        BlockFactories.register("iaf:creeping_berries", (entry, properties) -> new WildBerryBlock(loose(properties).randomTicks(), 7));
+        BlockFactories.register("iaf:dead_grass", (entry, properties) -> new BushBlock(loose(properties).replaceable().instabreak()
+                .sound(SoundType.GRASS).mapColor(MapColor.PLANT).offsetType(BlockBehaviour.OffsetType.XYZ).ignitedByLava()));
         BlockFactories.register("iaf:marsh_plant", (entry, properties) -> new MarshPlantBlock(properties));
         GroundLitterBlock.register(modEventBus);
         net.picklejar.ignemadferrum.furniture.LongBanners.register(modEventBus);
@@ -384,6 +393,13 @@ public class IgnemAdFerrum {
                         player.getScoreboardName(), packet.enabled(), packet.globalMultiplier());
             });
         }
+    }
+
+    private static BlockBehaviour.Properties leafy(BlockBehaviour.Properties properties) {
+        return properties.noOcclusion().randomTicks().mapColor(MapColor.PLANT).sound(SoundType.GRASS).ignitedByLava()
+                .pushReaction(PushReaction.DESTROY).isValidSpawn((state, level, pos, type) -> type == EntityType.OCELOT || type == EntityType.PARROT)
+                .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)
+                .isRedstoneConductor((state, level, pos) -> false);
     }
 
     private static BlockBehaviour.Properties loose(BlockBehaviour.Properties properties) {

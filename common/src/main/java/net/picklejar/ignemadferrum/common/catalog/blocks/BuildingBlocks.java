@@ -79,7 +79,6 @@ public final class BuildingBlocks {
         NETTLE("nettle", BlockType.PLANT, new Grassy()),
         BRACKEN("bracken", BlockType.PLANT, new Grassy()),
         HEATHER("heather", BlockType.PLANT, new Grassy()),
-        BLACKTHORN("blackthorn", BlockType.PLANT, new Grassy()),
         YELLOW_IRIS("yellow_iris", BlockType.PLANT, new Grassy()),
 
         SALT_SAND("salt_sand", BlockType.FALLING),

@@ -56,12 +56,15 @@ record Fields(SettlementType type, long seed, Plots plots, AtomicReference<Acres
                 }
                 lanes.claim(lanes.index(x, z), 1.0);
                 if (kind == Acres.TRACK) {
-                    level.setBlock(ground, type.fields().track().getState(level, random, ground), 2);
+                    if (plots.ruin().isEmpty() || !plots.ruin().get().overgrown(level.getSeed(), x, z)) {
+                        level.setBlock(ground, type.fields().track().getState(level, random, ground), 2);
+                    }
                 } else if (kind == Acres.HEDGE || kind == Acres.BLOOM) {
                     hedge(level, generator, random, ground, kind == Acres.HEDGE);
                 } else {
                     Acres.Parcel parcel = acres.parcels().get(kind - Acres.FIRST);
-                    crop(level, generator, random, type.fields().crops().get(parcel.crop()), ground,
+                    crop(level, generator, random, plots.ruin().map(ruin -> ruin.garden(parcel.crop()))
+                                    .orElseGet(() -> type.fields().crops().get(parcel.crop())), ground,
                             parcel.acrossX() ? x : z);
                 }
             }

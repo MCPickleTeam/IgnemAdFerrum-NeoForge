@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
@@ -23,8 +24,6 @@ import net.picklejar.ignemadferrum.furniture.SignItem;
 import java.util.List;
 
 public record Signs(BlockStateProvider post, BlockStateProvider entrance, BlockStateProvider trade) {
-    private static final int NAME_LINE = 1;
-
     static final Codec<Signs> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             BlockStateProvider.CODEC.fieldOf("post").forGetter(Signs::post),
             BlockStateProvider.CODEC.fieldOf("entrance").forGetter(Signs::entrance),
@@ -34,17 +33,21 @@ public record Signs(BlockStateProvider post, BlockStateProvider entrance, BlockS
     record Post(int x, int z, Direction facing) {
     }
 
-    void hang(WorldGenLevel level, RandomSource random, BlockPos pos, Direction out, Component text, ItemStack shown) {
+    void hang(WorldGenLevel level, RandomSource random, BlockPos pos, Direction out, Holder<BuildingType> building) {
         put(level, pos, trade.getState(level, random, pos).trySetValue(BlockStateProperties.HORIZONTAL_FACING, out.getClockWise()),
-                SignText.LINES - 1, text, shown);
+                SignText.LINES - 1, List.of(Component.translatable(building.unwrapKey().orElseThrow().identifier().toLanguageKey("building"))),
+                building.value().icon().map(ItemStack::new).orElse(ItemStack.EMPTY));
     }
 
-    private static void put(WorldGenLevel level, BlockPos pos, BlockState board, int line, Component words, ItemStack shown) {
+    private static void put(WorldGenLevel level, BlockPos pos, BlockState board, int line, List<Component> words, ItemStack shown) {
         level.setBlock(pos, board, 2);
         if (!(level.getBlockEntity(pos) instanceof SignBlockEntity sign)) {
             return;
         }
-        SignText text = new SignText().setMessage(line, words);
+        SignText text = new SignText();
+        for (int i = 0; i < words.size(); i++) {
+            text = text.setMessage(line + i, words.get(i));
+        }
         TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
         output.store("front_text", SignText.DIRECT_CODEC, text);
         output.store("back_text", SignText.DIRECT_CODEC, text);
@@ -55,7 +58,7 @@ public record Signs(BlockStateProvider post, BlockStateProvider entrance, BlockS
         }
     }
 
-    void raise(WorldGenLevel level, Terrain terrain, BoundingBox area, List<Post> posts, Component name) {
+    void raise(WorldGenLevel level, Terrain terrain, BoundingBox area, List<Post> posts, List<Component> words) {
         for (Post place : posts) {
             if (place.x() < area.minX() || place.x() > area.maxX() || place.z() < area.minZ() || place.z() > area.maxZ()) {
                 continue;
@@ -68,7 +71,7 @@ public record Signs(BlockStateProvider post, BlockStateProvider entrance, BlockS
                 Fence.put(level, random, post, pos.below());
             }
             put(level, pos, entrance.getState(level, random, pos).trySetValue(BlockStateProperties.ROTATION_16,
-                    RotationSegment.convertToSegment(place.facing())), NAME_LINE, name, ItemStack.EMPTY);
+                    RotationSegment.convertToSegment(place.facing())), (SignText.LINES - words.size()) / 2, words, ItemStack.EMPTY);
         }
     }
 }

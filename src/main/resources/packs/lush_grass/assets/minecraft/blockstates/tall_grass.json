@@ -1,0 +1,4 @@
+{ "variants": {
+  "half=lower": { "model": "iaf:block/low_tall_grass_bottom" },
+  "half=upper": { "model": "iaf:block/low_tall_grass_top" }
+} }

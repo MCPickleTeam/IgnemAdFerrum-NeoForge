@@ -3,6 +3,7 @@
   "conditions": [
     { "condition": "minecraft:any_of", "terms": [
       { "condition": "minecraft:block_state_property", "block": "minecraft:short_dry_grass" },
+      { "condition": "minecraft:block_state_property", "block": "iaf:withered_grass" },
       { "condition": "minecraft:block_state_property", "block": "minecraft:tall_dry_grass" } ] },
     { "condition": "minecraft:inverted", "term": { "condition": "minecraft:match_tool", "predicate": { "items": "minecraft:shears" } } },
     { "condition": "minecraft:random_chance", "chance": 0.6 }
