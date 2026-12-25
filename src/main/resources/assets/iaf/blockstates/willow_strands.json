@@ -1,0 +1,1 @@
+{ "variants": { "tip=false": { "model": "iaf:block/willow_strands" }, "tip=true": { "model": "iaf:block/willow_strands_tip" } } }

@@ -7,12 +7,15 @@
     "vilh_wilds_escarpment": { "weight": 5, "template": "escarpment",
       "flora": { "trees": { "oak": null, "birch": null,
                             "larch": { "species": "iaf:larch", "weight": 3 },
-                            "spruce": { "species": "minecraft:spruce", "weight": 2 } },
+                            "spruce": { "species": "iaf:spruce", "weight": 2 } },
                  "density": 0.5 },
       "variants": { "chance": 0.7, "large": [["old_growth_larch", 2], ["scarp_woods", 1]], "small": [["scarp_woods", 1]] } },
     "vilh_wilds_larch_forest": { "weight": 3, "template": "larch_forest",
       "variants": { "chance": 0.85, "large": [["old_growth_larch", 3], ["old_growth_taiga", 1]], "small": [["clearing", 1]] } },
     "vilh_wilds": { "weight": 1, "template": "forest",
-      "variants": { "chance": 0.85, "large": [["old_growth_oak", 1], ["old_growth_larch", 1]], "small": [["clearing", 1]] } }
+      "flora": { "trees": { "oak": null, "fancy_oak": null, "birch": { "weight": 1 },
+                            "spruce": { "species": "iaf:spruce", "weight": 4 },
+                            "fir": { "species": "iaf:fir", "weight": 2 } } },
+      "variants": { "chance": 0.85, "large": [["old_growth_larch", 1]], "small": [["clearing", 1]] } }
   }
 }

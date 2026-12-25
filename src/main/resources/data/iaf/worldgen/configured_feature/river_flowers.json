@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:simple_block",
+  "config": {
+    "to_place": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        { "weight": 3, "data": { "Name": "minecraft:rose_bush", "Properties": { "half": "lower" } } },
+        { "weight": 2, "data": { "Name": "minecraft:lilac", "Properties": { "half": "lower" } } },
+        { "weight": 2, "data": { "Name": "minecraft:peony", "Properties": { "half": "lower" } } },
+        { "weight": 3, "data": { "Name": "minecraft:oxeye_daisy" } },
+        { "weight": 3, "data": { "Name": "minecraft:cornflower" } },
+        { "weight": 2, "data": { "Name": "minecraft:lily_of_the_valley" } }
+      ]
+    }
+  }
+}

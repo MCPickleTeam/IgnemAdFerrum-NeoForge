@@ -14,12 +14,13 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.picklejar.ignemadferrum.furniture.ShelfBlock;
 import net.picklejar.ignemadferrum.furniture.ShelfBlockEntity;
 import org.jspecify.annotations.Nullable;
 
 public final class ShelfRenderer implements BlockEntityRenderer<ShelfBlockEntity, ShelfRenderer.State> {
     private static final float SIZE = 0.5F;
+    private static final float STACKED = 0.38F;
+    private static final float GAP = 0.105F;
     private static final long FALL_MS = 700;
     private static final double[][] JITTER = {{0, 0}, {0.03, -0.02}, {-0.025, 0.025}, {0.02, 0.03}, {-0.03, -0.02}, {0.025, 0.01}};
 
@@ -60,7 +61,7 @@ public final class ShelfRenderer implements BlockEntityRenderer<ShelfBlockEntity
             ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(shelf, state, partialTicks, camera, breakProgress);
         long signature = shelf.getBlockState().hashCode();
-        for (int i = 0; i < ShelfBlockEntity.CELLS; i++) {
+        for (int i = 0; i < shelf.layout().cells(); i++) {
             signature = signature * 31 + i;
             for (ItemStack stack : shelf.cell(i)) {
                 signature = StillItems.sign(signature, stack);
@@ -72,15 +73,15 @@ public final class ShelfRenderer implements BlockEntityRenderer<ShelfBlockEntity
     private static List<Layer> lay(ShelfBlockEntity shelf) {
         List<Layer> laid = new ArrayList<>();
         int seed = (int) shelf.getBlockPos().asLong();
-        for (int i = 0; i < ShelfBlockEntity.CELLS; i++) {
-            double[] spot = ShelfBlockEntity.spot(shelf.getBlockState().getValue(ShelfBlock.FACING), i);
-            float y = ShelfBlockEntity.board(i);
+        for (int i = 0; i < shelf.layout().cells(); i++) {
+            double[] spot = shelf.layout().spot(shelf.facing(), i);
+            float y = shelf.layout().board(i);
             List<ItemStack> pile = shelf.cell(i);
             for (int l = 0; l < pile.size(); l++) {
                 ItemStack stack = pile.get(l);
                 laid.add(new Layer(stack, seed + i * 16 + l, i, l, mix(seed ^ mix(i * 31 + l * 977)), spot, y,
                         l == pile.size() - 1 ? shelf.placedAt[i] : 0, ShelfBlockEntity.pieces(stack), ShelfBlockEntity.upright(stack),
-                        ShelfBlockEntity.fullBlock(stack.getItem()), ShelfBlockEntity.bulky(stack)));
+                        ShelfBlockEntity.fullBlock(stack.getItem()), ShelfBlockEntity.bulky(stack), ShelfBlockEntity.stacked(stack), shelf.facing().toYRot()));
                 y += ShelfBlockEntity.height(stack);
             }
         }
@@ -93,7 +94,7 @@ public final class ShelfRenderer implements BlockEntityRenderer<ShelfBlockEntity
     }
 
     private record Layer(ItemStack stack, int seed, int cell, int level, int hash, double[] spot, float y, long placedAt, int pieces,
-            boolean upright, boolean full, boolean bulky) implements StillItems.Placed {
+            boolean upright, boolean full, boolean bulky, boolean stacked, float yaw) implements StillItems.Placed {
         @Override
         public float drop() {
             return ShelfRenderer.drop(placedAt);
@@ -106,6 +107,20 @@ public final class ShelfRenderer implements BlockEntityRenderer<ShelfBlockEntity
 
         @Override
         public void at(PoseStack pose, ItemStackRenderState item, float drop, Runnable each) {
+            if (stacked) {
+                float thick = ShelfBlockEntity.thickness(stack);
+                for (int p = 0; p < pieces; p++) {
+                    pose.pushPose();
+                    pose.translate(spot[0], y + drop + thick * (p / ShelfBlockEntity.STACK_ROW + 0.5F), spot[1]);
+                    pose.mulPose(Axis.YP.rotationDegrees(-yaw));
+                    pose.translate((p % ShelfBlockEntity.STACK_ROW - 1) * GAP, 0, 0);
+                    pose.mulPose(Axis.XP.rotationDegrees(90));
+                    pose.scale(STACKED, STACKED, STACKED);
+                    each.run();
+                    pose.popPose();
+                }
+                return;
+            }
             float turn = (hash & 1023) * 360F / 1024;
             double shiftA = ((hash >> 6 & 15) - 7.5) * 0.006;
             double shiftB = ((hash >> 10 & 15) - 7.5) * 0.006;

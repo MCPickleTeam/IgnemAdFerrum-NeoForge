@@ -1,0 +1,5 @@
+{ "ambientocclusion": false, "render_type": "minecraft:cutout", "textures": { "particle": "iaf:block/ivy", "ivy": "iaf:block/ivy", "detail": "iaf:block/ivy_detail" },
+  "elements": [ { "from": [0, 0, 0.2], "to": [16, 16, 0.2], "faces": {
+    "north": { "uv": [16, 0, 0, 16], "texture": "#ivy", "tintindex": 0 }, "south": { "uv": [0, 0, 16, 16], "texture": "#ivy", "tintindex": 0 } } },
+    { "from": [0, 0, 0.2], "to": [16, 16, 0.2], "faces": {
+    "north": { "uv": [16, 0, 0, 16], "texture": "#detail" }, "south": { "uv": [0, 0, 16, 16], "texture": "#detail" } } } ] }

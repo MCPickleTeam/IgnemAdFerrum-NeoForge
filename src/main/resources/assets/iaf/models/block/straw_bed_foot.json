@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": { "particle": "iaf:block/straw_bed", "straw": "iaf:block/straw_bed" },
+  "elements": [
+    { "from": [0, 0, 0], "to": [16, 3, 16], "faces": { "north": { "texture": "#straw" }, "south": { "texture": "#straw" }, "east": { "texture": "#straw" }, "west": { "texture": "#straw" }, "up": { "uv": [0, 0, 16, 16], "texture": "#straw" }, "down": { "uv": [0, 0, 16, 16], "texture": "#straw" } } }
+  ]
+}

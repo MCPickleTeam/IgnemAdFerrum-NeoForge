@@ -1,0 +1,11 @@
+{
+  "parent": "minecraft:item/template_banner",
+  "display": {
+    "thirdperson_righthand": { "rotation": [30, 90, 0], "translation": [0, -3, 0.5], "scale": [1.0, 1.0, 1.0] },
+    "firstperson_righthand": { "rotation": [0, 70, 0], "translation": [3.5, -5, -2], "scale": [0.55, 0.55, 0.55] },
+    "gui": { "rotation": [30, 20, 0], "translation": [0, -4.5, 0], "scale": [0.31, 0.31, 0.31] },
+    "ground": { "translation": [0, 1, 0], "scale": [0.3, 0.3, 0.3] },
+    "head": { "rotation": [0, 180, 0], "translation": [0, 16, 7], "scale": [1.5, 1.5, 1.5] },
+    "fixed": { "rotation": [0, 180, 0], "scale": [0.31, 0.31, 0.31] }
+  }
+}

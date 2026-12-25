@@ -25,6 +25,9 @@ public enum TimerClass {
     MILK("iaf:milk", 20, ExecutorType.VANILLA_USE),
     PLACE_BLOCK("iaf:place_block", 10, ExecutorType.VANILLA_USE),
     BUCKET("iaf:bucket", 15, ExecutorType.VANILLA_USE),
+    HEW("iaf:hew", 40, ExecutorType.VANILLA_USE),
+    CHOP("iaf:chop", 24, ExecutorType.CUSTOM),
+    GATHER("iaf:gather", 16, ExecutorType.VANILLA_USE),
     SMITHING("iaf:smithing", 10, ExecutorType.CUSTOM);
 
     private static final Map<Identifier, TimerClass> BY_ID = new HashMap<>();
@@ -63,6 +66,14 @@ public enum TimerClass {
     public TagKey<Item> getItemTag() { ensureTags(); return itemTag; }
 
     public TagKey<EntityType<?>> getEntityTypeTag() { ensureTags(); return entityTypeTag; }
+
+    public boolean strikes() {
+        return this == HEW || this == CHOP;
+    }
+
+    public boolean bends() {
+        return this == GATHER || this == HARVEST;
+    }
 
     public Identifier getId() {
         return id;

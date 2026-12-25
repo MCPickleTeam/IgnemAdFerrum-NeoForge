@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": { "type": "minecraft:uniform", "min": 0, "max": 2 },
+      "entries": [
+        { "type": "minecraft:item", "name": "iaf:linen_shirt", "weight": 3 },
+        { "type": "minecraft:item", "name": "iaf:linen_trousers", "weight": 2 },
+        { "type": "minecraft:item", "name": "iaf:felt_hat", "weight": 3 },
+        { "type": "minecraft:item", "name": "iaf:straw_sandals", "weight": 3 },
+        { "type": "minecraft:item", "name": "iaf:foot_wraps", "weight": 2 },
+        { "type": "minecraft:item", "name": "iaf:straw_pouch", "weight": 1 }
+      ]
+    }
+  ]
+}

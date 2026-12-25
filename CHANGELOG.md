@@ -1,5 +1,111 @@
 # Changelog
 
+## [Unreleased]
+
+## [0.5.85] - 2026-12-25
+- Ternus settlements: lone homesteads, hamlets and villages, scattered without a grid
+- winding roads between neighbouring settlements, with bridges where the ground falls away
+- houses stand along the street with yards and gardens behind them, bigger villages have side lanes
+- hamlets sit close together behind a palisade, their gardens lie outside it
+- rivers drawn on the world map run through the land in their full drawn width and show on the player's map, borders follow them, roads cross them on longer bridges
+- river banks change along the way: reed beds, woods down to the water, stony shallows and limestone cliffs, with flowers, boulders, fallen trees and lily patches; water on land is dark green instead of bright blue
+- all trees reshaped: real trunks, branches and crowns, many sizes with small ones more common, each land grows the species that suit it
+- ferns, bushes and flowers grow under the trees
+- world spawn and the zero coordinates moved to South Rivudon, a new world is needed
+- fields and orchards around homesteads and along roads
+- fields edged with bushes, low stone walls, flowers and trees
+- firewood, sheaves, flowers and a tree in the yards
+- every village has a tavern, a soldiers' house and a windmill among its grain fields
+- smithies, weavers, butchers, tanners, charcoal burners, farmers and herders have their own houses
+- every hamlet has one such building
+- buildings are put together from data files or saved structures
+- wider roads near settlements, fenced in places
+- burial mounds no longer rise on roads, yards and fields
+- timbered daub, its frame runs on across neighbouring blocks, made of clay and straw sheaves laid crosswise
+- dyes change the pattern of the daub frame, the plaster keeps its colour
+- Ternus houses come in many shapes, with doors, latticed windows, shutters and chimneys
+- soldiers' house is built of wood and has a lookout tower
+- trade signs over the workshops, villages and hamlets have names on signs at the entrances
+- items can be hung on signs and hanging signs, sneak with an empty hand to take them back
+- Ternus sabre, a short sword forged from its own regional recipe
+- straw bed, flat enough to lie on a stove
+- brick chimney block, hollow, lets the smoke of a fire below pass through
+- walled chimney, a full block with the same hole, made of a brick block and a chimney
+- tables that hold things like shelves do, chairs, stools and two-block benches to sit on, in every wood
+- stoves with brushwood and firewood under the chimneys
+- shelves with household goods and clothes on racks in Ternus houses, storerooms, lofts and passages between rooms
+- cellar with a storeroom under the tavern and under some homes
+- earth cellars behind some homes, stairs lead down from the door
+- a village hearth burns its own fuel and goes out once a player uses it
+- stables, cowsheds, pigsties and henhouses
+- village market with a well near the centre
+- more ordinary homes in villages
+- maple, oak and birch in Ternus houses
+- wool slabs and stairs in all colours
+- dirt, gravel and dirt path slabs, a shovel turns a dirt slab into a path one
+- roads and paths climb by half blocks
+- stripping a log takes time, a lone stripped log stripped again becomes a chopping block
+- logs are split into firewood on a chopping block, firewood into planks of its own wood, plank blocks are made of four planks
+- vanilla log to planks recipes are off in the vanilla changes pack
+- firewood piles, up to nine pieces in a block, the whole pile is taken back by hand
+- firewood and planks lie on shelves in neat stacks
+- gathering by hand takes a moment, you kneel to it and others see it
+- with a building block in hand the right button places it instead of gathering
+- times, stamina and wear of stripping, chopping and gathering are set in the config
+- straw sheaves can be spread on the floor in four layers, a sheaf in hand adds a layer, an empty hand takes one
+- beams of four thin logs for every wood, bound with rope every three blocks
+- roofs have depth from below, no stray beams stick out over the gable
+- leaded glass panes in all colours, set from glass mosaics and metal wire
+- firewood, planks and pebbles have drawn icons in the inventory
+- maple wood has a calmer, warmer tone
+- wooden doors, trapdoors, buttons and plates open by hand and sound like wood
+- faction banners have a forked tail
+- world size is chosen when a world is made: Mini, default (twice as large), Large and Realistic, with ocean beyond the map
+- smaller streams branch off the drawn rivers, they fade out or end in a lake and are not on the map
+- brooks run down from small ponds to the rivers, with turns, cobbles and little waterfalls
+- floodplain marshes along parts of the rivers: shallow pools, islets, mud, quagmire, reeds, sedge and a few fireflies
+- in places the land sinks very slowly over kilometres, sometimes down to the water
+- settlements near a river have a path to a jetty on piles, some with a fishing shed on the bank
+- villages within 300 blocks of a wide river may have a watermill on piles, with its own path and the miller's homestead
+- roads go round cliffs by a gentle slope instead of climbing straight up them
+- gorges n rivers with steep banks are bridged from edge to edge
+- long bridges over water may rise in the middle so boats fit under, with slabs on the steps
+- straight level stretches of a bridge may have a roof standing on the bridge posts
+- bridges stand on beam posts tied by cross beams, with a thin slab deck between them, each bridge is built of one local wood
+- openings above cellar stairs are long enough to walk down upright, attics too low to stand in are no longer built
+- fences and paths no longer hang in the air where a slope was cut away
+- fixed a crash while cattails and bulrushes grow next to finished land
+- cattails and bulrushes also stand on mud and quagmire without water and grow there in marshes
+- map zooms in up to 20 times, runs faster, the chosen target no longer overlaps the position line
+- bridges are straight, settlements stand farther apart
+- forests are denser, old forests taller, vanilla tree shapes are replaced while `vanilla_changes` is on
+- thin hanging twigs on willows instead of vines, calmer willow leaves
+- new plants: sedge, reedgrass, nettle, bracken, heather, blackthorn, yellow iris, ivy, tree moss and tree lichen, each in its own lands and forests
+- wild raspberries, currants and strawberries to pick
+- our plants take the colour of the local grass
+- cobbled and mossy cobbled variants of red slate, alabaster, grey granite, autumn slate and limestone, with slabs, stairs and walls
+- burial mounds no longer rise under water
+- long banners, a banner on a tall pole made with a stick, carried upright with both hands
+- metal frames run around leaded glass panes
+- leaded glass casements open by hand, two stacked make a tall one, two side by side open together
+- stone columns join along their length and have a recipe, cut from the same stone as the bricks
+- patterned masonry for every brick: toothed belts at the foot and every three blocks, corners and a diamond in the middle
+- limewashed clay with stairs and slabs
+- a burnt out hearth keeps embers for a while, fuel laid on them catches
+- stoves in settlements burn at mealtimes and glow in between
+- new stove look with a mouth, a ledge and room for a pot over the fire
+- a sleeping place on the stove in some houses, tavern guests sleep upstairs in rooms parted by shelves
+- every daub house has an attic on beams, taller walls stand on a beam frame
+- some storerooms are half dug into the ground
+- smithies work under a canopy beside the house with a forge, bellows and anvil, the chimney starts under the roof and leaves the fire open
+- a door leads from the house to the canopy beside it
+- smoke of a forge or hearth goes up into a chimney hanging above it
+- straw on the floors of animal sheds
+- Ternus banner and its patterns for the loom
+- straw sheaf from three dried fibres in a row, thatch, thatch stairs and slabs
+- settlements and dashed roads appear on the map once visited or seen
+- `/iaf settlements locate`, `reveal` and `conceal` for admins
+
 ## [0.5.84] - 2026-12-23
 - one worker per station
 - stepping up to a station

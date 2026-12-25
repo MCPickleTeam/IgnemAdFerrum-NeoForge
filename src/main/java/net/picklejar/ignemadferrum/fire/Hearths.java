@@ -47,6 +47,7 @@ public final class Hearths {
             ENTITIES.register("hearth", () -> new BlockEntityType<>(HearthBlockEntity::new, Set.of(block("brushwood"))));
     private static volatile List<Fuel> fuels = List.of();
     public static volatile int capacity = 16;
+    private static final int EMBER_LIGHT = 5;
 
     private Hearths() {
     }
@@ -60,7 +61,7 @@ public final class Hearths {
     }
 
     public static void registerFactories() {
-        BlockFactories.register("iaf:hearth", (entry, properties) -> new HearthBlock(properties.noOcclusion().lightLevel(state -> state.getValue(HearthBlock.LIT) ? ModConfigs.getInstall().getHearthLight() : 0)));
+        BlockFactories.register("iaf:hearth", (entry, properties) -> new HearthBlock(properties.noOcclusion().lightLevel(state -> state.getValue(HearthBlock.LIT) ? ModConfigs.getInstall().getHearthLight() : state.getValue(HearthBlock.EMBERS) ? EMBER_LIGHT : 0)));
         BlockFactories.register("iaf:ash_layer", (entry, properties) -> new AshLayerBlock(properties.noOcclusion()));
         ItemFactories.register("iaf:fire_drill", (entry, properties) -> new FireDrillItem(properties));
     }

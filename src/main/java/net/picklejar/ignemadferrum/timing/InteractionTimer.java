@@ -6,6 +6,11 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiPredicate;
+import net.picklejar.ignemadferrum.network.GatherS2C;
+import net.picklejar.ignemadferrum.common.config.ModConfigs;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -50,6 +55,8 @@ import org.slf4j.LoggerFactory;
 public class InteractionTimer {
     private static final Logger LOGGER = LoggerFactory.getLogger(InteractionTimer.class);
     private static final Map<UUID, InteractionState> activeInteractions = ServerState.perServer(new ConcurrentHashMap<>());
+    private static final Map<UUID, Boolean> BENT = ServerState.perServer(new ConcurrentHashMap<>());
+    private static final double LOW = 0.7;
 
     public static boolean hasActiveInteraction(UUID playerUuid) {
         return activeInteractions.containsKey(playerUuid);
@@ -61,6 +68,18 @@ public class InteractionTimer {
     public void onServerTick(ServerTickEvent.Post event) {
         tickCounter++;
         if (tickCounter % 2 != 0) return;
+
+        BENT.keySet().removeIf(uuid -> {
+            InteractionState state = activeInteractions.get(uuid);
+            if (state != null && state.getTimerClass().bends()) {
+                return false;
+            }
+            ServerPlayer player = event.getServer().getPlayerList().getPlayer(uuid);
+            if (player != null) {
+                PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new GatherS2C(player.getId(), GatherS2C.UPRIGHT));
+            }
+            return true;
+        });
 
         for (UUID uuid : activeInteractions.keySet()) {
             ServerPlayer player = (ServerPlayer) event.getServer().getPlayerList().getPlayer(uuid);
@@ -91,6 +110,8 @@ public class InteractionTimer {
                 if (!validateEntityInteraction(player, state)) continue;
             }
 
+            strike(player, state);
+
             long currentTick = player.level().getGameTime();
             if (state.isComplete(currentTick)) {
                 LOGGER.debug("[{}] Completed: {} interaction — replaying vanilla interaction",
@@ -117,6 +138,29 @@ public class InteractionTimer {
 
                 continue;
             }
+        }
+    }
+
+    private static void strike(ServerPlayer player, InteractionState state) {
+        long elapsed = player.level().getGameTime() - state.getStartTick();
+        int every = Math.max(2, ModConfigs.getTiming().getStrikeTicks() / 2 * 2);
+        if (!state.getTimerClass().strikes() || state.getTargetPos() == null || elapsed / every == (elapsed - 2) / every && elapsed > 1) {
+            return;
+        }
+        BlockPos pos = state.getTargetPos();
+        ServerLevel level = player.level();
+        player.swing(state.getHand(), true);
+        level.playSound(null, pos, SoundEvents.AXE_STRIP, SoundSource.BLOCKS, 0.6F, 0.8F + level.getRandom().nextFloat() * 0.3F);
+        Vec3 at = state.getHitVec().getLocation();
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(pos)), at.x, at.y, at.z, 5, 0.1, 0.1, 0.1, 0.05);
+    }
+
+    private static void bend(ServerPlayer player, InteractionState state) {
+        if (state.getTimerClass().bends() && state.getTargetPos() != null) {
+            boolean low = state.getTargetPos().getY() < player.getY() + LOW;
+            BENT.put(player.getUUID(), low);
+            PacketDistributor.sendToPlayersTrackingEntityAndSelf(player,
+                    new GatherS2C(player.getId(), low ? GatherS2C.KNEEL : GatherS2C.REACH));
         }
     }
 
@@ -221,6 +265,7 @@ public class InteractionTimer {
         long startTick = player.level().getGameTime();
         InteractionState newState = new InteractionState(startTick, duration, context, timerClass);
         activeInteractions.put(player.getUUID(), newState);
+        bend(player, newState);
 
         LOGGER.debug("[{}] Started: {} interaction for {} ticks",
                 player.getScoreboardName(), describeTarget(context), duration);

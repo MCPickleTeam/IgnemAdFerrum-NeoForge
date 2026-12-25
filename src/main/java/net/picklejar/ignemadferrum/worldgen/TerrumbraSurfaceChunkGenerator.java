@@ -30,6 +30,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 public final class TerrumbraSurfaceChunkGenerator extends NoiseBasedChunkGenerator {
+    private static final int BED_DEPTH = 3;
+    private static final int CLIFF_DEPTH = 8;
     public static final MapCodec<TerrumbraSurfaceChunkGenerator> CODEC = RecordCodecBuilder.mapCodec(instance ->
             instance.group(
                     BiomeSource.CODEC.fieldOf("biome_source").forGetter(generator -> generator.biomeSource),
@@ -56,7 +58,8 @@ public final class TerrumbraSurfaceChunkGenerator extends NoiseBasedChunkGenerat
     }
 
     private void applySurfaceMaterials(RandomState randomState, ChunkAccess chunk) {
-        TerrumbraMapData map = TerrumbraMapRuntime.current().map();
+        TerrumbraMapRuntime.RuntimeData runtime = TerrumbraMapRuntime.current();
+        TerrumbraMapData map = runtime.map();
         ChunkPos chunkPos = chunk.getPos();
         Map<Identifier, TerrumbraMapData.SurfaceMaterialProfile> profiles = new HashMap<>();
         Map<Identifier, BlockState> blocks = new HashMap<>();
@@ -86,6 +89,18 @@ public final class TerrumbraSurfaceChunkGenerator extends NoiseBasedChunkGenerat
                     applyStrata(chunk, profile.strata(), blockX, surfaceY, blockZ, blocks);
                 }
 
+                Identifier bed = map.riverGroundAt(blockX, blockZ, runtime.seed());
+                if (bed != null) {
+                    applyRiverBed(chunk, block(blocks, bed), blockX, blockZ, BED_DEPTH);
+                    continue;
+                }
+                Identifier cliff = map.riverCliffAt(blockX, blockZ, runtime.seed());
+                if (cliff != null && !ColumnSlope.isWithinNeighborHeightDifference(blockX, blockZ, surfaceY + 1.0, 1.5,
+                        heightFunction::heightAt)) {
+                    applyRiverBed(chunk, block(blocks, cliff), blockX, blockZ, CLIFF_DEPTH);
+                    continue;
+                }
+
                 BlockState current = chunk.getBlockState(new BlockPos(blockX, surfaceY, blockZ));
                 if (current.isAir() || !current.getFluidState().isEmpty()) {
                     continue;
@@ -103,11 +118,21 @@ public final class TerrumbraSurfaceChunkGenerator extends NoiseBasedChunkGenerat
                     continue;
                 }
 
-                BlockState result = blocks.computeIfAbsent(material, id -> BuiltInRegistries.BLOCK.getOptional(id)
-                        .orElseThrow(() -> new IllegalStateException("Unknown Terrumbra surface block: " + id))
-                        .defaultBlockState());
-                chunk.setBlockState(new BlockPos(blockX, surfaceY, blockZ), result);
+                chunk.setBlockState(new BlockPos(blockX, surfaceY, blockZ), block(blocks, material));
             }
+        }
+    }
+
+    private static BlockState block(Map<Identifier, BlockState> blocks, Identifier material) {
+        return blocks.computeIfAbsent(material, id -> BuiltInRegistries.BLOCK.getOptional(id)
+                .orElseThrow(() -> new IllegalStateException("Unknown Terrumbra surface block: " + id))
+                .defaultBlockState());
+    }
+
+    private static void applyRiverBed(ChunkAccess chunk, BlockState bed, int blockX, int blockZ, int depth) {
+        int floor = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, blockX & 15, blockZ & 15);
+        for (int y = floor; y > floor - depth; y--) {
+            chunk.setBlockState(new BlockPos(blockX, y, blockZ), bed);
         }
     }
 

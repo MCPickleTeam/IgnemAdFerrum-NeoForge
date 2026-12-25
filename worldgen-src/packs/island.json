@@ -3,6 +3,9 @@
   "color": "#C2B076",
   "terrain": "land",
   "climate": { "temperature": 0.8 },
+  "flora": { "trees": { "oak": null, "birch": null,
+                        "acacia": { "species": "iaf:acacia", "weight": 1 },
+                        "date_palm": { "species": "iaf:date_palm", "weight": 3 } } },
   "biomes": {
     "island": { "weight": 1, "template": "plains" }
   }

@@ -30,21 +30,33 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
+import net.picklejar.ignemadferrum.furniture.ChimneyBlock;
 import org.jspecify.annotations.Nullable;
 
 public class HearthBlock extends CampfireBlock {
     public static final MapCodec<HearthBlock> CODEC = simpleCodec(HearthBlock::new);
+    public static final BooleanProperty EMBERS = BooleanProperty.create("embers");
+    private static final float DRAUGHT = 0.2F;
+    private static final float EMBER_DRAUGHT = 0.03F;
     private static final VoxelShape SHAPE = Block.column(14.0, 0.0, 9.0);
     private static final RecipeManager.CachedCheck<SingleRecipeInput, CampfireCookingRecipe> COOKING = RecipeManager.createCheck(RecipeType.CAMPFIRE_COOKING);
 
     public HearthBlock(Properties properties) {
         super(true, 1, properties);
-        registerDefaultState(defaultBlockState().setValue(LIT, false));
+        registerDefaultState(defaultBlockState().setValue(LIT, false).setValue(EMBERS, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(EMBERS);
     }
 
     @Override
@@ -72,6 +84,9 @@ public class HearthBlock extends CampfireBlock {
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
             InteractionHand hand, BlockHitResult hit) {
         if (level.getBlockEntity(pos) instanceof HearthBlockEntity hearth) {
+            if (!level.isClientSide()) {
+                hearth.disturb();
+            }
             if (stack.is(asItem())) {
                 if (!level.isClientSide() && hearth.addBrushwood()) {
                     stack.consume(1, player);
@@ -114,7 +129,7 @@ public class HearthBlock extends CampfireBlock {
 
     @Override
     public @Nullable BlockState getToolModifiedState(BlockState state, UseOnContext context, ItemAbility ability, boolean simulate) {
-        if (ability != ItemAbilities.FIRESTARTER_LIGHT || state.getValue(LIT) || state.getValue(WATERLOGGED)) {
+        if (ability != ItemAbilities.FIRESTARTER_LIGHT || state.getValue(LIT) || state.getValue(EMBERS) || state.getValue(WATERLOGGED)) {
             return null;
         }
         if (!simulate && context.getLevel().getBlockEntity(context.getClickedPos()) instanceof HearthBlockEntity hearth) {
@@ -152,6 +167,12 @@ public class HearthBlock extends CampfireBlock {
                 HearthBlockEntity.serverTick(serverLevel, p, s, hearth);
             };
         }
-        return state.getValue(LIT) ? (l, p, s, e) -> CampfireBlockEntity.particleTick(l, p, s, (HearthBlockEntity) e) : null;
+        return state.getValue(LIT) || state.getValue(EMBERS) ? (l, p, s, e) -> {
+            if (ChimneyBlock.above(l, p)) {
+                ChimneyBlock.draw(l, p, s.getValue(LIT) ? DRAUGHT : EMBER_DRAUGHT);
+            } else if (s.getValue(LIT)) {
+                CampfireBlockEntity.particleTick(l, p, s, (HearthBlockEntity) e);
+            }
+        } : null;
     }
 }

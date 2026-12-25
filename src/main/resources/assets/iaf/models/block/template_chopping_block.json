@@ -1,0 +1,23 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    { "from": [1, 0, 1], "to": [15, 10, 15],
+      "faces": {
+        "north": { "uv": [1, 6, 15, 16], "texture": "#split", "cullface": "north" },
+        "south": { "uv": [1, 6, 15, 16], "texture": "#split" },
+        "east": { "uv": [1, 6, 15, 16], "texture": "#split" },
+        "west": { "uv": [1, 6, 15, 16], "texture": "#split" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#end" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#end", "cullface": "down" } } },
+    { "from": [0.5, 0, 0.5], "to": [15.5, 2, 15.5],
+      "faces": {
+        "north": { "uv": [0, 14, 16, 16], "texture": "#bark" },
+        "south": { "uv": [0, 14, 16, 16], "texture": "#bark" },
+        "east": { "uv": [0, 14, 16, 16], "texture": "#bark" },
+        "west": { "uv": [0, 14, 16, 16], "texture": "#bark" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#bark" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#end", "cullface": "down" } } },
+    { "from": [4, 10.02, 6], "to": [12, 10.02, 7], "faces": { "up": { "uv": [0, 0, 8, 1], "texture": "#bark" } } },
+    { "from": [8, 10.02, 8.5], "to": [13, 10.02, 9], "faces": { "up": { "uv": [0, 4, 5, 4.5], "texture": "#bark" } } }
+  ]
+}

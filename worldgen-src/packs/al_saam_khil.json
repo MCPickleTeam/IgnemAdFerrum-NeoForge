@@ -37,7 +37,7 @@
                   "marsh": { "noise": "iaf:terrumbra_marsh", "min_threshold": 0.0 },
                   "underwater_top": [ { "block": "minecraft:sand" } ],
                   "patches": [ { "block": "minecraft:sand", "noise": "iaf:terrumbra_surface_variation", "min_threshold": 0.35, "max_threshold": 1.0 } ] },
-      "flora": { "trees": { "palm": { "species": "iaf:date_palm", "weight": 1 } }, "density": 3 },
+      "flora": { "trees": { "palm": { "species": "iaf:date_palm", "weight": 1 } }, "density": 6 },
       "features": { "grass": "minecraft:patch_grass_savanna", "tall_grass": "minecraft:patch_tall_grass",
                     "sugar_cane": "minecraft:patch_sugar_cane" },
       "variants": { "chance": 0.0 } }

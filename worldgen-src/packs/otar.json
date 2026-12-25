@@ -13,15 +13,15 @@
 
     "otar_hills": { "weight": 35, "template": "hills",
       "relief": { "base_height": 88, "height_multiplier": 0.55, "transition": { "radius_blocks": 96, "falloff": 1.4, "width_variation": 0.3, "variation_scale_blocks": 384 } },
-      "flora": { "trees": { "oak": { "species": "minecraft:oak", "weight": 2 },
-                            "spruce": { "species": "minecraft:spruce", "weight": 2 },
-                            "birch": { "species": "minecraft:birch", "weight": 1 } },
+      "flora": { "trees": { "oak": { "species": "iaf:oak", "weight": 2 },
+                            "spruce": { "species": "iaf:spruce", "weight": 2 },
+                            "birch": { "species": "iaf:birch", "weight": 1 } },
                  "density": 0.7 },
       "features": { "bush": "minecraft:patch_bush", "wildflowers": "minecraft:wildflowers_meadow" } },
 
     "otar_woods": { "weight": 20, "template": "forest",
       "relief": { "base_height": 80, "height_multiplier": 0.35, "transition": { "radius_blocks": 96, "falloff": 1.4, "width_variation": 0.3, "variation_scale_blocks": 384 } },
-      "flora": { "trees": { "fancy_oak": null, "spruce": { "species": "minecraft:spruce", "weight": 1 } }, "density": 4 },
+      "flora": { "trees": { "fancy_oak": null, "spruce": { "species": "iaf:spruce", "weight": 1 } }, "density": 8 },
       "features": { "leaf_litter": "minecraft:patch_leaf_litter", "berries": "minecraft:patch_berry_common" } }
   }
 }

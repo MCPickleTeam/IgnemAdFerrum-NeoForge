@@ -1,1 +1,1 @@
-{ "values": { "minecraft:flint": "iaf:loose_flint", "minecraft:stick": "iaf:loose_sticks" } }
+{ "values": { "minecraft:flint": "iaf:loose_flint", "iaf:straw_sheaf": "iaf:straw_litter", "minecraft:stick": "iaf:loose_sticks" } }

@@ -3,6 +3,11 @@
   "color": "#426F4C",
   "terrain": "land",
   "climate": { "temperature": 0.25 },
+  "flora": { "trees": { "birch": null, "maple": null,
+                        "cypress": { "species": "iaf:cypress", "weight": 2 },
+                        "oak": { "species": "iaf:oak", "weight": 2 },
+                        "olive": { "species": "iaf:olive", "weight": 1 },
+                        "pine": { "species": "iaf:pine", "weight": 2 } } },
   "biomes": {
     "the_hub": { "weight": 1, "template": "temperate" }
   }

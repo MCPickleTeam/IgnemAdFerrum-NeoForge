@@ -37,6 +37,8 @@ public class HearthBlockEntity extends CampfireBlockEntity {
     private final List<ItemStack> pieces = new ArrayList<>();
     private int burnLeft;
     private int smolder;
+    private int embers;
+    private boolean tended;
 
     public HearthBlockEntity(BlockPos pos, BlockState state) {
         super(pos, state);
@@ -73,6 +75,7 @@ public class HearthBlockEntity extends CampfireBlockEntity {
             return false;
         }
         brushwood++;
+        catchFire();
         changed();
         return true;
     }
@@ -83,14 +86,47 @@ public class HearthBlockEntity extends CampfireBlockEntity {
             return false;
         }
         pieces.add(stack.copyWithCount(1));
+        catchFire();
         changed();
         return true;
+    }
+
+    public void disturb() {
+        if (tended) {
+            tended = false;
+            catchFire();
+            changed();
+        }
+    }
+
+    private void catchFire() {
+        if (level != null && getBlockState().getValue(HearthBlock.EMBERS) && nextFuel()) {
+            embers = 0;
+            level.setBlock(worldPosition, getBlockState().setValue(CampfireBlock.LIT, true).setValue(HearthBlock.EMBERS, false), 3);
+            level.playSound(null, worldPosition, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.4F, 1.3F);
+        }
+    }
+
+    private static boolean fireHour(ServerLevel level) {
+        int hour = (int) ((level.getDefaultClockTime() / 1000 + 6) % 24);
+        return ModConfigs.getGameplay().getVillageFireHours().stream().map(hours -> hours.split("-"))
+                .anyMatch(hours -> hour >= Integer.parseInt(hours[0].trim()) && hour < Integer.parseInt(hours[1].trim()));
+    }
+
+    private void tend(ServerLevel level, BlockPos pos, BlockState state) {
+        boolean lit = state.getValue(CampfireBlock.LIT);
+        if (!lit && !state.getValue(HearthBlock.EMBERS)) {
+            tended = false;
+            changed();
+        } else if (level.getGameTime() % 100 == 0 && lit != fireHour(level)) {
+            level.setBlock(pos, state.setValue(CampfireBlock.LIT, !lit).setValue(HearthBlock.EMBERS, lit), 3);
+        }
     }
 
     private java.util.@Nullable UUID kindler;
 
     public boolean kindle(net.minecraft.world.entity.@Nullable Entity who) {
-        if (getBlockState().getValue(CampfireBlock.LIT) || smolder > 0 || getBlockState().getValue(CampfireBlock.WATERLOGGED)) {
+        if (getBlockState().getValue(CampfireBlock.LIT) || getBlockState().getValue(HearthBlock.EMBERS) || smolder > 0 || getBlockState().getValue(CampfireBlock.WATERLOGGED)) {
             return false;
         }
         smolder = Math.max(1, ModConfigs.getGameplay().getHearthSmolderSeconds() * 20);
@@ -229,12 +265,25 @@ public class HearthBlockEntity extends CampfireBlockEntity {
             }
             return;
         }
+        if (hearth.tended) {
+            hearth.tend(level, pos, state);
+            return;
+        }
+        if (state.getValue(HearthBlock.EMBERS)) {
+            if (--hearth.embers <= 0) {
+                level.setBlock(pos, Hearths.block("ash_layer").defaultBlockState(), 3);
+            }
+            return;
+        }
         if (!state.getValue(CampfireBlock.LIT)) {
             return;
         }
         if (--hearth.burnLeft <= 0 && !hearth.nextFuel()) {
             hearth.burnLeft = 0;
-            level.setBlock(pos, Hearths.block("ash_layer").defaultBlockState(), 3);
+            hearth.embers = ModConfigs.getGameplay().getHearthEmbersSeconds() * 20;
+            level.setBlock(pos, hearth.embers > 0 ? state.setValue(CampfireBlock.LIT, false).setValue(HearthBlock.EMBERS, true)
+                    : Hearths.block("ash_layer").defaultBlockState(), 3);
+            hearth.setChanged();
             return;
         }
         if (level.getGameTime() % 100 == 0) {
@@ -248,6 +297,8 @@ public class HearthBlockEntity extends CampfireBlockEntity {
         brushwood = input.getIntOr("Brushwood", 1);
         burnLeft = input.getIntOr("BurnLeft", 0);
         smolder = input.getIntOr("Smolder", 0);
+        embers = input.getIntOr("Embers", 0);
+        tended = input.getBooleanOr("Tended", false);
         input.getIntArray("IafProgress").ifPresent(a -> System.arraycopy(a, 0, progress, 0, Math.min(4, a.length)));
         input.getIntArray("IafCookTime").ifPresent(a -> System.arraycopy(a, 0, cookTime, 0, Math.min(4, a.length)));
         input.getIntArray("IafRecipe").ifPresent(a -> { for (int i = 0; i < Math.min(4, a.length); i++) recipe[i] = a[i] != 0; });
@@ -261,6 +312,8 @@ public class HearthBlockEntity extends CampfireBlockEntity {
         output.putInt("Brushwood", brushwood);
         output.putInt("BurnLeft", burnLeft);
         output.putInt("Smolder", smolder);
+        output.putInt("Embers", embers);
+        output.putBoolean("Tended", tended);
         output.putIntArray("IafProgress", progress);
         output.putIntArray("IafCookTime", cookTime);
         output.putIntArray("IafRecipe", new int[] {recipe[0] ? 1 : 0, recipe[1] ? 1 : 0, recipe[2] ? 1 : 0, recipe[3] ? 1 : 0});
@@ -277,7 +330,7 @@ public class HearthBlockEntity extends CampfireBlockEntity {
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         super.preRemoveSideEffects(pos, state);
-        if (level != null && !state.getValue(CampfireBlock.LIT)) {
+        if (level != null && !state.getValue(CampfireBlock.LIT) && !state.getValue(HearthBlock.EMBERS)) {
             for (int i = 0; i < brushwood; i++) {
                 Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), new ItemStack(Hearths.item("brushwood")));
             }

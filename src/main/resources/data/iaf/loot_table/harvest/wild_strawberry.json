@@ -1,0 +1,6 @@
+{ "type": "minecraft:block_interact", "pools": [
+  { "rolls": 1, "conditions": [ { "condition": "minecraft:block_state_property", "block": "iaf:wild_strawberry", "properties": { "age": "3" } } ],
+    "entries": [ { "type": "minecraft:item", "name": "iaf:wild_strawberries" } ] },
+  { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "iaf:wild_strawberries",
+    "functions": [ { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 1, "max": 2 } } ] } ] }
+] }

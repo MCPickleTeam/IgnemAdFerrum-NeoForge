@@ -1,0 +1,14 @@
+{
+  "icon": "iaf:millstone",
+  "contents": [
+    { "count": 1, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:millstone" } }] },
+    { "count": 3, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:barrel", "Properties": { "facing": "up" } } }] },
+    { "count": 3, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:thatch" } }] }
+  ],
+  "sails": {
+    "radius": 5,
+    "axle": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:stripped_oak_log", "Properties": { "axis": "y" } } },
+    "frame": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:oak_fence" } },
+    "cloth": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:white_wool" } }
+  }
+}

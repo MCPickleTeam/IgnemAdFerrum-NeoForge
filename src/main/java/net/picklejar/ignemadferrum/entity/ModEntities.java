@@ -19,6 +19,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.picklejar.ignemadferrum.IgnemAdFerrum;
+import net.picklejar.ignemadferrum.furniture.Seat;
 
 public final class ModEntities {
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, IgnemAdFerrum.MODID);
@@ -39,6 +40,10 @@ public final class ModEntities {
             () -> EntityType.Builder.<ThrownSpear>of(ThrownSpear::new, MobCategory.MISC).noLootTable().sized(0.5F, 0.5F)
                     .clientTrackingRange(4).updateInterval(20)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "thrown_spear"))));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Seat>> SEAT = ENTITIES.register("seat",
+            () -> EntityType.Builder.<Seat>of(Seat::new, MobCategory.MISC).noLootTable().noSummon().fireImmune().sized(0.0F, 0.0F)
+                    .clientTrackingRange(8).build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "seat"))));
 
     public static final DeferredItem<SpawnEggItem> BANDIT_SPAWN_EGG =
             DeferredItem.createItem(Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "bandit_spawn_egg"));

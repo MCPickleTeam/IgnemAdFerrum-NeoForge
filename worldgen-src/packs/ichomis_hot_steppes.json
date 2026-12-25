@@ -3,6 +3,8 @@
   "color": "#C0A55C",
   "terrain": "land",
   "climate": { "temperature": 2.0 },
+  "flora": { "trees": { "oak": null,
+                        "acacia": { "species": "iaf:acacia", "weight": 1 } } },
   "biomes": {
     "ichomis_hot_steppes": { "weight": 1, "template": "steppe" }
   }

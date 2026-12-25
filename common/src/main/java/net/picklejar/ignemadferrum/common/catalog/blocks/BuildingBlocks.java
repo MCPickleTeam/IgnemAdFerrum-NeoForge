@@ -1,12 +1,14 @@
 package net.picklejar.ignemadferrum.common.catalog.blocks;
 
 import dev.theroer.datacraft.common.catalog.blocks.BlockCatalogEntry;
+import dev.theroer.datacraft.common.catalog.blocks.BlockPresets;
 import dev.theroer.datacraft.common.spec.BlockEntry;
 import dev.theroer.datacraft.common.spec.BlockType;
 import dev.theroer.datacraft.common.spec.CreativeTabEntry;
 import dev.theroer.datacraft.common.spec.ToolTier;
 import net.picklejar.ignemadferrum.common.catalog.CatalogTabs;
 
+import java.util.Arrays;
 import java.util.List;
 
 public final class BuildingBlocks {
@@ -19,13 +21,14 @@ public final class BuildingBlocks {
     static List<CreativeTabEntry> tabsFor(BlockType type) {
         return switch (type.name()) {
             case "LOG", "PLANKS" -> WOOD_TABS;
-            case "NATURAL_STONE", "ARTIFICIAL_STONE", "COLUMN" -> STONE_TABS;
+            case "NATURAL_STONE", "ARTIFICIAL_STONE" -> STONE_TABS;
             default -> NATURE_TABS;
         };
     }
 
     private record SaplingDrop(String itemId) {}
     private record Linked(String id) {}
+    private record Grassy() {}
 
     public enum Entry implements BlockCatalogEntry.Data {
         RED_SLATE("red_slate", BlockType.NATURAL_STONE, true),
@@ -55,12 +58,29 @@ public final class BuildingBlocks {
         LIMESTONE_BRICKS_MOSSY("limestone_bricks_mossy", BlockType.ARTIFICIAL_STONE, "minecraft:mossy_stone_bricks"),
         LIMESTONE_TILES_BRICKS("limestone_tiles_bricks", BlockType.ARTIFICIAL_STONE),
 
+        RED_SLATE_COBBLED("red_slate_cobbled", BlockType.ARTIFICIAL_STONE, "minecraft:cobblestone"),
+        RED_SLATE_COBBLED_MOSSY("red_slate_cobbled_mossy", BlockType.ARTIFICIAL_STONE, "minecraft:mossy_cobblestone"),
+        ALABASTER_COBBLED("alabaster_cobbled", BlockType.ARTIFICIAL_STONE, "minecraft:cobblestone"),
+        ALABASTER_COBBLED_MOSSY("alabaster_cobbled_mossy", BlockType.ARTIFICIAL_STONE, "minecraft:mossy_cobblestone"),
+        GREY_GRANITE_COBBLED("grey_granite_cobbled", BlockType.ARTIFICIAL_STONE, "minecraft:cobblestone"),
+        GREY_GRANITE_COBBLED_MOSSY("grey_granite_cobbled_mossy", BlockType.ARTIFICIAL_STONE, "minecraft:mossy_cobblestone"),
+        AUTUMN_SLATE_COBBLED("autumn_slate_cobbled", BlockType.ARTIFICIAL_STONE, "minecraft:cobblestone"),
+        AUTUMN_SLATE_COBBLED_MOSSY("autumn_slate_cobbled_mossy", BlockType.ARTIFICIAL_STONE, "minecraft:mossy_cobblestone"),
+        LIMESTONE_COBBLED("limestone_cobbled", BlockType.ARTIFICIAL_STONE, "minecraft:cobblestone"),
+        LIMESTONE_COBBLED_MOSSY("limestone_cobbled_mossy", BlockType.ARTIFICIAL_STONE, "minecraft:mossy_cobblestone"),
         QUAGMIRE("quagmire", BlockType.QUICKSAND),
         CATTAIL("cattail", BlockType.WATER_BASED_PLANT),
         BULRUSH("bulrush", BlockType.WATER_BASED_PLANT),
         PONDWEED("pondweed", BlockType.SUBMERGED_PLANT),
         LAVENDER("lavender", BlockType.PLANT),
         FEATHER_GRASS("feather_grass", BlockType.PLANT),
+        SEDGE("sedge", BlockType.PLANT, new Grassy()),
+        REEDGRASS("reedgrass", BlockType.PLANT, new Grassy()),
+        NETTLE("nettle", BlockType.PLANT, new Grassy()),
+        BRACKEN("bracken", BlockType.PLANT, new Grassy()),
+        HEATHER("heather", BlockType.PLANT, new Grassy()),
+        BLACKTHORN("blackthorn", BlockType.PLANT, new Grassy()),
+        YELLOW_IRIS("yellow_iris", BlockType.PLANT, new Grassy()),
 
         SALT_SAND("salt_sand", BlockType.FALLING),
         SALT_SANDSTONE("salt_sandstone", BlockType.NATURAL_STONE, "minecraft:sandstone", ToolTier.NONE, 0.8f, 0.8f),
@@ -69,53 +89,61 @@ public final class BuildingBlocks {
         ROTTEN_LOG("rotten_log", BlockType.LOG),
 
         ASPEN_LOG("aspen_log", BlockType.LOG),
+        STRIPPED_ASPEN_LOG("stripped_aspen_log", BlockType.LOG),
         ASPEN_PLANKS("aspen_planks", BlockType.PLANKS),
         ASPEN_LEAVES("aspen_leaves", BlockType.LEAVES, new SaplingDrop("minecraft:birch_sapling")),
         BAOBAB_LOG("baobab_log", BlockType.LOG),
+        STRIPPED_BAOBAB_LOG("stripped_baobab_log", BlockType.LOG),
         BAOBAB_PLANKS("baobab_planks", BlockType.PLANKS),
         BAOBAB_LEAVES("baobab_leaves", BlockType.LEAVES, new SaplingDrop("minecraft:acacia_sapling")),
         CEDAR_LOG("cedar_log", BlockType.LOG),
+        STRIPPED_CEDAR_LOG("stripped_cedar_log", BlockType.LOG),
         CEDAR_PLANKS("cedar_planks", BlockType.PLANKS),
         CEDAR_LEAVES("cedar_leaves", BlockType.LEAVES, new SaplingDrop("minecraft:spruce_sapling")),
         CYPRESS_LOG("cypress_log", BlockType.LOG),
+        STRIPPED_CYPRESS_LOG("stripped_cypress_log", BlockType.LOG),
         CYPRESS_PLANKS("cypress_planks", BlockType.PLANKS),
         CYPRESS_LEAVES("cypress_leaves", BlockType.LEAVES, new SaplingDrop("minecraft:spruce_sapling")),
         FIR_LOG("fir_log", BlockType.LOG),
+        STRIPPED_FIR_LOG("stripped_fir_log", BlockType.LOG),
         FIR_PLANKS("fir_planks", BlockType.PLANKS),
         FIR_LEAVES("fir_leaves", BlockType.LEAVES, new SaplingDrop("minecraft:spruce_sapling")),
         LARCH_LOG("larch_log", BlockType.LOG),
+        STRIPPED_LARCH_LOG("stripped_larch_log", BlockType.LOG),
         LARCH_PLANKS("larch_planks", BlockType.PLANKS),
         LARCH_LEAVES("larch_leaves", BlockType.LEAVES, new SaplingDrop("minecraft:spruce_sapling")),
         MAHOGANY_LOG("mahogany_log", BlockType.LOG),
+        STRIPPED_MAHOGANY_LOG("stripped_mahogany_log", BlockType.LOG),
         MAHOGANY_PLANKS("mahogany_planks", BlockType.PLANKS),
         MAHOGANY_LEAVES("mahogany_leaves", BlockType.LEAVES, new SaplingDrop("minecraft:jungle_sapling")),
         MANGROVE_LOG("mangrove_log", BlockType.LOG),
+        STRIPPED_MANGROVE_LOG("stripped_mangrove_log", BlockType.LOG),
         MANGROVE_PLANKS("mangrove_planks", BlockType.PLANKS),
         MANGROVE_LEAVES("mangrove_leaves", BlockType.LEAVES, new SaplingDrop("minecraft:mangrove_propagule")),
         MAPLE_LOG("maple_log", BlockType.LOG),
+        STRIPPED_MAPLE_LOG("stripped_maple_log", BlockType.LOG),
         MAPLE_PLANKS("maple_planks", BlockType.PLANKS),
         MAPLE_LEAVES("maple_leaves", BlockType.LEAVES, new SaplingDrop("minecraft:oak_sapling")),
         PINE_LOG("pine_log", BlockType.LOG),
+        STRIPPED_PINE_LOG("stripped_pine_log", BlockType.LOG),
         PINE_PLANKS("pine_planks", BlockType.PLANKS),
         PINE_LEAVES("pine_leaves", BlockType.LEAVES, new SaplingDrop("minecraft:spruce_sapling")),
         REDWOOD_LOG("redwood_log", BlockType.LOG),
+        STRIPPED_REDWOOD_LOG("stripped_redwood_log", BlockType.LOG),
         REDWOOD_PLANKS("redwood_planks", BlockType.PLANKS),
         REDWOOD_LEAVES("redwood_leaves", BlockType.LEAVES, new SaplingDrop("minecraft:spruce_sapling")),
         WILLOW_LOG("willow_log", BlockType.LOG),
+        STRIPPED_WILLOW_LOG("stripped_willow_log", BlockType.LOG),
         WILLOW_PLANKS("willow_planks", BlockType.PLANKS),
         WILLOW_LEAVES("willow_leaves", BlockType.LEAVES, new SaplingDrop("minecraft:oak_sapling")),
         OLIVE_LOG("olive_log", BlockType.LOG),
+        STRIPPED_OLIVE_LOG("stripped_olive_log", BlockType.LOG),
         OLIVE_PLANKS("olive_planks", BlockType.PLANKS),
         OLIVE_LEAVES("olive_leaves", BlockType.LEAVES, new SaplingDrop("minecraft:oak_sapling")),
         PALM_LOG("palm_log", BlockType.LOG),
+        STRIPPED_PALM_LOG("stripped_palm_log", BlockType.LOG),
         PALM_PLANKS("palm_planks", BlockType.PLANKS),
-        PALM_LEAVES("palm_leaves", BlockType.LEAVES, new SaplingDrop("minecraft:jungle_sapling")),
-
-        ALABASTER_COLUMN("alabaster_column", BlockType.COLUMN, "alabaster_column", "alabaster_block"),
-        RED_SLATE_COLUMN("red_slate_column", BlockType.COLUMN, "red_slate_column", "red_slate"),
-        GREY_GRANITE_COLUMN("grey_granite_column", BlockType.COLUMN, "grey_granite_column", "grey_granite"),
-        AUTUMN_SLATE_COLUMN("autumn_slate_column", BlockType.COLUMN, "autumn_slate_column", "autumn_slate"),
-        LIMESTONE_COLUMN("limestone_column", BlockType.COLUMN, "limestone_column", "limestone");
+        PALM_LEAVES("palm_leaves", BlockType.LEAVES, new SaplingDrop("minecraft:jungle_sapling"));
 
         private final String id;
         private final BlockType type;
@@ -127,6 +155,7 @@ public final class BuildingBlocks {
         private final String sideTexture;
         private final String endTexture;
         private final String linkedId;
+        private final boolean grassy;
 
         Entry(String id, BlockType type) {
             this(id, type, type.defaultBaseBlock(), type.defaultTier(),
@@ -157,13 +186,18 @@ public final class BuildingBlocks {
                     false, null, null, linked.id());
         }
 
-        Entry(String id, BlockType type, String sideTexture, String endTexture) {
-            this(id, type, type.defaultBaseBlock(), type.defaultTier(),
-                    type.defaultHardness(), type.defaultResistance(), false, sideTexture, endTexture, null);
+        Entry(String id, BlockType type, Grassy grassy) {
+            this(id, type, type.defaultBaseBlock(), type.defaultTier(), type.defaultHardness(), type.defaultResistance(),
+                    false, null, null, null, true);
         }
 
         Entry(String id, BlockType type, String baseBlock, ToolTier tier, float hardness, float resistance,
               boolean isOreHost, String sideTexture, String endTexture, String linkedId) {
+            this(id, type, baseBlock, tier, hardness, resistance, isOreHost, sideTexture, endTexture, linkedId, false);
+        }
+
+        Entry(String id, BlockType type, String baseBlock, ToolTier tier, float hardness, float resistance,
+              boolean isOreHost, String sideTexture, String endTexture, String linkedId, boolean grassy) {
             this.id = id;
             this.type = type;
             this.baseBlock = baseBlock;
@@ -174,6 +208,7 @@ public final class BuildingBlocks {
             this.sideTexture = sideTexture;
             this.endTexture = endTexture;
             this.linkedId = linkedId;
+            this.grassy = grassy;
         }
 
         @Override public String id() { return id; }
@@ -188,7 +223,18 @@ public final class BuildingBlocks {
         @Override public String saplingDropItemId() { return linkedId; }
         @Override public String linkedId() { return linkedId; }
 
+        public static List<String> grassyIds() {
+            return Arrays.stream(values()).filter(entry -> entry.grassy).map(Entry::id).toList();
+        }
+
         public BlockEntry toEntry() {
+            if (grassy) {
+                return BlockPresets.plant(id, baseBlock, hardness, resistance).ownModel().creativeTabs(tabsFor(type)).build();
+            }
+            if (type == BlockType.WATER_BASED_PLANT) {
+                return BlockPresets.waterBasedPlant(id, baseBlock, hardness, resistance).factory("iaf:marsh_plant")
+                        .creativeTabs(tabsFor(type)).build();
+            }
             return BlockCatalogEntry.build(this, tabsFor(type));
         }
     }

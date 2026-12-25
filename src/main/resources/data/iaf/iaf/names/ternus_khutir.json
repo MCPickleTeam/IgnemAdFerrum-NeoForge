@@ -1,0 +1,21 @@
+{
+  "title": "settlement.iaf.ternus_khutir.named",
+  "patterns": [
+    { "data": [
+      ["name.iaf.ternus.kin.hordiienk", "name.iaf.ternus.kin.kravchenk", "name.iaf.ternus.kin.tkachenk", "name.iaf.ternus.kin.bondarenk", "name.iaf.ternus.kin.kovalenk", "name.iaf.ternus.kin.myronenk", "name.iaf.ternus.kin.zakharchenk", "name.iaf.ternus.kin.ostapenk", "name.iaf.ternus.kin.iurchenk", "name.iaf.ternus.kin.panchenk", "name.iaf.ternus.kin.lytvynenk", "name.iaf.ternus.kin.savchenk", "name.iaf.ternus.kin.honcharenk", "name.iaf.ternus.kin.stepanenk", "name.iaf.ternus.kin.tymoshenk", "name.iaf.ternus.kin.onyshchenk", "name.iaf.ternus.kin.nazarenk", "name.iaf.ternus.kin.klymenk"],
+      ["name.iaf.ternus.whose.iv"]
+    ], "weight": 4 },
+    { "data": [
+      ["name.iaf.ternus.man.petr", "name.iaf.ternus.man.ivan", "name.iaf.ternus.man.stepan", "name.iaf.ternus.man.ostap", "name.iaf.ternus.man.semen", "name.iaf.ternus.man.danyl", "name.iaf.ternus.man.panas", "name.iaf.ternus.man.taras", "name.iaf.ternus.man.hnat", "name.iaf.ternus.man.maksym", "name.iaf.ternus.man.zakhar", "name.iaf.ternus.man.nazar", "name.iaf.ternus.man.kyryl", "name.iaf.ternus.man.bohdan", "name.iaf.ternus.man.roman", "name.iaf.ternus.man.demyd", "name.iaf.ternus.man.levk", "name.iaf.ternus.man.mark", "name.iaf.ternus.man.iukhym"],
+      ["name.iaf.ternus.whose.iv"]
+    ], "weight": 3 },
+    { "data": [
+      ["name.iaf.ternus.woman.marus", "name.iaf.ternus.woman.oksan", "name.iaf.ternus.woman.hann", "name.iaf.ternus.woman.kateryn", "name.iaf.ternus.woman.motr", "name.iaf.ternus.woman.parask", "name.iaf.ternus.woman.horpyn", "name.iaf.ternus.woman.khrystyn", "name.iaf.ternus.woman.nast", "name.iaf.ternus.woman.halyn", "name.iaf.ternus.woman.ulian", "name.iaf.ternus.woman.kylyn", "name.iaf.ternus.woman.tetian"],
+      ["name.iaf.ternus.whose.yn"]
+    ], "weight": 2 },
+    { "data": [
+      ["name.iaf.ternus.trade.did", "name.iaf.ternus.trade.kum", "name.iaf.ternus.trade.kozak", "name.iaf.ternus.trade.pasichnyk", "name.iaf.ternus.trade.melnyk", "name.iaf.ternus.trade.chumak", "name.iaf.ternus.trade.koval", "name.iaf.ternus.trade.bondar", "name.iaf.ternus.trade.honchar", "name.iaf.ternus.trade.sotnyk", "name.iaf.ternus.trade.kobzar", "name.iaf.ternus.trade.diak"],
+      ["name.iaf.ternus.whose.iv"]
+    ], "weight": 2 }
+  ]
+}

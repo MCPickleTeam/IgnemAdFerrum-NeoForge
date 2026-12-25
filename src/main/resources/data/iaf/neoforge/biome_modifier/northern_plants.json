@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": { "type": "neoforge:and", "values": [ "#iaf:has_river_banks", "#iaf:northern_lands" ] },
+  "features": [
+    "iaf:conifer_lichen"
+  ],
+  "step": "vegetal_decoration"
+}

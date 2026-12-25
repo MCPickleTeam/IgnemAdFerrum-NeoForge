@@ -20,7 +20,8 @@
         "settings": "iaf:terrumbra",
         "biome_source": {
           "type": "iaf:map_biome_source",
-          "biomes": "#iaf:terrumbra_biomes"
+          "biomes": "#iaf:terrumbra_biomes",
+          "map_size": 2
         }
       }
     }

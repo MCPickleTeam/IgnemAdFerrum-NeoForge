@@ -46,6 +46,25 @@ public final class TimingConfig {
             "minecraft:bone_meal", "iaf:bone_meal"
     );
 
+    @ConfigValue("timerMultipliers")
+    @Comment("Duration of each kind of interaction (1.0 = normal, 0.5 = half, 0 = instant). hew = stripping a log with an axe, chop = splitting wood on a chopping block, gather = picking things up from the ground.")
+    private Map<String, Double> timerMultipliers = new java.util.TreeMap<>(Map.ofEntries(Map.entry("container", 1.0), Map.entry("workstation", 1.0),
+            Map.entry("bed", 1.0), Map.entry("mount", 1.0), Map.entry("till", 1.0), Map.entry("path", 1.0), Map.entry("plant", 1.0),
+            Map.entry("bone_meal", 1.0), Map.entry("harvest", 1.0), Map.entry("hang", 1.0), Map.entry("shear", 1.0), Map.entry("milk", 1.0),
+            Map.entry("place_block", 1.0), Map.entry("bucket", 1.0), Map.entry("hew", 1.0), Map.entry("chop", 1.0), Map.entry("gather", 1.0)));
+
+    @ConfigValue("strikeTicks")
+    @Comment("Ticks between axe blows while stripping or chopping.")
+    private int strikeTicks = 12;
+
+    @ConfigValue("choppingStamina")
+    @Comment("Stamina splitting one piece on a chopping block costs. What splits into what, and how many, is data: data/<ns>/data_maps/item/chops_into.json.")
+    private double choppingStamina = 4.0;
+
+    @ConfigValue("choppingWear")
+    @Comment("Axe durability splitting one piece takes.")
+    private int choppingWear = 1;
+
     @ConfigValue("breakingEnabled")
     @Comment("Break blocks by blows: hold attack, the ring fills, the blow takes some of the block's health. When false, vanilla mining.")
     @Setter

@@ -1,37 +1,50 @@
 package net.picklejar.ignemadferrum.common.map;
 
 public final class MapZoom {
+    private static final int WINDOW = 3;
+
     private MapZoom() {
     }
 
     public static int levelsForScale(int blocksPerPixel) {
-        if (blocksPerPixel < 4 || (blocksPerPixel & (blocksPerPixel - 1)) != 0) {
-            throw new IllegalArgumentException("blocksPerPixel must be a power of 2 and at least 4");
+        if (blocksPerPixel < 4) {
+            throw new IllegalArgumentException("blocksPerPixel must be at least 4");
         }
-        return Integer.numberOfTrailingZeros(blocksPerPixel / 4);
+        return 32 - Integer.numberOfLeadingZeros((blocksPerPixel + 3) / 4 - 1);
     }
 
     public static int sample(PixelSampler pixels, int quartX, int quartZ, int blocksPerPixel, long seed) {
         int levels = levelsForScale(blocksPerPixel);
-        return sampleLevel(pixels, quartX, quartZ, levels, seed);
-    }
-
-    private static int sampleLevel(PixelSampler pixels, int x, int z, int level, long seed) {
-        if (level == 0) {
-            return pixels.sample(x, z);
+        long fine = 4L << levels;
+        int x = (int) Math.floorDiv(quartX * fine, (long) blocksPerPixel);
+        int z = (int) Math.floorDiv(quartZ * fine, (long) blocksPerPixel);
+        int[] window = new int[WINDOW * WINDOW];
+        int fromX = x >> levels;
+        int fromZ = z >> levels;
+        for (int i = 0; i < window.length; i++) {
+            window[i] = pixels.sample(fromX + i % WINDOW, fromZ + i / WINDOW);
         }
-
-        int parentX = Math.floorDiv(x, 2);
-        int parentZ = Math.floorDiv(z, 2);
-        int cornerX = Math.floorMod(x, 2);
-        int cornerZ = Math.floorMod(z, 2);
-        int northWest = sampleLevel(pixels, parentX, parentZ, level - 1, seed);
-        int northEast = sampleLevel(pixels, parentX + 1, parentZ, level - 1, seed);
-        int southWest = sampleLevel(pixels, parentX, parentZ + 1, level - 1, seed);
-        int southEast = sampleLevel(pixels, parentX + 1, parentZ + 1, level - 1, seed);
-
-        return choose(northWest, northEast, southWest, southEast, cornerX, cornerZ,
-                random01(seed, x, z, level));
+        for (int level = 1; level <= levels; level++) {
+            int nextX = x >> (levels - level);
+            int nextZ = z >> (levels - level);
+            int[] next = new int[window.length];
+            for (int i = 0; i < next.length; i++) {
+                int atX = nextX + i % WINDOW;
+                int atZ = nextZ + i / WINDOW;
+                int corner = (Math.floorDiv(atZ, 2) - fromZ) * WINDOW + Math.floorDiv(atX, 2) - fromX;
+                if (i % WINDOW == WINDOW - 1 || i / WINDOW == WINDOW - 1) {
+                    if (corner % WINDOW == WINDOW - 1 || corner >= WINDOW * (WINDOW - 1)) {
+                        continue;
+                    }
+                }
+                next[i] = choose(window[corner], window[corner + 1], window[corner + WINDOW], window[corner + WINDOW + 1],
+                        Math.floorMod(atX, 2), Math.floorMod(atZ, 2), random01(seed, atX, atZ, level));
+            }
+            window = next;
+            fromX = nextX;
+            fromZ = nextZ;
+        }
+        return window[0];
     }
 
     private static int choose(int northWest, int northEast, int southWest, int southEast,

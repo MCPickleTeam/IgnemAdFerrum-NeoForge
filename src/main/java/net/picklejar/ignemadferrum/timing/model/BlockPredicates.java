@@ -1,5 +1,10 @@
 package net.picklejar.ignemadferrum.timing.model;
 
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.tags.TagKey;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.Container;
@@ -12,6 +17,12 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 public final class BlockPredicates {
+    static final TagKey<Block> GATHERED = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("iaf", "gathered"));
+
+    public static boolean builds(ItemStack stack) {
+        return stack.getItem() instanceof BlockItem item && !item.getBlock().defaultBlockState().is(GATHERED);
+    }
+
     private BlockPredicates() {}
 
     public static boolean isContainer(Level level, BlockPos pos) {

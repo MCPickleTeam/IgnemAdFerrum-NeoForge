@@ -2,6 +2,7 @@ package net.picklejar.ignemadferrum.worldgen;
 
 import com.mojang.serialization.MapCodec;
 import java.util.function.Function;
+import net.picklejar.ignemadferrum.timing.model.BlockPredicates;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -9,6 +10,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
@@ -118,6 +120,16 @@ public class GroundLitterBlock extends Block implements SegmentableBlock {
             }
         }
         return super.getCloneItemStack(level, pos, state, includeData);
+    }
+
+    public boolean heaps(ItemStack stack) {
+        return false;
+    }
+
+    @Override
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+            InteractionHand hand, BlockHitResult hit) {
+        return heaps(stack) || BlockPredicates.builds(stack) ? InteractionResult.PASS : InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
     @Override

@@ -1,0 +1,145 @@
+{
+    "type": "minecraft:add",
+    "argument1": {
+      "type": "minecraft:add",
+      "argument1": "iaf:map_parameter/base_height",
+      "argument2": {
+        "type": "minecraft:add",
+        "argument1": {
+          "type": "minecraft:mul",
+          "argument1": "iaf:map_parameter/cuesta_height",
+          "argument2": "iaf:terrumbra/cuesta_shape"
+        },
+        "argument2": {
+          "type": "minecraft:add",
+          "argument1": {
+            "type": "minecraft:mul",
+            "argument1": "iaf:map_parameter/rampart_height",
+            "argument2": "iaf:terrumbra/rampart_shape"
+          },
+          "argument2": {
+            "type": "minecraft:add",
+            "argument1": {
+              "type": "minecraft:mul",
+              "argument1": "iaf:map_parameter/canyon_height",
+              "argument2": "iaf:terrumbra/canyon_shape"
+            },
+            "argument2": {
+              "type": "minecraft:add",
+              "argument1": {
+                "type": "minecraft:mul",
+                "argument1": "iaf:map_parameter/fold_height",
+                "argument2": "iaf:terrumbra/fold_shape"
+              },
+              "argument2": {
+                "type": "minecraft:add",
+                "argument1": {
+                  "type": "minecraft:mul",
+                  "argument1": "iaf:map_parameter/fjord_height",
+                  "argument2": {
+                    "type": "minecraft:add",
+                    "argument1": "iaf:terrumbra/fjord_shape",
+                    "argument2": { "type": "minecraft:mul", "argument1": 0.3333, "argument2": "iaf:terrumbra/fjord_inland_lift" }
+                  }
+                },
+                "argument2": {
+                  "type": "minecraft:mul",
+                  "argument1": "iaf:map_parameter/rock_town_height",
+                  "argument2": "iaf:terrumbra/rock_town_shape"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "argument2": {
+      "type": "minecraft:add",
+      "argument1": {
+        "type": "minecraft:mul",
+        "argument1": "iaf:map_parameter/amplitude",
+        "argument2": {
+          "type": "minecraft:add",
+          "argument1": {
+            "type": "minecraft:add",
+            "argument1": {
+              "type": "iaf:fbm",
+              "kind": "fbm",
+              "octaves": "iaf:map_parameter/noise_octaves",
+              "frequency": {
+                "type": "minecraft:mul",
+                "argument1": "iaf:map_parameter/noise_scale",
+                "argument2": 0.001953125
+              },
+              "lacunarity": "iaf:map_parameter/noise_lacunarity",
+              "persistence": "iaf:map_parameter/noise_persistence",
+              "sharpness": 0.0
+            },
+            "argument2": {
+              "type": "minecraft:mul",
+              "argument1": 0.45,
+              "argument2": {
+                "type": "iaf:fbm",
+                "kind": "fbm",
+                "octaves": 3.0,
+                "frequency": {
+                  "type": "minecraft:mul",
+                  "argument1": "iaf:map_parameter/noise_scale",
+                  "argument2": 0.0009765625
+                },
+                "lacunarity": "iaf:map_parameter/noise_lacunarity",
+                "persistence": "iaf:map_parameter/noise_persistence",
+                "sharpness": 0.0
+              }
+            }
+          },
+          "argument2": {
+            "type": "minecraft:add",
+            "argument1": {
+              "type": "minecraft:mul",
+              "argument1": 0.2,
+              "argument2": {
+                "type": "iaf:fbm",
+                "kind": "fbm",
+                "octaves": 2.0,
+                "frequency": {
+                  "type": "minecraft:mul",
+                  "argument1": "iaf:map_parameter/noise_scale",
+                  "argument2": 0.015625
+                },
+                "lacunarity": "iaf:map_parameter/noise_lacunarity",
+                "persistence": "iaf:map_parameter/noise_persistence",
+                "sharpness": 0.0
+              }
+            },
+            "argument2": "iaf:terrumbra/macro_relief"
+          }
+        }
+      },
+      "argument2": {
+        "type": "minecraft:mul",
+        "argument1": "iaf:map_parameter/ridge_strength",
+        "argument2": {
+          "type": "minecraft:add",
+          "argument1": {
+            "type": "minecraft:mul",
+            "argument1": {
+              "type": "minecraft:add",
+              "argument1": 1.0,
+              "argument2": {
+                "type": "minecraft:mul",
+                "argument1": -1.0,
+                "argument2": "iaf:map_parameter/ridge_sharpness"
+              }
+            },
+            "argument2": "iaf:terrumbra/ridge_shape"
+          },
+          "argument2": {
+            "type": "minecraft:mul",
+            "argument1": "iaf:map_parameter/ridge_sharpness",
+            "argument2": "iaf:terrumbra/ridge_shape_sharp"
+          }
+        }
+      }
+    }
+  }

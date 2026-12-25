@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import net.picklejar.ignemadferrum.worldgen.settlement.Settlements;
 
 public final class KurganFeature extends Feature<KurganConfiguration> {
     private static final TagKey<Block> GROUND =
@@ -33,6 +34,9 @@ public final class KurganFeature extends Feature<KurganConfiguration> {
         double height = radius * (0.35 + random.nextDouble() * 0.1);
 
         int centreGround = ground(level, origin.getX(), origin.getY(), origin.getZ());
+        if (flooded(level, origin.getX(), centreGround, origin.getZ())) {
+            return false;
+        }
         if (!level.getBlockState(new BlockPos(origin.getX(), centreGround, origin.getZ())).is(GROUND)) {
             return false;
         }
@@ -40,9 +44,15 @@ public final class KurganFeature extends Feature<KurganConfiguration> {
             double a = i * Math.PI / 4;
             int g = ground(level, origin.getX() + (int) Math.round(Math.cos(a) * radius), centreGround,
                     origin.getZ() + (int) Math.round(Math.sin(a) * radius));
-            if (Math.abs(g - centreGround) > MAX_GROUND_SPREAD) {
+            if (Math.abs(g - centreGround) > MAX_GROUND_SPREAD || flooded(level, origin.getX() + (int) Math.round(Math.cos(a) * radius), g,
+                    origin.getZ() + (int) Math.round(Math.sin(a) * radius))) {
                 return false;
             }
+        }
+
+        if (level.getLevel().structureManager().shouldGenerateStructures()
+                && Settlements.of(level.getLevel()).keeps(origin.getX(), origin.getZ(), radius)) {
+            return false;
         }
 
         double phase = random.nextDouble() * Math.PI * 2;
@@ -95,6 +105,10 @@ public final class KurganFeature extends Feature<KurganConfiguration> {
 
     private static boolean solid(WorldGenLevel level, BlockPos pos, BlockState state) {
         return !state.isAir() && !state.canBeReplaced() && !state.getCollisionShape(level, pos).isEmpty();
+    }
+
+    private static boolean flooded(WorldGenLevel level, int x, int ground, int z) {
+        return !level.getFluidState(new BlockPos(x, ground + 1, z)).isEmpty();
     }
 
     private static int ground(WorldGenLevel level, int x, int nearY, int z) {

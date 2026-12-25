@@ -1,0 +1,49 @@
+{
+  "frame": "well",
+  "common": true,
+  "paving": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:dirt_path" } },
+  "bodies": [{ "data": { "width": 5, "depth": 5, "height": 4 }, "weight": 1 }],
+  "modules": [
+    {
+      "frame": "open",
+      "behind": false,
+      "gap": 2,
+      "size": { "width": 5, "depth": 5, "height": 3 },
+      "floor": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:dirt_path" } },
+      "contents": [
+        { "count": 1, "parts": [{ "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:blue_banner" } }, "data": { "patterns": [{ "pattern": "iaf:ternus_gold", "color": "yellow" }, { "pattern": "iaf:ternus_red", "color": "red" }, { "pattern": "iaf:ternus_black", "color": "black" }] } }] },
+        { "count": 2, "loot": "iaf:furniture/pantry", "parts": [{ "side": 0, "up": 0, "out": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_table" } } }] },
+        { "count": 1, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:thatch" } }] },
+        { "count": 1, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:barrel", "Properties": { "facing": "up" } } }] }
+      ],
+      "roof": { "shape": "along", "cover": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:red_wool_stairs" } }, "ridge": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:red_wool_slab" } }, "stripe": { "cover": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:white_wool_stairs" } }, "ridge": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:white_wool_slab" } } } }
+    },
+    {
+      "frame": "open",
+      "behind": false,
+      "gap": 2,
+      "size": { "width": 5, "depth": 5, "height": 3 },
+      "floor": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:dirt_path" } },
+      "contents": [
+        { "count": 1, "loot": "iaf:furniture/pantry", "parts": [{ "side": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_shelf", "Properties": { "part": "foot" } } } }, { "side": 1, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_shelf", "Properties": { "part": "head" } } } }] },
+        { "count": 2, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:barrel", "Properties": { "facing": "up" } } }] },
+        { "count": 1, "loot": "iaf:furniture/pantry", "parts": [{ "side": 0, "up": 0, "out": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_table" } } }] }
+      ],
+      "roof": { "shape": "along", "cover": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:blue_wool_stairs" } }, "ridge": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:blue_wool_slab" } }, "stripe": { "cover": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:white_wool_stairs" } }, "ridge": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:white_wool_slab" } } } }
+    },
+    {
+      "frame": "open",
+      "behind": true,
+      "gap": 2,
+      "size": { "width": 9, "depth": 5, "height": 3 },
+      "floor": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:dirt_path" } },
+      "contents": [
+        { "count": 1, "loot": "iaf:furniture/pantry", "parts": [{ "side": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_shelf", "Properties": { "part": "foot" } } } }, { "side": 1, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_shelf", "Properties": { "part": "head" } } } }] },
+        { "count": 2, "loot": "iaf:furniture/pantry", "parts": [{ "side": 0, "up": 0, "out": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_table" } } }] },
+        { "count": 2, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:barrel", "Properties": { "facing": "up" } } }] },
+        { "count": 2, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:thatch" } }] }
+      ],
+      "roof": { "shape": "along", "cover": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:yellow_wool_stairs" } }, "ridge": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:yellow_wool_slab" } }, "stripe": { "cover": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:white_wool_stairs" } }, "ridge": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:white_wool_slab" } } } }
+    }
+  ]
+}

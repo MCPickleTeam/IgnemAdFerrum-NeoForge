@@ -7,7 +7,7 @@
   "biomes": {
     "rovenolth_forest": { "weight": 50, "template": "forest",
       "flora": { "trees": { "oak": null, "birch": null, "fancy_oak": null,
-                            "spruce": { "species": "minecraft:spruce", "weight": 2 },
+                            "spruce": { "species": "iaf:spruce", "weight": 2 },
                             "pine": { "species": "iaf:pine", "weight": 1 } } },
       "variants": { "large": [["old_growth_taiga", 1], ["forested_hills", 1], ["mossy_boulders", 1]] } },
     "rovenolth_larch_forest": { "weight": 25, "template": "larch_forest",

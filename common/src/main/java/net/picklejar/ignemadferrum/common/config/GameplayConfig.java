@@ -12,7 +12,7 @@ public final class GameplayConfig extends WorldGameplayConfig {
     @ConfigValue("vanilla_changes")
     @Comment("""
             IAF's changes to vanilla: vanilla tools, weapons n armour out of recipes, loot, trades n mobs' hands; ores not
-            smelted in a furnace (metal only thru the bloomery); no crafting table (the assembly bench is it).
+            smelted in a furnace (metal only thru the bloomery); no crafting table (the assembly bench is it); trees n saplings grow in IAF's shapes.
             false = leave vanilla alone (for modpacks that need vanilla iron tools). needs a world restart.
             """)
     private boolean vanillaChanges = true;

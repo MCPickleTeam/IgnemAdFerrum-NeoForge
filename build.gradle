@@ -153,6 +153,7 @@ dependencies {
     clientCompileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     clientCompileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
 
+    testImplementation project(":common")
     testImplementation "org.junit.jupiter:junit-jupiter:5.10.2"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 }

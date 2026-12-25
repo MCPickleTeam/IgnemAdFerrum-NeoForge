@@ -13,6 +13,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.picklejar.ignemadferrum.handler.ServerState;
 
+import net.picklejar.ignemadferrum.furniture.Seat;
 import net.picklejar.ignemadferrum.timing.model.InteractionContext;
 import net.picklejar.ignemadferrum.timing.model.InteractionContextFactory;
 import net.picklejar.ignemadferrum.timing.model.TimerClass;
@@ -30,7 +31,7 @@ public class MountMountHandler {
         Entity mounting = event.getEntityMounting();
         Entity beingMounted = event.getEntityBeingMounted();
         if (mounting == null || beingMounted == null) return;
-        if (!(mounting instanceof ServerPlayer player)) return;
+        if (!(mounting instanceof ServerPlayer player) || beingMounted instanceof Seat) return;
 
         if (bypassPlayers.contains(player.getUUID())) {
             bypassPlayers.remove(player.getUUID());

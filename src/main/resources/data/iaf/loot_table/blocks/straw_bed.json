@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [{ "type": "minecraft:item", "name": "iaf:straw_bed" }],
+      "conditions": [
+        { "condition": "minecraft:block_state_property", "block": "iaf:straw_bed", "properties": { "part": "head" } },
+        { "condition": "minecraft:survives_explosion" }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 package net.picklejar.ignemadferrum.map;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.IOException;
@@ -35,7 +36,19 @@ public final class MapDescriptorLoader {
             }
             return new MapDescriptor(mapId.toString(), root.get("blocks_per_pixel").getAsInt(),
                     origin.get("x").getAsInt(), origin.get("z").getAsInt(),
-                    new MapDescriptor.SpawnPixel(spawn.get("pixel_x").getAsInt(), spawn.get("pixel_z").getAsInt()));
+                    new MapDescriptor.SpawnPixel(spawn.get("pixel_x").getAsInt(), spawn.get("pixel_z").getAsInt()),
+                    Optional.ofNullable(root.getAsJsonObject("rivers")).map(MapDescriptorLoader::rivers), 1);
         }
+    }
+
+    private static MapDescriptor.Rivers rivers(JsonObject json) {
+        return new MapDescriptor.Rivers(Integer.parseInt(json.get("color").getAsString().substring(1), 16),
+                json.get("level").getAsInt(),
+                json.get("narrowest").getAsDouble(), json.get("widening").getAsDouble(),
+                json.get("depth").getAsDouble(), json.get("deepening").getAsDouble(),
+                json.get("valley").getAsDouble(), json.get("winding").getAsDouble(),
+                json.getAsJsonArray("bed").asList().stream().map(JsonElement::getAsString).toList(),
+                json.getAsJsonArray("bank").asList().stream().map(JsonElement::getAsString).toList(),
+                json.getAsJsonArray("marsh").asList().stream().map(JsonElement::getAsString).toList(), json.get("cliff").getAsString());
     }
 }

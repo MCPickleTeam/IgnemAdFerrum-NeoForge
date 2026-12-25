@@ -18,6 +18,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.phys.Vec3;
+import net.picklejar.ignemadferrum.fire.HearthBlock;
 import net.picklejar.ignemadferrum.fire.HearthBlockEntity;
 import net.picklejar.ignemadferrum.fire.Hearths;
 import org.jspecify.annotations.Nullable;
@@ -58,14 +59,15 @@ public final class HearthRenderer implements BlockEntityRenderer<HearthBlockEnti
         state.facing = hearth.getBlockState().getValue(CampfireBlock.FACING);
         state.seed = (int) hearth.getBlockPos().asLong();
         ItemStack twigs = new ItemStack(Hearths.item("brushwood"));
-        for (int i = 0; i < hearth.brushwood(); i++) {
+        boolean embers = hearth.getBlockState().getValue(HearthBlock.EMBERS);
+        for (int i = 0; i < hearth.brushwood() && !embers; i++) {
             ItemStackRenderState one = new ItemStackRenderState();
             resolver.updateForTopItem(one, twigs, ItemDisplayContext.FIXED, hearth.getLevel(), null, state.seed + i);
             state.brushwood.add(one);
         }
         float capacity = Math.max(1, Hearths.capacity);
         float used = 0;
-        for (ItemStack piece : hearth.pieces()) {
+        for (ItemStack piece : embers ? List.<ItemStack>of() : hearth.pieces()) {
             Hearths.Fuel fuel = Hearths.fuel(piece);
             int size = fuel == null ? 1 : fuel.size();
             ItemStackRenderState one = new ItemStackRenderState();

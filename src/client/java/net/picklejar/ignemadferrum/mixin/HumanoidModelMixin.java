@@ -5,6 +5,7 @@ import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.picklejar.ignemadferrum.client.WornLayer;
+import net.picklejar.ignemadferrum.client.anim.BannerPose;
 import net.picklejar.ignemadferrum.client.anim.CombatAnimator;
 import net.picklejar.ignemadferrum.client.anim.EntityIdHolder;
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,6 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class HumanoidModelMixin {
     @Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/HumanoidRenderState;)V", at = @At("TAIL"))
     private void iaf$combatAnimation(HumanoidRenderState state, CallbackInfo info) {
+        BannerPose.apply((HumanoidModel<?>) (Object) this, state);
         if (state instanceof AvatarRenderState avatar) {
             CombatAnimator.apply((HumanoidModel<?>) (Object) this, avatar.id);
             if ((Object) this instanceof PlayerModel player) {

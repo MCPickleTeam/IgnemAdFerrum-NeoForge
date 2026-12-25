@@ -3,6 +3,9 @@
   "color": "#566453",
   "terrain": "land",
   "climate": { "temperature": 2.0 },
+  "flora": { "trees": { "oak": null, "birch": null, "maple": null,
+                        "acacia": { "species": "iaf:acacia", "weight": 3 },
+                        "mahogany": { "species": "iaf:mahogany", "weight": 1 } } },
   "biomes": {
     "argelum": { "weight": 1, "template": "temperate" }
   }

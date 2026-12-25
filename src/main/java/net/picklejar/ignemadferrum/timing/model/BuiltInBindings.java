@@ -1,5 +1,9 @@
 package net.picklejar.ignemadferrum.timing.model;
 
+import net.picklejar.ignemadferrum.wood.Woodwork;
+import net.picklejar.ignemadferrum.wood.FirewoodBlock;
+import net.picklejar.ignemadferrum.worldgen.GroundLitterBlock;
+import net.picklejar.ignemadferrum.wood.ChoppingBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
@@ -18,6 +22,22 @@ import static net.picklejar.ignemadferrum.timing.model.EntityPredicates.*;
 
 public class BuiltInBindings {
     public static void registerAll(TimerResolver resolver) {
+        resolver.addBindingFirst(TimerBinding.builder().target(TimerClass.CHOP)
+                .targetFilter((ctx, binding) -> ctx.hasBlockTarget()
+                        && ChoppingBlock.ready(ctx.player().level(), ctx.targetPos(), ctx.stack())).build());
+
+        resolver.addBindingFirst(TimerBinding.builder().target(TimerClass.HEW)
+                .targetFilter((ctx, binding) -> ctx.hasBlockTarget() && Woodwork.isAxe(ctx.stack())
+                        && Woodwork.hews(new UseOnContext(ctx.player(), ctx.hand(), ctx.hitResult()))).build());
+
+        resolver.addBinding(TimerBinding.builder().target(TimerClass.GATHER)
+                .targetFilter((ctx, binding) -> {
+                    if (!ctx.hasBlockTarget() || builds(ctx.stack()) || ctx.player().isSecondaryUseActive() && !ctx.stack().isEmpty()) return false;
+                    BlockState state = ctx.player().level().getBlockState(ctx.targetPos());
+                    return state.is(GATHERED) && !(state.getBlock() instanceof FirewoodBlock && ctx.stack().is(state.getBlock().asItem()))
+                            && !(state.getBlock() instanceof GroundLitterBlock litter && litter.heaps(ctx.stack()));
+                }).build());
+
         resolver.addBinding(TimerBinding.builder().target(TimerClass.CONTAINER)
                 .targetFilter((ctx, binding) -> {
                     if (!ctx.hasBlockTarget()) return false;

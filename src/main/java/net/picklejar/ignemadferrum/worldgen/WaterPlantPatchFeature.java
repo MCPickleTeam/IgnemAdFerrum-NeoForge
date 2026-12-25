@@ -41,8 +41,8 @@ public final class WaterPlantPatchFeature extends Feature<BlockStateConfiguratio
                 depth++;
                 pos.move(Direction.DOWN);
             }
-            if (depth == 0 || depth > WaterBasedPlantBlock.MAX_WATER_DEPTH
-                    || !level.getBlockState(pos).isFaceSturdy(level, pos, Direction.UP)
+            BlockState rooted = plant.setValue(WaterBasedPlantBlock.WATERLOGGED, depth > 0);
+            if (!rooted.canSurvive(level, pos.above())
                     || level.getBiome(pos.above(depth)).value().shouldFreeze(level, pos.above(depth), false)) {
                 continue;
             }
@@ -58,7 +58,10 @@ public final class WaterPlantPatchFeature extends Feature<BlockStateConfiguratio
             }
             for (int y = bottom; y <= top; y++) {
                 pos.setY(y);
-                level.setBlock(pos, block.withPart(level.getBlockState(pos), level, pos), 2);
+                BlockState standing = level.getBlockState(pos);
+                if (standing.is(block)) {
+                    level.setBlock(pos, block.withPart(standing, level, pos), 2);
+                }
             }
             placedAny = true;
         }

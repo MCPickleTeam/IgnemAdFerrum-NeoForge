@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": { "particle": "iaf:block/straw_bed", "straw": "iaf:block/straw_bed" },
+  "display": { "gui": { "rotation": [30, 225, 0], "translation": [0, 2, 0], "scale": [0.45, 0.45, 0.45] } },
+  "elements": [
+    { "from": [0, 0, 8], "to": [16, 3, 24], "faces": { "north": { "texture": "#straw" }, "south": { "texture": "#straw" }, "east": { "uv": [0, 0, 16, 3], "texture": "#straw" }, "west": { "uv": [0, 0, 16, 3], "texture": "#straw" }, "up": { "uv": [0, 0, 16, 16], "texture": "#straw" }, "down": { "uv": [0, 0, 16, 16], "texture": "#straw" } } },
+    { "from": [0, 0, -8], "to": [16, 3, 8], "faces": { "north": { "texture": "#straw" }, "south": { "texture": "#straw" }, "east": { "uv": [0, 0, 16, 3], "texture": "#straw" }, "west": { "uv": [0, 0, 16, 3], "texture": "#straw" }, "up": { "uv": [0, 0, 16, 16], "texture": "#straw" }, "down": { "uv": [0, 0, 16, 16], "texture": "#straw" } } },
+    { "from": [2, 3, -7], "to": [14, 5, -2], "faces": { "north": { "texture": "#straw" }, "south": { "texture": "#straw" }, "east": { "uv": [0, 0, 5, 2], "texture": "#straw" }, "west": { "uv": [0, 0, 5, 2], "texture": "#straw" }, "up": { "uv": [2, 3, 14, 8], "texture": "#straw" }, "down": { "texture": "#straw" } } }
+  ]
+}

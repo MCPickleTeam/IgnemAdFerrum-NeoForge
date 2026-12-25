@@ -1,0 +1,31 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#iaf:has_river_banks",
+  "features": [
+    "iaf:river_rocks",
+    "iaf:river_boulders",
+    "iaf:river_lone_rocks",
+    "iaf:river_logs",
+    "iaf:river_thickets",
+    "iaf:river_cattails",
+    "iaf:river_bulrush",
+    "iaf:marsh_cattails",
+    "iaf:marsh_bulrush",
+    "iaf:marsh_fireflies",
+    "iaf:marsh_sedge",
+    "iaf:marsh_tall_grass",
+    "iaf:river_seagrass",
+    "iaf:river_pondweed",
+    "iaf:river_lilies",
+    "iaf:river_tall_grass",
+    "iaf:river_ferns",
+    "iaf:river_bushes",
+    "iaf:river_fireflies",
+    "iaf:river_pebbles",
+    "iaf:river_flint",
+    "iaf:river_flowers",
+    "iaf:river_sedge",
+    "iaf:undergrowth"
+  ],
+  "step": "vegetal_decoration"
+}

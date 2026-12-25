@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    { "from": [10.77, 10.67, 0], "to": [15.9, 14.45, 16],
+      "faces": {
+        "north": { "uv": [5, 7, 10, 11], "texture": "#end" },
+        "south": { "uv": [5, 7, 10, 11], "texture": "#end" },
+        "east": { "uv": [2, 0, 6, 16], "rotation": 90, "texture": "#split" },
+        "west": { "uv": [2, 0, 6, 16], "rotation": 90, "texture": "#bark" },
+        "up": { "uv": [2, 0, 7, 16], "texture": "#bark" },
+        "down": { "uv": [2, 0, 7, 16], "texture": "#bark" } } },
+    { "from": [11.77, 14.45, 0], "to": [14.9, 15.85, 16],
+      "faces": {
+        "north": { "uv": [6, 4, 9, 5.4], "texture": "#end" },
+        "south": { "uv": [6, 4, 9, 5.4], "texture": "#end" },
+        "east": { "uv": [2, 0, 3.4, 16], "rotation": 90, "texture": "#bark" },
+        "west": { "uv": [2, 0, 3.4, 16], "rotation": 90, "texture": "#bark" },
+        "up": { "uv": [2, 0, 5, 16], "texture": "#bark" } } }
+  ]
+}

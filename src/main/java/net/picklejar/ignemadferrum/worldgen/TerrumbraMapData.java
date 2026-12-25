@@ -21,9 +21,10 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.picklejar.ignemadferrum.common.map.MapDescriptor;
 import net.picklejar.ignemadferrum.common.map.MapProjection;
 import net.picklejar.ignemadferrum.common.map.MapZoom;
+import net.picklejar.ignemadferrum.common.map.RiverNetwork;
+import net.picklejar.ignemadferrum.common.map.Tributaries;
 import net.picklejar.ignemadferrum.common.worldgen.ParamField;
 import net.picklejar.ignemadferrum.common.worldgen.RegionCells;
-import net.picklejar.ignemadferrum.map.MapDescriptorLoader;
 
 public final class TerrumbraMapData {
     private static final Identifier DESCRIPTOR_ID = Identifier.fromNamespaceAndPath("iaf", "maps/terral_map");
@@ -32,11 +33,37 @@ public final class TerrumbraMapData {
     private static final int TERRAIN_PROFILE_CACHE_LIMIT = 65_536;
     private static final double VARIANT_LARGE_SCALE_BLOCKS = 512.0;
     private static final double VARIANT_SMALL_SCALE_BLOCKS = 160.0;
+    public static final double NO_RIVER = 1024.0;
+    private static final double RIVER_REACH_BLOCKS = 512.0;
+    private static final double RIVER_BANK_BLOCKS = 96.0;
+    private static final double BEACH = 6.0;
+    private static final int RIVER_STRETCH = 80;
+    private static final double SHELF_DEPTH = 1.4;
+    private static final double EDGE_DEPTH = 0.7;
+    private static final double MARSH_FROM = 0.72;
+    private static final double MARSH_WIDTH = 28.0;
+    private static final double FLOODPLAIN = 44.0;
+    private static final int MARSH_LENGTH = 200;
+    private static final int MARSH_STRETCH = 5;
+    private static final double CLIFF_RISE = 2.3;
+    private static final double CLIFF_FACE = 40.0;
+    private static final double VALLEY_RISE = 10.0;
+    private static final double STREAM_VALLEY = 0.4;
+    private static final double STREAM_HIGHEST = 110.0;
+    private static final int RIVER_BEND = 320;
+    private static final int RIVER_RIPPLE = 64;
+    private static final long RIVER_SALT = 0x2545F4914F6CDD1DL;
     private static final long VARIANT_LARGE_SALT = 0x3C6EF372FE94F82BL;
     private static final long VARIANT_SMALL_SALT = 0xA54FF53A5F1D36F1L;
 
     private final MapDescriptor descriptor;
     private final MapProjection projection;
+    private final RiverNetwork rivers;
+    private final RiverNetwork streams;
+    private final List<Identifier> riverBed;
+    private final List<Identifier> riverBank;
+    private final List<Identifier> riverMarsh;
+    private final Identifier riverCliff;
     private final int width;
     private final int height;
     private final byte[] pixelPalette;
@@ -53,9 +80,10 @@ public final class TerrumbraMapData {
     private final Map<Identifier, VariantSet> variantSets;
     private final SlotCache<ParamField.Sample> terrainProfileCache = new SlotCache<>(TERRAIN_PROFILE_CACHE_LIMIT);
     private final SlotCache<ParamField.Sample> latticeProfileCache = new SlotCache<>(TERRAIN_PROFILE_CACHE_LIMIT);
+    private final SlotCache<Channel> riverCache = new SlotCache<>(TERRAIN_PROFILE_CACHE_LIMIT);
     private final SlotCache<Integer> zoomCache = new SlotCache<>(ZOOM_CACHE_LIMIT);
 
-    private TerrumbraMapData(MapDescriptor descriptor, int width, int height, byte[] pixelPalette,
+    private TerrumbraMapData(MapDescriptor descriptor, RiverNetwork rivers, RiverNetwork streams, int width, int height, byte[] pixelPalette,
                              int[] colors, Map<Integer, String> colorNames,
                              Map<Integer, BiomePack> biomePacks, Map<Identifier, TerrainProfile> biomeTerrainProfiles,
                              TerrainDefaults terrainDefaults, SurfaceMaterialProfile defaultSurfaceMaterials,
@@ -64,6 +92,12 @@ public final class TerrumbraMapData {
         this.variantSets = Map.copyOf(variantSets);
         this.descriptor = descriptor;
         this.projection = new MapProjection(descriptor.blocksPerPixel(), descriptor.originX(), descriptor.originZ(), width, height);
+        this.rivers = rivers;
+        this.streams = streams;
+        this.riverBed = descriptor.rivers().map(style -> style.bed().stream().map(Identifier::parse).toList()).orElse(List.of());
+        this.riverMarsh = descriptor.rivers().map(style -> style.marsh().stream().map(Identifier::parse).toList()).orElse(List.of());
+        this.riverCliff = descriptor.rivers().map(style -> Identifier.parse(style.cliff())).orElse(null);
+        this.riverBank = descriptor.rivers().map(style -> style.bank().stream().map(Identifier::parse).toList()).orElse(List.of());
         this.width = width;
         this.height = height;
         this.pixelPalette = pixelPalette;
@@ -80,8 +114,7 @@ public final class TerrumbraMapData {
                         .max().orElse(0));
     }
 
-    public static TerrumbraMapData load(ResourceManager manager) throws IOException {
-        MapDescriptor descriptor = MapDescriptorLoader.load(manager, DESCRIPTOR_ID);
+    public static TerrumbraMapData load(ResourceManager manager, MapDescriptor descriptor, long seed) throws IOException {
         JsonObject root = readJson(manager, DESCRIPTOR_ID);
         JsonObject colorNamesJson = root.getAsJsonObject("color_names");
         if (colorNamesJson == null || colorNamesJson.isEmpty()) {
@@ -128,19 +161,39 @@ public final class TerrumbraMapData {
         int width = image.getWidth();
         int height = image.getHeight();
         byte[] palette = new byte[Math.multiplyExact(width, height)];
+        int[] pixels = image.getRGB(0, 0, width, height, null, 0, width);
+        boolean[] river = new boolean[palette.length];
+        if (descriptor.rivers().isPresent()) {
+            for (int i = 0; i < pixels.length; i++) {
+                river[i] = descriptor.rivers().get().drawn(pixels[i]);
+            }
+            pixels = RiverNetwork.fill(pixels, width, height, descriptor.rivers().get()::drawn);
+        }
+        boolean[] water = new boolean[palette.length];
         for (int z = 0; z < height; z++) {
             for (int x = 0; x < width; x++) {
-                int rgb = image.getRGB(x, z) & 0xFFFFFF;
+                int rgb = pixels[z * width + x] & 0xFFFFFF;
                 Integer index = colorIndexes.get(rgb);
                 if (index == null) {
                     throw new IOException("Unmapped Terrumbra map color " + formatColor(rgb)
                             + " at pixel (" + x + ", " + z + ")");
                 }
                 palette[z * width + x] = index.byteValue();
+                BiomePack pack = biomePacks.get(rgb);
+                water[z * width + x] = pack != null && pack.terrain() == Terrain.WATER;
             }
         }
 
-        return new TerrumbraMapData(descriptor, width, height, palette, colors, colorNames, biomePacks,
+        RiverNetwork rivers = RiverNetwork.trace(river, water, width, height,
+                RIVER_REACH_BLOCKS * descriptor.size() / descriptor.blocksPerPixel());
+        RiverNetwork streams = Tributaries.grow(rivers, descriptor, width, seed ^ RIVER_SALT, (x, z) -> {
+            if (x < 0 || z < 0 || x >= width || z >= height) {
+                return false;
+            }
+            BiomePack pack = biomePacks.get(colors[Byte.toUnsignedInt(palette[z * width + x])]);
+            return pack != null && pack.terrain() == Terrain.LAND && pack.baseHeight() <= STREAM_HIGHEST;
+        });
+        return new TerrumbraMapData(descriptor, rivers, streams, width, height, palette, colors, colorNames, biomePacks,
                 biomeTerrainProfiles, defaults, surfaceMaterials.defaults(), surfaceMaterials.biomeOverrides(),
                 variantSpecs, variantSets);
     }
@@ -152,6 +205,13 @@ public final class TerrumbraMapData {
             return cached;
         }
 
+        int side = riverSide(quartX * 4 + 2, quartZ * 4 + 2, seed);
+        if (side >= 0) {
+            int bank = colors[side];
+            zoomCache.put(key, seed, bank);
+            return bank;
+        }
+
         int localQuartX = Math.floorDiv(quartX * 4 - descriptor.originX(), 4);
         int localQuartZ = Math.floorDiv(quartZ * 4 - descriptor.originZ(), 4);
         int index = MapZoom.sample(this::paletteIndexAtClampedPixel, localQuartX, localQuartZ,
@@ -159,6 +219,144 @@ public final class TerrumbraMapData {
         int rgb = colors[index];
         zoomCache.put(key, seed, rgb);
         return rgb;
+    }
+
+    private RiverNetwork.Near river(RiverNetwork network, int blockX, int blockZ, long seed) {
+        if (descriptor.rivers().isEmpty()) {
+            return null;
+        }
+        double winding = descriptor.rivers().get().winding();
+        int bend = RIVER_BEND * descriptor.size();
+        double scale = descriptor.blocksPerPixel();
+        if (!network.around((blockX - descriptor.originX()) / scale, (blockZ - descriptor.originZ()) / scale)) {
+            return null;
+        }
+        double x = blockX + sway(seed ^ RIVER_SALT, blockX, blockZ, bend) * winding
+                + sway(seed ^ RIVER_SALT * 3, blockX, blockZ, RIVER_RIPPLE) * winding * 0.25;
+        double z = blockZ + sway(seed ^ RIVER_SALT * 5, blockX, blockZ, bend) * winding
+                + sway(seed ^ RIVER_SALT * 7, blockX, blockZ, RIVER_RIPPLE) * winding * 0.25;
+        return network.nearest((x - descriptor.originX()) / scale, (z - descriptor.originZ()) / scale);
+    }
+
+    private static double sway(long seed, int blockX, int blockZ, int scale) {
+        return SpatialBiomeVariantSelector.sample(seed, blockX, blockZ, scale) * 2.0 - 1.0;
+    }
+
+    private int riverSide(int blockX, int blockZ, long seed) {
+        RiverNetwork.Near near = river(rivers, blockX, blockZ, seed);
+        if (near == null || near.distance() * descriptor.blocksPerPixel()
+                > descriptor.rivers().orElseThrow().width(near.breadth()) * 0.5 + RIVER_BANK_BLOCKS || near.distance() < 1.0E-6) {
+            return -1;
+        }
+        double out = (near.breadth() * 0.5 + 1.0) / near.distance();
+        return paletteIndexAtClampedPixel((int) Math.floor(near.x() + near.awayX() * out),
+                (int) Math.floor(near.z() + near.awayZ() * out));
+    }
+
+    public double riverCeilingAt(int blockX, int blockZ, long seed) {
+        return channelAt(blockX, blockZ, seed).ceiling();
+    }
+
+    public double riverShoreAt(int blockX, int blockZ, long seed) {
+        return channelAt(blockX, blockZ, seed).shore();
+    }
+
+    public double riverStretchAt(int blockX, int blockZ, int kind, long seed) {
+        return SpatialBiomeVariantSelector.sample(seed ^ RIVER_SALT * (19 + 2L * kind), blockX, blockZ, kind == MARSH_STRETCH ? MARSH_LENGTH : RIVER_STRETCH);
+    }
+
+    public Identifier riverGroundAt(int blockX, int blockZ, long seed) {
+        Channel channel = channelAt(blockX, blockZ, seed);
+        double shore = channel.shore();
+        if (shore > FLOODPLAIN) {
+            return null;
+        }
+        double marsh = marsh(blockX, blockZ, seed);
+        double grain = SpatialBiomeVariantSelector.sample(seed ^ RIVER_SALT * 13, blockX, blockZ, 1) - 0.5;
+        if (marsh > 0.5 && shore > -MARSH_WIDTH && !riverMarsh.isEmpty()) {
+            double dry = channel.ceiling() - descriptor.rivers().orElseThrow().level() + 0.5;
+            return dry > grain * 0.8 ? null : pick(riverMarsh, blockX, blockZ, seed, grain);
+        }
+        if (shore > BEACH) {
+            return null;
+        }
+        if (shore > 0.0 && cliff(blockX, blockZ, seed) > 0.3) {
+            return null;
+        }
+        if (shore > 0.0 && shore > (riverStretchAt(blockX, blockZ, 0, seed) - 0.5) * BEACH * 2.0 + grain * 3.0) {
+            return null;
+        }
+        List<Identifier> ground = shore > 0.0 ? riverBank : riverBed;
+        if (ground.isEmpty()) {
+            return null;
+        }
+        return pick(ground, blockX, blockZ, seed, grain);
+    }
+
+    private static Identifier pick(List<Identifier> ground, int blockX, int blockZ, long seed, double grain) {
+        double value = SpatialBiomeVariantSelector.sample(seed ^ RIVER_SALT * 17, blockX, blockZ, RIVER_RIPPLE) + grain * 0.2;
+        return ground.get(Math.clamp((int) (value * ground.size()), 0, ground.size() - 1));
+    }
+
+    public Identifier riverCliffAt(int blockX, int blockZ, long seed) {
+        double shore = riverShoreAt(blockX, blockZ, seed);
+        return shore > 0.0 && shore < CLIFF_FACE && cliff(blockX, blockZ, seed) > 0.05 ? riverCliff : null;
+    }
+
+    private double cliff(int blockX, int blockZ, long seed) {
+        return Math.clamp((riverStretchAt(blockX, blockZ, 3, seed) - 0.56) / 0.24, 0.0, 1.0) * (1.0 - marsh(blockX, blockZ, seed));
+    }
+
+    private double marsh(int blockX, int blockZ, long seed) {
+        return Math.clamp((riverStretchAt(blockX, blockZ, MARSH_STRETCH, seed) - MARSH_FROM) / 0.08, 0.0, 1.0);
+    }
+
+    private Channel channelAt(int blockX, int blockZ, long seed) {
+        long key = packXZ(blockX, blockZ);
+        Channel cached = riverCache.get(key, seed);
+        if (cached == null) {
+            cached = channel(rivers, blockX, blockZ, seed).with(channel(streams, blockX, blockZ, seed));
+            riverCache.put(key, seed, cached);
+        }
+        return cached;
+    }
+
+    private Channel channel(RiverNetwork network, int blockX, int blockZ, long seed) {
+        RiverNetwork.Near near = river(network, blockX, blockZ, seed);
+        if (near == null) {
+            return Channel.NONE;
+        }
+        MapDescriptor.Rivers style = descriptor.rivers().orElseThrow();
+        double uneven = sway(seed ^ RIVER_SALT * 11, blockX, blockZ, RIVER_BEND);
+        double half = style.width(near.breadth()) * 0.5 * (1.0 + uneven * 0.2);
+        double calm = Math.clamp(half / 16.0, 0.2, 1.0);
+        double distance = near.distance() * descriptor.blocksPerPixel()
+                + calm * (sway(seed ^ RIVER_SALT * 29, blockX, blockZ, 12) * 2.5 + sway(seed ^ RIVER_SALT * 31, blockX, blockZ, 36) * 4.0);
+        double shoal = riverStretchAt(blockX, blockZ, 0, seed);
+        double marsh = marsh(blockX, blockZ, seed);
+        double wetland = marsh <= 0.0 ? 0.0 : style.level() - 0.7 + Math.clamp((distance - half) * 0.03, -1.1, 1.0)
+                + sway(seed ^ RIVER_SALT * 41, blockX, blockZ, 14) * 1.3 + sway(seed ^ RIVER_SALT * 43, blockX, blockZ, 5) * 0.5;
+        if (distance < half) {
+            double shelf = Math.min(half * 0.5, 3.0 + shoal * 9.0);
+            shelf += marsh * Math.max(0.0, Math.min(half * 0.7, MARSH_WIDTH) - shelf);
+            double inward = half - distance;
+            if (inward < shelf) {
+                double edge = style.level() - 0.5 - EDGE_DEPTH - (SHELF_DEPTH - EDGE_DEPTH) * inward / shelf;
+                return new Channel(edge + (wetland - edge) * marsh * Math.clamp((shelf - inward) / 6.0, 0.0, 1.0), -inward);
+            }
+            double part = distance / (half - shelf);
+            return new Channel(style.level() - 0.5 - SHELF_DEPTH - (style.depth(near.breadth()) - SHELF_DEPTH) * (1.0 - part * part), -inward);
+        }
+        double shore = distance - half;
+        double plain = FLOODPLAIN * marsh * calm;
+        double rise = Math.max(0.0, shore - plain * 0.7);
+        double bank = rise / (style.valley() * (1.0 + uneven * 0.4) * Math.max(STREAM_VALLEY, Math.min(1.0, near.breadth())));
+        double cut = Math.min(shore, 3.0) * 0.6 * (1.0 - shoal) * (1.0 - marsh);
+        double ledge = sway(seed ^ RIVER_SALT * 37, blockX, blockZ, 6) * 2.4;
+        double cliff = Math.max(0.0, shore + Math.min(shore, 1.0) * ledge) * CLIFF_RISE * cliff(blockX, blockZ, seed);
+        double ground = style.level() - 0.5 + rise * 0.15 + Math.max(cut, cliff) + bank * bank * VALLEY_RISE;
+        double soaked = plain <= 0.0 ? 0.0 : marsh * Math.clamp((plain - shore) / (plain * 0.3), 0.0, 1.0);
+        return new Channel(ground + (wetland - ground) * soaked, shore);
     }
 
     public BiomeVariant chooseVariant(int rgb, int quartX, int quartZ, long seed) {
@@ -970,6 +1168,14 @@ public final class TerrumbraMapData {
 
     public record SurfaceMaterialProfile(List<PatchMaterial> patches, List<HeightBand> heightBands, Identifier heightBandNoise,
                                          Double heightBandVariation, SnowMaterial snow, Strata strata) {
+    }
+
+    private record Channel(double ceiling, double shore) {
+        private static final Channel NONE = new Channel(NO_RIVER, NO_RIVER);
+
+        private Channel with(Channel other) {
+            return new Channel(Math.min(ceiling, other.ceiling), Math.min(shore, other.shore));
+        }
     }
 
     public record Strata(int from, int to, Identifier[] byHeight) {

@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "paint=none": { "type": "iaf:framed", "texture": "iaf:block/daub" },
+    "paint=white": { "type": "iaf:framed", "texture": "iaf:block/daub_white" },
+    "paint=orange": { "type": "iaf:framed", "texture": "iaf:block/daub_orange" },
+    "paint=magenta": { "type": "iaf:framed", "texture": "iaf:block/daub_magenta" },
+    "paint=light_blue": { "type": "iaf:framed", "texture": "iaf:block/daub_light_blue" },
+    "paint=yellow": { "type": "iaf:framed", "texture": "iaf:block/daub_yellow" },
+    "paint=lime": { "type": "iaf:framed", "texture": "iaf:block/daub_lime" },
+    "paint=pink": { "type": "iaf:framed", "texture": "iaf:block/daub_pink" },
+    "paint=gray": { "type": "iaf:framed", "texture": "iaf:block/daub_gray" },
+    "paint=light_gray": { "type": "iaf:framed", "texture": "iaf:block/daub_light_gray" },
+    "paint=cyan": { "type": "iaf:framed", "texture": "iaf:block/daub_cyan" },
+    "paint=purple": { "type": "iaf:framed", "texture": "iaf:block/daub_purple" },
+    "paint=blue": { "type": "iaf:framed", "texture": "iaf:block/daub_blue" },
+    "paint=brown": { "type": "iaf:framed", "texture": "iaf:block/daub_brown" },
+    "paint=green": { "type": "iaf:framed", "texture": "iaf:block/daub_green" },
+    "paint=red": { "type": "iaf:framed", "texture": "iaf:block/daub_red" },
+    "paint=black": { "type": "iaf:framed", "texture": "iaf:block/daub_black" }
+  }
+}

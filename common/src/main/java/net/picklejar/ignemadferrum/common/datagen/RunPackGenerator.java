@@ -27,9 +27,10 @@ public final class RunPackGenerator {
         }
         Files.createDirectories(pack.resolve("data/minecraft/recipe"));
         Files.writeString(pack.resolve("pack.mcmeta"),
-                "{ \"pack\": { \"description\": \"IAF: vanilla gear, ore smelting n the crafting table off\", \"min_format\": [101, 0], \"max_format\": 101 } }\n");
+                "{ \"pack\": { \"description\": \"IAF: vanilla gear, ore smelting, planks straight from logs n the crafting table off\", \"min_format\": [101, 0], \"max_format\": 101 } }\n");
         List<String> recipes = new ArrayList<>(RemovedVanillaGear.allRecipes());
         recipes.addAll(OreSmelting.recipes());
+        recipes.addAll(net.picklejar.ignemadferrum.common.catalog.blocks.WoodBlocks.replacedRecipes());
         for (String recipe : recipes) {
             Files.writeString(pack.resolve("data/minecraft/recipe/" + recipe.substring("minecraft:".length()) + ".json"),
                     "{ \"neoforge:conditions\": [ { \"type\": \"neoforge:never\" } ] }\n");
@@ -47,6 +48,14 @@ public final class RunPackGenerator {
             if (args[i].equals("--output")) {
                 MetalData.generate(Path.of(args[i + 1]));
                 net.picklejar.ignemadferrum.common.catalog.blocks.ShelfBlocks.generate(Path.of(args[i + 1]));
+                net.picklejar.ignemadferrum.common.catalog.blocks.FurnitureBlocks.generate(Path.of(args[i + 1]));
+                net.picklejar.ignemadferrum.common.catalog.blocks.WoolBlocks.generate(Path.of(args[i + 1]));
+                net.picklejar.ignemadferrum.common.catalog.blocks.ColumnBlocks.generate(Path.of(args[i + 1]));
+                net.picklejar.ignemadferrum.common.catalog.blocks.MasonryBlocks.generate(Path.of(args[i + 1]));
+                net.picklejar.ignemadferrum.common.catalog.blocks.WoodBlocks.generate(Path.of(args[i + 1]));
+                net.picklejar.ignemadferrum.common.catalog.blocks.GlassBlocks.generate(Path.of(args[i + 1]));
+                net.picklejar.ignemadferrum.common.catalog.blocks.BannerFiles.generate(Path.of(args[i + 1]));
+                net.picklejar.ignemadferrum.common.catalog.blocks.GroundBlocks.generate(Path.of(args[i + 1]));
                 vanillaChanges(Path.of(args[i + 1]));
             }
         }

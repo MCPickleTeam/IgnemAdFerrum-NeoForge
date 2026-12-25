@@ -1,6 +1,6 @@
 # Ignem Ad Ferrum
 
-**Version:** 0.5.84 | **License:** [Pickle License](LICENSE.md) — code by Pickle.jar, the World of Terrumbra by Lyhvyn Maryn
+**Version:** 0.5.85 | **License:** [Pickle License](LICENSE.md) — code by Pickle.jar, the World of Terrumbra by Lyhvyn Maryn
 
 Renaissance-era survival for Minecraft 26.1.2 (NeoForge). Kingdom Come-ish combat, smithing done by hand in the world,
 and Terrumbra, a world with its own map. Big systems can be switched off.
@@ -27,6 +27,10 @@ Each part keeps its own quality.
 
 **Inventory.** You carry little: Hard 5 + pouch 7, Standard 9 + 9, Casual 18 + 9.
 
+**World.** Terrumbra is generated from its own map: rivers, marshes, forests, villages and roads.
+- Pick the size when you make the world: Mini, the default (twice as large), Large or Realistic.
+- While `vanilla_changes` is on, vanilla tree shapes give way to ours, saplings too.
+
 A station takes one worker at a time; others see what you are doing.
 
 ## Keys
@@ -50,6 +54,7 @@ Each world keeps its own `gameplay.yml` and `timing.yml` in `<world>/serverconfi
 `vanilla_changes`, `vanilla_substitutes`, `block_stack_size`, `hearth_light` and the food tints, are read only from `config/`.
 
 `/iaf config reload` and `/iaf interaction reload` read the world's files again.
+`/iaf settlements locate` finds the nearest settlement, `reveal` puts every settlement and road of the seed on your map, `conceal` takes them off.
 
 ## Install
 

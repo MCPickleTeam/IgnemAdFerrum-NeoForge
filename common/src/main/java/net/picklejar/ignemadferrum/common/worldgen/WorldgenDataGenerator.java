@@ -26,8 +26,14 @@ public final class WorldgenDataGenerator {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     private static final Set<String> BODY_KEYS = Set.of(
             "flora", "ground", "relief", "features", "fauna", "ambience", "climate", "variants");
+    private static final String WILLOW = "iaf:willow";
+    private static final double WILLOW_COLDEST = 0.2;
+    private static final double WILLOW_HOTTEST = 0.85;
+    private static final double WILLOW_DRIEST = 0.35;
+    private static final int RIVER_TREES = 22;
+    private static final String VANILLA_PACK = "packs/iaf_vanilla_changes/";
     private static final Set<String> PACK_KEYS = Set.of(
-            "pack", "color", "terrain", "biomes", "shore", "variant_selection_scale_blocks");
+            "pack", "color", "terrain", "biomes", "shore", "variant_selection_scale_blocks", "river_trees");
     private static final Set<String> BIOME_KEYS = Set.of("weight", "template", "patch");
     private static final Set<String> SPAWN_CATEGORIES = Set.of("monster", "creature", "ambient", "axolotls",
             "underground_water_creature", "water_creature", "water_ambient", "misc");
@@ -87,8 +93,10 @@ public final class WorldgenDataGenerator {
         private final JsonObject templates;
         private final JsonObject variants;
         private final JsonObject species;
+        private final JsonObject vanillaTrees;
         private final JsonObject fauna;
-        private final Map<String, JsonArray> faunaTags = new TreeMap<>();
+        private final JsonObject flora;
+        private final Map<String, JsonArray> climateTags = new TreeMap<>();
         private final JsonObject noiseSettings;
         private final Map<String, String> colorNames = new LinkedHashMap<>();
         private final List<Path> packFiles;
@@ -101,6 +109,8 @@ public final class WorldgenDataGenerator {
             variants = read(source.resolve("variants.json"));
             species = read(source.resolve("species.json"));
             fauna = read(source.resolve("fauna.json"));
+            flora = read(source.resolve("flora.json"));
+            vanillaTrees = read(source.resolve("vanilla_trees.json"));
             noiseSettings = read(source.resolve("noise_settings.json"));
             JsonObject names = read(mapFile).getAsJsonObject("color_names");
             for (Map.Entry<String, JsonElement> entry : names.entrySet()) {
@@ -113,6 +123,7 @@ public final class WorldgenDataGenerator {
         }
 
         private Map<String, String> run() throws IOException {
+            vanillaTrees();
             JsonObject defaults = BodyMerge.merge(new JsonObject(), templates.getAsJsonObject(DEFAULT_TEMPLATE));
             JsonObject indexPacks = new JsonObject();
             JsonObject indexProfiles = new JsonObject();
@@ -162,6 +173,7 @@ public final class WorldgenDataGenerator {
                     entries.add(new BiomeEntry(shore.get("biome").getAsString(), shore, true));
                 }
 
+                JsonObject riverTrees = riverTrees(where, pack, packBody, entries);
                 double climateWeight = 0;
                 double climateTemperature = 0;
                 double climateDownfall = 0;
@@ -175,7 +187,8 @@ public final class WorldgenDataGenerator {
                     JsonObject body = BodyMerge.merge(BodyMerge.merge(templateBody, packBody), bodyOf(entry.json()));
                     validateVariants(label, body);
                     body = climateFauna(body, terrain);
-                    faunaTags(entry.name(), templateName, body);
+                    climateTags(fauna, entry.name(), templateName, body);
+                    climateTags(flora, entry.name(), templateName, body);
                     if (!entry.shore() && body.has("climate")) {
                         JsonObject biomeClimate = body.getAsJsonObject("climate");
                         double share = entry.json().has("weight") ? entry.json().get("weight").getAsDouble() : 1.0;
@@ -193,6 +206,9 @@ public final class WorldgenDataGenerator {
                         treeFeatures.add(trees);
                     }
                     treeFeatures.addAll(zoneTreeFeatures(label, body, entry.name()));
+                    if (terrain.equals("land") && grows(body)) {
+                        treeFeatures.add(riverTreeFeature(where, riverTrees));
+                    }
                     files.put("data/iaf/worldgen/biome/" + entry.name() + ".json", json(biomeJson(label, body, treeFeatures)));
                     tag.add(biomeId);
 
@@ -265,11 +281,11 @@ public final class WorldgenDataGenerator {
             tagJson.addProperty("replace", false);
             tagJson.add("values", tag);
             files.put("data/iaf/tags/worldgen/biome/terrumbra_biomes.json", json(tagJson));
-            for (Map.Entry<String, JsonArray> faunaTag : faunaTags.entrySet()) {
-                String[] id = faunaTag.getKey().split(":", 2);
+            for (Map.Entry<String, JsonArray> climateTag : climateTags.entrySet()) {
+                String[] id = climateTag.getKey().split(":", 2);
                 JsonObject json = new JsonObject();
                 json.addProperty("replace", false);
-                json.add("values", faunaTag.getValue());
+                json.add("values", climateTag.getValue());
                 files.put("data/" + id[0] + "/tags/worldgen/biome/" + id[1] + ".json", json(json));
             }
 
@@ -397,15 +413,18 @@ public final class WorldgenDataGenerator {
             return body;
         }
 
-        private void faunaTags(String biome, String template, JsonObject body) {
+        private void climateTags(JsonObject rules, String biome, String template, JsonObject body) {
             double temperature = body.getAsJsonObject("climate").get("temperature").getAsDouble();
-            for (Map.Entry<String, JsonElement> tagRule : fauna.getAsJsonObject("tags").entrySet()) {
+            double downfall = body.getAsJsonObject("climate").get("downfall").getAsDouble();
+            for (Map.Entry<String, JsonElement> tagRule : rules.getAsJsonObject("tags").entrySet()) {
                 JsonObject rule = tagRule.getValue().getAsJsonObject();
                 boolean match = inTemperature(rule, temperature)
+                        && (!rule.has("min_downfall") || downfall >= rule.get("min_downfall").getAsDouble())
+                        && (!rule.has("max_downfall") || downfall <= rule.get("max_downfall").getAsDouble())
                         && (!rule.has("templates") || contains(rule.getAsJsonArray("templates"), template))
                         && (!rule.has("biomes") || contains(rule.getAsJsonArray("biomes"), biome));
                 if (match || rule.has("or_templates") && contains(rule.getAsJsonArray("or_templates"), template)) {
-                    faunaTags.computeIfAbsent(tagRule.getKey(), k -> new JsonArray()).add("iaf:" + biome);
+                    climateTags.computeIfAbsent(tagRule.getKey(), k -> new JsonArray()).add("iaf:" + biome);
                 }
             }
         }
@@ -488,6 +507,76 @@ public final class WorldgenDataGenerator {
             return ids;
         }
 
+        private static boolean grows(JsonObject body) {
+            JsonObject flora = body.getAsJsonObject("flora");
+            return flora != null && flora.has("trees") && !flora.getAsJsonObject("trees").isEmpty();
+        }
+
+        private JsonObject riverTrees(String where, JsonObject pack, JsonObject packBody, List<BiomeEntry> entries) {
+            if (pack.has("river_trees")) {
+                return pack.getAsJsonObject("river_trees");
+            }
+            Map<String, Double> weights = new TreeMap<>();
+            boolean mild = false;
+            for (BiomeEntry entry : entries) {
+                JsonObject template = templates.getAsJsonObject(entry.json().get("template").getAsString());
+                JsonObject body = BodyMerge.merge(BodyMerge.merge(
+                        BodyMerge.merge(templates.getAsJsonObject(DEFAULT_TEMPLATE), template), packBody), bodyOf(entry.json()));
+                if (!grows(body)) {
+                    continue;
+                }
+                JsonObject climate = body.getAsJsonObject("climate");
+                double temperature = climate.get("temperature").getAsDouble();
+                mild |= temperature >= WILLOW_COLDEST && temperature <= WILLOW_HOTTEST
+                        && climate.get("downfall").getAsDouble() >= WILLOW_DRIEST;
+                for (JsonElement tree : body.getAsJsonObject("flora").getAsJsonObject("trees").asMap().values()) {
+                    weights.merge(tree.getAsJsonObject().get("species").getAsString(),
+                            tree.getAsJsonObject().get("weight").getAsDouble(), Double::sum);
+                }
+            }
+            if (mild) {
+                double others = weights.entrySet().stream().filter(entry -> !entry.getKey().equals(WILLOW))
+                        .mapToDouble(Map.Entry::getValue).sum();
+                weights.put(WILLOW, others == 0.0 ? 1.0 : others * 0.5);
+            }
+            JsonObject trees = new JsonObject();
+            weights.forEach((species, weight) -> {
+                JsonObject tree = new JsonObject();
+                tree.addProperty("species", species);
+                tree.addProperty("weight", weight);
+                trees.add(species, tree);
+            });
+            return trees;
+        }
+
+        private String riverTreeFeature(String where, JsonObject trees) {
+            String name = "trees/river/" + where.substring(0, where.length() - ".json".length());
+            String id = "iaf:" + name;
+            JsonArray placement = new JsonArray();
+            JsonObject count = type("minecraft:count");
+            count.addProperty("count", RIVER_TREES);
+            placement.add(count);
+            placement.add(type("minecraft:in_square"));
+            JsonObject shore = type("iaf:river_shore");
+            shore.addProperty("min", 2);
+            shore.addProperty("max", 26);
+            JsonObject stretch = new JsonObject();
+            stretch.addProperty("kind", 1);
+            stretch.addProperty("from", 0.36);
+            shore.add("stretch", stretch);
+            placement.add(shore);
+            JsonObject heightmap = type("minecraft:heightmap");
+            heightmap.addProperty("heightmap", "OCEAN_FLOOR");
+            placement.add(heightmap);
+            placement.add(type("minecraft:biome"));
+            JsonObject placedFeature = new JsonObject();
+            placedFeature.addProperty("feature", id);
+            placedFeature.add("placement", placement);
+            files.put("data/iaf/worldgen/configured_feature/" + name + ".json", json(treeSelector(where, trees)));
+            files.put("data/iaf/worldgen/placed_feature/" + name + ".json", json(placedFeature));
+            return id;
+        }
+
         private JsonObject treeSelector(String label, JsonObject trees) {
             List<String> placed = new ArrayList<>();
             List<Double> weights = new ArrayList<>();
@@ -559,7 +648,6 @@ public final class WorldgenDataGenerator {
                 count.addProperty("variant", variant);
             }
             placement.add(count);
-            placement.add(type("minecraft:in_square"));
             JsonObject water = type("minecraft:surface_water_depth_filter");
             water.addProperty("max_water_depth", 0);
             placement.add(water);
@@ -587,17 +675,8 @@ public final class WorldgenDataGenerator {
                 if (spec.has("feature")) {
                     configured = spec.getAsJsonObject("feature").deepCopy();
                 } else {
-                    JsonObject config = new JsonObject();
-                    config.add("trunk_provider", simpleState(spec.get("log").getAsString(), true));
-                    config.add("trunk_placer", spec.get("trunk_placer").deepCopy());
-                    config.add("foliage_provider", simpleState(spec.get("leaves").getAsString(), false));
-                    config.add("foliage_placer", spec.get("foliage_placer").deepCopy());
-                    config.add("minimum_size", spec.get("minimum_size").deepCopy());
-                    config.add("decorators", spec.has("decorators") ? spec.get("decorators").deepCopy() : new JsonArray());
-                    config.addProperty("ignore_vines", true);
-                    configured = new JsonObject();
-                    configured.addProperty("type", "minecraft:tree");
-                    configured.add("config", config);
+                    require(spec.has("tree"), "Species " + speciesId + " needs a tree or a feature");
+                    configured = grown(spec);
                 }
                 JsonArray placement = new JsonArray();
                 if (spec.has("sapling")) {
@@ -618,6 +697,32 @@ public final class WorldgenDataGenerator {
             }
             speciesPlaced.put(speciesId, result);
             return result;
+        }
+
+        private static JsonObject grown(JsonObject spec) {
+            JsonObject config = spec.getAsJsonObject("tree").deepCopy();
+            for (String part : new String[]{"log", "leaves", "blossom"}) {
+                if (spec.has(part)) {
+                    config.add(part, spec.get(part).deepCopy());
+                }
+            }
+            JsonObject configured = type("iaf:grown_tree");
+            configured.add("config", config);
+            return configured;
+        }
+
+        private void vanillaTrees() {
+            for (Map.Entry<String, JsonElement> entry : vanillaTrees.entrySet()) {
+                JsonObject replacement = entry.getValue().getAsJsonObject();
+                String name = replacement.get("species").getAsString();
+                require(species.has(name) && species.getAsJsonObject(name).has("tree"), entry.getKey() + ": unknown species " + name);
+                JsonObject configured = grown(species.getAsJsonObject(name));
+                if (replacement.has("nest")) {
+                    configured.getAsJsonObject("config").add("nest", replacement.get("nest"));
+                }
+                files.put(VANILLA_PACK + "data/minecraft/worldgen/configured_feature/"
+                        + entry.getKey().substring("minecraft:".length()) + ".json", json(configured));
+            }
         }
 
         private String variantFeature(String variant, String key, JsonElement spec) {
@@ -882,19 +987,6 @@ public final class WorldgenDataGenerator {
         rule.add("if_true", depth);
         rule.add("then_run", result);
         return rule;
-    }
-
-    private static JsonObject simpleState(String block, boolean pillar) {
-        JsonObject state = new JsonObject();
-        state.addProperty("Name", block);
-        if (pillar) {
-            JsonObject properties = new JsonObject();
-            properties.addProperty("axis", "y");
-            state.add("Properties", properties);
-        }
-        JsonObject provider = type("minecraft:simple_state_provider");
-        provider.add("state", state);
-        return provider;
     }
 
     private static JsonObject bodyOf(JsonObject json) {

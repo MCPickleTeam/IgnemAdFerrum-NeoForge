@@ -26,6 +26,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.picklejar.ignemadferrum.furniture.ChimneyBlock;
 import net.picklejar.ignemadferrum.settings.Features;
 import net.picklejar.ignemadferrum.skills.Skill;
 import net.picklejar.ignemadferrum.skills.Skills;
@@ -35,6 +36,7 @@ public class ForgeBlock extends BaseEntityBlock {
     public static final IntegerProperty GLOW = IntegerProperty.create("glow", 0, 3);
     public static final IntegerProperty FILL = IntegerProperty.create("fill", 0, 8);
     public static final BooleanProperty ASH = BooleanProperty.create("ash");
+    private static final float DRAUGHT = 0.25F;
 
     public ForgeBlock(Properties properties) {
         super(properties.lightLevel(state -> state.getValue(GLOW) * 4));
@@ -191,14 +193,18 @@ public class ForgeBlock extends BaseEntityBlock {
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         int glow = state.getValue(GLOW);
+        boolean flue = glow > 0 && ChimneyBlock.above(level, pos);
+        if (flue) {
+            ChimneyBlock.draw(level, pos.above(), DRAUGHT * glow);
+        }
         if (glow > 0 && random.nextInt(4 - glow + 1) == 0) {
             level.addParticle(glow == 3 ? ParticleTypes.FLAME : ParticleTypes.SMALL_FLAME, pos.getX() + 0.2 + random.nextDouble() * 0.6,
                     pos.getY() + 0.95, pos.getZ() + 0.2 + random.nextDouble() * 0.6, 0, 0.02, 0);
         }
-        if (glow > 0 && random.nextInt(3) == 0) {
+        if (glow > 0 && !flue && random.nextInt(3) == 0) {
             level.addParticle(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 0, 0.04, 0);
         }
-        if (glow > 0 && Features.smoke && random.nextInt(5 - glow) == 0) {
+        if (glow > 0 && !flue && Features.smoke && random.nextInt(5 - glow) == 0) {
             level.addAlwaysVisibleParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, true, pos.getX() + 0.35 + random.nextDouble() * 0.3,
                     pos.getY() + 1.0, pos.getZ() + 0.35 + random.nextDouble() * 0.3, 0, 0.06, 0);
         }

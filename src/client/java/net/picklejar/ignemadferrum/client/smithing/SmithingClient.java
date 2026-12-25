@@ -21,6 +21,7 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
@@ -71,6 +72,7 @@ public final class SmithingClient {
         event.registerBlockEntityRenderer(Smithing.MOULD_ENTITY.get(), MouldRenderer::new);
         event.registerBlockEntityRenderer(Smithing.FIBER_RACK_ENTITY.get(), FiberRackRenderer::new);
         event.registerBlockEntityRenderer(net.picklejar.ignemadferrum.furniture.Furniture.SHELF_ENTITY.get(), net.picklejar.ignemadferrum.client.ShelfRenderer::new);
+        net.picklejar.ignemadferrum.client.SignItemRenderer.register(event);
     }
 
     public static void registerProperties(RegisterConditionalItemModelPropertyEvent event) {
@@ -710,7 +712,7 @@ public final class SmithingClient {
                 pose.translate(0.5, 0, 0.5);
                 pose.mulPose(Axis.YP.rotationDegrees(-facing.toYRot() + 180));
                 pose.translate(PEG_X[seed] - 0.5, 8.5 / 16.0, 0.5 - 2.6 / 16.0);
-                pose.mulPose(Axis.ZP.rotationDegrees(135 + drop * 120 + (seed - 1) * 6));
+                pose.mulPose(Axis.ZP.rotationDegrees((stack.has(DataComponents.EQUIPPABLE) ? 0 : 135) + drop * 120 + (seed - 1) * 6));
                 pose.scale(0.6F, 0.6F, 0.6F);
                 each.run();
                 pose.popPose();

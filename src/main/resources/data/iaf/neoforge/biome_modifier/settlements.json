@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#iaf:terrumbra_biomes",
+  "features": "iaf:settlements",
+  "step": "surface_structures"
+}

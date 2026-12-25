@@ -80,6 +80,7 @@ public final class CloudyClouds {
     }
 
     private static void accept(MapExploredS2C packet) {
+        FullMapScreen.resize(packet.size());
         if (packet.reset()) {
             explored.clear();
             charted.clear();

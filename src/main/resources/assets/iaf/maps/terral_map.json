@@ -2,12 +2,26 @@
   "map": "iaf:maps/terralbiomepackmap.png",
   "blocks_per_pixel": 64,
   "origin": {
-    "x": -122144,
-    "z": -121760
+    "x": -122400,
+    "z": -108448
   },
   "spawn": {
-    "pixel_x": 1908,
-    "pixel_z": 1902
+    "pixel_x": 1912,
+    "pixel_z": 1694
+  },
+  "rivers": {
+    "color": "#38578A",
+    "level": 63,
+    "narrowest": 64,
+    "widening": 64,
+    "depth": 7,
+    "deepening": 2.2,
+    "valley": 60,
+    "winding": 40,
+    "bed": [ "minecraft:gravel", "minecraft:coarse_dirt", "minecraft:dirt", "minecraft:mud" ],
+    "bank": [ "minecraft:gravel", "minecraft:gravel", "minecraft:coarse_dirt", "minecraft:coarse_dirt" ],
+    "marsh": [ "minecraft:mud", "minecraft:dirt", "iaf:quagmire", "minecraft:mud" ],
+    "cliff": "iaf:limestone"
   },
   "color_names": {
     "#3B8F93": "Hot Ocean",

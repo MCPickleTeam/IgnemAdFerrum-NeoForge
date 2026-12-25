@@ -1,0 +1,32 @@
+{
+  "icon": "minecraft:white_wool",
+  "contents": [
+    { "count": 1, "loot": "iaf:furniture/home", "parts": [{ "side": 0, "up": 0, "out": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_shelf", "Properties": { "part": "foot" } } } }, { "side": 1, "up": 0, "out": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_shelf", "Properties": { "part": "head" } } } }] },
+    { "count": 1, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_planks_slab", "Properties": { "type": "top" } } }, { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:candle", "Properties": { "candles": "3", "lit": "true" } } }] },
+    { "count": 1, "loot": "iaf:furniture/clothes", "parts": [{ "side": 0, "up": 1, "out": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:fiber_rack" } } }] },
+    { "count": 1, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:barrel", "Properties": { "facing": "up" } } }] },
+    { "count": 1, "parts": [{ "side": 0, "up": 0, "out": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_bench", "Properties": { "facing": "north", "part": "foot" } } } }, { "side": 1, "up": 0, "out": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_bench", "Properties": { "facing": "north", "part": "head" } } } }] },
+    { "count": 1, "parts": [{ "side": 0, "up": 0, "out": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_stool" } } }] },
+    { "count": 1, "loot": "iaf:furniture/table", "parts": [{ "side": 0, "up": 0, "out": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_table" } } }, { "side": 0, "up": 0, "out": 1, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_chair", "Properties": { "facing": "south" } } } }] },
+    { "count": 1, "chance": 0.6, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_planks_slab", "Properties": { "type": "top" } } }, { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:potted_oxeye_daisy" } }] }
+  ],
+  "modules": [
+    {
+      "frame": "pen",
+      "behind": true,
+      "size": { "width": 11, "depth": 9, "height": 2 },
+      "contents": [
+        { "count": 2, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:thatch" } }] },
+        { "count": 1, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:oak_firewood", "Properties": { "facing": "north", "count": "9" } } }] }
+      ]
+    },
+    {
+      "frame": "open",
+      "size": { "width": 5, "depth": 5, "height": 2 },
+      "floor": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:coarse_dirt" } },
+      "contents": [
+        { "count": 3, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:thatch" } }] }
+      ]
+    }
+  ]
+}

@@ -2,7 +2,6 @@ package net.picklejar.ignemadferrum.common.catalog.blocks;
 
 import dev.theroer.datacraft.common.catalog.blocks.BlockDefinition;
 import dev.theroer.datacraft.common.spec.BlockEntry;
-import dev.theroer.datacraft.common.spec.CraftingRecipeSpec;
 import dev.theroer.datacraft.common.spec.MineableTool;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -50,14 +49,9 @@ public final class ShelfBlocks {
 
             @Override
             public BlockEntry toEntry() {
-                CraftingRecipeSpec recipe = CraftingRecipeSpec.shaped(List.of("F#F", "SSS", "F#F"), Map.of(
-                        'F', CraftingRecipeSpec.IngredientSpec.item("iaf:firewood"),
-                        '#', CraftingRecipeSpec.IngredientSpec.item("minecraft:string"),
-                        'S', CraftingRecipeSpec.IngredientSpec.item(wood.slab())),
-                        CraftingRecipeSpec.ItemStackSpec.of("iaf:" + wood.id()));
                 return BlockEntry.builder(wood.id()).factory("iaf:shelf").ownModel().baseBlock("minecraft:oak_planks")
                         .strength(1.5F, 3.0F).mineableWith(MineableTool.AXE).dropSelf().flammable(5, 20)
-                        .creativeTab(CatalogTabs.WOOD_IAF).craftingRecipe(recipe).build();
+                        .creativeTab(CatalogTabs.WOOD_IAF).build();
             }
         }).toArray(BlockDefinition[]::new);
     }
@@ -65,6 +59,7 @@ public final class ShelfBlocks {
     public static void generate(Path resources) throws IOException {
         Path assets = resources.resolve("assets/iaf");
         for (Wood wood : woods()) {
+            ShapedRecipes.write(resources, wood.id(), 1, List.of("F#F", "SSS", "F#F"), Map.of('F', "#iaf:firewood", '#', "minecraft:string", 'S', wood.slab()));
             String textures = String.format("\"particle\": \"%s\", \"top\": \"%s\", \"leg\": \"%s\", \"leg_end\": \"%s\", \"rail\": \"%s\"",
                     wood.planks(), wood.planks(), wood.log(), wood.logTop(), wood.rail());
             write(assets.resolve("models/block/" + wood.id() + ".json"),

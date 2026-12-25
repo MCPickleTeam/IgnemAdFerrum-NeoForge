@@ -1,0 +1,1 @@
+{ "parent": "iaf:block/ivy", "textures": { "particle": "iaf:block/tree_moss", "ivy": "iaf:block/tree_moss" } }

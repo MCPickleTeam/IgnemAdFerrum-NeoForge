@@ -19,14 +19,21 @@ public final class MapDrivenBiomeSource extends BiomeSource {
     private static final Codec<HolderSet<Biome>> BIOME_SET_CODEC =
             RegistryCodecs.homogeneousList(Registries.BIOME);
     public static final MapCodec<MapDrivenBiomeSource> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            BIOME_SET_CODEC.fieldOf("biomes").forGetter(source -> source.biomes)
+            BIOME_SET_CODEC.fieldOf("biomes").forGetter(source -> source.biomes),
+            Codec.intRange(1, 16).optionalFieldOf("map_size", 1).forGetter(source -> source.mapSize)
     ).apply(instance, MapDrivenBiomeSource::new));
 
     private final HolderSet<Biome> biomes;
+    private final int mapSize;
     private volatile Map<Identifier, Holder<Biome>> biomeById;
 
-    public MapDrivenBiomeSource(HolderSet<Biome> biomes) {
+    public MapDrivenBiomeSource(HolderSet<Biome> biomes, int mapSize) {
         this.biomes = biomes;
+        this.mapSize = mapSize;
+    }
+
+    public int mapSize() {
+        return mapSize;
     }
 
     @Override

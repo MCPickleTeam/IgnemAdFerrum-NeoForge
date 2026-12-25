@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "iaf:terrumbra"
+    "iaf:terrumbra",
+    "iaf:terrumbra_mini",
+    "iaf:terrumbra_large",
+    "iaf:terrumbra_realistic"
   ]
 }

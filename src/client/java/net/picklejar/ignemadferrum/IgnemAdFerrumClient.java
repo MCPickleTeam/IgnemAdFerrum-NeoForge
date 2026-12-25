@@ -46,6 +46,8 @@ import net.picklejar.ignemadferrum.client.IncomingAttack;
 import net.picklejar.ignemadferrum.client.InteractionProgressBarRenderer;
 import net.picklejar.ignemadferrum.client.InteractionTimingClientHandler;
 import net.picklejar.ignemadferrum.client.LockOn;
+import net.picklejar.ignemadferrum.client.MapPlaces;
+import net.picklejar.ignemadferrum.client.StrawBedRest;
 import net.picklejar.ignemadferrum.client.LoreBookScreen;
 import net.picklejar.ignemadferrum.client.CloudyClouds;
 import net.picklejar.ignemadferrum.client.SkillsScreen;
@@ -106,12 +108,22 @@ public class IgnemAdFerrumClient {
         modEventBus.addListener(this::onRegisterKeyMappings);
         modEventBus.addListener(this::onRegisterGuiLayers);
         modEventBus.addListener(PartProperty::register);
+        net.picklejar.ignemadferrum.client.banner.IafBannerRenderer.register(modEventBus);
+        modEventBus.addListener(net.picklejar.ignemadferrum.client.BoundModel::register);
+        modEventBus.addListener(net.picklejar.ignemadferrum.client.FramedModel::register);
+        modEventBus.addListener(net.picklejar.ignemadferrum.client.GlazedModel::register);
+        modEventBus.addListener(net.picklejar.ignemadferrum.client.MasonryModel::register);
+        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.BlockTintSources event) -> event.register(java.util.List.of(net.minecraft.client.color.block.BlockTintSources.grass()),
+                java.util.stream.Stream.concat(net.picklejar.ignemadferrum.common.catalog.blocks.BuildingBlocks.Entry.grassyIds().stream(),
+                        net.picklejar.ignemadferrum.common.catalog.blocks.LitterBlocks.Entry.grassyIds().stream()).map(id -> net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, id))).toArray(net.minecraft.world.level.block.Block[]::new)));
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.ItemTintSources event) -> event.register(net.minecraft.resources.Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "texture_average"), net.picklejar.ignemadferrum.client.TextureAverageTint.MAP_CODEC));
         NeoForge.EVENT_BUS.addListener(this::onClientTick);
         NeoForge.EVENT_BUS.addListener(this::onScreenOpening);
         NeoForge.EVENT_BUS.addListener(IafMenuScreens::onScreenBackground);
 
         CloudyClouds.install();
+        MapPlaces.install();
+        StrawBedRest.install();
         modEventBus.addListener(IafInventoryScreens::registerScreens);
         NeoForge.EVENT_BUS.addListener(IafInventoryScreens::onScreenOpening);
         NeoForge.EVENT_BUS.addListener(IafInventoryScreens::onForeground);
@@ -192,6 +204,8 @@ public class IgnemAdFerrumClient {
         modEventBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) -> event.registerBlockEntityRenderer(net.picklejar.ignemadferrum.fire.Hearths.HEARTH_ENTITY.get(), net.picklejar.ignemadferrum.client.HearthRenderer::new));
         modEventBus.addListener((EntityRenderersEvent.AddLayers event) -> WornLayer.addLayers(event));
         LockOn.install();
+        net.picklejar.ignemadferrum.network.GatherS2C.clientHandler = net.picklejar.ignemadferrum.client.anim.GatherPose::receive;
+        modEventBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerBlockEntityRenderer(net.picklejar.ignemadferrum.wood.Woodwork.CHOPPING_ENTITY.get(), net.picklejar.ignemadferrum.client.ChoppingBlockRenderer::new));
         NeoForge.EVENT_BUS.addListener(LockOn::onCameraAngles);
         NeoForge.EVENT_BUS.addListener(BowAim::onRenderLayer);
         NeoForge.EVENT_BUS.addListener(BowAim::onCameraAngles);
@@ -210,6 +224,7 @@ public class IgnemAdFerrumClient {
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
             StationView.clear();
             CloudyClouds.clear();
+            MapPlaces.clear();
             StatusHud.clear();
             WornLayer.clear();
             CombatAnimator.clear();

@@ -22,7 +22,12 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.HangingMossBlock;
+import net.minecraft.world.level.block.MultifaceBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.LevelResource;
 import net.neoforged.bus.api.EventPriority;
@@ -37,51 +42,58 @@ import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
-import net.picklejar.ignemadferrum.timing.breaking.BlockBreaking;
-import net.picklejar.ignemadferrum.timing.crafting.TimedCrafting;
-import net.picklejar.ignemadferrum.network.TimerModulesS2C;
-import net.picklejar.ignemadferrum.smithing.AddonMetals;
-import net.picklejar.ignemadferrum.worldgen.GroundLitterBlock;
-import net.picklejar.ignemadferrum.worldgen.TerrumbraWolves;
+import net.picklejar.ignemadferrum.client.InteractionProgressRenderer;
 import net.picklejar.ignemadferrum.combat.BandageItem;
 import net.picklejar.ignemadferrum.combat.Combat;
 import net.picklejar.ignemadferrum.combat.FencingManualItem;
 import net.picklejar.ignemadferrum.combat.VanillaGearRemoval;
 import net.picklejar.ignemadferrum.commands.InteractionCommands;
 import net.picklejar.ignemadferrum.commands.MapCommands;
+import net.picklejar.ignemadferrum.commands.SettlementCommands;
 import net.picklejar.ignemadferrum.common.config.ModConfigs;
 import net.picklejar.ignemadferrum.common.map.MapDescriptor;
 import net.picklejar.ignemadferrum.common.map.MapProjection;
-import net.picklejar.ignemadferrum.client.InteractionProgressRenderer;
 import net.picklejar.ignemadferrum.entity.ModEntities;
-import net.picklejar.ignemadferrum.equipment.TooHeavyTho;
 import net.picklejar.ignemadferrum.equipment.EquipmentItems;
 import net.picklejar.ignemadferrum.equipment.IafInventoryMenu;
 import net.picklejar.ignemadferrum.equipment.Layering;
 import net.picklejar.ignemadferrum.equipment.PlayerEquipment;
-import net.picklejar.ignemadferrum.equipment.TormozokVidMamy;
 import net.picklejar.ignemadferrum.equipment.Soiling;
+import net.picklejar.ignemadferrum.equipment.TooHeavyTho;
+import net.picklejar.ignemadferrum.equipment.TormozokVidMamy;
 import net.picklejar.ignemadferrum.equipment.WornSync;
 import net.picklejar.ignemadferrum.fire.Hearths;
+import net.picklejar.ignemadferrum.furniture.MasonryBlock;
+import net.picklejar.ignemadferrum.furniture.StrawLitterBlock;
 import net.picklejar.ignemadferrum.guide.Guide;
 import net.picklejar.ignemadferrum.handler.ServerState;
 import net.picklejar.ignemadferrum.item.ModCreativeModeTabs;
+import net.picklejar.ignemadferrum.map.KnownSettlements;
 import net.picklejar.ignemadferrum.map.LoreBookItem;
-import net.picklejar.ignemadferrum.map.MapDescriptorLoader;
 import net.picklejar.ignemadferrum.map.MapExploration;
 import net.picklejar.ignemadferrum.map.MapScrollItem;
 import net.picklejar.ignemadferrum.network.ConfigSyncS2C;
 import net.picklejar.ignemadferrum.network.InventoryPresetS2C;
 import net.picklejar.ignemadferrum.network.PackRegistrat;
+import net.picklejar.ignemadferrum.network.TimerModulesS2C;
 import net.picklejar.ignemadferrum.registry.ModCatalogContent;
 import net.picklejar.ignemadferrum.settings.Features;
+import net.picklejar.ignemadferrum.smithing.AddonMetals;
 import net.picklejar.ignemadferrum.smithing.Smithing;
 import net.picklejar.ignemadferrum.timing.InteractionTimer;
 import net.picklejar.ignemadferrum.timing.MountMountHandler;
 import net.picklejar.ignemadferrum.timing.adapter.BlockAdapter;
 import net.picklejar.ignemadferrum.timing.adapter.EntityAdapter;
+import net.picklejar.ignemadferrum.timing.breaking.BlockBreaking;
+import net.picklejar.ignemadferrum.timing.crafting.TimedCrafting;
 import net.picklejar.ignemadferrum.timing.model.TimerResolver;
+import net.picklejar.ignemadferrum.worldgen.GroundLitterBlock;
+import net.picklejar.ignemadferrum.worldgen.MarshPlantBlock;
+import net.picklejar.ignemadferrum.worldgen.TerrumbraMapRuntime;
+import net.picklejar.ignemadferrum.worldgen.TerrumbraWolves;
 import net.picklejar.ignemadferrum.worldgen.TerrumbraWorldgenRegistration;
+import net.picklejar.ignemadferrum.worldgen.WildBerryBlock;
+import net.picklejar.ignemadferrum.worldgen.settlement.SettlementRegistration;
 import org.slf4j.LoggerFactory;
 
 @Mod(IgnemAdFerrum.MODID)
@@ -93,7 +105,7 @@ public class IgnemAdFerrum {
             Registries.DIMENSION, Identifier.fromNamespaceAndPath(MODID, "terrumbra"));
     public static final ResourceKey<Level> LEGACY_TERRUMBRA_LEVEL = ResourceKey.create(
             Registries.DIMENSION, Identifier.fromNamespaceAndPath(MODID, "terrubra"));
-    private static final ResourceKey<LevelStem> TERRUMBRA_STEM = ResourceKey.create(
+    public static final ResourceKey<LevelStem> TERRUMBRA_STEM = ResourceKey.create(
             Registries.LEVEL_STEM, Identifier.fromNamespaceAndPath(MODID, "terrumbra"));
 
     public static boolean isTerrumbra(ResourceKey<Level> dimension) {
@@ -120,12 +132,26 @@ public class IgnemAdFerrum {
         ModConfigs.init(bootstrap.configManager(), bootstrap.platform());
         ModConfigs.getStartupWarnings().forEach(w -> LOGGER.warn("[IAF config] " + w));
 
+        BlockFactories.register("iaf:masonry", (entry, properties) -> new MasonryBlock(properties));
+        BlockFactories.register("iaf:leaded_glass_pane", (entry, properties) -> new net.picklejar.ignemadferrum.furniture.LeadedPaneBlock(properties));
+        BlockFactories.register("iaf:casement", (entry, properties) -> new net.picklejar.ignemadferrum.furniture.CasementBlock(properties));
+        BlockFactories.register("iaf:column", (entry, properties) -> new RotatedPillarBlock(properties));
+        BlockFactories.register("iaf:straw_litter", (entry, properties) -> new StrawLitterBlock(properties));
         BlockFactories.register("iaf:ground_litter", (entry, properties) -> new GroundLitterBlock(properties));
+        BlockFactories.register("iaf:hanging_strands", (entry, properties) -> new HangingMossBlock(loose(properties)));
+        BlockFactories.register("iaf:creeper", (entry, properties) -> new MultifaceBlock(loose(properties).replaceable()));
+        BlockFactories.register("iaf:berry_bush", (entry, properties) -> new WildBerryBlock(loose(properties).randomTicks(), 16, false));
+        BlockFactories.register("iaf:thorny_berry_bush", (entry, properties) -> new WildBerryBlock(loose(properties).randomTicks(), 16, true));
+        BlockFactories.register("iaf:creeping_berries", (entry, properties) -> new WildBerryBlock(loose(properties).randomTicks(), 7, false));
+        BlockFactories.register("iaf:marsh_plant", (entry, properties) -> new MarshPlantBlock(properties));
         GroundLitterBlock.register(modEventBus);
+        net.picklejar.ignemadferrum.furniture.LongBanners.register(modEventBus);
         ModCatalogContent.register(modEventBus);
         AddonMetals.register(modEventBus);
         ModCatalogContent.registerWorldgen(modEventBus);
         modEventBus.addListener(TerrumbraWorldgenRegistration::register);
+        modEventBus.addListener(SettlementRegistration::register);
+        modEventBus.addListener(SettlementRegistration::registries);
         ModCreativeModeTabs.register(modEventBus);
         modEventBus.addListener(ModCatalogContent::populateCreativeTabs);
 
@@ -142,6 +168,7 @@ public class IgnemAdFerrum {
         });
 
         MapExploration.register(modEventBus);
+        KnownSettlements.register(modEventBus);
         MapScrollItem.register(modEventBus);
         LoreBookItem.register(modEventBus);
         net.picklejar.ignemadferrum.guide.InfoBookItem.register();
@@ -169,6 +196,7 @@ public class IgnemAdFerrum {
         TormozokVidMamy.register(modEventBus);
         Smithing.register(modEventBus);
         net.picklejar.ignemadferrum.furniture.Furniture.register(modEventBus);
+        net.picklejar.ignemadferrum.wood.Woodwork.register(modEventBus);
         net.picklejar.ignemadferrum.fire.Hearths.registerFactories();
         net.picklejar.ignemadferrum.fire.Hearths.register(modEventBus);
         VanillaGearRemoval.register(modEventBus);
@@ -183,6 +211,7 @@ public class IgnemAdFerrum {
 
         NeoForge.EVENT_BUS.register(new InteractionCommands());
         NeoForge.EVENT_BUS.register(new MapCommands());
+        NeoForge.EVENT_BUS.register(new SettlementCommands());
 
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST,
                 (RegisterCommandsEvent event) -> ensureMagicUtilsCommandRegistry(event));
@@ -228,8 +257,7 @@ public class IgnemAdFerrum {
     private static BlockPos findTerrumbraSpawn(ServerLevel level) {
         try {
             var resourceManager = level.getServer().getResourceManager();
-            MapDescriptor config = MapDescriptorLoader.load(resourceManager,
-                    Identifier.fromNamespaceAndPath(MODID, "maps/terral_map"));
+            MapDescriptor config = TerrumbraMapRuntime.descriptor(level.getServer());
             Identifier mapId = Identifier.tryParse(config.map());
             if (mapId == null) {
                 throw new IllegalArgumentException("Invalid Terrumbra map identifier: " + config.map());
@@ -299,6 +327,9 @@ public class IgnemAdFerrum {
         var resolver = TimerResolver.instance();
         resolver.setGlobalMultiplier(ModConfigs.getTiming().getGlobalMultiplier());
         resolver.setTimedItems(ModConfigs.getTiming().getTimedItems());
+        if (ModConfigs.getTiming().getTimerMultipliers() != null) {
+            ModConfigs.getTiming().getTimerMultipliers().forEach(resolver::setClassMultiplier);
+        }
     }
 
     public static void showDefaults() {
@@ -352,5 +383,9 @@ public class IgnemAdFerrum {
                         player.getScoreboardName(), packet.enabled(), packet.globalMultiplier());
             });
         }
+    }
+
+    private static BlockBehaviour.Properties loose(BlockBehaviour.Properties properties) {
+        return properties.noCollision().noOcclusion().pushReaction(PushReaction.DESTROY);
     }
 }

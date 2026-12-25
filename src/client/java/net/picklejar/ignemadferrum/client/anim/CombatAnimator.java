@@ -86,6 +86,7 @@ public final class CombatAnimator {
         STANCES.clear();
         STANCE_WEIGHT.clear();
         StationPose.clear();
+        GatherPose.clear();
     }
 
     private static void onPacket(SwingS2C packet) {
@@ -302,6 +303,7 @@ public final class CombatAnimator {
         applyAction(model, action, entityId);
         react(model, entityId);
         lean(model, entityId);
+        GatherPose.apply(model, player);
     }
 
     private static void applyAction(HumanoidModel<?> model, Action action, int entityId) {

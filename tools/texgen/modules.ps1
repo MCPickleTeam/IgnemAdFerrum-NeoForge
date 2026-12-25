@@ -51,6 +51,7 @@ $weaponSteps = [ordered]@{
   cudgel = @("crossw 9 -1 0 gd", "crossw 10 -1 0 bl", "crossw 11 -1 0 bl", "crossw 12 -1 0 gd", "crossw 13 -1 0 bl", "axis 14 14 d")
   mace = @("px 10 5 g", "px 11 4 g", "px 12 1 b", "px 13 1 l", "px 11 2 b", "px 12 2 l", "px 13 2 w", "px 14 2 l", "px 11 3 d", "px 12 3 b", "px 13 3 l", "px 14 3 b", "px 12 4 d", "px 13 4 d")
   hunting_sword_moremia = @("under 7 11 bbbbb", "under2 9 11 ddd", "axis 6 12 lllllll", "edge 6 12 wwwwwww", "axis 13 13 w")
+  short_sword_ternus = @("under 7 11 bbbbb", "axis 6 12 lllllll", "edge 6 11 wwwwww", "axis 13 13 w")
   long_sword_moremia = @("under 7 13 bbbbbbb", "axis 6 14 lddddddll", "edge 6 13 wwwwwwww", "axis 15 15 w")
   spear_moremia = @("axis 7 10 gdgd", "cross 10 -2 2 gdbdg", "under 12 13 bb", "axis 11 14 llll", "edge 11 13 www", "axis 15 15 w")
 }
@@ -94,7 +95,7 @@ $oneSided = @()                                                  # heads are who
 $partOf = @{ war_hammer = "war_hammer_head"; pick = "pick_half"; axe = "axe_half"; shovel = "shovel_head"; hoe = "hoe_head"; hatchet = "hatchet_blade"; broad_axe = "broad_axe_blade"; hammer = "hammer_head"
   hunting_sword = "hunting_sword_blade"; short_sword = "short_sword_blade"; long_sword = "long_sword_blade"; spear = "spear_head"
   dagger = "dagger_blade"; cudgel = "cudgel_head"; mace = "mace_head"
-  hunting_sword_moremia = "moremian_tesak_blade"; long_sword_moremia = "moremian_long_sword_blade"; spear_moremia = "moremian_spear_head" }
+  hunting_sword_moremia = "moremian_tesak_blade"; long_sword_moremia = "moremian_long_sword_blade"; spear_moremia = "moremian_spear_head"; short_sword_ternus = "ternus_sabre_blade" }
 $script:woodTones = $null
 function Wooden($pattern) {
   if ($script:woodTones -eq $null) {
@@ -121,6 +122,7 @@ $swords = [ordered]@{
   hunting_sword         = @{ t = 13; l = 26; style = "oneedge" }
   dagger                = @{ t = 11; l = 22; style = "plain" }
   hunting_sword_moremia = @{ t = 13; l = 27; style = "tesak" }
+  short_sword_ternus    = @{ t = 13; l = 28; style = "sabre" }
   long_sword_moremia    = @{ t = 15; l = 31; style = "fuller" }
 }
 $G = 5; $GL = 10
@@ -248,6 +250,16 @@ function Rep($ch, $count) { if ($count -le 0) { return "" }; return ([string]$ch
 function Run($op, $from, $to, $ch) { if ($to -lt $from) { return $null }; return "$op $from $to $(Rep $ch ($to - $from + 1))" }
 function BladeSteps($pos, $style) {
   $g = $pos[1]; $t = $pos[2]; $steps = @()
+  if ($style -eq "sabre") {
+    for ($i = $g + 1; $i -le $t; $i++) {
+      $part = ($i - $g) / ($t - $g)
+      $row = 31 - $i - [int][Math]::Round(3.4 * [Math]::Sin([Math]::PI * [Math]::Pow($part, 1.25)))
+      $steps += "px $i $row l"
+      if ($i -lt $t) { $steps += "px $i $($row - 1) w" }
+      if ($i -gt $g + 1 -and $i -lt $t - 3) { $steps += "px $i $($row + 1) d" }
+    }
+    return $steps
+  }
   $body = if ($style -eq "fuller") { "l" + (Rep "d" ($t - $g - 3)) + "l" } else { Rep "l" ($t - $g - 1) }
   $steps += "axis $($g + 1) $($t - 1) $body"
   $steps += "axis $t $t w"
@@ -308,7 +320,7 @@ foreach ($dir in "$PSScriptRoot\..\..\src\main\resources\data\iaf\smithing\modul
   }
 }
 function MetalOf($mod) { if ($mod.material -eq "wood") { return "wooden" }; return $mod.material }
-function KindOf($mod) { if ($mod.style -eq "moremia") { return "$($mod.kind)_moremia" }; return $mod.kind }
+function KindOf($mod) { if ($mod.style -and $mod.style -ne "common") { return "$($mod.kind)_$($mod.style)" }; return $mod.kind }
 
 foreach ($h in ($mods | Where-Object { $_.slot -eq "head" })) {
   $kk = KindOf $h

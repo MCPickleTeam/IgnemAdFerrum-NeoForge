@@ -1,0 +1,16 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": { "type": "neoforge:and", "values": [ "#iaf:has_river_banks", "#iaf:temperate_lands" ] },
+  "features": [
+    "iaf:understory",
+    "iaf:nettles",
+    "iaf:blackthorns",
+    "iaf:raspberries",
+    "iaf:pine_raspberries",
+    "iaf:wild_strawberries",
+    "iaf:wall_weeds",
+    "iaf:ivy",
+    "iaf:tree_lichen"
+  ],
+  "step": "vegetal_decoration"
+}

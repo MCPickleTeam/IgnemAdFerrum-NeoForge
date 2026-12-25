@@ -1,5 +1,6 @@
 package net.picklejar.ignemadferrum.mixin;
 
+import net.picklejar.ignemadferrum.client.anim.GatherPose;
 import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -48,6 +49,10 @@ public abstract class CameraMixin {
             Vec3 at = StationView.camera(position());
             setPosition(at.x, at.y, at.z);
             return;
+        }
+        if (!isDetached() && entity() == minecraft.player) {
+            Vec3 low = GatherPose.camera(position());
+            setPosition(low.x, low.y, low.z);
         }
         boolean wanted = LockOn.active() && isDetached() && minecraft.options.getCameraType() == CameraType.THIRD_PERSON_BACK
                 && entity() == minecraft.player;

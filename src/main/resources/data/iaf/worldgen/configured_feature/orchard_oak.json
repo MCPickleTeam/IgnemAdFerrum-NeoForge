@@ -1,0 +1,10 @@
+{
+  "type": "iaf:grown_tree",
+  "config": {
+    "log": "minecraft:oak_log",
+    "leaves": "minecraft:oak_leaves",
+    "trunk": { "min_height": 6, "max_height": 8, "thickness": 0.5, "bend": 0.06, "bare": 0.35, "youngest": 0.7 },
+    "crown": { "spread": 3.2, "outline": [0.8, 1.0, 0.7], "limbs": 9, "pitch": 30, "droop": 0.1, "wood": true },
+    "foliage": { "width": 1.8, "height": 1.5, "from": 0.45, "gaps": 0.25 }
+  }
+}

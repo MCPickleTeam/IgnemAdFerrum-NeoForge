@@ -3,6 +3,10 @@
   "color": "#143224",
   "terrain": "land",
   "climate": { "temperature": 0.25 },
+  "flora": { "trees": { "oak": null, "fancy_oak": null,
+                        "birch": { "species": "iaf:birch", "weight": 3 },
+                        "pine": { "species": "iaf:pine", "weight": 2 },
+                        "spruce": { "species": "iaf:spruce", "weight": 3 } } },
   "biomes": {
     "coutze_wilds": { "weight": 1, "template": "forest" }
   }

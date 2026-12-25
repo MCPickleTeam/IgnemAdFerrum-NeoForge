@@ -1,0 +1,15 @@
+{
+  "icon": "iaf:millstone",
+  "contents": [
+    { "count": 1, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:millstone" } }] },
+    { "count": 3, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:barrel", "Properties": { "facing": "up" } } }] },
+    { "count": 2, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:thatch" } }] }
+  ],
+  "wheel": {
+    "radius": 3,
+    "hub": 1,
+    "axle": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:stripped_oak_log", "Properties": { "axis": "y" } } },
+    "spoke": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:spruce_fence" } },
+    "rim": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:spruce_planks" } }
+  }
+}

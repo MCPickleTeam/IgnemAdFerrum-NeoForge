@@ -1,0 +1,57 @@
+{
+  "weight": 20,
+  "contents": [
+    { "count": 1, "loot": "iaf:furniture/home", "parts": [{ "side": 0, "up": 0, "out": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_shelf", "Properties": { "part": "foot" } } } }, { "side": 1, "up": 0, "out": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_shelf", "Properties": { "part": "head" } } } }] },
+    { "count": 1, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_planks_slab", "Properties": { "type": "top" } } }, { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:candle", "Properties": { "candles": "3", "lit": "true" } } }] },
+    { "count": 1, "loot": "iaf:furniture/clothes", "parts": [{ "side": 0, "up": 1, "out": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:fiber_rack" } } }] },
+    { "count": 1, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:barrel", "Properties": { "facing": "up" } } }] },
+    { "count": 1, "parts": [{ "side": 0, "up": 0, "out": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_bench", "Properties": { "facing": "north", "part": "foot" } } } }, { "side": 1, "up": 0, "out": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_bench", "Properties": { "facing": "north", "part": "head" } } } }] },
+    { "count": 1, "parts": [{ "side": 0, "up": 0, "out": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_stool" } } }] },
+    { "count": 1, "loot": "iaf:furniture/table", "parts": [{ "side": 0, "up": 0, "out": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_table" } } }, { "side": 0, "up": 0, "out": 1, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_chair", "Properties": { "facing": "south" } } } }] },
+    { "count": 1, "chance": 0.6, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_planks_slab", "Properties": { "type": "top" } } }, { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:potted_cornflower" } }] }
+  ],
+  "cellar": {
+    "size": { "width": 7, "depth": 7, "height": 2 },
+    "chance": 0.6,
+    "contents": [
+      { "count": 2, "loot": "iaf:furniture/pantry", "parts": [{ "side": 0, "up": 0, "out": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_shelf", "Properties": { "part": "foot" } } } }, { "side": 1, "up": 0, "out": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_shelf", "Properties": { "part": "head" } } } }] },
+      { "count": 4, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:barrel", "Properties": { "facing": "up" } } }] }
+    ]
+  },
+  "modules": [
+    {
+      "frame": "closed",
+      "behind": true,
+      "sunken": { "chance": 0.8, "blocks": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_planks_slab" } } },
+      "chance": 0.4,
+      "size": { "width": 5, "depth": 5, "height": 2 },
+      "contents": [
+        { "count": 2, "loot": "iaf:furniture/pantry", "parts": [{ "side": 0, "up": 0, "out": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_shelf", "Properties": { "part": "foot" } } } }, { "side": 1, "up": 0, "out": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_shelf", "Properties": { "part": "head" } } } }] },
+        { "count": 2, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:barrel", "Properties": { "facing": "up" } } }] },
+        { "count": 1, "chance": 0.5, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:thatch" } }] }
+      ]
+    },
+    {
+      "frame": "open",
+      "chance": 0.4,
+      "size": { "width": 5, "depth": 5, "height": 2 },
+      "contents": [
+        { "count": 1, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:oak_chopping_block" } }] },
+        { "count": 3, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:oak_firewood", "Properties": { "facing": "north", "count": "9" } } }] },
+        { "count": 1, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:thatch" } }] }
+      ]
+    },
+    {
+      "frame": "mound",
+      "behind": true,
+      "gap": 3,
+      "chance": 0.3,
+      "size": { "width": 5, "depth": 7, "height": 2 },
+      "floor": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:grass_block" } },
+      "contents": [
+        { "count": 1, "loot": "iaf:furniture/pantry", "parts": [{ "side": 0, "up": 0, "out": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_shelf", "Properties": { "part": "foot" } } } }, { "side": 1, "up": 0, "out": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_shelf", "Properties": { "part": "head" } } } }] },
+        { "count": 3, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:barrel", "Properties": { "facing": "up" } } }] }
+      ]
+    }
+  ]
+}

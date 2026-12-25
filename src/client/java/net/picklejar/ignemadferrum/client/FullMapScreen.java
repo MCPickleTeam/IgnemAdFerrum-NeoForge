@@ -14,6 +14,7 @@ import net.picklejar.ignemadferrum.IgnemAdFerrum;
 import net.picklejar.ignemadferrum.IgnemAdFerrumClient;
 import net.picklejar.ignemadferrum.common.map.MapDescriptor;
 import net.picklejar.ignemadferrum.common.map.MapProjection;
+import net.picklejar.ignemadferrum.common.map.RiverNetwork;
 import net.minecraft.server.permissions.Permissions;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.picklejar.ignemadferrum.map.MapDescriptorLoader;
@@ -46,6 +47,8 @@ public class FullMapScreen extends Screen {
 
     private static boolean mapLoadAttempted;
     private static MapProjection projection;
+    private static MapDescriptor descriptor;
+    private static int size = 1;
     private static int mapWidth;
     private static int mapHeight;
     private static String loadError;
@@ -63,7 +66,7 @@ public class FullMapScreen extends Screen {
 
     private static final double BASE_SCALE_OF_WHOLE_MAP = 3.0;
     private static final double MIN_ZOOM = 1.0;
-    private static final double MAX_ZOOM = 5.0;
+    private static final double MAX_ZOOM = 20.0;
     private static final int MAP_WIDGET_SIZE = 10;
     private static final int CONTROL_STEP = 13;
     private static final int COMPASS_SIZE = 32;
@@ -168,7 +171,7 @@ public class FullMapScreen extends Screen {
         }
     }
 
-    private record Loaded(NativeImage image, MapProjection projection) {
+    private record Loaded(NativeImage image, MapDescriptor descriptor) {
     }
 
     private static final java.util.concurrent.ExecutorService WORKER = java.util.concurrent.Executors.newSingleThreadExecutor(task -> {
@@ -202,8 +205,21 @@ public class FullMapScreen extends Screen {
         minecraft.getTextureManager().register(MAP_TEXTURE_ID, mapTexture);
         mapWidth = loaded.image().getWidth();
         mapHeight = loaded.image().getHeight();
-        projection = loaded.projection();
+        descriptor = loaded.descriptor();
+        project();
         refreshFog();
+    }
+
+    static void resize(int times) {
+        size = times;
+        if (descriptor != null) {
+            project();
+        }
+    }
+
+    private static void project() {
+        MapDescriptor sized = descriptor.enlarged(size);
+        projection = new MapProjection(sized.blocksPerPixel(), sized.originX(), sized.originZ(), mapWidth, mapHeight);
     }
 
     private static Loaded read(Minecraft minecraft) {
@@ -233,17 +249,15 @@ public class FullMapScreen extends Screen {
 
             int loadedMapWidth = image.getWidth();
             int loadedMapHeight = image.getHeight();
-            MapProjection loadedProjection = new MapProjection(
-                    config.blocksPerPixel(), config.originX(), config.originZ(), loadedMapWidth, loadedMapHeight);
-            readPackNames(minecraft, image, loadedMapWidth, loadedMapHeight);
-            return new Loaded(image, loadedProjection);
+            readPackNames(minecraft, config, image, loadedMapWidth, loadedMapHeight);
+            return new Loaded(image, config);
         } catch (IOException | RuntimeException exception) {
             loadError = exception.getMessage() == null ? exception.getClass().getSimpleName() : exception.getMessage();
             return null;
         }
     }
 
-    private static void readPackNames(Minecraft minecraft, NativeImage image, int width, int height) {
+    private static void readPackNames(Minecraft minecraft, MapDescriptor config, NativeImage image, int width, int height) {
         try {
             var resource = minecraft.getResourceManager().getResource(
                     Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "maps/terral_map.json"));
@@ -263,6 +277,8 @@ public class FullMapScreen extends Screen {
                 indexByColor.put(Integer.parseInt(entry.getKey().substring(1), 16), list.size());
                 list.add(entry.getValue().getAsString());
             }
+            int[] land = config.rivers().map(rivers -> RiverNetwork.fill(image.getPixels(), width, height, rivers::drawn))
+                    .orElseGet(image::getPixels);
             short[] packs = new short[width * height];
             long[] sumX = new long[list.size()];
             long[] sumZ = new long[list.size()];
@@ -272,7 +288,7 @@ public class FullMapScreen extends Screen {
             boolean any = false;
             for (int z = 0; z < height; z++) {
                 for (int x = 0; x < width; x++) {
-                    int argb = image.getPixel(x, z);
+                    int argb = land[z * width + x];
                     int pack;
                     if (any && argb == lastArgb) {
                         pack = lastPack;
@@ -478,6 +494,10 @@ public class FullMapScreen extends Screen {
     }
 
     @Override
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    }
+
+    @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         lastMouseX = mouseX;
@@ -512,6 +532,15 @@ public class FullMapScreen extends Screen {
                     viewportX, viewportY, viewportX + viewportWidth, viewportY + viewportHeight);
         }
 
+        double pixelWidth = drawnMapWidth / (double) mapWidth;
+        double pixelHeight = drawnMapHeight / (double) mapHeight;
+        Component place = MapPlaces.draw(graphics, new MapPlaces.View(
+                mapX + (0.5 - projection.getOriginX() / (double) projection.getScale()) * pixelWidth,
+                mapY + (0.5 - projection.getOriginZ() / (double) projection.getScale()) * pixelHeight,
+                pixelWidth / projection.getScale(), pixelHeight / projection.getScale(),
+                viewportX, viewportY, viewportX + viewportWidth, viewportY + viewportHeight),
+                ink, 0xFF000000 | style.paper, mouseX, mouseY);
+
         if (ClientSettings.showLabels && zoom >= PACK_LABEL_MIN_ZOOM && pixelPack != null) {
             for (int pack = 0; pack < packNames.length; pack++) {
                 if (packCentreX[pack] < 0 || !CloudyClouds.packSeen(pack)) {
@@ -526,6 +555,10 @@ public class FullMapScreen extends Screen {
                 String name = packNames[pack];
                 inkText(graphics, name, labelX - font.width(name) / 2, labelY - 4, ink, style);
             }
+        }
+
+        if (place != null) {
+            inkText(graphics, place.getString(), mouseX + 8, mouseY - 9, accent, style);
         }
 
         if (hasTarget()) {
@@ -591,13 +624,12 @@ public class FullMapScreen extends Screen {
         }
         String zoomText = Component.translatable("map.iaf.zoom", Math.round(zoom * 100)).getString();
         graphics.text(font, zoomText, viewportX + viewportWidth - font.width(zoomText), footerY, ink, false);
+        String note = Component.translatable("map.iaf.instructions").getString();
         if (hasTarget()) {
-            String target = Component.translatable("map.iaf.target", targetWorldX(), targetWorldZ()).getString();
-            graphics.text(font, target, width / 2 - font.width(target) / 2, footerY, accent, false);
+            note = Component.translatable("map.iaf.target", targetWorldX(), targetWorldZ()).getString();
         }
-        String instructions = Component.translatable("map.iaf.instructions").getString();
-        graphics.text(font, instructions, width / 2 - font.width(instructions) / 2, footerY + 10,
-                fade(ink, 0xA0), false);
+        graphics.text(font, note, width / 2 - font.width(note) / 2, footerY + 10,
+                hasTarget() ? accent : fade(ink, 0xA0), false);
 
         if (cursor != null) {
             String coordinates = Component.translatable("map.iaf.coordinates", cursor.pixelX(), cursor.pixelZ(),

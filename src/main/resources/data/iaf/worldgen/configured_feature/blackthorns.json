@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:simple_block",
+  "config": { "to_place": { "type": "minecraft:weighted_state_provider", "entries": [
+    { "weight": 4, "data": { "Name": "iaf:blackthorn" } },
+    { "weight": 1, "data": { "Name": "minecraft:bush" } }
+  ] } }
+}

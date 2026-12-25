@@ -1,0 +1,42 @@
+{
+  "type": "iaf:brook",
+  "config": {
+    "within": "iaf:meadow_lands",
+    "chance": 0.4, "stony": 0.42, "laid": 0.28, "green": 0.6,
+    "plants": { "type": "minecraft:weighted_state_provider", "entries": [
+        { "weight": 6, "data": { "Name": "minecraft:short_grass" } },
+        { "weight": 5, "data": { "Name": "minecraft:fern" } },
+        { "weight": 4, "data": { "Name": "iaf:sedge" } },
+        { "weight": 1, "data": { "Name": "iaf:bracken" } },
+        { "weight": 2, "data": { "Name": "minecraft:moss_carpet" } },
+        { "weight": 1, "data": { "Name": "minecraft:lily_of_the_valley" } } ] },
+    "rocks": [
+    { "within": "iaf:northern_lands",
+      "bed": { "type": "minecraft:weighted_state_provider", "entries": [
+        { "weight": 4, "data": { "Name": "minecraft:gravel" } },
+        { "weight": 3, "data": { "Name": "iaf:grey_granite_cobbled" } },
+        { "weight": 2, "data": { "Name": "iaf:grey_granite" } } ] },
+      "bank": { "type": "minecraft:weighted_state_provider", "entries": [
+        { "weight": 4, "data": { "Name": "iaf:grey_granite_cobbled" } },
+        { "weight": 4, "data": { "Name": "iaf:grey_granite_cobbled_mossy" } },
+        { "weight": 2, "data": { "Name": "iaf:grey_granite" } },
+        { "weight": 1, "data": { "Name": "minecraft:moss_block" } } ] },
+      "laid": { "type": "minecraft:weighted_state_provider", "entries": [
+        { "weight": 3, "data": { "Name": "iaf:grey_granite_cobbled_slab", "Properties": { "type": "bottom" } } },
+        { "weight": 3, "data": { "Name": "iaf:grey_granite_cobbled_mossy_slab", "Properties": { "type": "bottom" } } } ] } },
+    {
+      "bed": { "type": "minecraft:weighted_state_provider", "entries": [
+        { "weight": 4, "data": { "Name": "minecraft:gravel" } },
+        { "weight": 3, "data": { "Name": "iaf:limestone_cobbled" } },
+        { "weight": 2, "data": { "Name": "iaf:limestone" } } ] },
+      "bank": { "type": "minecraft:weighted_state_provider", "entries": [
+        { "weight": 4, "data": { "Name": "iaf:limestone_cobbled" } },
+        { "weight": 4, "data": { "Name": "iaf:limestone_cobbled_mossy" } },
+        { "weight": 2, "data": { "Name": "iaf:limestone" } },
+        { "weight": 1, "data": { "Name": "minecraft:moss_block" } } ] },
+      "laid": { "type": "minecraft:weighted_state_provider", "entries": [
+        { "weight": 3, "data": { "Name": "iaf:limestone_cobbled_slab", "Properties": { "type": "bottom" } } },
+        { "weight": 3, "data": { "Name": "iaf:limestone_cobbled_mossy_slab", "Properties": { "type": "bottom" } } } ] } }
+    ]
+  }
+}

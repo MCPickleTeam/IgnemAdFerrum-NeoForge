@@ -8,8 +8,8 @@ public class MapProjection {
     private final int mapHeight;
 
     public MapProjection(int scale, int originX, int originZ, int mapWidth, int mapHeight) {
-        if (scale <= 0 || (scale & (scale - 1)) != 0) {
-            throw new IllegalArgumentException("scale must be a positive power of 2, got: " + scale);
+        if (scale <= 0) {
+            throw new IllegalArgumentException("scale must be positive, got: " + scale);
         }
         if (mapWidth <= 0 || mapHeight <= 0) {
             throw new IllegalArgumentException("map dimensions must be positive");

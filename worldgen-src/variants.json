@@ -7,22 +7,23 @@
   "forested_hills": { "scale": "all",   "relief": { "height_boost": 0.45, "hill_factor": 1.4 },
                       "flora": { "density": "x2.5" } },
   "clearing":       { "scale": "small", "relief": { "height_boost": 0.0, "hill_factor": 0.6 },
-                      "flora": { "density": "x0.1" } },
+                      "flora": { "density": "x0.35" } },
   "dense_forest":   { "scale": "large", "relief": { "height_boost": 0.4, "hill_factor": 1.8 },
                       "flora": { "density": "x7" } },
   "old_growth_oak": { "scale": "large", "relief": { "height_boost": 0.3, "hill_factor": 1.5 },
-                      "flora": { "density": "x5", "old_trees": { "chance": 0.33, "trees": {
-                        "fancy_oak": { "species": "minecraft:fancy_oak", "weight": 5 },
-                        "dark_oak":  { "species": "minecraft:dark_oak", "weight": 1 } } } } },
+                      "flora": { "density": "x5", "old_trees": { "chance": 0.45, "trees": {
+                        "old_oak":   { "species": "iaf:old_oak", "weight": 5 },
+                        "fancy_oak": { "species": "iaf:fancy_oak", "weight": 2 },
+                        "dark_oak":  { "species": "iaf:dark_oak", "weight": 1 } } } } },
   "old_growth_taiga": { "scale": "large", "relief": { "height_boost": 0.3, "hill_factor": 1.5 },
-                      "flora": { "density": "x5", "old_trees": { "chance": 0.3, "trees": {
-                        "mega_spruce": { "species": "minecraft:mega_spruce", "weight": 3 },
-                        "mega_pine":   { "species": "minecraft:mega_pine", "weight": 1 } } } } },
+                      "flora": { "density": "x5", "old_trees": { "chance": 0.45, "trees": {
+                        "mega_spruce": { "species": "iaf:mega_spruce", "weight": 3 },
+                        "mega_pine":   { "species": "iaf:mega_pine", "weight": 1 } } } } },
   "shrubland":      { "scale": "all",   "flora": { "density": "x5" } },
   "mossy_boulders": { "scale": "large", "features": { "boulders": { "feature": "minecraft:forest_rock", "count": 2 } } },
   "dunes":          { "scale": "large", "relief": { "height_boost": 0.1, "hill_factor": 1.6 } },
   "scarp_woods":    { "scale": "all",   "flora": { "density": "x14" } },
-  "old_growth_larch": { "scale": "large", "flora": { "density": "x16", "old_trees": { "chance": 0.35, "trees": {
-                        "mega_spruce": { "species": "minecraft:mega_spruce", "weight": 2 },
-                        "mega_pine":   { "species": "minecraft:mega_pine", "weight": 1 } } } } }
+  "old_growth_larch": { "scale": "large", "flora": { "density": "x16", "old_trees": { "chance": 0.45, "trees": {
+                        "mega_spruce": { "species": "iaf:mega_spruce", "weight": 2 },
+                        "mega_pine":   { "species": "iaf:mega_pine", "weight": 1 } } } } }
 }

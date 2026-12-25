@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:simple_block",
+  "config": { "to_place": { "type": "minecraft:weighted_state_provider", "entries": [
+    { "weight": 1, "data": { "Name": "iaf:reedgrass" } },
+    { "weight": 6, "data": { "Name": "iaf:sedge" } },
+    { "weight": 2, "data": { "Name": "iaf:yellow_iris" } }
+  ] } }
+}

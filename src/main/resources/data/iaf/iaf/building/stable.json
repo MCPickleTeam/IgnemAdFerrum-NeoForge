@@ -1,0 +1,30 @@
+{
+  "bedding": { "chance": 0.85, "blocks": { "type": "minecraft:weighted_state_provider", "entries": [{ "data": { "Name": "iaf:straw_litter", "Properties": { "segment_amount": "1" } }, "weight": 1 }, { "data": { "Name": "iaf:straw_litter", "Properties": { "segment_amount": "2" } }, "weight": 2 }, { "data": { "Name": "iaf:straw_litter", "Properties": { "segment_amount": "3" } }, "weight": 3 }, { "data": { "Name": "iaf:straw_litter", "Properties": { "segment_amount": "4" } }, "weight": 3 }] } },
+  "bodies": [{ "data": { "width": 11, "depth": 7, "height": 3 }, "weight": 1 }],
+  "contents": [
+    { "count": 4, "parts": [{ "side": 0, "up": 0, "out": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_planks_fence" } } }, { "side": 0, "up": 0, "out": 1, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_planks_fence" } } }, { "side": 1, "up": 0, "out": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:thatch_slab" } } }] },
+    { "count": 2, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:thatch" } }] },
+    { "count": 1, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:barrel", "Properties": { "facing": "up" } } }] }
+  ],
+  "modules": [
+    {
+      "frame": "pen",
+      "behind": true,
+      "bedding": { "chance": 0.3, "blocks": { "type": "minecraft:weighted_state_provider", "entries": [{ "data": { "Name": "iaf:straw_litter", "Properties": { "segment_amount": "1" } }, "weight": 1 }, { "data": { "Name": "iaf:straw_litter", "Properties": { "segment_amount": "2" } }, "weight": 2 }, { "data": { "Name": "iaf:straw_litter", "Properties": { "segment_amount": "3" } }, "weight": 3 }, { "data": { "Name": "iaf:straw_litter", "Properties": { "segment_amount": "4" } }, "weight": 3 }] } },
+      "size": { "width": 11, "depth": 7, "height": 2 },
+      "floor": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:coarse_dirt" } },
+      "contents": [
+        { "count": 1, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:thatch" } }] }
+      ]
+    },
+    {
+      "frame": "open",
+      "size": { "width": 5, "depth": 7, "height": 3 },
+      "floor": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:coarse_dirt" } },
+      "contents": [
+        { "count": 3, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:thatch" } }] },
+        { "count": 1, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:thatch" } }, { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:thatch" } }] }
+      ]
+    }
+  ]
+}

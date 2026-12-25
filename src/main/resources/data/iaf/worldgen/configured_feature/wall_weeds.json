@@ -1,0 +1,3 @@
+{ "type": "iaf:creeper", "config": { "block": "iaf:ivy", "tries": 40, "spread": 6, "climb": 3, "only_walls": true,
+  "weeds": { "type": "minecraft:weighted_state_provider", "entries": [
+    { "weight": 3, "data": { "Name": "iaf:nettle" } }, { "weight": 3, "data": { "Name": "minecraft:short_grass" } }, { "weight": 1, "data": { "Name": "minecraft:bush" } } ] } } }

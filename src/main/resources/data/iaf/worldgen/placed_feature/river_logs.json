@@ -1,0 +1,11 @@
+{
+  "feature": "iaf:swamp_rotten_log",
+  "placement": [
+    { "type": "minecraft:rarity_filter", "chance": 4 },
+    { "type": "minecraft:in_square" },
+    { "type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR" },
+    { "type": "minecraft:biome" },
+    { "type": "iaf:river_shore", "min": -4, "max": 5 },
+    { "type": "iaf:outside_settlements", "radius": 3 }
+  ]
+}

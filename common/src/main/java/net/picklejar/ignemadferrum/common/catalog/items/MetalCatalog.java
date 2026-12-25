@@ -227,6 +227,7 @@ public final class MetalCatalog {
     public static final Part MOREMIAN_LONG_SWORD_BLADE = new Part("moremian_long_sword_blade", "Moremian Long Sword Blade",
             "лезо моремського довгого меча", 2, false);
     public static final Part MOREMIAN_SPEAR_HEAD = new Part("moremian_spear_head", "Moremian Spear Head", "моремське вістря списа", 2, false);
+    public static final Part TERNUS_SABRE_BLADE = new Part("ternus_sabre_blade", "Ternus Sabre Blade", "лезо тернуської шаблі", 2, false);
 
     public static final List<Head> HEADS = List.of(
             new Head("pick", null, "plate", 1, null, 1.0F, 1, false),
@@ -246,7 +247,8 @@ public final class MetalCatalog {
             new Head("mace", MACE_HEAD, "ingot", 2, null, 1.8F, 2, true),
             new Head("hunting_sword", MOREMIAN_TESAK_BLADE, "plate", 2, null, 1.8F, 2, true, "moremia", 6, "\"damage\": 1.5, \"speed\": 0.95"),
             new Head("long_sword", MOREMIAN_LONG_SWORD_BLADE, "rod", 3, null, 3.0F, 2, true, "moremia", 6, "\"damage\": 0.5, \"durability\": 60"),
-            new Head("spear", MOREMIAN_SPEAR_HEAD, "plate", 1, null, 1.5F, 2, true, "moremia", 6, "\"damage\": 0.5, \"durability\": 40"));
+            new Head("spear", MOREMIAN_SPEAR_HEAD, "plate", 1, null, 1.5F, 2, true, "moremia", 6, "\"damage\": 0.5, \"durability\": 40"),
+            new Head("short_sword", TERNUS_SABRE_BLADE, "plate", 2, null, 1.9F, 2, true, "ternus", 6, "\"damage\": 0.5, \"speed\": 1.08"));
     public static final Part WIRE = new Part("wire", "Wire", "дріт", 0, false);
     public static final Part CHAINS = new Part("chains", "Chains", "ланцюги", 3, false);
     public static final Part MAIL_SHEET = new Part("mail_sheet", "Mail Sheet", "кольчужне полотно", 2, true);
@@ -352,6 +354,10 @@ public final class MetalCatalog {
         return ukrainian.length == 1
                 ? Character.toUpperCase(part.ukrainian().charAt(0)) + part.ukrainian().substring(1) + " " + ukrainian[0]
                 : ukrainian[part.gender()] + " " + part.ukrainian();
+    }
+
+    public static List<String> wires() {
+        return java.util.Arrays.stream(values()).filter(metal -> metal.kind.wire).map(metal -> "iaf:" + metal.itemId(WIRE)).toList();
     }
 
     public static ItemDefinition[] definitions() {

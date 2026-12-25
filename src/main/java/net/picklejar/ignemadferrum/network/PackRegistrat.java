@@ -116,6 +116,10 @@ public class PackRegistrat {
                 MapExploredS2C.TYPE,
                 MapExploredS2C.STREAM_CODEC,
                 MapExploredS2C::handle);
+        builder.playToClient(
+                SettlementsS2C.TYPE,
+                SettlementsS2C.STREAM_CODEC,
+                SettlementsS2C::handle);
 
         builder.playToClient(ConfirmStartS2C.TYPE, ConfirmStartS2C.STREAM_CODEC,
                 (packet, context) -> context.enqueueWork(() -> TimingHooks.onConfirmStart.accept(packet.durationTicks())));
@@ -123,6 +127,7 @@ public class PackRegistrat {
                 (packet, context) -> context.enqueueWork(() -> TimingHooks.onConfirmCancel.run()));
         builder.playToClient(ConfirmCompleteS2C.TYPE, ConfirmCompleteS2C.STREAM_CODEC,
                 (packet, context) -> context.enqueueWork(() -> TimingHooks.onConfirmComplete.run()));
+        builder.playToClient(GatherS2C.TYPE, GatherS2C.STREAM_CODEC, GatherS2C::handle);
         builder.playToClient(SwingArmS2C.TYPE, SwingArmS2C.STREAM_CODEC,
                 (packet, context) -> context.enqueueWork(() -> TimingHooks.onSwingArm.accept(packet.entityId())));
 

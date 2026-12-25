@@ -1,5 +1,6 @@
 package net.picklejar.ignemadferrum.timing.model;
 
+import net.picklejar.ignemadferrum.wood.Woodwork;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.BlockTags;
@@ -40,7 +41,7 @@ public final class InteractionContextFactory {
                 kind = InteractionContext.Kind.ITEM_ON_BLOCK;
             } else if (state.getToolModifiedState(useCtx, ItemAbilities.SHOVEL_FLATTEN, false) != null) {
                 kind = InteractionContext.Kind.ITEM_ON_BLOCK;
-            } else if (isItemOnBlockItem(stack, state, hitResult)) {
+            } else if (Woodwork.hews(useCtx) || isItemOnBlockItem(stack, state, hitResult)) {
                 kind = InteractionContext.Kind.ITEM_ON_BLOCK;
             } else {
                 kind = InteractionContext.Kind.BLOCK_USE;

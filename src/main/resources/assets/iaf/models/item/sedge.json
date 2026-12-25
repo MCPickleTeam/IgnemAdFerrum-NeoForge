@@ -1,0 +1,1 @@
+{ "parent": "minecraft:item/generated", "textures": { "layer0": "iaf:block/sedge", "layer1": "iaf:block/sedge_detail" } }

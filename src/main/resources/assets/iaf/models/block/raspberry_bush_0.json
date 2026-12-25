@@ -1,0 +1,1 @@
+{ "parent": "iaf:block/grassy_cross", "textures": { "cross": "iaf:block/raspberry_bush_0", "detail": "iaf:block/raspberry_bush_0_detail" } }

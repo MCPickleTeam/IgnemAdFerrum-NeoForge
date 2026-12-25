@@ -36,7 +36,6 @@ import net.picklejar.ignemadferrum.worldgen.TerrumbraMapRuntime;
 
 public final class MapExploration {
     private static final int UPDATE_INTERVAL_TICKS = 10;
-    private static final Identifier DESCRIPTOR_ID = Identifier.fromNamespaceAndPath(IgnemAdFerrum.MODID, "maps/terral_map");
 
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES =
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, IgnemAdFerrum.MODID);
@@ -76,7 +75,7 @@ public final class MapExploration {
             return false;
         }
         player.setData(EXPLORED.get(), explored);
-        PacketDistributor.sendToPlayer(player, new MapExploredS2C(false, new int[0], new String[] {pack}, new String[0]));
+        PacketDistributor.sendToPlayer(player, new MapExploredS2C(false, size(player), new int[0], new String[] {pack}, new String[0]));
         return true;
     }
 
@@ -116,7 +115,7 @@ public final class MapExploration {
         }
         Explored explored = player.getData(EXPLORED.get());
         IntArrayList added = new IntArrayList();
-        int r = MapCells.REVEAL_RADIUS_CELLS;
+        int r = map.size() > 2 ? MapCells.REVEAL_RADIUS_CELLS - 1 : MapCells.REVEAL_RADIUS_CELLS;
         for (int dz = -r; dz <= r; dz++) {
             for (int dx = -r; dx <= r; dx++) {
                 int x = cellX + dx;
@@ -133,7 +132,7 @@ public final class MapExploration {
         String found = discover(player, explored);
         if (!added.isEmpty() || found != null) {
             player.setData(EXPLORED.get(), explored);
-            PacketDistributor.sendToPlayer(player, new MapExploredS2C(false, added.toIntArray(), new String[0],
+            PacketDistributor.sendToPlayer(player, new MapExploredS2C(false, map.size(), added.toIntArray(), new String[0],
                     found == null ? new String[0] : new String[] {found}));
         }
     }
@@ -148,16 +147,21 @@ public final class MapExploration {
         if (entity instanceof ServerPlayer player) {
             lastCell.remove(player.getUUID());
             PacketDistributor.sendToPlayer(player,
-                    new MapExploredS2C(true, player.getData(EXPLORED.get()).cells.toIntArray(),
+                    new MapExploredS2C(true, size(player), player.getData(EXPLORED.get()).cells.toIntArray(),
                     player.getData(EXPLORED.get()).charted.toArray(new String[0]),
                     player.getData(EXPLORED.get()).discovered.toArray(new String[0])));
         }
     }
 
+    private static int size(ServerPlayer player) {
+        MapDescriptor map = descriptor(player.level().getServer());
+        return map == null ? 1 : map.size();
+    }
+
     private static MapDescriptor descriptor(MinecraftServer server) {
         if (descriptor == null && !descriptorFailed) {
             try {
-                descriptor = MapDescriptorLoader.load(server.getResourceManager(), DESCRIPTOR_ID);
+                descriptor = TerrumbraMapRuntime.descriptor(server);
             } catch (IOException | RuntimeException exception) {
                 descriptorFailed = true;
                 IgnemAdFerrum.LOGGER.warn("Map exploration is off: " + exception.getMessage());

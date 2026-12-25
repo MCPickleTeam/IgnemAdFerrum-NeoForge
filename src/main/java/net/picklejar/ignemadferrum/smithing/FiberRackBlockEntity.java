@@ -1,5 +1,6 @@
 package net.picklejar.ignemadferrum.smithing;
 
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
@@ -8,16 +9,17 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.picklejar.ignemadferrum.furniture.StockedBlockEntity;
 
-public class FiberRackBlockEntity extends BlockEntity {
+public class FiberRackBlockEntity extends StockedBlockEntity {
     public static final int PEGS = 3;
     public static final int DRY_TICKS = 3600;
 
@@ -52,6 +54,13 @@ public class FiberRackBlockEntity extends BlockEntity {
             }
         }
         return false;
+    }
+
+    @Override
+    protected void fill(List<ItemStack> items, RandomSource random) {
+        for (int i = 0; i < Math.min(PEGS, items.size()); i++) {
+            hung.set(i, items.get(i).split(1));
+        }
     }
 
     public ItemStack take() {

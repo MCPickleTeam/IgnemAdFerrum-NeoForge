@@ -1,3 +1,4 @@
 { "variants": {
-  "lit=false": { "model": "iaf:block/hearth" },
-  "lit=true": { "model": "iaf:block/hearth_fire" } } }
+  "embers=false,lit=false": { "model": "iaf:block/hearth" },
+  "embers=false,lit=true": { "model": "iaf:block/hearth_fire" },
+  "embers=true": { "model": "iaf:block/hearth_embers" } } }

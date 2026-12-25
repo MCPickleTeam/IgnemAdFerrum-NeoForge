@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": ["minecraft:bricks", "iaf:chimney"],
+  "result": { "id": "iaf:brick_chimney", "count": 1 }
+}

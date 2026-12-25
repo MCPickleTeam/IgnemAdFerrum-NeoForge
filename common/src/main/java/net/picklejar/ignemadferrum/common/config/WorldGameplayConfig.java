@@ -68,6 +68,14 @@ public class WorldGameplayConfig {
     @Comment("How long one brushwood burns once the hearth is lit.")
     private int hearthBrushwoodBurnSeconds = 30;
 
+    @ConfigValue("hearth_embers_seconds")
+    @Comment("How long embers glow after the fuel is spent, 0 = straight to ash. Fuel laid on embers catches by itself.")
+    private int hearthEmbersSeconds = 600;
+
+    @ConfigValue("village_fire_hours")
+    @Comment("Hours of the day when stoves in settlements burn; the rest of the time they glow. Nobody has to feed them.")
+    private java.util.List<String> villageFireHours = new java.util.ArrayList<>(java.util.List.of("5-9", "12-14", "17-23"));
+
     @ConfigValue("fire_drill_chance")
     @Comment("Chance each rub of a fire drill (every half second, after the first second) gets a flame.")
     private double fireDrillChance = 0.12;

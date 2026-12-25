@@ -1,0 +1,32 @@
+{
+  "icon": "minecraft:anvil",
+  "contents": [
+    { "count": 1, "loot": "iaf:furniture/home", "parts": [{ "side": 0, "up": 0, "out": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_shelf", "Properties": { "part": "foot" } } } }, { "side": 1, "up": 0, "out": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_shelf", "Properties": { "part": "head" } } } }] },
+    { "count": 1, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_planks_slab", "Properties": { "type": "top" } } }, { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:candle", "Properties": { "candles": "3", "lit": "true" } } }] },
+    { "count": 1, "loot": "iaf:furniture/clothes", "parts": [{ "side": 0, "up": 1, "out": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:fiber_rack" } } }] },
+    { "count": 1, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:barrel", "Properties": { "facing": "up" } } }] },
+    { "count": 1, "parts": [{ "side": 0, "up": 0, "out": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_bench", "Properties": { "facing": "north", "part": "foot" } } } }, { "side": 1, "up": 0, "out": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_bench", "Properties": { "facing": "north", "part": "head" } } } }] },
+    { "count": 1, "parts": [{ "side": 0, "up": 0, "out": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_stool" } } }] },
+    { "count": 1, "loot": "iaf:furniture/table", "parts": [{ "side": 0, "up": 0, "out": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_table" } } }, { "side": 0, "up": 0, "out": 1, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_chair", "Properties": { "facing": "south" } } } }] },
+    { "count": 1, "chance": 0.6, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_planks_slab", "Properties": { "type": "top" } } }, { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:potted_dandelion" } }] }
+  ],
+  "modules": [
+    {
+      "frame": "open",
+      "size": { "width": 7, "depth": 7, "height": 3 },
+      "floor": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:gravel" } },
+      "roof": { "shape": "along", "cover": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_planks_stairs" } }, "ridge": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:maple_planks" } } },
+      "contents": [
+        { "flue": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:brick_chimney" } }, "parts": [
+          { "side": 0, "up": 0, "out": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:forge", "Properties": { "fill": "4" } } }, "data": { "Fuel": 4 } },
+          { "side": 1, "up": 0, "out": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:bellows", "Properties": { "facing": "west" } } } },
+          { "side": -1, "up": 0, "out": 0, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:quench_tub", "Properties": { "level": "3" } } } },
+          { "side": 0, "up": 0, "out": 2, "block": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:smithing_anvil", "Properties": { "facing": "north" } } } }
+        ] },
+        { "count": 1, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:oak_firewood", "Properties": { "facing": "north", "count": "9" } } }] },
+        { "count": 1, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:oak_chopping_block" } }] },
+        { "count": 1, "blocks": [{ "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:barrel", "Properties": { "facing": "up" } } }] }
+      ]
+    }
+  ]
+}

@@ -30,14 +30,23 @@ public final class TerrumbraWorldgenRegistration {
                 Identifier.fromNamespaceAndPath("iaf", "natural_bridge"),
                 () -> new NaturalBridgeFeature(RockFormationConfiguration.CODEC));
         event.register(Registries.FEATURE,
-                Identifier.fromNamespaceAndPath("iaf", "willow_tree"),
-                () -> new WillowTreeFeature(WillowTreeConfiguration.CODEC));
+                Identifier.fromNamespaceAndPath("iaf", "grown_tree"),
+                () -> new GrownTreeFeature(GrownTreeConfiguration.CODEC));
         event.register(Registries.FEATURE,
                 Identifier.fromNamespaceAndPath("iaf", "kurgan"),
                 () -> new KurganFeature(KurganConfiguration.CODEC));
         event.register(Registries.FEATURE,
                 Identifier.fromNamespaceAndPath("iaf", "ground_litter"),
                 () -> new GroundLitterFeature(GroundLitterFeature.Config.CODEC));
+        event.register(Registries.FEATURE,
+                Identifier.fromNamespaceAndPath("iaf", "creeper"),
+                () -> new CreeperFeature(CreeperFeature.Config.CODEC));
+        event.register(Registries.FEATURE,
+                Identifier.fromNamespaceAndPath("iaf", "bark_growth"),
+                () -> new BarkGrowthFeature(BarkGrowthFeature.Config.CODEC));
+        event.register(Registries.FEATURE,
+                Identifier.fromNamespaceAndPath("iaf", "brook"),
+                () -> new BrookFeature(BrookFeature.Config.CODEC));
         event.register(Registries.PLACEMENT_MODIFIER_TYPE,
                 Identifier.fromNamespaceAndPath("iaf", "under_trees"), () -> UnderTreesFilter.TYPE);
         event.register(Registries.PLACEMENT_MODIFIER_TYPE,
@@ -48,5 +57,9 @@ public final class TerrumbraWorldgenRegistration {
                 Identifier.fromNamespaceAndPath("iaf", "in_variant"), () -> InVariantFilter.TYPE);
         event.register(Registries.PLACEMENT_MODIFIER_TYPE,
                 Identifier.fromNamespaceAndPath("iaf", "y_range"), () -> YRangeFilter.TYPE);
+        event.register(Registries.PLACEMENT_MODIFIER_TYPE,
+                Identifier.fromNamespaceAndPath("iaf", "river_shore"), () -> RiverShoreFilter.TYPE);
+        event.register(Registries.PLACEMENT_MODIFIER_TYPE,
+                Identifier.fromNamespaceAndPath("iaf", "outside_settlements"), () -> OutsideSettlementsFilter.TYPE);
     }
 }

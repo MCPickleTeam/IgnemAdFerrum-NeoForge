@@ -1,0 +1,1 @@
+{ "type": "iaf:bark_growth", "config": { "block": "iaf:tree_lichen", "on": "iaf:conifer_logs", "reach": 4, "from": 2, "to": 14, "trunks": 0.45, "cover": 0.22 } }

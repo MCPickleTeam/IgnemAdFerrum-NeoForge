@@ -20,8 +20,8 @@
       "ground": { "marsh": { "noise": "iaf:terrumbra_marsh", "min_threshold": 0.05,
                              "rim_block": "iaf:quagmire", "rim_min_threshold": -0.05 } },
       "flora": { "trees": { "willow": { "species": "iaf:willow", "weight": 3 },
-                            "oak": { "species": "minecraft:oak", "weight": 1 } },
-                 "density": 4 } },
+                            "oak": { "species": "iaf:oak", "weight": 1 } },
+                 "density": 8 } },
 
     "lamards_meadows": { "weight": 15, "template": "lowland",
       "ground": { "top": "minecraft:grass_block", "under": "minecraft:dirt", "under_depth": 3,

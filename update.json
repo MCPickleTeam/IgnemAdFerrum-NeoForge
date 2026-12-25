@@ -1,10 +1,11 @@
 {
   "homepage": "https://github.com/MCPickleTeam/IgnemAdFerrum-NeoForge",
   "promos": {
-    "26.1.2-latest": "0.5.84",
-    "26.1.2-recommended": "0.5.84"
+    "26.1.2-latest": "0.5.85",
+    "26.1.2-recommended": "0.5.85"
   },
   "26.1.2": {
+    "0.5.85": "Ternus: settlements, roads, bridges, rivers, forests",
     "0.5.84": "stations: work at the anvil and the workbench by hand",
     "0.5.83": "block cracks stay in their world",
     "0.5.82": "armour material from data",

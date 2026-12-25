@@ -15,11 +15,13 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.picklejar.ignemadferrum.network.CancelInteractionC2S;
 import net.picklejar.ignemadferrum.timing.model.InteractionContext;
 import net.picklejar.ignemadferrum.timing.model.InteractionContextFactory;
+import net.picklejar.ignemadferrum.timing.model.TimerClass;
 import net.picklejar.ignemadferrum.timing.model.TimerResolver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,6 +41,16 @@ public class InteractionProgressBarRenderer {
 
     private static final int CONFIRM_TIMEOUT_TICKS = 20;
     private static long clientWaitStartTick = 0;
+    private static boolean clientGathers;
+    private static boolean clientGathered;
+
+    @SubscribeEvent
+    public static void onUseKey(InputEvent.InteractionKeyMappingTriggered event) {
+        if (event.isUseItem() && clientGathered) {
+            event.setSwingHand(false);
+            event.setCanceled(true);
+        }
+    }
 
     @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
@@ -72,6 +84,8 @@ public class InteractionProgressBarRenderer {
 
         TimerResolver resolver = TimerResolver.instance();
         TimerResolver.TimerResolution resolution = resolver.resolve(context);
+
+        clientGathers = resolution != null && resolution.timerClass() == TimerClass.GATHER;
 
         if (resolution == null) {
             LOGGER.debug("[Client] RightClickBlock: {} — no timer binding, vanilla",
@@ -153,6 +167,7 @@ public class InteractionProgressBarRenderer {
             handleMountTick();
             return;
         }
+        clientGathered &= Minecraft.getInstance().options.keyUse.isDown();
         if (!clientActive) return;
 
         Minecraft mc = Minecraft.getInstance();
@@ -310,6 +325,7 @@ public class InteractionProgressBarRenderer {
 
     public static void onConfirmComplete() {
         LOGGER.debug("[Client] ConfirmCompleteS2C: interaction completed successfully");
+        clientGathered = clientGathers;
         clientActive = false;
         clientMountActive = false;
         clientTargetPos = null;

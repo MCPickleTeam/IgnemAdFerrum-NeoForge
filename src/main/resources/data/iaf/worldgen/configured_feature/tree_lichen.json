@@ -1,0 +1,1 @@
+{ "type": "iaf:bark_growth", "config": { "block": "iaf:tree_lichen", "on": "iaf:living_logs", "reach": 4, "from": 3, "to": 10, "trunks": 0.15, "cover": 0.15 } }

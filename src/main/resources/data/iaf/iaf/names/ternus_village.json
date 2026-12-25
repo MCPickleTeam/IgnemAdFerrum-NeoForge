@@ -1,0 +1,13 @@
+{
+  "title": "settlement.iaf.ternus_village.named",
+  "patterns": [
+    { "data": [
+      ["name.iaf.ternus.root.verb", "name.iaf.ternus.root.dub", "name.iaf.ternus.root.hrush", "name.iaf.ternus.root.kalyn", "name.iaf.ternus.root.sosn", "name.iaf.ternus.root.berez", "name.iaf.ternus.root.tern", "name.iaf.ternus.root.vyshn", "name.iaf.ternus.root.iavor", "name.iaf.ternus.root.iasen", "name.iaf.ternus.root.hlyn", "name.iaf.ternus.root.loz", "name.iaf.ternus.root.mak", "name.iaf.ternus.root.buzyn", "name.iaf.ternus.root.barvink", "name.iaf.ternus.root.zhuravl", "name.iaf.ternus.root.sokol", "name.iaf.ternus.root.voron", "name.iaf.ternus.root.zozul", "name.iaf.ternus.root.lebed", "name.iaf.ternus.root.bobr", "name.iaf.ternus.root.khmel", "name.iaf.ternus.root.polyn"],
+      ["name.iaf.ternus.end.ivka", "name.iaf.ternus.end.ove", "name.iaf.ternus.end.yntsi", "name.iaf.ternus.end.ychi"]
+    ], "weight": 5 },
+    { "data": [
+      ["name.iaf.ternus.trait.bil", "name.iaf.ternus.trait.chorn", "name.iaf.ternus.trait.star", "name.iaf.ternus.trait.nov", "name.iaf.ternus.trait.velyk", "name.iaf.ternus.trait.krut", "name.iaf.ternus.trait.sukh", "name.iaf.ternus.trait.tykh", "name.iaf.ternus.trait.dobr", "name.iaf.ternus.trait.vysok", "name.iaf.ternus.trait.zelen", "name.iaf.ternus.trait.kholodn", "name.iaf.ternus.trait.krasn"],
+      ["name.iaf.ternus.place.a_krynytsia", "name.iaf.ternus.place.a_hreblia", "name.iaf.ternus.place.a_dolyna", "name.iaf.ternus.place.a_balka", "name.iaf.ternus.place.a_dibrova", "name.iaf.ternus.place.a_levada", "name.iaf.ternus.place.yi_iar", "name.iaf.ternus.place.yi_brid", "name.iaf.ternus.place.yi_rih", "name.iaf.ternus.place.yi_stav", "name.iaf.ternus.place.yi_hai", "name.iaf.ternus.place.e_pole", "name.iaf.ternus.place.e_ozero"]
+    ], "weight": 5 }
+  ]
+}

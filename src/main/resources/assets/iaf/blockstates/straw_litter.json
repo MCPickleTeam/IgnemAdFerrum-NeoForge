@@ -1,0 +1,7 @@
+{ "multipart": [
+  { "when": { "snowy": "true" }, "apply": { "model": "minecraft:block/snow_height2" } },
+  { "when": { "segment_amount": "1" }, "apply": [{ "model": "iaf:block/straw_litter_1" }, { "model": "iaf:block/straw_litter_1", "y": 90 }, { "model": "iaf:block/straw_litter_1", "y": 180 }, { "model": "iaf:block/straw_litter_1", "y": 270 }] },
+  { "when": { "segment_amount": "2" }, "apply": [{ "model": "iaf:block/straw_litter_2" }, { "model": "iaf:block/straw_litter_2", "y": 90 }, { "model": "iaf:block/straw_litter_2", "y": 180 }, { "model": "iaf:block/straw_litter_2", "y": 270 }] },
+  { "when": { "segment_amount": "3" }, "apply": [{ "model": "iaf:block/straw_litter_3" }, { "model": "iaf:block/straw_litter_3", "y": 90 }, { "model": "iaf:block/straw_litter_3", "y": 180 }, { "model": "iaf:block/straw_litter_3", "y": 270 }] },
+  { "when": { "segment_amount": "4" }, "apply": [{ "model": "iaf:block/straw_litter_4" }, { "model": "iaf:block/straw_litter_4", "y": 90 }, { "model": "iaf:block/straw_litter_4", "y": 180 }, { "model": "iaf:block/straw_litter_4", "y": 270 }] }
+] }

@@ -3,6 +3,10 @@
   "color": "#5F6F3A",
   "terrain": "land",
   "climate": { "temperature": 0.25 },
+  "flora": { "trees": { "oak": null, "birch": null,
+                        "cherry": { "species": "iaf:cherry", "weight": 1 },
+                        "maple": { "species": "iaf:maple", "weight": 2 },
+                        "pine": { "species": "iaf:pine", "weight": 3 } } },
   "biomes": {
     "lham_shang": { "weight": 1, "template": "temperate" }
   }

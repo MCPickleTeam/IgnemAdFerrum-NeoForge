@@ -1,0 +1,6 @@
+{ "feature": "iaf:cattail_patch", "placement": [
+  { "type": "minecraft:count", "count": 7 },
+  { "type": "minecraft:in_square" },
+  { "type": "minecraft:biome" },
+  { "type": "iaf:river_shore", "min": -28, "max": 40, "stretch": { "kind": 5, "from": 0.74 } }
+] }
