@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.5.87] - 2026-12-25
+- stone breaks into rocks of its own kind, four rocks make a block again; silk touch keeps the block whole
+- own cobbled stones smelt back into smooth ones
+
 ## [0.5.86] - 2026-12-25
 - roads look different by place: forest, open steppe, marsh, rocky ground and villages each have their own surface and edges
 - stones, bushes, logs and grass line the roads, trees no longer grow on them

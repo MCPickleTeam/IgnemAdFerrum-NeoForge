@@ -1,10 +1,11 @@
 {
   "homepage": "https://github.com/MCPickleTeam/IgnemAdFerrum-NeoForge",
   "promos": {
-    "26.1.2-latest": "0.5.86",
-    "26.1.2-recommended": "0.5.86"
+    "26.1.2-latest": "0.5.87",
+    "26.1.2-recommended": "0.5.87"
   },
   "26.1.2": {
+    "0.5.87": "stone breaks into rocks",
     "0.5.86": "Ternus: road looks by place, rock layers",
     "0.5.85": "Ternus: settlements, roads, bridges, rivers, forests",
     "0.5.84": "stations: work at the anvil and the workbench by hand",

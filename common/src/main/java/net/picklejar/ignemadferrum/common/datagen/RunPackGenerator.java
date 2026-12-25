@@ -53,6 +53,7 @@ public final class RunPackGenerator {
                 net.picklejar.ignemadferrum.common.catalog.blocks.ColumnBlocks.generate(Path.of(args[i + 1]));
                 net.picklejar.ignemadferrum.common.catalog.blocks.MasonryBlocks.generate(Path.of(args[i + 1]));
                 net.picklejar.ignemadferrum.common.catalog.blocks.WoodBlocks.generate(Path.of(args[i + 1]));
+                net.picklejar.ignemadferrum.common.catalog.blocks.Rocks.generate(Path.of(args[i + 1]));
                 net.picklejar.ignemadferrum.common.catalog.blocks.GlassBlocks.generate(Path.of(args[i + 1]));
                 net.picklejar.ignemadferrum.common.catalog.blocks.BannerFiles.generate(Path.of(args[i + 1]));
                 net.picklejar.ignemadferrum.common.catalog.blocks.GroundBlocks.generate(Path.of(args[i + 1]));
