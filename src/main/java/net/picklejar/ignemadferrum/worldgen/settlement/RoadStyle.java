@@ -3,16 +3,25 @@ package net.picklejar.ignemadferrum.worldgen.settlement;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.RegistryCodecs;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.random.Weighted;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.util.valueproviders.IntProviders;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 
 import java.util.ArrayList;
@@ -20,10 +29,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-public record RoadStyle(BlockStateProvider surface, Optional<BlockStateProvider> step, int width, float ragged, float winding, Bridge bridge,
+public record RoadStyle(List<Look> looks, Optional<BlockStateProvider> step, int width, float ragged, float winding, Bridge bridge,
                         Optional<Roadside> roadside) {
     public static final Codec<RoadStyle> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            BlockStateProvider.CODEC.fieldOf("surface").forGetter(RoadStyle::surface),
+            ExtraCodecs.nonEmptyList(Look.CODEC.listOf()).fieldOf("looks").forGetter(RoadStyle::looks),
             BlockStateProvider.CODEC.optionalFieldOf("step").forGetter(RoadStyle::step),
             Codec.intRange(1, 7).fieldOf("width").forGetter(RoadStyle::width),
             Codec.floatRange(0.0F, 2.0F).optionalFieldOf("ragged", 0.5F).forGetter(RoadStyle::ragged),
@@ -31,6 +40,45 @@ public record RoadStyle(BlockStateProvider surface, Optional<BlockStateProvider>
             Bridge.CODEC.fieldOf("bridge").forGetter(RoadStyle::bridge),
             Roadside.CODEC.optionalFieldOf("roadside").forGetter(RoadStyle::roadside)
     ).apply(instance, RoadStyle::new));
+
+    Look look(WorldGenLevel level, BlockPos pos, BlockState soil, double closeness) {
+        return looks.stream().filter(look -> look.fits(level, pos, soil, closeness)).findFirst().orElse(looks.getLast());
+    }
+
+    public record Look(Optional<HolderSet<Biome>> biomes, Optional<HolderSet<Block>> soil, float near, BlockStateProvider surface,
+                       Optional<Patch> rim, Optional<BlockStateProvider> edge, Optional<Patch> tuft, List<Side> sides) {
+        static final Codec<Look> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                RegistryCodecs.homogeneousList(Registries.BIOME).optionalFieldOf("biomes").forGetter(Look::biomes),
+                RegistryCodecs.homogeneousList(Registries.BLOCK).optionalFieldOf("soil").forGetter(Look::soil),
+                Codec.floatRange(0.0F, 1.0F).optionalFieldOf("near", 0.0F).forGetter(Look::near),
+                BlockStateProvider.CODEC.fieldOf("surface").forGetter(Look::surface),
+                Patch.CODEC.optionalFieldOf("rim").forGetter(Look::rim),
+                BlockStateProvider.CODEC.optionalFieldOf("edge").forGetter(Look::edge),
+                Patch.CODEC.optionalFieldOf("tuft").forGetter(Look::tuft),
+                Side.CODEC.listOf().optionalFieldOf("sides", List.of()).forGetter(Look::sides)
+        ).apply(instance, Look::new));
+
+        private boolean fits(WorldGenLevel level, BlockPos pos, BlockState ground, double closeness) {
+            return closeness >= near && (soil.isEmpty() || ground.is(soil.get()))
+                    && (biomes.isEmpty() || biomes.get().contains(level.getBiome(pos)));
+        }
+    }
+
+    public record Patch(BlockStateProvider blocks, float chance) {
+        static final Codec<Patch> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                BlockStateProvider.CODEC.fieldOf("blocks").forGetter(Patch::blocks),
+                Codec.floatRange(0.0F, 1.0F).fieldOf("chance").forGetter(Patch::chance)
+        ).apply(instance, Patch::new));
+    }
+
+    public record Side(Holder<ConfiguredFeature<?, ?>> feature, float chance, int from, int to) {
+        static final Codec<Side> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                ConfiguredFeature.CODEC.fieldOf("feature").forGetter(Side::feature),
+                Codec.floatRange(0.0F, 1.0F).fieldOf("chance").forGetter(Side::chance),
+                Codec.intRange(1, Trail.BANK).fieldOf("from").forGetter(Side::from),
+                Codec.intRange(1, Trail.BANK).fieldOf("to").forGetter(Side::to)
+        ).apply(instance, Side::new));
+    }
 
     public record Bridge(WeightedList<Timber> timbers, Piece deck, Piece edge, Piece rail, Piece post, int longest, Pattern bay,
                          Optional<Piece> cap, Optional<Piece> step, Optional<Arch> arch, Optional<Cover> cover) {
@@ -149,11 +197,10 @@ public record RoadStyle(BlockStateProvider surface, Optional<BlockStateProvider>
         ).apply(instance, Cover::new));
     }
 
-    public record Roadside(int reach, BlockStateProvider surface, BlockStateProvider fence, float fenceChance,
+    public record Roadside(int reach, BlockStateProvider fence, float fenceChance,
                            int stretch, BlockStateProvider props, float propChance) {
         static final Codec<Roadside> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.intRange(0, 256).fieldOf("reach").forGetter(Roadside::reach),
-                BlockStateProvider.CODEC.fieldOf("surface").forGetter(Roadside::surface),
                 BlockStateProvider.CODEC.fieldOf("fence").forGetter(Roadside::fence),
                 Codec.floatRange(0.0F, 1.0F).fieldOf("fence_chance").forGetter(Roadside::fenceChance),
                 Codec.intRange(2, 64).fieldOf("stretch").forGetter(Roadside::stretch),

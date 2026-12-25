@@ -793,10 +793,43 @@
     ]
   },
   "road": {
-    "surface": { "type": "minecraft:noise_provider", "seed": 11, "noise": { "firstOctave": 0, "amplitudes": [1.0] }, "scale": 0.11, "states": [{ "Name": "minecraft:dirt_path" }, { "Name": "minecraft:dirt_path" }, { "Name": "minecraft:dirt_path" }, { "Name": "minecraft:dirt_path" }, { "Name": "minecraft:dirt_path" }, { "Name": "minecraft:dirt_path" }, { "Name": "minecraft:dirt_path" }, { "Name": "minecraft:coarse_dirt" }] },
-    "step": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:dirt_path_slab" } },
+    "looks": [
+      { "near": 0.4,
+        "surface": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:dirt_path" } },
+        "rim": { "blocks": { "type": "minecraft:noise_provider", "seed": 22, "noise": { "firstOctave": 0, "amplitudes": [1.0] }, "scale": 0.35, "states": [{ "Name": "minecraft:coarse_dirt" }, { "Name": "minecraft:dirt_path" }, { "Name": "minecraft:dirt_path" }, { "Name": "minecraft:coarse_dirt" }] }, "chance": 0.35 },
+        "edge": { "type": "minecraft:noise_provider", "seed": 12, "noise": { "firstOctave": 0, "amplitudes": [1.0] }, "scale": 0.35, "states": [{ "Name": "iaf:limestone_cobbled" }, { "Name": "minecraft:coarse_dirt" }, { "Name": "minecraft:dirt_path" }, { "Name": "minecraft:dirt_path" }, { "Name": "minecraft:coarse_dirt" }, { "Name": "iaf:limestone" }] },
+        "tuft": { "blocks": { "type": "minecraft:weighted_state_provider", "entries": [{ "weight": 5, "data": { "Name": "minecraft:short_grass" } }, { "weight": 1, "data": { "Name": "minecraft:lily_of_the_valley" } }, { "weight": 1, "data": { "Name": "minecraft:tall_grass", "Properties": { "half": "lower" } } }, { "weight": 1, "data": { "Name": "iaf:limestone_pebble" } }] }, "chance": 0.3 },
+        "sides": [{ "feature": "iaf:roadside_bush", "chance": 0.025, "from": 1, "to": 2 }, { "feature": "iaf:roadside_stone", "chance": 0.02, "from": 1, "to": 2 }]
+      },
+      { "soil": "#iaf:road_marsh",
+        "surface": { "type": "minecraft:noise_provider", "seed": 13, "noise": { "firstOctave": 0, "amplitudes": [1.0] }, "scale": 0.5, "states": [{ "Name": "minecraft:oak_planks" }, { "Name": "minecraft:podzol" }, { "Name": "minecraft:packed_mud" }, { "Name": "minecraft:packed_mud" }, { "Name": "minecraft:packed_mud" }, { "Name": "minecraft:mud_bricks" }, { "Name": "minecraft:coarse_dirt" }, { "Name": "minecraft:packed_mud" }, { "Name": "minecraft:muddy_mangrove_roots" }, { "Name": "minecraft:oak_planks" }] },
+        "rim": { "blocks": { "type": "minecraft:weighted_state_provider", "entries": [{ "weight": 3, "data": { "Name": "minecraft:muddy_mangrove_roots" } }, { "weight": 4, "data": { "Name": "minecraft:water" } }, { "weight": 2, "data": { "Name": "minecraft:mud" } }, { "weight": 1, "data": { "Name": "minecraft:podzol" } }] }, "chance": 0.65 },
+        "tuft": { "blocks": { "type": "minecraft:weighted_state_provider", "entries": [{ "weight": 4, "data": { "Name": "minecraft:lily_pad" } }, { "weight": 2, "data": { "Name": "minecraft:brown_mushroom" } }, { "weight": 1, "data": { "Name": "minecraft:red_mushroom" } }] }, "chance": 0.4 },
+        "sides": [{ "feature": "iaf:roadside_log", "chance": 0.01, "from": 1, "to": 2 }, { "feature": "iaf:roadside_wall", "chance": 0.008, "from": 1, "to": 1 }, { "feature": "iaf:roadside_roots", "chance": 0.015, "from": 2, "to": 3 }]
+      },
+      { "soil": "#iaf:road_rocky",
+        "surface": { "type": "minecraft:noise_provider", "seed": 14, "noise": { "firstOctave": 0, "amplitudes": [1.0] }, "scale": 0.35, "states": [{ "Name": "iaf:limestone_cobbled_mossy" }, { "Name": "iaf:limestone_cobbled" }, { "Name": "iaf:limestone" }, { "Name": "iaf:limestone" }, { "Name": "iaf:limestone_cobbled" }, { "Name": "iaf:limestone_cobbled" }, { "Name": "iaf:limestone" }, { "Name": "iaf:limestone_cobbled_mossy" }] },
+        "rim": { "blocks": { "type": "minecraft:noise_provider", "seed": 24, "noise": { "firstOctave": 0, "amplitudes": [1.0] }, "scale": 0.35, "states": [{ "Name": "minecraft:podzol" }, { "Name": "iaf:limestone" }, { "Name": "iaf:limestone_cobbled" }, { "Name": "minecraft:podzol" }] }, "chance": 0.45 },
+        "tuft": { "blocks": { "type": "minecraft:weighted_state_provider", "entries": [{ "weight": 3, "data": { "Name": "minecraft:fern" } }, { "weight": 2, "data": { "Name": "minecraft:large_fern", "Properties": { "half": "lower" } } }, { "weight": 3, "data": { "Name": "iaf:limestone_pebble" } }] }, "chance": 0.4 },
+        "sides": [{ "feature": "iaf:roadside_crags", "chance": 0.04, "from": 3, "to": 4 }]
+      },
+      { "biomes": "#iaf:road_woods",
+        "surface": { "type": "minecraft:noise_provider", "seed": 15, "noise": { "firstOctave": 0, "amplitudes": [1.0] }, "scale": 0.3, "states": [{ "Name": "minecraft:podzol" }, { "Name": "minecraft:coarse_dirt" }, { "Name": "minecraft:packed_mud" }, { "Name": "minecraft:packed_mud" }, { "Name": "minecraft:packed_mud" }, { "Name": "minecraft:packed_mud" }, { "Name": "minecraft:coarse_dirt" }, { "Name": "minecraft:mud_bricks" }, { "Name": "minecraft:packed_mud" }] },
+        "rim": { "blocks": { "type": "minecraft:noise_provider", "seed": 25, "noise": { "firstOctave": 0, "amplitudes": [1.0] }, "scale": 0.35, "states": [{ "Name": "minecraft:moss_block" }, { "Name": "minecraft:coarse_dirt" }, { "Name": "minecraft:packed_mud" }, { "Name": "minecraft:moss_block" }] }, "chance": 0.5 },
+        "tuft": { "blocks": { "type": "minecraft:weighted_state_provider", "entries": [{ "weight": 3, "data": { "Name": "minecraft:short_grass" } }, { "weight": 3, "data": { "Name": "minecraft:fern" } }, { "weight": 2, "data": { "Name": "iaf:limestone_pebble" } }] }, "chance": 0.4 },
+        "sides": [{ "feature": "iaf:roadside_log", "chance": 0.01, "from": 1, "to": 2 }, { "feature": "iaf:roadside_stones", "chance": 0.012, "from": 2, "to": 3 }, { "feature": "iaf:roadside_bush", "chance": 0.012, "from": 1, "to": 2 }]
+      },
+      {
+        "surface": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:dirt_path" } },
+        "rim": { "blocks": { "type": "minecraft:noise_provider", "seed": 21, "noise": { "firstOctave": 0, "amplitudes": [1.0] }, "scale": 0.35, "states": [{ "Name": "minecraft:coarse_dirt" }, { "Name": "minecraft:dirt_path" }, { "Name": "minecraft:dirt_path" }] }, "chance": 0.4 },
+        "edge": { "type": "minecraft:noise_provider", "seed": 11, "noise": { "firstOctave": 0, "amplitudes": [1.0] }, "scale": 0.3, "states": [{ "Name": "minecraft:coarse_dirt" }, { "Name": "minecraft:dirt_path" }, { "Name": "minecraft:dirt_path" }, { "Name": "minecraft:dirt_path" }, { "Name": "minecraft:coarse_dirt" }] },
+        "tuft": { "blocks": { "type": "minecraft:weighted_state_provider", "entries": [{ "weight": 6, "data": { "Name": "minecraft:short_grass" } }, { "weight": 2, "data": { "Name": "minecraft:tall_grass", "Properties": { "half": "lower" } } }, { "weight": 1, "data": { "Name": "iaf:limestone_pebble" } }] }, "chance": 0.4 },
+        "sides": [{ "feature": "iaf:roadside_stones", "chance": 0.012, "from": 2, "to": 3 }, { "feature": "iaf:roadside_bush", "chance": 0.018, "from": 1, "to": 2 }, { "feature": "iaf:roadside_log", "chance": 0.003, "from": 1, "to": 2 }]
+      }
+    ],
+    "step": { "type": "minecraft:rule_based_state_provider", "fallback": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:dirt_path_slab" } }, "rules": [{ "if_true": { "type": "minecraft:matching_blocks", "offset": [0, -1, 0], "blocks": ["minecraft:packed_mud", "minecraft:mud_bricks"] }, "then": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:mud_brick_slab" } } }, { "if_true": { "type": "minecraft:matching_blocks", "offset": [0, -1, 0], "blocks": ["iaf:limestone_cobbled"] }, "then": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:limestone_cobbled_slab" } } }, { "if_true": { "type": "minecraft:matching_blocks", "offset": [0, -1, 0], "blocks": ["iaf:limestone_cobbled_mossy"] }, "then": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:limestone_cobbled_mossy_slab" } } }, { "if_true": { "type": "minecraft:matching_blocks", "offset": [0, -1, 0], "blocks": ["iaf:limestone"] }, "then": { "type": "minecraft:simple_state_provider", "state": { "Name": "iaf:limestone_slab" } } }] },
     "width": 3,
-    "ragged": 0.8,
+    "ragged": 1.0,
     "winding": 1.0,
     "bridge": {
       "timbers": [
@@ -860,7 +893,7 @@
         }
       }
     },
-    "roadside": { "reach": 72, "surface": { "type": "minecraft:noise_provider", "seed": 12, "noise": { "firstOctave": 0, "amplitudes": [1.0] }, "scale": 0.11, "states": [{ "Name": "minecraft:dirt_path" }, { "Name": "minecraft:dirt_path" }, { "Name": "minecraft:dirt_path" }, { "Name": "minecraft:dirt_path" }, { "Name": "minecraft:coarse_dirt" }] }, "fence": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:oak_fence" } }, "fence_chance": 0.35, "stretch": 14, "props": { "type": "minecraft:weighted_state_provider", "entries": [{ "weight": 3, "data": { "Name": "iaf:thatch" } }, { "weight": 2, "data": { "Name": "minecraft:oak_log", "Properties": { "axis": "x" } } }, { "weight": 2, "data": { "Name": "minecraft:oak_log", "Properties": { "axis": "z" } } }, { "weight": 2, "data": { "Name": "minecraft:cobblestone" } }, { "weight": 1, "data": { "Name": "minecraft:pumpkin" } }] }, "prop_chance": 0.008 }
+    "roadside": { "reach": 72, "fence": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:oak_fence" } }, "fence_chance": 0.35, "stretch": 14, "props": { "type": "minecraft:weighted_state_provider", "entries": [{ "weight": 3, "data": { "Name": "iaf:thatch" } }, { "weight": 2, "data": { "Name": "minecraft:oak_log", "Properties": { "axis": "x" } } }, { "weight": 2, "data": { "Name": "minecraft:oak_log", "Properties": { "axis": "z" } } }, { "weight": 2, "data": { "Name": "minecraft:cobblestone" } }, { "weight": 1, "data": { "Name": "minecraft:pumpkin" } }] }, "prop_chance": 0.008 }
   },
   "waterside": [{
     "reach": 100,

@@ -312,7 +312,7 @@ public final class Settlements {
         List<Road> roads = roadsIn(area.minX(), area.minZ(), area.maxX(), area.maxZ());
         List<Trail.Pass> passes = new ArrayList<>();
         for (Road road : roads) {
-            passes.add(road.trail().measure(road.from().type().road(), lanes, seed, point -> closeness(road, point)));
+            passes.add(road.trail().measure(road.from().type().road(), lanes, seed, point -> closeness(road, point), false));
         }
         int x = area.getCenter().getX();
         int z = area.getCenter().getZ();
@@ -322,7 +322,7 @@ public final class Settlements {
         for (Site site : here) {
             for (Trail path : plan(site).paths()) {
                 if (path.box().intersects(area.minX(), area.minZ(), area.maxX(), area.maxZ())) {
-                    passes.add(path.measure(site.type().road(), lanes, seed, point -> 0.0));
+                    passes.add(path.measure(site.type().road(), lanes, seed, point -> 0.0, true));
                 }
             }
         }
@@ -342,6 +342,7 @@ public final class Settlements {
                 return here.stream().anyMatch(site -> plan(site).plots().firm(x, z));
             }
         });
+        lanes.survey(level, terrain);
         passes.reversed().forEach(pass -> pass.pave(level, terrain, lanes));
         List<int[]> owners = here.stream().map(site -> plan(site).plots().claim(lanes, area)).toList();
         for (Site site : here) {
@@ -356,6 +357,7 @@ public final class Settlements {
         }
         roads.stream().findFirst().flatMap(road -> road.from().type().road().roadside())
                 .ifPresent(style -> roadside(level, style, lanes, area, here));
+        passes.forEach(pass -> pass.sides(level, generator, terrain, lanes, (sideX, sideZ) -> !trodden(here, sideX, sideZ)));
         for (Site site : here) {
             title(site).ifPresent(name -> site.type().signs().raise(level, terrain, area, plan(site).posts(), name));
         }
@@ -577,12 +579,17 @@ public final class Settlements {
                 RandomSource.create(seed ^ Mth.getSeed(site.centre().getX(), 40 + turn, site.centre().getZ()))));
     }
 
+    public boolean onRoad(int x, int z, int reach) {
+        return roadsIn(x - reach, z - reach, x + reach, z + reach).stream().anyMatch(road -> road.trail().passes(x, z, reach))
+                || near(x, z, widest + sown + reach).stream()
+                .filter(site -> site.distance(x, z) <= site.size().radius() + site.type().outskirts() + reach)
+                .anyMatch(site -> plan(site).paths().stream().anyMatch(path -> path.passes(x, z, reach)));
+    }
+
     public boolean keeps(int x, int z, int radius) {
         int reach = radius + KEEP;
-        for (Road road : roadsIn(x - reach, z - reach, x + reach, z + reach)) {
-            if (road.trail().points().stream().anyMatch(point -> Math.hypot(point.x() - x, point.z() - z) <= reach)) {
-                return true;
-            }
+        if (roadsIn(x - reach, z - reach, x + reach, z + reach).stream().anyMatch(road -> road.trail().passes(x, z, reach))) {
+            return true;
         }
         for (Site site : near(x, z, widest + sown + reach)) {
             if (site.distance(x, z) > site.size().radius() + site.type().outskirts() + reach) {

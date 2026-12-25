@@ -20,7 +20,7 @@ public record MapDescriptor(String map, int blocksPerPixel, int originX, int ori
     }
 
     public record Rivers(int color, int level, double narrowest, double widening, double depth, double deepening, double valley, double winding,
-                         List<String> bed, List<String> bank, List<String> marsh, String cliff) {
+                         List<String> bed, List<String> bank, List<String> marsh, List<String> cliff) {
         private static final double DEEPEST = 28.0;
 
         public Rivers {

@@ -1,0 +1,1 @@
+{ "type": "iaf:lying_log", "config": { "ground": "iaf:roadside_ground", "log": { "type": "minecraft:weighted_state_provider", "entries": [{ "weight": 3, "data": { "Name": "minecraft:oak_log" } }, { "weight": 1, "data": { "Name": "iaf:rotten_log" } }] }, "length": { "type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 3 } } }

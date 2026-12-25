@@ -45,6 +45,7 @@ public final class TerrumbraMapData {
     private static final double FLOODPLAIN = 44.0;
     private static final int MARSH_LENGTH = 200;
     private static final int MARSH_STRETCH = 5;
+    private static final int CLIFF_ROCK = 7;
     private static final double CLIFF_RISE = 2.3;
     private static final double CLIFF_FACE = 40.0;
     private static final double VALLEY_RISE = 10.0;
@@ -63,7 +64,7 @@ public final class TerrumbraMapData {
     private final List<Identifier> riverBed;
     private final List<Identifier> riverBank;
     private final List<Identifier> riverMarsh;
-    private final Identifier riverCliff;
+    private final List<Identifier> riverCliff;
     private final int width;
     private final int height;
     private final byte[] pixelPalette;
@@ -96,7 +97,7 @@ public final class TerrumbraMapData {
         this.streams = streams;
         this.riverBed = descriptor.rivers().map(style -> style.bed().stream().map(Identifier::parse).toList()).orElse(List.of());
         this.riverMarsh = descriptor.rivers().map(style -> style.marsh().stream().map(Identifier::parse).toList()).orElse(List.of());
-        this.riverCliff = descriptor.rivers().map(style -> Identifier.parse(style.cliff())).orElse(null);
+        this.riverCliff = descriptor.rivers().map(style -> style.cliff().stream().map(Identifier::parse).toList()).orElse(List.of());
         this.riverBank = descriptor.rivers().map(style -> style.bank().stream().map(Identifier::parse).toList()).orElse(List.of());
         this.width = width;
         this.height = height;
@@ -300,7 +301,11 @@ public final class TerrumbraMapData {
 
     public Identifier riverCliffAt(int blockX, int blockZ, long seed) {
         double shore = riverShoreAt(blockX, blockZ, seed);
-        return shore > 0.0 && shore < CLIFF_FACE && cliff(blockX, blockZ, seed) > 0.05 ? riverCliff : null;
+        if (riverCliff.isEmpty() || shore <= 0.0 || shore >= CLIFF_FACE || cliff(blockX, blockZ, seed) <= 0.05) {
+            return null;
+        }
+        return riverCliff.get(Math.clamp((int) (riverStretchAt(blockX, blockZ, CLIFF_ROCK, seed) * riverCliff.size()),
+                0, riverCliff.size() - 1));
     }
 
     private double cliff(int blockX, int blockZ, long seed) {
@@ -452,7 +457,8 @@ public final class TerrumbraMapData {
                 override.heightBandNoise() == null ? defaults.heightBandNoise() : override.heightBandNoise(),
                 override.heightBandVariation() == null ? defaults.heightBandVariation() : override.heightBandVariation(),
                 override.snow() == null ? defaults.snow() : override.snow(),
-                override.strata() == null ? defaults.strata() : override.strata());
+                override.strata() == null ? defaults.strata() : override.strata(),
+                override.rockLayers() == null ? defaults.rockLayers() : override.rockLayers());
     }
 
     private ParamField.Sample terrainProfileAt(int blockX, int blockZ, long seed) {
@@ -1070,7 +1076,32 @@ public final class TerrumbraMapData {
             strata = new Strata(from, to, byHeight);
         }
 
-        return new SurfaceMaterialProfile(patches, heightBands, heightBandNoise, heightBandVariation, snow, strata);
+        List<RockLayer> rockLayers = json.has("rock_layers")
+                ? parseRockLayers(json.getAsJsonArray("rock_layers"), name + ".rock_layers") : null;
+        return new SurfaceMaterialProfile(patches, heightBands, heightBandNoise, heightBandVariation, snow, strata,
+                rockLayers);
+    }
+
+    private static List<RockLayer> parseRockLayers(JsonArray json, String name) throws IOException {
+        List<RockLayer> layers = new ArrayList<>();
+        for (int index = 0; index < json.size(); index++) {
+            JsonObject layer = json.get(index).getAsJsonObject();
+            String label = name + "[" + index + "]";
+            Identifier block = parseIdentifier(layer.get("block"), label + ".block");
+            if (index == json.size() - 1) {
+                layers.add(new RockLayer(block, Integer.MIN_VALUE, 0.0, null));
+                break;
+            }
+            int downTo = layer.get("down_to").getAsInt();
+            double variation = layer.get("variation").getAsDouble();
+            if (downTo < -2048 || downTo > 2048 || !(variation >= 0.0 && variation <= 128.0)
+                    || !layers.isEmpty() && downTo >= layers.getLast().downTo()) {
+                throw new IOException("Invalid depth in " + label);
+            }
+            layers.add(new RockLayer(block, downTo, variation,
+                    parseIdentifier(layer.get("noise"), label + ".noise")));
+        }
+        return List.copyOf(layers);
     }
 
     private static Identifier parseIdentifier(JsonElement element, String name) throws IOException {
@@ -1167,7 +1198,11 @@ public final class TerrumbraMapData {
     }
 
     public record SurfaceMaterialProfile(List<PatchMaterial> patches, List<HeightBand> heightBands, Identifier heightBandNoise,
-                                         Double heightBandVariation, SnowMaterial snow, Strata strata) {
+                                         Double heightBandVariation, SnowMaterial snow, Strata strata,
+                                         List<RockLayer> rockLayers) {
+    }
+
+    public record RockLayer(Identifier block, int downTo, double variation, Identifier noise) {
     }
 
     private record Channel(double ceiling, double shore) {

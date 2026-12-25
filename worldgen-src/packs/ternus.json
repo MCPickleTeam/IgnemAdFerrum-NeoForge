@@ -3,6 +3,10 @@
   "color": "#709066",
   "terrain": "land",
   "climate": { "temperature": 0.6, "downfall": 0.6 },
+  "ground": { "rock_layers": [
+    { "block": "iaf:limestone", "down_to": 30, "variation": 18, "noise": "iaf:terrumbra_rock" },
+    { "block": "iaf:grey_granite", "down_to": -40, "variation": 15, "noise": "iaf:terrumbra_rock" },
+    { "block": "minecraft:deepslate" } ] },
   "biomes": {
     "ternus_forest_steppe": { "weight": 35, "template": "plains",
       "relief": { "base_height": 72, "height_multiplier": 0.2, "rampart_height": 0 },

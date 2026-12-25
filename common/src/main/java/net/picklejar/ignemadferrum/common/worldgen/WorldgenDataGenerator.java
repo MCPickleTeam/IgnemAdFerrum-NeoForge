@@ -27,6 +27,7 @@ public final class WorldgenDataGenerator {
     private static final Set<String> BODY_KEYS = Set.of(
             "flora", "ground", "relief", "features", "fauna", "ambience", "climate", "variants");
     private static final String WILLOW = "iaf:willow";
+    private static final int TREE_TO_ROAD = 4;
     private static final double WILLOW_COLDEST = 0.2;
     private static final double WILLOW_HOTTEST = 0.85;
     private static final double WILLOW_DRIEST = 0.35;
@@ -41,7 +42,7 @@ public final class WorldgenDataGenerator {
     private static final Set<String> RELIEF_KEYS = Set.of("base_height", "height_multiplier", "ridge_strength", "cuesta_height", "rampart_height", "canyon_height", "fold_height", "fjord_height", "rock_town_height",
             "ridge_sharpness", "noise_scale", "noise_octaves", "noise_lacunarity", "noise_persistence", "transition");
     private static final Set<String> SURFACE_MATERIAL_KEYS = Set.of(
-            "patches", "height_bands", "height_band_noise", "height_band_variation", "snow", "strata");
+            "patches", "height_bands", "height_band_noise", "height_band_variation", "snow", "strata", "rock_layers");
     private static final Set<String> SURFACE_RULE_KEYS = Set.of("top", "under", "under_depth", "rock", "marsh", "underwater_top");
     private static final Set<String> MARSH_KEYS = Set.of("noise", "min_threshold", "rim_block", "rim_min_threshold");
     private static final List<String> STEPS = List.of("raw_generation", "lakes", "local_modifications",
@@ -569,6 +570,7 @@ public final class WorldgenDataGenerator {
             heightmap.addProperty("heightmap", "OCEAN_FLOOR");
             placement.add(heightmap);
             placement.add(type("minecraft:biome"));
+            placement.add(offRoad());
             JsonObject placedFeature = new JsonObject();
             placedFeature.addProperty("feature", id);
             placedFeature.add("placement", placement);
@@ -655,7 +657,14 @@ public final class WorldgenDataGenerator {
             heightmap.addProperty("heightmap", "OCEAN_FLOOR");
             placement.add(heightmap);
             placement.add(type("minecraft:biome"));
+            placement.add(offRoad());
             return placement;
+        }
+
+        private static JsonObject offRoad() {
+            JsonObject filter = type("iaf:off_road");
+            filter.addProperty("reach", TREE_TO_ROAD);
+            return filter;
         }
 
         private String speciesFeature(String label, String speciesId) {

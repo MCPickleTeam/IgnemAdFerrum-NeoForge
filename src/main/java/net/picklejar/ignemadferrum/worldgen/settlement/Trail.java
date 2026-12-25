@@ -1,6 +1,7 @@
 package net.picklejar.ignemadferrum.worldgen.settlement;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -9,6 +10,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.picklejar.ignemadferrum.common.worldgen.GradientNoise;
@@ -29,12 +31,22 @@ record Trail(List<Router.Point> points, BitSet bridged, BoundingBox box) {
     private static final int LOOK = 3;
     private static final int DEEPEST = 48;
     private static final double RAIL = 1.2;
-    private static final int BANK = 8;
+    static final int BANK = 8;
     private static final double WOBBLE = 7.0;
-    private static final double VILLAGE = 0.4;
+    private static final double BLEND = 0.2;
+    private static final double DRIFT = 6.0;
+    private static final double EDGE = -1.0;
+    private static final double TUFT = -0.6;
+    private static final double TONGUE = 3.0;
+    private static final double ISLAND = 14.0;
+    private static final double GATHER = 6.0;
 
     interface Closeness {
         double at(Router.Point point);
+    }
+
+    interface Open {
+        boolean at(int x, int z);
     }
 
     static Trail of(List<Router.Point> route, RoadStyle style, Terrain terrain) {
@@ -87,11 +99,42 @@ record Trail(List<Router.Point> points, BitSet bridged, BoundingBox box) {
         }
     }
 
-    record Pass(Trail trail, RoadStyle style, Closeness closeness, double[] distance, int[] nearest) {
+    record Pass(Trail trail, RoadStyle style, Closeness closeness, boolean settled, double[] distance, int[] nearest) {
         int tread(Lanes lanes, int x, int z) {
             int index = lanes.index(x, z);
             boolean bridge = trail.bridged.get(nearest[index]);
             return distance[index] > (bridge ? RAIL : 0.0) ? NONE : bridge ? trail.points.get(nearest[index]).y() : lanes.top(x, z);
+        }
+
+        RoadStyle.Look look(WorldGenLevel level, Lanes lanes, int index, BlockPos pos) {
+            double drift = GradientNoise.sample(level.getSeed(), pos.getX() / DRIFT, pos.getZ() / DRIFT);
+            double close = closeness.at(trail.points.get(nearest[index]));
+            return style.look(level, pos.offset((int) Math.round(drift * DRIFT), 0, 0), lanes.soil(index),
+                    settled ? 1.0 : close <= 0.0 ? 0.0 : close + drift * BLEND);
+        }
+
+        void sides(WorldGenLevel level, ChunkGenerator generator, Terrain terrain, Lanes lanes, Open open) {
+            for (int index = 0; index < distance.length; index++) {
+                int x = lanes.x(index);
+                int z = lanes.z(index);
+                if (distance[index] == Double.MAX_VALUE || !lanes.inside(x, z) || trail.bridged.get(nearest[index])
+                        || terrain.wet(x, z) || lanes.claimed(x, z) || !open.at(x, z)) {
+                    continue;
+                }
+                double away = lanes.edge(x, z);
+                BlockPos pos = new BlockPos(x, terrain.found(level, x, z) + 1, z);
+                if (!level.isEmptyBlock(pos) || level.getBlockState(pos.below()) != lanes.soil(index)) {
+                    continue;
+                }
+                RandomSource random = RandomSource.create(level.getSeed() ^ Mth.getSeed(x, 8, z));
+                double gathered = gathered(level, x, z);
+                for (RoadStyle.Side side : look(level, lanes, index, pos).sides()) {
+                    if (away >= side.from() && away <= side.to() && random.nextFloat() < side.chance() * gathered) {
+                        side.feature().value().place(level, generator, random, pos);
+                        break;
+                    }
+                }
+            }
         }
 
         void pave(WorldGenLevel level, Terrain terrain, Lanes lanes) {
@@ -108,7 +151,7 @@ record Trail(List<Router.Point> points, BitSet bridged, BoundingBox box) {
         }
     }
 
-    Pass measure(RoadStyle style, Lanes lanes, long seed, Closeness closeness) {
+    Pass measure(RoadStyle style, Lanes lanes, long seed, Closeness closeness, boolean settled) {
         int reach = Mth.ceil(style.width() / 2.0) + BANK + 2;
         double[] distance = new double[lanes.size()];
         int[] nearest = new int[lanes.size()];
@@ -144,7 +187,7 @@ record Trail(List<Router.Point> points, BitSet bridged, BoundingBox box) {
                 distance[index] += style.ragged() * GradientNoise.sample(seed, x / WOBBLE, z / WOBBLE);
             }
         }
-        return new Pass(this, style, closeness, distance, nearest);
+        return new Pass(this, style, closeness, settled, distance, nearest);
     }
 
     private long part(RoadStyle style, int at, int x, int z, double close) {
@@ -172,14 +215,44 @@ record Trail(List<Router.Point> points, BitSet bridged, BoundingBox box) {
                     rising(at));
             return;
         }
+        BlockPos pos = new BlockPos(x, terrain.found(level, x, z), z);
+        RoadStyle.Look look = pass.look(level, lanes, index, pos);
         if (d > 0.0) {
+            if (!terrain.wet(x, z) && level.getBlockState(pos) == lanes.soil(index)) {
+                look.rim().filter(rim -> 0.5 + GradientNoise.sample(level.getSeed(), x / TONGUE, z / TONGUE) < rim.chance()).map(rim -> rim.blocks().getState(level, random, pos))
+                        .filter(rim -> rim.getFluidState().isEmpty() || enclosed(level, pos))
+                        .ifPresent(rim -> level.setBlock(pos, rim, 2));
+                tuft(level, random, look, pos.above());
+            }
             return;
         }
-        BlockPos pos = new BlockPos(x, terrain.found(level, x, z), z);
-        BlockStateProvider surface = style.roadside().isPresent()
-                && pass.closeness().at(points.get(at)) > VILLAGE ? style.roadside().get().surface() : style.surface();
-        level.setBlock(pos, surface.getState(level, random, pos), 2);
+        BlockStateProvider blocks = look.edge().filter(edge -> d > EDGE).orElse(look.surface());
+        level.setBlock(pos, blocks.getState(level, random, pos), 2);
         clear(level, pos);
+        if (d > TUFT) {
+            tuft(level, random, look, pos.above());
+        }
+    }
+
+    private static void tuft(WorldGenLevel level, RandomSource random, RoadStyle.Look look, BlockPos pos) {
+        look.tuft().filter(tuft -> random.nextFloat() < tuft.chance() * (0.4 + gathered(level, pos.getX(), pos.getZ())) && level.isEmptyBlock(pos))
+                .map(tuft -> tuft.blocks().getState(level, random, pos)).filter(plant -> plant.canSurvive(level, pos))
+                .ifPresent(plant -> Fields.plant(level, plant, pos));
+    }
+
+    private static double gathered(WorldGenLevel level, int x, int z) {
+        return Math.max(0.0, GradientNoise.sample(~level.getSeed(), x / ISLAND, z / ISLAND)) * GATHER;
+    }
+
+    private static boolean enclosed(WorldGenLevel level, BlockPos pos) {
+        return level.isEmptyBlock(pos.above()) && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)
+                && Direction.Plane.HORIZONTAL.stream().allMatch(side -> level.getFluidState(pos.relative(side)).isSource()
+                || level.getBlockState(pos.relative(side)).isFaceSturdy(level, pos.relative(side), side.getOpposite()));
+    }
+
+    boolean passes(int x, int z, int reach) {
+        return box.inflatedBy(reach).isInside(x, box.minY(), z)
+                && points.stream().anyMatch(point -> Math.hypot(point.x() - x, point.z() - z) <= reach);
     }
 
     private boolean rising(int at) {

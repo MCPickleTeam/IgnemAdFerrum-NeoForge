@@ -49,6 +49,7 @@ public final class MapDescriptorLoader {
                 json.get("valley").getAsDouble(), json.get("winding").getAsDouble(),
                 json.getAsJsonArray("bed").asList().stream().map(JsonElement::getAsString).toList(),
                 json.getAsJsonArray("bank").asList().stream().map(JsonElement::getAsString).toList(),
-                json.getAsJsonArray("marsh").asList().stream().map(JsonElement::getAsString).toList(), json.get("cliff").getAsString());
+                json.getAsJsonArray("marsh").asList().stream().map(JsonElement::getAsString).toList(),
+                json.getAsJsonArray("cliff").asList().stream().map(JsonElement::getAsString).toList());
     }
 }

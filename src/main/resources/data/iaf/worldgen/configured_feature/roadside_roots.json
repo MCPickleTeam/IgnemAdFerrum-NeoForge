@@ -1,0 +1,1 @@
+{ "type": "iaf:heap", "config": { "ground": "iaf:road_marsh", "blocks": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:mangrove_roots" } }, "height": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 }, "slope": 1 } }

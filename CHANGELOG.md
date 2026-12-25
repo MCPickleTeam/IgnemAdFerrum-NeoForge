@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.5.86] - 2026-12-25
+- roads look different by place: forest, open steppe, marsh, rocky ground and villages each have their own surface and edges
+- stones, bushes, logs and grass line the roads, trees no longer grow on them
+- the ground under Ternus is limestone, with grey granite below it and deepslate at the bottom; some river cliffs are granite
+- roads in Ternus use local limestone instead of plain stone
+- limestone, granite and slate work in recipes that need plain stone or cobblestone
+
 ## [0.5.85] - 2026-12-25
 - Ternus settlements: lone homesteads, hamlets and villages, scattered without a grid
 - winding roads between neighbouring settlements, with bridges where the ground falls away

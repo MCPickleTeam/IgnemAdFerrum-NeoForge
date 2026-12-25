@@ -112,7 +112,10 @@ record Fields(SettlementType type, long seed, Plots plots, AtomicReference<Acres
     }
 
     static void plant(WorldGenLevel level, RandomSource random, BlockStateProvider plant, BlockPos pos) {
-        BlockState state = plant.getState(level, random, pos);
+        plant(level, plant.getState(level, random, pos), pos);
+    }
+
+    static void plant(WorldGenLevel level, BlockState state, BlockPos pos) {
         level.setBlock(pos, state, 2);
         if (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) {
             level.setBlock(pos.above(), state.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER), 2);

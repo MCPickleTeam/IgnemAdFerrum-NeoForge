@@ -1,0 +1,1 @@
+{ "type": "iaf:lying_log", "config": { "ground": "iaf:roadside_ground", "log": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:mud_brick_wall" } }, "length": { "type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 4 } } }

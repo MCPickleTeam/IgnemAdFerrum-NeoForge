@@ -6,7 +6,7 @@
     { "type": "minecraft:count", "count": 4 },
     { "type": "minecraft:random_offset", "xz_spread": { "type": "minecraft:trapezoid", "min": -6, "max": 6, "plateau": 0 }, "y_spread": 0 },
     { "type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING_NO_LEAVES" },
-    { "type": "minecraft:biome" },
+    { "type": "minecraft:biome" }, { "type": "iaf:off_road", "reach": 4 },
     { "type": "iaf:under_trees", "reach": 4 },
     { "type": "minecraft:block_predicate_filter", "predicate": { "type": "minecraft:matching_block_tag", "tag": "minecraft:air" } }
   ]

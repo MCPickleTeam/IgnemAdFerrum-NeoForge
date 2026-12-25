@@ -18,6 +18,7 @@ import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
@@ -27,11 +28,14 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import net.picklejar.ignemadferrum.common.worldgen.ColumnSlope;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public final class TerrumbraSurfaceChunkGenerator extends NoiseBasedChunkGenerator {
     private static final int BED_DEPTH = 3;
     private static final int CLIFF_DEPTH = 8;
+    private static final double LAYER_ROUGHNESS = 2.5;
+    private static final Identifier LAYER_GRAIN = Identifier.fromNamespaceAndPath("iaf", "terrumbra_surface_grain");
     public static final MapCodec<TerrumbraSurfaceChunkGenerator> CODEC = RecordCodecBuilder.mapCodec(instance ->
             instance.group(
                     BiomeSource.CODEC.fieldOf("biome_source").forGetter(generator -> generator.biomeSource),
@@ -87,6 +91,9 @@ public final class TerrumbraSurfaceChunkGenerator extends NoiseBasedChunkGenerat
                         map::surfaceMaterialsFor);
                 if (profile.strata() != null) {
                     applyStrata(chunk, profile.strata(), blockX, surfaceY, blockZ, blocks);
+                }
+                if (profile.rockLayers() != null) {
+                    applyRockLayers(chunk, profile.rockLayers(), randomState, noises, blockX, surfaceY, blockZ, blocks);
                 }
 
                 Identifier bed = map.riverGroundAt(blockX, blockZ, runtime.seed());
@@ -150,6 +157,31 @@ public final class TerrumbraSurfaceChunkGenerator extends NoiseBasedChunkGenerat
                     .orElseThrow(() -> new IllegalStateException("Unknown Terrumbra strata block: " + id))
                     .defaultBlockState());
             chunk.setBlockState(pos, state);
+        }
+    }
+
+    private void applyRockLayers(ChunkAccess chunk, List<TerrumbraMapData.RockLayer> layers, RandomState randomState,
+                                 Map<Identifier, NormalNoise> noises, int blockX, int surfaceY, int blockZ,
+                                 Map<Identifier, BlockState> blocks) {
+        BlockState rock = this.generatorSettings().value().defaultBlock();
+        double grain = noiseValue(randomState, noises, LAYER_GRAIN, blockX, blockZ) * LAYER_ROUGHNESS;
+        int top = surfaceY;
+        for (int index = 0; index < layers.size(); index++) {
+            TerrumbraMapData.RockLayer layer = layers.get(index);
+            int bottom = chunk.getMinY();
+            if (index < layers.size() - 1) {
+                double border = layer.downTo() + grain + layer.variation()
+                        * noise(randomState, noises, layer.noise()).getValue(blockX, layer.downTo() * 16.0, blockZ);
+                bottom = Math.max(bottom, (int) Math.floor(border));
+            }
+            BlockState state = block(blocks, layer.block());
+            for (int y = top; y >= bottom; y--) {
+                LevelChunkSection section = chunk.getSection(chunk.getSectionIndex(y));
+                if (section.getBlockState(blockX & 15, y & 15, blockZ & 15) == rock) {
+                    section.setBlockState(blockX & 15, y & 15, blockZ & 15, state, false);
+                }
+            }
+            top = Math.min(top, bottom - 1);
         }
     }
 
@@ -220,9 +252,12 @@ public final class TerrumbraSurfaceChunkGenerator extends NoiseBasedChunkGenerat
 
     private static double noiseValue(RandomState randomState, Map<Identifier, NormalNoise> noises,
                                      Identifier noiseId, int blockX, int blockZ) {
-        NormalNoise noise = noises.computeIfAbsent(noiseId, id -> randomState.getOrCreateNoise(
+        return noise(randomState, noises, noiseId).getValue(blockX, 0.0, blockZ);
+    }
+
+    private static NormalNoise noise(RandomState randomState, Map<Identifier, NormalNoise> noises, Identifier noiseId) {
+        return noises.computeIfAbsent(noiseId, id -> randomState.getOrCreateNoise(
                 ResourceKey.create(Registries.NOISE, id)));
-        return noise.getValue(blockX, 0.0, blockZ);
     }
 
     private static boolean between(double value, double min, double max) {

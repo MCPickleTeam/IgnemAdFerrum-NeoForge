@@ -79,7 +79,8 @@ record YardPlan(int street, int side, double start, double end, int back, int de
                 RandomSource random = RandomSource.create(level.getSeed() ^ Mth.getSeed(blockX, 1, blockZ));
                 if (walked(blockX, blockZ, 0) && !covers(blockX, blockZ)) {
                     BlockPos ground = new BlockPos(blockX, terrain.found(level, blockX, blockZ), blockZ);
-                    level.setBlock(ground, type.road().surface().getState(level, random, ground), 2);
+                    level.setBlock(ground, type.road().look(level, ground, level.getBlockState(ground), 1.0).surface()
+                            .getState(level, random, ground), 2);
                     level.setBlock(ground.above(), Blocks.AIR.defaultBlockState(), 2);
                 }
                 int side = side(blockX, blockZ);

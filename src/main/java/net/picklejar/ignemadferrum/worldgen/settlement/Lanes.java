@@ -1,7 +1,9 @@
 package net.picklejar.ignemadferrum.worldgen.settlement;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import java.util.Arrays;
@@ -20,6 +22,7 @@ final class Lanes {
     private final double[] height;
     private final double[] depth;
     private final int[] top;
+    private final BlockState[] soil;
 
     Lanes(BoundingBox area) {
         this.area = area;
@@ -31,6 +34,7 @@ final class Lanes {
         this.height = new double[edge.length];
         this.depth = new double[edge.length];
         this.top = new int[edge.length];
+        this.soil = new BlockState[edge.length];
         Arrays.fill(edge, Double.MAX_VALUE);
         Arrays.fill(slope, Double.MAX_VALUE);
     }
@@ -113,6 +117,18 @@ final class Lanes {
                 }
             }
         }
+    }
+
+    void survey(WorldGenLevel level, Terrain terrain) {
+        for (int index = 0; index < edge.length; index++) {
+            if (edge[index] != Double.MAX_VALUE && inside(x(index), z(index))) {
+                soil[index] = level.getBlockState(new BlockPos(x(index), terrain.found(level, x(index), z(index)), z(index)));
+            }
+        }
+    }
+
+    BlockState soil(int index) {
+        return soil[index];
     }
 
     int top(int x, int z) {
