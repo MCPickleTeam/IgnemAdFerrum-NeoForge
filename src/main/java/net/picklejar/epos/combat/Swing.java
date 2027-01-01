@@ -26,6 +26,7 @@ import net.picklejar.epos.network.LockTargetS2C;
 import net.picklejar.epos.network.SwingS2C;
 import net.picklejar.epos.skills.Perk;
 import net.picklejar.epos.skills.Skills;
+import net.picklejar.epos.smithing.Heft;
 
 public final class Swing {
     private static final int BASE_TICKS = 15;
@@ -109,7 +110,7 @@ public final class Swing {
     }
 
     public static int durationTicks(ItemStack weapon, double staminaRatio) {
-        double speed = Math.max(0.3, CombatData.weapon(weapon).attackSpeedMultiplier());
+        double speed = Math.max(0.3, Heft.speed(weapon));
         return Math.clamp(Math.round(BASE_TICKS / speed * Stamina.swingSlowdown(staminaRatio)), 8, 48);
     }
 
@@ -135,7 +136,8 @@ public final class Swing {
             return;
         }
         AttackDirection.choose(player, direction);
-        int duration = (int) Math.round(durationTicks(weapon, Stamina.ratio(player), player.getOffhandItem()) * Wounds.swingSlowdown(player));
+        int duration = (int) Math.round(durationTicks(weapon, Stamina.ratio(player), player.getOffhandItem())
+                * Wounds.swingSlowdown(player) * Skills.swingTime(player, weapon));
         boolean master = now <= MASTER_UNTIL.getOrDefault(player.getUUID(), Long.MIN_VALUE);
         MASTER_UNTIL.remove(player.getUUID());
         double bonus = master ? MASTER_DAMAGE : 1.0;
@@ -151,7 +153,7 @@ public final class Swing {
         WeaponStats stats = CombatData.weapon(weapon);
         Stamina.spend(player, (6.0 + stats.baseImpact() * 0.15) * direction.staminaCost
                 * (1 + Stamina.armourCostIncrease(player))
-                * Skills.swingCost(player, stats.style())
+                * Skills.swingCost(player, stats.style()) * Heft.stamina(player, weapon)
                 * CombatData.shield(player.getOffhandItem()).attackStaminaCost());
         if (combo != null) {
             broadcast(player, SwingS2C.COMBO, direction, duration, Combos.index(combo));

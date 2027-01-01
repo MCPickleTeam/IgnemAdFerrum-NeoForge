@@ -1,1 +1,1 @@
-{ "parent": "minecraft:item/handheld", "textures": { "layer0": "epos:item/flint_hoe_head" } }
+{ "parent": "minecraft:item/handheld", "textures": { "layer0": "epos:item/part/tool/flint_hoe_head" } }

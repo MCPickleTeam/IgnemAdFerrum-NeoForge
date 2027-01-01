@@ -91,9 +91,9 @@ public final class CombatDamage {
         AttackDirection direction = AttackDirection.of(attacker);
         DamageProfile panel = direction.panel(weapon.panel());
         double base = event.getAmount() * Stamina.attackMultiplier(attacker) * Wounds.attackMultiplier(attacker)
-                * Swing.masterDamage()
+                * Swing.masterDamage() * WeaponWear.holds(attacker.getMainHandItem())
                 * direction.effectiveness(weapon.panel())
-                * Skills.meleeDamage(attacker, weapon.style());
+                * Skills.meleeDamage(attacker, weapon.style(), attacker.getMainHandItem());
         BodyPart part = attacker instanceof Player && Features.on(Features.Feature.BODY_AIM)
                 ? direction.part(aimedPart(attacker, target)) : randomPart(attacker.getRandom());
         boolean armoured = worn(target).stream().anyMatch(layer -> layer.column() == 2 && layer.stats().coverOf(part) != null);

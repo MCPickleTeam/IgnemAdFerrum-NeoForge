@@ -1,0 +1,1 @@
+{ "widened_by": "epos:inventive", "arm": -0.5, "order": 45, "needs": [ "head", "handle" ], "unless": [ "pair" ], "blade": true, "handle_length": "short", "work": 3, "sound": "minecraft:block.anvil.land", "volume": 0.2, "place": [ 30, 66 ] }

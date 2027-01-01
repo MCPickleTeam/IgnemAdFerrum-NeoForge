@@ -1,1 +1,1 @@
-{ "parent": "minecraft:item/handheld", "textures": { "layer0": "epos:item/wooden_spear_head" } }
+{ "parent": "minecraft:item/handheld", "textures": { "layer0": "epos:item/part/tool/wooden_spear_head" } }

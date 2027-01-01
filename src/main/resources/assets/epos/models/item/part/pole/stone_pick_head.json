@@ -1,1 +1,1 @@
-{ "parent": "epos:item/part/pole_base", "textures": { "layer0": "epos:item/stone_pick_head" } }
+{ "parent": "epos:item/part/pole_base", "textures": { "layer0": "epos:item/part/pole/stone_pick_head" } }

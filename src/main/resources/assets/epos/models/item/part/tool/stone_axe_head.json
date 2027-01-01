@@ -1,1 +1,1 @@
-{ "parent": "minecraft:item/handheld", "textures": { "layer0": "epos:item/stone_axe_head" } }
+{ "parent": "minecraft:item/handheld", "textures": { "layer0": "epos:item/part/tool/stone_axe_head" } }

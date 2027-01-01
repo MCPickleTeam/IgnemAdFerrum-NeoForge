@@ -1,1 +1,1 @@
-{ "parent": "epos:item/part/pole_base", "textures": { "layer0": "epos:item/iron_pick_half" } }
+{ "parent": "epos:item/part/pole_base", "textures": { "layer0": "epos:item/part/pole/iron_pick_half" } }

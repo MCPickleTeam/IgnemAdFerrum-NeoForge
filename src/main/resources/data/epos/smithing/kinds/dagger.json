@@ -1,1 +1,1 @@
-{ "speed": 1.0, "blow": 2.5, "swing": -1.8, "mines": "none", "holds": "tang", "blade": true, "combat": "epos:hunting_sword", "combat_set": { "reach": 1.6, "attack_speed_multiplier": 1.2 }, "knowledge": "epos:standard/dagger" }
+{ "speed": 1.0, "blow": 2.5, "arm": 0.3, "mines": "none", "holds": "tang", "blade": true, "combat": "epos:hunting_sword", "combat_set": { "reach": 1.6, "attack_speed_multiplier": 1.2 }, "knowledge": "epos:standard/dagger" }

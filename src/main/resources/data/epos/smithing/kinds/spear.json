@@ -1,1 +1,1 @@
-{ "speed": 1.0, "blow": 4.0, "swing": -2.9, "mines": "none", "handle": "long", "holds": "tang", "throws": true, "combat": "epos:spear", "combat_short": { "style": "one_handed", "reach": 2.4 }, "knowledge": "epos:standard/spear" }
+{ "speed": 1.0, "blow": 4.0, "mines": "none", "handle": "long", "holds": "tang", "throws": true, "combat": "epos:spear", "combat_short": { "style": "one_handed", "reach": 2.4 }, "knowledge": "epos:standard/spear" }

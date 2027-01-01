@@ -73,7 +73,7 @@ public final class ShelfRenderer implements BlockEntityRenderer<ShelfBlockEntity
 
     static StillItems.Placed lying(ItemStack stack, int seed, double[] spot) {
         return new Layer(stack, seed, 0, 0, mix(seed), spot, ABOVE_GROUND, 0, ShelfBlockEntity.pieces(stack), ShelfBlockEntity.upright(stack),
-                ShelfBlockEntity.fullBlock(stack.getItem()), ShelfBlockEntity.bulky(stack), ShelfBlockEntity.stacked(stack), mix(seed) & 255);
+                ShelfBlockEntity.fullBlock(stack.getItem()), ShelfBlockEntity.bulky(stack), ShelfBlockEntity.stacked(stack), mix(seed) & 255, false);
     }
 
     private static List<Layer> lay(ShelfBlockEntity shelf) {
@@ -87,7 +87,7 @@ public final class ShelfRenderer implements BlockEntityRenderer<ShelfBlockEntity
                 ItemStack stack = pile.get(l);
                 laid.add(new Layer(stack, seed + i * 16 + l, i, l, mix(seed ^ mix(i * 31 + l * 977)), spot, y,
                         l == pile.size() - 1 ? shelf.placedAt[i] : 0, ShelfBlockEntity.pieces(stack), ShelfBlockEntity.upright(stack),
-                        ShelfBlockEntity.fullBlock(stack.getItem()), ShelfBlockEntity.bulky(stack), ShelfBlockEntity.stacked(stack), shelf.facing().toYRot()));
+                        ShelfBlockEntity.fullBlock(stack.getItem()), ShelfBlockEntity.bulky(stack), ShelfBlockEntity.stacked(stack), shelf.facing().toYRot(), shelf.layout().boards().length > 1));
                 y += ShelfBlockEntity.height(stack);
             }
         }
@@ -100,10 +100,15 @@ public final class ShelfRenderer implements BlockEntityRenderer<ShelfBlockEntity
     }
 
     private record Layer(ItemStack stack, int seed, int cell, int level, int hash, double[] spot, float y, long placedAt, int pieces,
-            boolean upright, boolean full, boolean bulky, boolean stacked, float yaw) implements StillItems.Placed {
+            boolean upright, boolean full, boolean bulky, boolean stacked, float yaw, boolean boarded) implements StillItems.Placed {
         @Override
         public float drop() {
             return ShelfRenderer.drop(placedAt);
+        }
+
+        @Override
+        public float around() {
+            return stacked || full || upright || bulky ? 0 : SIZE;
         }
 
         @Override
@@ -127,7 +132,7 @@ public final class ShelfRenderer implements BlockEntityRenderer<ShelfBlockEntity
                 }
                 return;
             }
-            float turn = (hash & 1023) * 360F / 1024;
+            float turn = boarded ? 45 - yaw + ((hash & 15) - 7.5F) : (hash & 1023) * 360F / 1024;
             double shiftA = ((hash >> 6 & 15) - 7.5) * 0.006;
             double shiftB = ((hash >> 10 & 15) - 7.5) * 0.006;
             for (int p = 0; p < pieces; p++) {
@@ -140,7 +145,7 @@ public final class ShelfRenderer implements BlockEntityRenderer<ShelfBlockEntity
                         : upright ? ShelfBlockEntity.BLOCK_MODEL / 2
                         : ShelfBlockEntity.FLAT_SLICE * (p + 0.5F);
                 pose.translate(spot[0] + off[0] + shiftA, y + lift + drop, spot[1] + off[1] + shiftB);
-                pose.mulPose(Axis.YP.rotationDegrees(turn + (p == 0 ? 0 : (piece >>> 8 & 255) * 360F / 256)));
+                pose.mulPose(Axis.YP.rotationDegrees(turn + (p == 0 || boarded ? 0 : (piece >>> 8 & 255) * 360F / 256)));
                 if (!upright && !full) {
                     pose.mulPose(Axis.ZP.rotationDegrees(tilt));
                     if (!item.usesBlockLight()) {

@@ -57,7 +57,8 @@ public final class ModularTools {
 
     public record Module(String item, String slot, String key, String kind, String material, int durability, float speed,
             String style, float damage, int sides, String length, String holds,
-            String becomes, List<String> madeWith, boolean retired, String knowledge, float clasp, Pair pair, String look) {
+            String becomes, List<String> madeWith, boolean retired, String knowledge, float clasp, Pair pair, String look,
+            double weight, double volume) {
     }
 
     public record Pair(String becomes, String with) {
@@ -315,7 +316,7 @@ public final class ModularTools {
         return part == null ? null : part.item();
     }
 
-    private static Module moduleIn(ItemStack tool, String slot) {
+    static Module moduleIn(ItemStack tool, String slot) {
         String item = in(tool, slot);
         return item == null ? null : module(item);
     }
@@ -555,8 +556,26 @@ public final class ModularTools {
         return HeadKinds.of(kind).blow();
     }
 
-    private static double swing(Module head) {
-        return head == null ? -2.8 : HeadKinds.of(head.kind()).swing();
+    private static double swing(ItemStack tool) {
+        double speed = Heft.speed(tool);
+        return Math.clamp(1.35 * speed * speed, 0.5, 3) - 4;
+    }
+
+    public static String shape(ItemStack tool) {
+        Module head = moduleIn(tool, ToolSlots.HEAD);
+        return head == null ? null : head.style().equals("common") ? head.kind() : head.kind() + "_" + head.style();
+    }
+
+    static double usualVolume(String kind) {
+        return MODULES.values().stream().filter(part -> part.slot().equals(ToolSlots.HEAD) && part.kind().equals(kind) && !part.retired())
+                .mapToDouble(part -> part.volume() > 0 ? part.volume() : Amounts.base(part.item())).max().orElse(0);
+    }
+
+    private static float lasting(Module part) {
+        if (part.durability() != 0 || !MATERIALS.containsKey(part.material())) {
+            return part.durability();
+        }
+        return (float) (MATERIALS.get(part.material()).durability() * Heft.volume(part) / 40);
     }
 
     public static boolean axeHead(ItemStack stack) {
@@ -724,14 +743,14 @@ public final class ModularTools {
         ToolMaterial metal = material(head);
         float speed = metal.speed() * head.speed() * kindSpeed(head.kind()) * Quality.effect("speed", headFactor)
                 * eased(handle.speed(), Quality.effect("speed", gripFactor));
-        float durability = (metal.durability() + head.durability()) * Quality.effect("durability", headFactor)
-                + handle.durability() * Quality.effect("durability", gripFactor);
-        float damage = (metal.damage() + head.damage() + kindBlow(head.kind())) * Quality.effect("damage", headFactor) + handle.damage();
+        float durability = (metal.durability() * (float) Math.pow(Math.max(1, Heft.volume(head)) / 9, 0.25) + head.durability()) * Quality.effect("durability", headFactor)
+                + lasting(handle) * Quality.effect("durability", gripFactor);
+        float damage = (metal.damage() + head.damage() + kindBlow(head.kind()) * Heft.blow(tool, head)) * Quality.effect("damage", headFactor) + handle.damage();
         for (ToolSlots.Slot slot : ToolSlots.all()) {
             Module extra = slot.id().equals(ToolSlots.HEAD) || slot.id().equals(ToolSlots.HANDLE) ? null : moduleIn(tool, slot.id());
             if (extra != null) {
                 float own = factorIn(tool, slot.id());
-                durability += extra.durability() * Quality.effect("durability", own);
+                durability += lasting(extra) * Quality.effect("durability", own);
                 damage += extra.damage();
                 speed *= eased(extra.speed(), Quality.effect("speed", own));
             }
@@ -826,7 +845,7 @@ public final class ModularTools {
         tool.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.builder()
                 .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, stats.damage(), AttributeModifier.Operation.ADD_VALUE),
                         EquipmentSlotGroup.MAINHAND)
-                .add(Attributes.ATTACK_SPEED, new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, swing(head), AttributeModifier.Operation.ADD_VALUE),
+                .add(Attributes.ATTACK_SPEED, new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, swing(tool), AttributeModifier.Operation.ADD_VALUE),
                         EquipmentSlotGroup.MAINHAND)
                 .build());
     }
@@ -1023,7 +1042,8 @@ public final class ModularTools {
                     json.has("retired") && json.get("retired").getAsBoolean(),
                     json.has("knowledge") ? Identifier.parse(json.get("knowledge").getAsString()).toString() : "",
                     json.has("clasp") ? json.get("clasp").getAsFloat() : 0, pair(json),
-                    json.has("look") ? Identifier.parse(json.get("look").getAsString()).toString() : "");
+                    json.has("look") ? Identifier.parse(json.get("look").getAsString()).toString() : "",
+                    json.has("weight") ? json.get("weight").getAsDouble() : 0, json.has("volume") ? json.get("volume").getAsDouble() : 0);
         }
 
         private static Pair pair(JsonObject json) {

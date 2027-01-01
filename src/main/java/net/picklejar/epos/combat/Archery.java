@@ -80,7 +80,8 @@ public final class Archery {
         boolean spear = projectile instanceof ThrownSpear;
         double base = event.getAmount() * (owner != null && !spear && projectile instanceof AbstractArrow
                 ? Skills.bowDamage(owner)
-                        * (Skills.has(owner, Perk.Kind.LONG_SHOT) && owner.distanceTo(target) > 20 ? 1.15 : 1.0) : 1.0);
+                        * (Skills.has(owner, Perk.Kind.LONG_SHOT) && owner.distanceTo(target) > 20 ? 1.15 : 1.0) : 1.0)
+                * (projectile.getWeaponItem() == null ? 1.0 : WeaponWear.holds(projectile.getWeaponItem()));
         CombatDamage.Hit hit = CombatDamage.resolveLayers(base, panel(projectile), part, CombatDamage.worn(target),
                 1 - Stamina.armourReduction(target), Stamina.winded(target));
         LivingEntity shooter = projectile.getOwner() instanceof LivingEntity living ? living : null;

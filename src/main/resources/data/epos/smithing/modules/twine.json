@@ -1,1 +1,1 @@
-{ "item": "epos:fiber_twine", "slot": "binding", "key": "lashing", "holds": "any", "durability": 10, "speed": 1.0, "clasp": 0.48, "knowledge": "epos:part/lashing" }
+{ "item": "epos:fiber_twine", "weight": 0.03, "slot": "binding", "key": "lashing", "holds": "any", "durability": 10, "speed": 1.0, "clasp": 0.48, "knowledge": "epos:part/lashing" }

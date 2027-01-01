@@ -112,7 +112,7 @@ public final class Guard {
         Fittings.Defence fitted = isShield ? null : Fittings.of(guard);
         int window = (int) Math.round(Skills.perfectWindow(defender) * (isShield ? shield.perfectWindow() : 1.0)
                 + (isShield ? 0 : fitted.window() * 20));
-        double guardMitigation = isShield ? shield.blockImpactMitigation() : fitted.block();
+        double guardMitigation = isShield ? shield.blockImpactMitigation() * WeaponWear.holds(guard) : fitted.block();
         if (rightSide && defender.getTicksUsingItem() <= window) {
             Skills.guarded(defender, isShield ? WeaponStats.SHIELD : weapon.style(), true);
             event.setBlockedDamage((float) damage);
@@ -131,7 +131,7 @@ public final class Guard {
             return;
         }
         double cost = impact * (1.0 - guardMitigation * 0.5) * (1 + Stamina.armourCostIncrease(defender))
-                * Skills.blockCost(defender, weapon.style()) * (isShield ? 1.0 : fitted.cost())
+                * Skills.blockCost(defender, weapon.style()) * (isShield ? 1.0 : net.picklejar.epos.smithing.Heft.block(defender, defender.getMainHandItem())) * (isShield ? 1.0 : fitted.cost())
                 * (attacker != null && Skills.has(attacker, Perk.Kind.BRUTE) ? 1.25 : 1.0);
         if (!Stamina.spend(defender, cost)) {
             event.setBlockedDamage(0.0F);

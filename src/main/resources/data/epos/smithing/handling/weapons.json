@@ -1,0 +1,13 @@
+{
+  "unit": 0.0052,
+  "quick": 1.4,
+  "drag": 0.55,
+  "need_from": 0.5,
+  "need_scale": 12,
+  "levels": 10,
+  "mastery": 0.5,
+  "time": 0.6,
+  "damage": 0.5,
+  "stamina": 0.8,
+  "block": 0.6
+}

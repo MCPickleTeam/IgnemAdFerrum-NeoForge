@@ -1,1 +1,1 @@
-{ "parent": "minecraft:item/handheld", "textures": { "layer0": "epos:item/bronze_cudgel_head" } }
+{ "parent": "minecraft:item/handheld", "textures": { "layer0": "epos:item/part/tool/bronze_cudgel_head" } }

@@ -37,6 +37,23 @@ public abstract class ItemStackRenderStateMixin implements HeatGlow, PieceLayers
     }
 
     @Override
+    public float epos$size() {
+        return activeLayerCount == 0 ? 0 : Math.abs(((ItemLayerInvoker) layers[0]).epos$itemTransform().scale().x());
+    }
+
+    @Override
+    public void epos$resize(float size, float depth) {
+        if (size == 1 && depth == 1) {
+            return;
+        }
+        for (int i = 0; i < activeLayerCount; i++) {
+            ItemTransform old = ((ItemLayerInvoker) layers[i]).epos$itemTransform();
+            layers[i].setItemTransform(new ItemTransform(old.rotation(), old.translation(),
+                    new org.joml.Vector3f(old.scale()).mul(size, size, depth), old.rightRotation()));
+        }
+    }
+
+    @Override
     public void epos$place(int from, ItemTransform transform, Matrix4fc at) {
         for (int i = from; i < activeLayerCount; i++) {
             layers[i].setItemTransform(transform);

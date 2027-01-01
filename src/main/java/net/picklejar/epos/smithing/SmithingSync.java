@@ -57,6 +57,8 @@ public final class SmithingSync {
         loaders.put(ToolSlots.Loader.ID, new ToolSlots.Loader());
         loaders.put(ModularTools.ModuleLoader.ID, new ModularTools.ModuleLoader());
         loaders.put(ModularTools.MaterialLoader.ID, new ModularTools.MaterialLoader());
+        loaders.put(Heft.DensityLoader.ID, new Heft.DensityLoader());
+        loaders.put(Heft.RulesLoader.ID, new Heft.RulesLoader());
         loaders.put(Upgrades.Loader.ID, new Upgrades.Loader());
         return loaders;
     }

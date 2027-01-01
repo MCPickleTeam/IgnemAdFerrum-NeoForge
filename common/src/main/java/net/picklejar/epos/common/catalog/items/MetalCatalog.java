@@ -103,6 +103,9 @@ public final class MetalCatalog {
                 work == null ? 0 : work.get(1).getAsInt(), heat.has("burns") ? heat.get("burns").getAsInt() : 0,
                 heat.has("hardness") ? heat.get("hardness").getAsFloat() : 0, addon,
                 json.has("rusted_from") ? json.get("rusted_from").getAsString() : null);
+        if (json.has("density")) {
+            metal.density = json.get("density").getAsDouble();
+        }
         if (tool.has("becomes")) {
             metal.becomes = tool.getAsJsonObject("becomes");
         }
@@ -151,6 +154,7 @@ public final class MetalCatalog {
     public final float hardness;
     public final boolean addon;
     public final String rustedFrom;
+    public double density = 7.8;
     public JsonObject becomes = new JsonObject();
 
     private MetalCatalog(String id, Kind kind, String ingot, String ingotTexture, String english, String[] ukrainian, String tier,
@@ -202,6 +206,10 @@ public final class MetalCatalog {
     public static final Part NAILS = new Part("nails", "Nails", "цвяхи", 3, false);
     public static final Part ROD = new Part("rod", "Rod", "жезл", 0, false);
     public static final Part GUARD = new Part("guard", "Guard", "гарда", 1, false);
+    public static final Part CURVED_GUARD = new Part("curved_guard", "Curved Guard", "вигнута гарда", 1, false);
+    public static final Part ORNATE_GUARD = new Part("ornate_guard", "Ornate Guard", "оздоблена гарда", 1, false);
+    public static final Part POMMEL = new Part("pommel", "Pommel", "навершя", 2, false);
+    public static final Part DISC_POMMEL = new Part("disc_pommel", "Disc Pommel", "дискове навершя", 2, false);
     public static final Part PICK_HALF = new Part("pick_half", "Pick Head", "головка кайла", 1, false);
     public static final Part AXE_HALF = new Part("axe_half", "Axe Head", "головка сокири", 1, false);
     public static final Part HATCHET_BLADE = new Part("hatchet_blade", "Hatchet Blade", "лезо топірця", 2, false);
@@ -289,6 +297,10 @@ public final class MetalCatalog {
             parts.add(MOREMIAN_ARMOR_PLATE);
             parts.add(ROD);
             parts.add(GUARD);
+            parts.add(CURVED_GUARD);
+            parts.add(ORNATE_GUARD);
+            parts.add(POMMEL);
+            parts.add(DISC_POMMEL);
             parts.addAll(SHAPED);
             parts.addAll(PLATE_PIECES);
         }

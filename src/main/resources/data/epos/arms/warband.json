@@ -9,9 +9,10 @@
   "metals": { "rusty_iron": 3, "iron": 1 },
   "parts": {
     "handle": { "items": { "minecraft:stick": 1 } },
-    "guard": { "items": { "epos:rusty_iron_guard": 2, "epos:iron_guard": 1 } },
+    "guard": { "items": { "epos:rusty_iron_guard": 3, "epos:iron_guard": 3, "epos:iron_curved_guard": 2 } },
     "binding": { "items": { "epos:rusty_iron_nails": 1, "epos:iron_nails": 1, "epos:wedge": 1 } },
-    "wrap": { "chance": 0.5, "items": { "minecraft:leather": 1 } }
+    "wrap": { "chance": 0.5, "items": { "minecraft:leather": 1 } },
+    "pommel": { "chance": 0.6, "items": { "epos:rusty_iron_pommel": 2, "epos:iron_pommel": 3, "epos:iron_disc_pommel": 1 } }
   },
   "quality": [5, 25],
   "worn": [0.3, 0.6]

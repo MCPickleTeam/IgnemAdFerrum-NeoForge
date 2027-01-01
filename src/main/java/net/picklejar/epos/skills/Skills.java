@@ -45,6 +45,7 @@ import net.picklejar.epos.combat.Wounds;
 import net.picklejar.epos.entity.Person;
 import net.picklejar.epos.entity.ThrownSpear;
 import net.picklejar.epos.network.SkillsS2C;
+import net.picklejar.epos.smithing.Heft;
 import net.picklejar.epos.settings.Features;
 
 public final class Skills {
@@ -151,11 +152,11 @@ public final class Skills {
         return entity instanceof Player player ? level(player, skill) : entity instanceof Person person ? person.build().level(skill) : 8;
     }
 
-    private static boolean leveled(LivingEntity entity) {
+    public static boolean leveled(LivingEntity entity) {
         return entity instanceof Player || entity instanceof Person;
     }
 
-    private static double progress(LivingEntity entity, Skill skill) {
+    public static double progress(LivingEntity entity, Skill skill) {
         return (level(entity, skill) - 1) / (double) (MAX_LEVEL - 1);
     }
 
@@ -292,14 +293,37 @@ public final class Skills {
         gain(player, Skill.VITALITY, stamina * 0.15);
     }
 
+    public static double meleeDamage(LivingEntity attacker, int style, net.minecraft.world.item.ItemStack weapon) {
+        double heavy = weapon.isEmpty() ? 1 : Heft.heavy(weapon);
+        return meleeDamage(attacker, style, heavy) * Heft.damage(attacker, weapon);
+    }
+
+    public static double swingTime(LivingEntity attacker, net.minecraft.world.item.ItemStack weapon) {
+        if (!leveled(attacker) || weapon.isEmpty()) {
+            return 1.0;
+        }
+        double heavy = Heft.heavy(weapon);
+        double body = heavy * progress(attacker, Skill.STRENGTH) + (1 - heavy) * progress(attacker, Skill.AGILITY);
+        double skill = progress(attacker, Skill.forStyle(net.picklejar.epos.combat.Swing.style(weapon)));
+        return (1.16 - 0.3 * skill) * (1.05 - 0.12 * body) * Heft.time(attacker, weapon);
+    }
+
     public static double meleeDamage(LivingEntity attacker, int style) {
+        return meleeDamage(attacker, style, 1.0);
+    }
+
+    public static double bodyBlow(double body) {
+        return 0.93 + 0.3 * body;
+    }
+
+    private static double meleeDamage(LivingEntity attacker, int style, double heavy) {
         if (!leveled(attacker)) {
             return 1.0;
         }
         Skill skill = Skill.forStyle(style);
-        double weapon = 0.75 + 0.65 * progress(attacker, skill);
-        double strength = 0.9 + 0.4 * progress(attacker, Skill.STRENGTH);
-        return weapon * strength * (1 + 0.05 * perks(attacker, Perk.Kind.HEAVY_HAND))
+        double weapon = 0.6 + 0.9 * progress(attacker, skill);
+        double body = heavy * progress(attacker, Skill.STRENGTH) + (1 - heavy) * progress(attacker, Skill.AGILITY);
+        return weapon * bodyBlow(body) * (1 + 0.05 * perks(attacker, Perk.Kind.HEAVY_HAND))
                 * (1 + 0.05 * perks(attacker, Perk.Kind.DRILL, skill)) * (1 + 0.08 * perks(attacker, Perk.Kind.POWER, skill));
     }
 

@@ -12,6 +12,9 @@ public interface ItemLayerInvoker {
     @Invoker("applyTransform")
     void epos$applyTransform(PoseStack.Pose pose);
 
+    @Accessor("itemTransform")
+    net.minecraft.client.resources.model.cuboid.ItemTransform epos$itemTransform();
+
     @Accessor("localTransform")
     Matrix4f epos$localTransform();
 }

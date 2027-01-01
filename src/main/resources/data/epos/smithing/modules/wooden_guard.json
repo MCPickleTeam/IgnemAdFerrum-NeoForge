@@ -1,1 +1,1 @@
-{ "item": "epos:wooden_guard", "slot": "guard", "key": "guard_wooden", "material": "wood", "durability": 5, "knowledge": "epos:part/guard" }
+{ "item": "epos:wooden_guard", "weight": 0.08, "slot": "guard", "key": "guard_wooden", "material": "wood", "durability": 5, "knowledge": "epos:part/guard" }

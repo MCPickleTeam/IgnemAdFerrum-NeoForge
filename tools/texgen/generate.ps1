@@ -258,22 +258,6 @@ function Weapon($name, $steps, $n = 16, $mirror = $false) {
     $rows += $line
   }
   Sprite "item\$name" $(if ($mirror) { Flip $rows } else { $rows }) $wChars $wCols
-  $bloody = @()
-  for ($r = 0; $r -lt $n; $r++) {
-    $line = ''
-    for ($c = 0; $c -lt $n; $c++) {
-      $ch = $rows[$r][$c]
-      $along = ($c + ($n - 1 - $r)) / 2.0
-      $k = ($r * 7 + $c * 13) % 7
-      if ('lbrRd'.Contains([string]$ch) -and $along -ge $n * 0.5 -and ($k -lt 3 -or ($along -ge $n * 0.72 -and $k -lt 5))) {
-        $ch = if ($k % 2 -eq 0) { 'y' } else { 'x' }
-      }
-      $line += $ch
-    }
-    $bloody += $line
-  }
-  if ($mirror) { $bloody = Flip $bloody }
-  Sprite "item\${name}_bloody" $bloody ($wChars + "xy") ($wCols + @("#5E1010", "#8E1A16"))
 }
 Sprite "item\linen_bandage" @(
 "................", "................", "................", ".....oooooo.....", "....obbcccbo....", "...obcccccccbo..",

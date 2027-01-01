@@ -42,7 +42,7 @@ public class WorldGameplayConfig {
     @Comment("""
             The mod's systems, each on (true) or off (false):
               stamina, wounds, soiling, carrying, skills, knowledge, smithing_aim, smithing_heat, combat,
-              directional_combat, mobs_directional, body_aim, layer_rules, map_fog, weapon_blood, guide, start_kit,
+              directional_combat, mobs_directional, body_aim, layer_rules, map_fog, guide, start_kit,
               simple_crafts (leather, cloth, clay and small metal parts straight in the crafting grid; off unless set),
               simple_smithing (half the blows on the anvil and the assembly bench, a miss spoils no part, a head and a handle make a whole weapon; off unless set),
               hide_detail (a hide is soaked in water and lye, scraped on both sides in small patches, tanned, dried on the frame and kneaded; its quality depends on the work; off unless set),

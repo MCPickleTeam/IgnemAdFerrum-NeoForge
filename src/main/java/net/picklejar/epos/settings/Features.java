@@ -22,7 +22,6 @@ public final class Features {
         BODY_AIM,
         LAYER_RULES,
         MAP_FOG,
-        WEAPON_BLOOD,
         GUIDE,
         START_KIT,
         SIMPLE_CRAFTS,

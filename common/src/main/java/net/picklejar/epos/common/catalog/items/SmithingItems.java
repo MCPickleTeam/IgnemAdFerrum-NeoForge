@@ -42,6 +42,7 @@ public final class SmithingItems {
         WOODEN_LONG_SWORD_BLADE("wooden_long_sword_blade", "Wooden Long Sword Blade", "Дерев'яне лезо довгого меча"),
         WOODEN_SPEAR_HEAD("wooden_spear_head", "Wooden Spear Tip", "Дерев'яне вістря списа"),
         WOODEN_GUARD("wooden_guard", "Wooden Guard", "Дерев'яна гарда"),
+        JEWELLED_POMMEL("jewelled_pommel", "Jewelled Pommel", "Навершя з каменем"),
         ASH("ash", "Ash", "Попіл"),
         UNFIRED_CRUCIBLE("unfired_crucible", "Unfired Crucible", "Необпалений тигель"),
         CERAMIC_CRUCIBLE("ceramic_crucible", "Ceramic Crucible", "Керамічний тигель"),

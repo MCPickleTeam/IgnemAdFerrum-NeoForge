@@ -36,6 +36,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.picklejar.epos.Epos;
+import net.picklejar.epos.client.HandSize;
 import net.picklejar.epos.client.StillItems;
 import net.picklejar.epos.client.PaperUi;
 import net.picklejar.epos.network.HammerStrikeC2S;
@@ -323,6 +324,7 @@ public final class SmithingClient {
             for (int i = 0; i < bench.shelf().size(); i++) {
                 ItemStackRenderState item = new ItemStackRenderState();
                 resolver.updateForTopItem(item, bench.shelf().get(i), ItemDisplayContext.FIXED, bench.getLevel(), null, seed + 100 + i);
+                HandSize.fit(item, bench.shelf().get(i), bench.getLevel(), 0.5F, true);
                 state.shelf.add(item);
                 state.shelfDrops.add(drop(bench.shelvedAt[i]));
             }
@@ -726,6 +728,8 @@ public final class SmithingClient {
             StillItems still;
         }
 
+        private static final float PEGGED = 0.6F;
+
         private record Hung(ItemStack stack, int seed, Direction facing, long hungAt) implements StillItems.Placed {
             @Override
             public float drop() {
@@ -738,13 +742,21 @@ public final class SmithingClient {
             }
 
             @Override
+            public float around() {
+                return PEGGED;
+            }
+
+            @Override
             public void at(PoseStack pose, ItemStackRenderState item, float drop, Runnable each) {
+                boolean worn = stack.has(DataComponents.EQUIPPABLE);
+                var box = item.getModelBoundingBox();
+                double half = PEGGED * (worn ? box.getYsize() : Math.max(box.getXsize(), box.getYsize()) * Math.sqrt(2)) / 2;
                 pose.pushPose();
                 pose.translate(0.5, 0, 0.5);
                 pose.mulPose(Axis.YP.rotationDegrees(-facing.toYRot() + 180));
-                pose.translate(PEG_X[seed] - 0.5, 8.5 / 16.0, 0.5 - 2.6 / 16.0);
-                pose.mulPose(Axis.ZP.rotationDegrees((stack.has(DataComponents.EQUIPPABLE) ? 0 : 135) + drop * 120 + (seed - 1) * 6));
-                pose.scale(0.6F, 0.6F, 0.6F);
+                pose.translate(PEG_X[seed] - 0.5, Math.max(8.5 / 16.0, half + 0.03), 0.5 - 2.6 / 16.0);
+                pose.mulPose(Axis.ZP.rotationDegrees((worn ? 0 : 135) + drop * 120 + (seed - 1) * 6));
+                pose.scale(PEGGED, PEGGED, PEGGED);
                 each.run();
                 pose.popPose();
             }

@@ -1,1 +1,1 @@
-{ "parent": "epos:item/part/pole_base", "textures": { "layer0": "epos:item/iron_hatchet_blade" } }
+{ "parent": "epos:item/part/pole_base", "textures": { "layer0": "epos:item/part/pole/iron_hatchet_blade" } }

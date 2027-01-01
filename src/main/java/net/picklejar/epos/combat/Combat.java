@@ -32,7 +32,6 @@ public final class Combat {
         MobSwing.register();
         BeastLunge.register();
         Threat.register();
-        WeaponBlood.register();
         MobGuard.register();
         Executition.register();
         NeoForge.EVENT_BUS.addListener((AddServerReloadListenersEvent event) ->

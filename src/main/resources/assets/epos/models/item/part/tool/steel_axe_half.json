@@ -1,1 +1,1 @@
-{ "parent": "minecraft:item/handheld", "textures": { "layer0": "epos:item/steel_axe_half" } }
+{ "parent": "minecraft:item/handheld", "textures": { "layer0": "epos:item/part/tool/steel_axe_half" } }

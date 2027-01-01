@@ -27,6 +27,13 @@ A part looks on the tool like its own item, put where ours are: draw a head 16×
 and `key` of a part Epos has borrows its look.
 `handle` in a kind is the length JEI shows it with: `short`, `normal`, `long` or the `length` of your own handle. Without it blades get `short`, the rest `normal`.
 
+Do not write speed, damage or weight for a weapon: Epos works them out of the parts.
+- Weight is the metal that goes into the part on the anvil times the density of the material. A part with no anvil recipe takes `"weight"` in kilograms, or `"volume"` in nuggets of metal.
+- The density of a material is `smithing/density/<name>.json`: `{ "material": "ebony", "density": 1.1 }`, iron is 7.8. `bulk` is how many times more of it a part takes.
+- `arm` in a kind and in a slot is how far from the hand the weight sits. Without it a head takes the length of the handle: `short` 0.6, `normal` 1, `long` 1.6. A pommel is below the hand, so its `arm` is negative.
+- Weight times arm gives the speed, the force of the blow and the strength it needs. `smithing/handling/weapons.json` holds the numbers for all weapons at once.
+- `combat/wear`: `worn_from` is the share of durability below which things get worse, `worn_least` what is left of them at zero.
+
 A metal is the one thing here that lies outside `data`, because its items are made when the game starts: a mod can add one, a datapack cannot.
 Put `epos_metals/index.json` in the root of the jar (`src/main/resources/epos_metals/`), a list of ids: `["adamant"]`, and `epos_metals/<id>.json` beside it for each:
 
@@ -53,6 +60,7 @@ Put `epos_metals/index.json` in the root of the jar (`src/main/resources/epos_me
 | `color` | optional, `#RRGGBB`, the colour of all its items. Without it Epos makes no ingot and does not read `heat` and `alloy` |
 | `heat` | needed with `color`: `melts`, `work` (from and to), `burns` in degrees, `hardness` under the hammer, iron is 1 |
 | `ingot` | optional, the ingot it is forged from, `epos:<id>_ingot` by default |
+| `density` | optional, 7.8 by default: the weight of everything made of it |
 | `alloy` | optional, what to melt together: the least and the greatest share of each ingot |
 | `rusted_from` | optional, the id of the metal this one is the rust of. It is not forged from ingots |
 

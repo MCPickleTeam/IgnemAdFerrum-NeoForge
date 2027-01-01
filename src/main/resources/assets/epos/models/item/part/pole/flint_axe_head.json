@@ -1,1 +1,1 @@
-{ "parent": "epos:item/part/pole_base", "textures": { "layer0": "epos:item/flint_axe_head" } }
+{ "parent": "epos:item/part/pole_base", "textures": { "layer0": "epos:item/part/pole/flint_axe_head" } }

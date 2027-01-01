@@ -1,1 +1,1 @@
-{ "item": "epos:wedge", "slot": "binding", "key": "wedge", "holds": "eye", "durability": 45, "speed": 1.0, "knowledge": "epos:part/wedge" }
+{ "item": "epos:wedge", "weight": 0.02, "slot": "binding", "key": "wedge", "holds": "eye", "durability": 45, "speed": 1.0, "knowledge": "epos:part/wedge" }

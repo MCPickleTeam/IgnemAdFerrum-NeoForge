@@ -19,7 +19,7 @@ public final class Fittings {
 
     public static Defence of(ItemStack weapon) {
         WeaponStats stats = CombatData.weapon(weapon);
-        double block = stats.blockImpactMitigation() * Quality.effect("block", factor(weapon, ToolSlots.HEAD));
+        double block = stats.blockImpactMitigation() * WeaponWear.holds(weapon) * Quality.effect("block", factor(weapon, ToolSlots.HEAD));
         double cost = 1;
         double window = 0;
         if (ModularTools.isTool(weapon)) {
@@ -48,7 +48,8 @@ public final class Fittings {
         WeaponStats stats = CombatData.weapon(weapon);
         DamageProfile panel = stats.panel();
         boolean blunt = panel.strike() > panel.thrust() && panel.strike() > panel.slash();
-        return blunt ? stats.baseImpact() * Quality.effect("impact", factor(weapon, ToolSlots.HEAD)) : stats.baseImpact();
+        double heft = ModularTools.isTool(weapon) ? net.picklejar.epos.smithing.Heft.impact(weapon) : 1;
+        return stats.baseImpact() * heft * (0.5 + 0.5 * WeaponWear.holds(weapon)) * (blunt ? Quality.effect("impact", factor(weapon, ToolSlots.HEAD)) : 1);
     }
 
     private static float factor(ItemStack weapon, String slot) {

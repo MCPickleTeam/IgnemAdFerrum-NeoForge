@@ -14,7 +14,7 @@ import net.picklejar.epos.combat.CombatData;
 import net.picklejar.epos.combat.WeaponStats;
 
 public final class HeadKinds {
-    public record Kind(String id, float speed, float blow, double swing, String mines, String action, String holds, boolean blade,
+    public record Kind(String id, float speed, float blow, double arm, String mines, String action, String holds, boolean blade,
             String combat, JsonObject combatSet, JsonObject combatShort, boolean throwable, String knowledge, float wear, boolean hammer, String handle) {
         public boolean weapon() {
             return mines.equals("none");
@@ -40,7 +40,7 @@ public final class HeadKinds {
 
     public static Kind of(String kind) {
         Kind found = KINDS.get(kind);
-        return found != null ? found : new Kind(kind, 1.0F, 1.0F, -2.8, "none", null, "tang", false, null, null, null, false, "", 1.0F, false, "normal");
+        return found != null ? found : new Kind(kind, 1.0F, 1.0F, 0, "none", null, "tang", false, null, null, null, false, "", 1.0F, false, "normal");
     }
 
     static Kind parse(String id, JsonObject json) {
@@ -48,7 +48,7 @@ public final class HeadKinds {
         return new Kind(id,
                 json.has("speed") ? json.get("speed").getAsFloat() : 1.0F,
                 json.has("blow") ? json.get("blow").getAsFloat() : 1.0F,
-                json.has("swing") ? json.get("swing").getAsDouble() : -2.8,
+                json.has("arm") ? json.get("arm").getAsDouble() : blade ? 0.55 : 0,
                 json.has("mines") ? json.get("mines").getAsString() : "none",
                 json.has("action") ? json.get("action").getAsString() : null,
                 json.has("holds") ? json.get("holds").getAsString() : "tang",

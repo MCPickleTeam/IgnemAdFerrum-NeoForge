@@ -79,7 +79,7 @@ public final class Stamina {
             WeaponStats weapon = CombatData.weapon(player.getMainHandItem());
             spend(player, (ATTACK_COST + weapon.baseImpact() * 0.15) * AttackDirection.of(player).staminaCost
                     * (1 + armourCostIncrease(player))
-                    * Skills.swingCost(player, weapon.style()));
+                    * Skills.swingCost(player, weapon.style()) * net.picklejar.epos.smithing.Heft.stamina(player, player.getMainHandItem()));
         });
         NeoForge.EVENT_BUS.addListener((LivingDamageEvent.Post event) -> {
             if (tires(event.getEntity()) && event.getHealthDamage() > 0) {

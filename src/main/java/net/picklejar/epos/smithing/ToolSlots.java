@@ -34,7 +34,7 @@ public final class ToolSlots {
 
     public record Slot(String id, int order, List<String> needs, List<String> any, List<String> unless, boolean blade, String handleLength, boolean starts,
             boolean required, float weight, int work, Identifier sound, float volume, Factors missing,
-            List<Integer> place, String widenedBy, net.picklejar.epos.combat.Fittings.Guarding guarding) {
+            List<Integer> place, String widenedBy, net.picklejar.epos.combat.Fittings.Guarding guarding, double arm) {
         public String lang(String what) {
             int colon = id.indexOf(':');
             return "smithing." + (colon < 0 ? Epos.MODID : id.substring(0, colon)) + "." + what + "_" + id.substring(colon + 1);
@@ -98,7 +98,7 @@ public final class ToolSlots {
                 Identifier.parse(text(json, "sound", "minecraft:block.wood.hit")), number(json, "volume", 0.8F),
                 Factors.parse(json, "missing"), place,
                 json.has("widened_by") ? Identifier.parse(json.get("widened_by").getAsString()).toString() : "",
-                guarding(json));
+                guarding(json), json.has("arm") ? json.get("arm").getAsDouble() : 0);
     }
 
     public static final class Loader extends SimplePreparableReloadListener<Map<String, Slot>> {

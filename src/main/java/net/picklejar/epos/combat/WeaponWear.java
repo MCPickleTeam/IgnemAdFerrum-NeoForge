@@ -54,6 +54,18 @@ public final class WeaponWear {
         return list.get(Math.clamp(index, 0, list.size() - 1)).getAsDouble();
     }
 
+    public static double whole(ItemStack stack) {
+        return stack.isEmpty() || !stack.isDamageableItem() ? 1.0 : 1.0 - stack.getDamageValue() / (double) Math.max(1, stack.getMaxDamage());
+    }
+
+    public static double holds(ItemStack stack) {
+        return holds(whole(stack), number("worn_from", 0.75), number("worn_least", 0.55));
+    }
+
+    static double holds(double whole, double from, double least) {
+        return whole >= from || from <= 0 ? 1.0 : least + (1 - least) * Math.max(0, whole) / from;
+    }
+
     static void flesh(LivingEntity attacker) {
         wear(attacker, attacker.getMainHandItem(), number("flesh", 0.2), ItemStack.EMPTY);
     }

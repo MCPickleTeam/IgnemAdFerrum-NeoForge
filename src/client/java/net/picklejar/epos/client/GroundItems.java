@@ -7,11 +7,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.ItemEntityRenderer;
+import net.minecraft.client.renderer.entity.ItemFrameRenderer;
 import net.minecraft.client.renderer.entity.state.ItemEntityRenderState;
+import net.minecraft.client.renderer.entity.state.ItemFrameRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.context.ContextKey;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
@@ -30,6 +33,7 @@ import org.jspecify.annotations.Nullable;
 
 public final class GroundItems {
     private static final ContextKey<Float> FALLS = new ContextKey<>(Identifier.fromNamespaceAndPath(Epos.MODID, "falls"));
+    private static final float FRAME = 0.5F;
     private static final float TUMBLES = 0.35F;
     private static final float APART = 0.14F;
     private static final float LAYER = 0.004F;
@@ -39,7 +43,15 @@ public final class GroundItems {
 
     public static void registerModifiers(RegisterRenderStateModifiersEvent event) {
         event.registerEntityModifier(ItemEntityRenderer.class, (ItemEntity item, ItemEntityRenderState state) ->
-                state.setRenderData(FALLS, Features.on(Features.Feature.LYING_ITEMS) ? item.onGround() || item.isInWater() ? 0F : 1F : null));
+{
+            HandSize.fit(state.item, item.getItem(), item.level(), 1, false);
+            state.setRenderData(FALLS, Features.on(Features.Feature.LYING_ITEMS) ? item.onGround() || item.isInWater() ? 0F : 1F : null);
+        });
+        event.registerEntityModifier(new com.google.common.reflect.TypeToken<ItemFrameRenderer<ItemFrame>>() { }, (ItemFrame frame, ItemFrameRenderState state) -> {
+            if (state.mapId == null) {
+                HandSize.fit(state.item, frame.getItem(), frame.level(), FRAME, false);
+            }
+        });
     }
 
     public static boolean submit(ItemEntityRenderState state, PoseStack pose, SubmitNodeCollector collector) {

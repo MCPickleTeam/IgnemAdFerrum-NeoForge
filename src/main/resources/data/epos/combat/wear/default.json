@@ -1,4 +1,6 @@
 {
+  "worn_from": 0.75,
+  "worn_least": 0.55,
   "flesh": 0.2,
   "layers": [0.5, 1.0, 2.0],
   "blunt_layers": [0.5, 0.5, 1.0],

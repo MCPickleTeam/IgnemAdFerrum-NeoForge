@@ -23,7 +23,7 @@ public final class ToolItems {
                 .name("en_us", "Draw Plate").name("uk_ua", "Волочильна дошка")),
         WOODEN_TONGS(ItemEntry.builder("wooden_tongs").factory("epos:tongs").stack(1).durability(24).ownItemModel()
                 .name("en_us", "Wooden Tongs").name("uk_ua", "Дерев'яні кліщі")),
-        STONE_HAMMER(ItemEntry.builder("stone_hammer").handheld()
+        STONE_HAMMER(ItemEntry.builder("stone_hammer").ownItemModel()
                 .weapon(new ItemEntry.WeaponSpec(ToolTier.STONE, 1.5F, -2.8F,
                         WeaponForm.HAMMER))
                 .name("en_us", "Stone Hammer").name("uk_ua", "Кам'яний молот")),

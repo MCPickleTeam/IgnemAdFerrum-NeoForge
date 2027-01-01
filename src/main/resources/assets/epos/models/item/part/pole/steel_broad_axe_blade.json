@@ -1,1 +1,1 @@
-{ "parent": "epos:item/part/pole_base", "textures": { "layer0": "epos:item/steel_broad_axe_blade" } }
+{ "parent": "epos:item/part/pole_base", "textures": { "layer0": "epos:item/part/pole/steel_broad_axe_blade" } }

@@ -1,4 +1,5 @@
 {
+  "density": 7.85,
   "kind": "hard",
   "ingot": "minecraft:iron_ingot",
   "ingot_texture": "minecraft:item/iron_ingot",

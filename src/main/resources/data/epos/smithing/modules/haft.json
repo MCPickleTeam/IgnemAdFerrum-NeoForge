@@ -1,1 +1,1 @@
-{ "item": "epos:haft", "slot": "handle", "key": "haft", "length": "long", "durability": 40, "speed": 0.8, "damage": 1.0 }
+{ "item": "epos:haft", "weight": 0.8, "slot": "handle", "key": "haft", "length": "long", "durability": 40, "speed": 0.8 }

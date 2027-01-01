@@ -20,7 +20,7 @@ import net.minecraft.world.entity.EntityType;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.picklejar.epos.Epos;
 import net.picklejar.epos.client.anim.EntityIdHolder;
-import net.picklejar.epos.combat.WeaponBlood;
+import net.picklejar.epos.equipment.Soiling;
 
 public final class BodyBlood {
     private static final Identifier MASK = Identifier.fromNamespaceAndPath(Epos.MODID, "textures/entity/body_blood.png");
@@ -34,7 +34,7 @@ public final class BodyBlood {
     public static void wounded(int entityId) {
         ClientLevel level = Minecraft.getInstance().level;
         Entity entity = level == null ? null : level.getEntity(entityId);
-        if (entity == null || entity.typeHolder().is(WeaponBlood.BLOODLESS)) {
+        if (entity == null || entity.typeHolder().is(Soiling.BLOODLESS)) {
             return;
         }
         BLOOD.merge(entityId, PER_WOUND, (a, b) -> Math.min(1.0F, a + b));

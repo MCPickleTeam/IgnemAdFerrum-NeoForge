@@ -16,6 +16,10 @@ import net.picklejar.epos.combat.WeaponStats;
 import net.picklejar.epos.equipment.EquipmentItem;
 import net.picklejar.epos.item.Carrying;
 import net.picklejar.epos.equipment.Soiling;
+import net.picklejar.epos.skills.Skill;
+import net.picklejar.epos.skills.Skills;
+import net.picklejar.epos.smithing.Heft;
+import net.picklejar.epos.smithing.ModularTools;
 
 public final class CombatTooltips {
     private CombatTooltips() {
@@ -42,6 +46,21 @@ public final class CombatTooltips {
             blow(lines, "strike", base, panel.strike(), panel.total(), piercing);
             lines.add(Component.translatable("combat.epos.tooltip.impact", EquipmentItem.format(net.picklejar.epos.combat.Fittings.impact(stack)))
                     .withStyle(ChatFormatting.DARK_GRAY));
+            if (ModularTools.isTool(stack)) {
+                lines.add(Component.translatable("combat.epos.tooltip.weight", String.format(Locale.ROOT, "%.1f", Heft.of(stack).weight()),
+                        String.format(Locale.ROOT, "%.2f", Heft.speed(stack))).withStyle(ChatFormatting.DARK_GRAY));
+            }
+            double holds = net.picklejar.epos.combat.WeaponWear.holds(stack);
+            if (holds < 0.995) {
+                lines.add(Component.translatable("combat.epos.tooltip.worn", Math.round((1 - holds) * 100)).withStyle(ChatFormatting.RED));
+            }
+            var holder = net.minecraft.client.Minecraft.getInstance().player;
+            int need = Heft.need(stack);
+            if (need > 1) {
+                boolean weak = holder != null && Skills.level(holder, Skill.STRENGTH) < need;
+                lines.add(Component.translatable(weak ? "combat.epos.tooltip.too_heavy" : "combat.epos.tooltip.need", need)
+                        .withStyle(weak ? ChatFormatting.RED : ChatFormatting.DARK_GRAY));
+            }
             if (!CombatData.isShield(stack)) {
                 var fitted = net.picklejar.epos.combat.Fittings.of(stack);
                 var player = net.minecraft.client.Minecraft.getInstance().player;

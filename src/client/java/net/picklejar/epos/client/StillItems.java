@@ -66,6 +66,10 @@ public final class StillItems {
 
         float drop();
 
+        default float around() {
+            return 0;
+        }
+
         boolean falling();
 
         void at(PoseStack pose, ItemStackRenderState item, float drop, Runnable each);
@@ -162,6 +166,7 @@ public final class StillItems {
         for (int i = 0; i < items.length; i++) {
             ItemStackRenderState item = new ItemStackRenderState();
             resolver.updateForTopItem(item, placed.get(i).stack(), ItemDisplayContext.FIXED, entity.getLevel(), null, placed.get(i).seed());
+            HandSize.fit(item, placed.get(i).stack(), entity.getLevel(), placed.get(i).around(), true);
             items[i] = item;
             SubmitNodeStorage caught = new SubmitNodeStorage();
             item.submit(new PoseStack(), caught, 0, OverlayTexture.NO_OVERLAY, 0);

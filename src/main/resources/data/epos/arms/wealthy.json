@@ -3,9 +3,10 @@
   "metals": { "iron": 5, "steel": 1 },
   "parts": {
     "handle": { "items": { "epos:short_handle": 1 } },
-    "guard": { "items": { "epos:iron_guard": 1 } },
-    "binding": { "items": { "epos:wedge": 2, "epos:iron_nails": 3 } },
-    "wrap": { "chance": 0.8, "items": { "minecraft:leather": 1 } }
+    "guard": { "items": { "epos:iron_curved_guard": 3, "epos:steel_curved_guard": 4, "epos:iron_ornate_guard": 1, "epos:steel_ornate_guard": 2 } },
+    "binding": { "items": { "epos:iron_nails": 2, "epos:brass_nails": 3, "epos:silver_nails": 1, "epos:gold_nails": 1 } },
+    "wrap": { "chance": 0.95, "items": { "minecraft:leather": 5, "epos:brass_wire": 2, "epos:silver_wire": 1, "epos:gold_wire": 1 } },
+    "pommel": { "chance": 0.95, "items": { "epos:iron_disc_pommel": 3, "epos:steel_disc_pommel": 4, "epos:jewelled_pommel": 1 } }
   },
   "quality": [ 25, 50 ],
   "worn": [ 0.15, 0.5 ]

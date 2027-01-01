@@ -1,4 +1,5 @@
 {
+  "density": 8.96,
   "kind": "soft",
   "ingot": "minecraft:copper_ingot",
   "ingot_texture": "minecraft:item/copper_ingot",

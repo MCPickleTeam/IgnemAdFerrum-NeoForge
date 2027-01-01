@@ -119,6 +119,7 @@ public class EposClient {
         modEventBus.addListener(this::onRegisterKeyMappings);
         modEventBus.addListener(this::onRegisterGuiLayers);
         modEventBus.addListener(PartProperty::register);
+        modEventBus.addListener(net.picklejar.epos.client.smithing.FinishProperty::register);
         net.picklejar.epos.client.banner.EposBannerRenderer.register(modEventBus);
         modEventBus.addListener(net.picklejar.epos.client.BoundModel::register);
         modEventBus.addListener(net.picklejar.epos.client.CrownModel::wrap);

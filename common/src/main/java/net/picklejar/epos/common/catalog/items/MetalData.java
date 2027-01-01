@@ -40,6 +40,12 @@ public final class MetalData {
                 "{ \"input\": \"%s\", \"form\": \"%s\", \"result\": \"%s\", \"count\": %s, \"strikes\": %d }", input, form, result, count, strikes));
     }
 
+    private static void fitting(Path smithing, MetalCatalog metal, String part, String slot, String key, int volume) throws IOException {
+        write(smithing.resolve("modules/" + metal.id + "_" + part + ".json"), String.format(
+                "{ \"item\": \"epos:%s_%s\", \"slot\": \"%s\", \"key\": \"%s%s\", \"material\": \"%s\", \"volume\": %d }",
+                metal.id, part, slot, key, metal.id, metal.id, volume));
+    }
+
     /** A small part made in the plain grid while simple crafts are on. */
     private static void simple(Path resources, String name, String from, String result, int count) throws IOException {
         write(resources.resolve("data/epos/recipe/simple/" + name + ".json"), String.format(
@@ -64,6 +70,8 @@ public final class MetalData {
             }
             String plate = "epos:" + metal.id + "_plate";
             noForging = metal.rustedFrom != null;
+            write(smithing.resolve("density/" + metal.id + ".json"), String.format(Locale.ROOT,
+                    "{ \"material\": \"%s\", \"density\": %.2f }", metal.id, metal.density));
             if (metal.tint != null) {
                 if (metal.kind.forge) {
                     write(smithing.resolve("metals/" + metal.id + ".json"), String.format(Locale.ROOT,
@@ -131,8 +139,21 @@ public final class MetalData {
                 anvil(smithing, metal.id + "_ingot_to_rod", metal.ingot, "rod", "epos:" + metal.id + "_rod", "1", Math.max(4, metal.strikes - 2));
                 anvil(smithing, metal.id + "_rod_to_guard", "epos:" + metal.id + "_rod", "guard", "epos:" + metal.id + "_guard", "1", Math.max(4, metal.strikes / 2));
                 write(smithing.resolve("modules/" + metal.id + "_guard.json"), String.format(
-                        "{ \"item\": \"epos:%s_guard\", \"slot\": \"guard\", \"key\": \"guard_%s\", \"material\": \"%s\", \"durability\": %d, \"damage\": 0.3 }",
-                        metal.id, metal.id, metal.id, metal.durability / 8));
+                        "{ \"item\": \"epos:%s_guard\", \"slot\": \"guard\", \"key\": \"guard_%s\", \"material\": \"%s\", \"volume\": 5 }",
+                        metal.id, metal.id, metal.id));
+                fitting(smithing, metal, "curved_guard", "guard", "guard_curved_", 6);
+                fitting(smithing, metal, "ornate_guard", "guard", "guard_ornate_", 7);
+                fitting(smithing, metal, "pommel", "pommel", "pommel_knob_", 3);
+                fitting(smithing, metal, "disc_pommel", "pommel", "pommel_disc_", 5);
+                anvil(smithing, metal.id + "_rod_to_curved_guard", "epos:" + metal.id + "_rod", "curved_guard", "epos:" + metal.id + "_curved_guard", "1", Math.max(6, metal.strikes * 3 / 4));
+                write(smithing.resolve("anvil/" + metal.id + "_guard_to_ornate_guard.json"), String.format(
+                        "{ \"input\": \"epos:%s_curved_guard\", \"with\": \"minecraft:gold_nugget\", \"with_count\": 4, \"form\": \"ornate_guard\", \"result\": \"epos:%s_ornate_guard\", \"count\": 1, \"strikes\": %d }",
+                        metal.id, metal.id, Math.max(6, metal.strikes * 3 / 4)));
+                for (String[] knob : new String[][] {{"pommel", "3"}, {"disc_pommel", "5"}}) {
+                    write(smithing.resolve("anvil/" + metal.id + "_nugget_to_" + knob[0] + ".json"), String.format(
+                            "{ \"input\": \"%s\", \"input_count\": %s, \"form\": \"%s\", \"result\": \"epos:%s_%s\", \"count\": 1, \"strikes\": %d }",
+                            metal.nugget(), knob[1], knob[0], metal.id, knob[0], Math.max(4, metal.strikes / 2)));
+                }
                 for (String[] shaped : new String[][] {{"helmet_bowl", "2", "3.0"}, {"breastplate", "2", "2.5"}, {"backplate", "2", "2.0"},
                         {"vambrace_tube", "1", "1.5"}, {"greave_shell", "1", "1.5"}, {"gauntlet_plates", "1", "1.4"}}) {
                     write(smithing.resolve("anvil/" + metal.id + "_plate_to_" + shaped[0] + ".json"), String.format(

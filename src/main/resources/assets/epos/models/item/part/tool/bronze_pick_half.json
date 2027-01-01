@@ -1,1 +1,1 @@
-{ "parent": "minecraft:item/handheld", "textures": { "layer0": "epos:item/bronze_pick_half" } }
+{ "parent": "minecraft:item/handheld", "textures": { "layer0": "epos:item/part/tool/bronze_pick_half" } }

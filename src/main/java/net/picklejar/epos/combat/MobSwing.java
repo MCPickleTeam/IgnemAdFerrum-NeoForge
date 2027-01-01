@@ -89,7 +89,8 @@ public final class MobSwing {
         MobGuard.notice(mob, target);
         WeaponStats stats = CombatData.weapon(mob);
         Stamina.spend(mob, (6.0 + stats.baseImpact() * 0.15) * (1 + Stamina.armourCostIncrease(mob)) * Stamina.clumsiness(mob));
-        int duration = (int) Math.round(DURATION_TICKS * Stamina.swingSlowdown(Stamina.ratio(mob)));
+        int duration = (int) Math.round(DURATION_TICKS * Stamina.swingSlowdown(Stamina.ratio(mob))
+                * net.picklejar.epos.smithing.Heft.time(mob, mob.getMainHandItem()));
         AttackDirection[] choices = {AttackDirection.LEFT, AttackDirection.RIGHT, AttackDirection.TOP};
         AttackDirection direction = choices[mob.getRandom().nextInt(mob.typeHolder().is(CombatDamage.CLAWED) ? 2 : choices.length)];
         AttackDirection.choose(mob, direction);

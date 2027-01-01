@@ -144,7 +144,7 @@ public final class BlockBreaking {
     private static double power(ServerPlayer player, BlockState state) {
         var timing = ModConfigs.getTiming();
         ItemStack tool = player.getMainHandItem();
-        double power = Math.max(1, tool.getDestroySpeed(state)) * timing.getBreakPowerPerSpeed();
+        double power = Math.max(1, tool.getDestroySpeed(state) * net.picklejar.epos.combat.WeaponWear.holds(tool)) * timing.getBreakPowerPerSpeed();
         if (state.requiresCorrectToolForDrops() && !tool.isCorrectToolForDrops(state)) {
             power *= timing.getBreakWrongToolFactor();
         }

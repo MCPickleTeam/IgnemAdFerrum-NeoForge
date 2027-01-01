@@ -1,1 +1,1 @@
-{ "speed": 0.85, "blow": 5.0, "swing": -3.0, "mines": "axe", "action": "axe_strip", "handle": "long", "holds": "eye", "combat": "epos:axe", "knowledge": "epos:standard/broad_axe" }
+{ "speed": 0.85, "blow": 5.0, "mines": "axe", "action": "axe_strip", "handle": "long", "holds": "eye", "combat": "epos:axe", "knowledge": "epos:standard/broad_axe" }

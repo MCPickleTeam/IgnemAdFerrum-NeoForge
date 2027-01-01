@@ -265,11 +265,11 @@ public final class SkillsScreen extends Screen {
     private static MutableComponent effect(Player player, Skill skill) {
         return switch (skill) {
             case STRENGTH -> Component.translatable("skills.epos.effect.strength",
-                    format(0.95 + 0.2 * (Skills.level(player, skill) - 1) / 19.0), format(Skills.carryFactor(player)));
+                    format(Skills.bodyBlow(Skills.progress(player, skill))), format(Skills.carryFactor(player)));
             case VITALITY -> Component.translatable("skills.epos.effect.vitality",
                     Math.round(Skills.staminaPool(player)), format(Skills.woundTaken(player)),
                     Math.round(100 * Skills.knockPoint(player)));
-            case AGILITY -> Component.translatable("skills.epos.effect.agility", format(Skills.dodgeCost(player)));
+            case AGILITY -> Component.translatable("skills.epos.effect.agility", format(Skills.dodgeCost(player)), format(Skills.bodyBlow(Skills.progress(player, skill))));
             case WARFARE -> Component.translatable("skills.epos.effect.warfare", Skills.perfectWindow(player),
                     format(Skills.blockCost(player)));
             case BOW -> Component.translatable("skills.epos.effect.bow", format(Skills.bowDamage(player)),
