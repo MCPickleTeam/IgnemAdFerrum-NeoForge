@@ -28,6 +28,7 @@ and `key` of a part Epos has borrows its look.
 `kinds` in a slot says which kinds of head have that place: `["bow"]` only bows, `["!bow"]` all but bows. A kind with `"item": "epos:bow"` or `"epos:crossbow"` shoots, `"handle": "none"` means it has no handle at all.
 Every part wears on its own. `wears` in a slot is the share of the strain it takes: `{ "blow": 0.35, "guard": 0.25, "shot": 0.1 }`. `durability` in a module is how long the part lasts; a metal part without it lasts by its metal and weight. A worn out part falls off, a metal head never does.
 A carving at the bench takes a second thing with `with` and `with_count`.
+What is not assembled but should hang on the weapon racks goes into the item tag `epos:racked`.
 `handle` in a kind is the length JEI shows it with: `short`, `normal`, `long` or the `length` of your own handle. Without it blades get `short`, the rest `normal`.
 
 Do not write speed, damage or weight for a weapon: Epos works them out of the parts.

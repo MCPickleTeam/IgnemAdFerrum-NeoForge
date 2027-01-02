@@ -1,0 +1,1 @@
+{ "type": "minecraft:crafting_shaped", "category": "misc", "pattern": [ "S S", "PPP", "PPP" ], "key": { "S": "minecraft:stick", "P": "#minecraft:planks" }, "result": { "id": "epos:weapon_stand", "count": 1 } }

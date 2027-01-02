@@ -1,0 +1,1 @@
+{ "type": "minecraft:crafting_shaped", "category": "misc", "pattern": [ "SPS", " W ", "SPS" ], "key": { "S": "minecraft:stick", "P": "#minecraft:planks", "W": "#minecraft:wool" }, "result": { "id": "epos:armour_stand", "count": 1 } }

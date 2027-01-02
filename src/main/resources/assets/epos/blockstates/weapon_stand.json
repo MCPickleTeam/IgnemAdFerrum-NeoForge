@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=east,part=head": {
+      "model": "epos:block/weapon_stand",
+      "y": 270
+    },
+    "facing=east,part=foot": {
+      "model": "epos:block/weapon_stand_side",
+      "y": 270
+    },
+    "facing=north,part=head": {
+      "model": "epos:block/weapon_stand",
+      "y": 180
+    },
+    "facing=north,part=foot": {
+      "model": "epos:block/weapon_stand_side",
+      "y": 180
+    },
+    "facing=south,part=head": {
+      "model": "epos:block/weapon_stand"
+    },
+    "facing=south,part=foot": {
+      "model": "epos:block/weapon_stand_side"
+    },
+    "facing=west,part=head": {
+      "model": "epos:block/weapon_stand",
+      "y": 90
+    },
+    "facing=west,part=foot": {
+      "model": "epos:block/weapon_stand_side",
+      "y": 90
+    }
+  }
+}

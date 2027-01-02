@@ -40,6 +40,7 @@ public final class CatalogTabs {
         group("functional_blocks", "epos:assembly_bench", "epos:work_frame", "epos:fiber_rack", "epos:millstone", "epos:grindstone", "epos:vat", "epos:kettle");
         group("functional_blocks", "epos:forge", "epos:bellows", "epos:smithing_anvil", "epos:bloomery", "epos:ingot_mould");
         group("functional_blocks", "epos:hearth", "epos:ember", "epos:charcoal_pile", "epos:ash_layer", "epos:chimney", "epos:brick_chimney");
+        group("functional_blocks", "epos:armour_stand", "epos:weapon_rack", "epos:weapon_stand");
         group("functional_blocks", "epos:bench_crate");
         group("functional_blocks", "epos:chopping_block");
         group("functional_blocks", "epos:table");

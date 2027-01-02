@@ -43,6 +43,8 @@ public class EposInventoryMenu extends AbstractContainerMenu {
     private final Player player;
     private int page;
 
+    public static final Supplier<MenuType<StandMenu>> STAND_TYPE = MENUS.register("armour_stand",
+            () -> IMenuTypeExtension.create((id, inventory, buffer) -> new StandMenu(id, inventory, buffer.readBlockPos())));
 
     public static void register(IEventBus modEventBus) {
         MENUS.register(modEventBus);

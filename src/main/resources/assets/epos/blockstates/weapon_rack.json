@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=east,wall=false": {
+      "model": "epos:block/weapon_rack",
+      "y": 270
+    },
+    "facing=east,wall=true": {
+      "model": "epos:block/weapon_rack_wall",
+      "y": 270
+    },
+    "facing=north,wall=false": {
+      "model": "epos:block/weapon_rack",
+      "y": 180
+    },
+    "facing=north,wall=true": {
+      "model": "epos:block/weapon_rack_wall",
+      "y": 180
+    },
+    "facing=south,wall=false": {
+      "model": "epos:block/weapon_rack"
+    },
+    "facing=south,wall=true": {
+      "model": "epos:block/weapon_rack_wall"
+    },
+    "facing=west,wall=false": {
+      "model": "epos:block/weapon_rack",
+      "y": 90
+    },
+    "facing=west,wall=true": {
+      "model": "epos:block/weapon_rack_wall",
+      "y": 90
+    }
+  }
+}

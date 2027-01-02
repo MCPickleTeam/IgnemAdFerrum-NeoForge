@@ -123,6 +123,7 @@ public class EposClient {
         modEventBus.addListener(net.picklejar.epos.client.smithing.DrawProperty::register);
         modEventBus.addListener(net.picklejar.epos.client.smithing.FillProperty::register);
         modEventBus.addListener(net.picklejar.epos.client.smithing.UpgradeProperty::register);
+        modEventBus.addListener(net.picklejar.epos.client.StandFigure::register);
         modEventBus.addListener(net.picklejar.epos.client.BowAim::holdsCrossbow);
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.ItemTintSources event) -> event.register(net.minecraft.resources.Identifier.fromNamespaceAndPath(Epos.MODID, "trim"), net.picklejar.epos.client.smithing.TrimTint.MAP_CODEC));
         modEventBus.addListener(net.picklejar.epos.client.smithing.FittedProperty::register);

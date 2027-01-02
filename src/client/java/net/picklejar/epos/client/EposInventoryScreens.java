@@ -34,6 +34,7 @@ public final class EposInventoryScreens {
 
     public static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(EposInventoryMenu.TYPE.get(), EposInventoryScreen<EposInventoryMenu>::new);
+        event.register(EposInventoryMenu.STAND_TYPE.get(), StandScreen::new);
         event.register(Smithing.CRATE_MENU.get(), CrateScreen::new);
         event.register(SearchMenu.TYPE.get(), SearchScreen::new);
     }

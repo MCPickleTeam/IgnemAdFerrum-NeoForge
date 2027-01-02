@@ -72,6 +72,7 @@ public final class SmithingClient {
         event.registerBlockEntityRenderer(Smithing.BLOOMERY_ENTITY.get(), BloomeryRenderer::new);
         event.registerBlockEntityRenderer(Smithing.MOULD_ENTITY.get(), MouldRenderer::new);
         event.registerBlockEntityRenderer(Smithing.FIBER_RACK_ENTITY.get(), FiberRackRenderer::new);
+        event.registerBlockEntityRenderer(net.picklejar.epos.furniture.Furniture.STAND_ENTITY.get(), net.picklejar.epos.client.StandRenderer::new);
         event.registerBlockEntityRenderer(net.picklejar.epos.furniture.Furniture.SHELF_ENTITY.get(), net.picklejar.epos.client.ShelfRenderer::new);
         event.registerBlockEntityRenderer(net.picklejar.epos.furniture.LyingItems.ENTITY.get(), net.picklejar.epos.client.LyingItemsRenderer::new);
         net.picklejar.epos.client.SignItemRenderer.register(event);

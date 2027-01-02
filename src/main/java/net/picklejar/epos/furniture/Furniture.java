@@ -20,6 +20,9 @@ import net.picklejar.epos.common.config.ModConfigs;
 public final class Furniture {
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Epos.MODID);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StandBlockEntity>> STAND_ENTITY =
+            BLOCK_ENTITIES.register("stand", () -> new BlockEntityType<>(StandBlockEntity::new,
+                    BuiltInRegistries.BLOCK.stream().filter(block -> block instanceof Stand).collect(Collectors.toSet())));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ShelfBlockEntity>> SHELF_ENTITY =
             BLOCK_ENTITIES.register("shelf", () -> new BlockEntityType<>(ShelfBlockEntity::new,
                     BuiltInRegistries.BLOCK.stream().filter(block -> block instanceof Boarded).collect(Collectors.toSet())));
@@ -32,6 +35,9 @@ public final class Furniture {
     }
 
     public static void register(IEventBus modEventBus) {
+        BlockFactories.register("epos:armour_stand", (entry, properties) -> new ArmourStandBlock(properties));
+        BlockFactories.register("epos:weapon_rack", (entry, properties) -> new WeaponRackBlock(properties));
+        BlockFactories.register("epos:weapon_stand", (entry, properties) -> new WeaponStandBlock(properties));
         BlockFactories.register("epos:shelf", (entry, properties) -> new ShelfBlock(properties));
         BlockFactories.register("epos:table", (entry, properties) -> new TableBlock(properties));
         BlockFactories.register("epos:chair", (entry, properties) -> new SeatBlock(properties, true));
