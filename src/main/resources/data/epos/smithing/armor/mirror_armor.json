@@ -1,0 +1,19 @@
+{
+  "from": "mirror_plate",
+  "count": 2,
+  "needs": [
+    {
+      "item": "epos:brass_plate"
+    },
+    {
+      "item": "#epos:nails",
+      "count": 4
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 2
+    }
+  ],
+  "binding": "#epos:nails",
+  "knowledge": "epos:faction/antois/mirror_armor"
+}

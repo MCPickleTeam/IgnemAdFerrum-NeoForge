@@ -71,7 +71,7 @@ abstract class Craft<T> implements IRecipeCategory<T> {
     }
 
     static List<ItemStack> stacks(MailWork.Need need) {
-        return stacks(need.item(), need.count());
+        return MailWork.ofEveryMetal(need).stream().flatMap(one -> stacks(one.item(), need.count()).stream()).toList();
     }
 
     static IRecipeSlotBuilder in(IRecipeLayoutBuilder builder, int x, int y, List<ItemStack> stacks) {

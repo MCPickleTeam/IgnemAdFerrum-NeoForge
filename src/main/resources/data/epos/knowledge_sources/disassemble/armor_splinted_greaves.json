@@ -1,0 +1,1 @@
+{ "type": "epos:disassemble", "when": { "work": "splinted_greaves" }, "grants": [ "epos:armor/splinted_greaves" ], "share": 0.6 }

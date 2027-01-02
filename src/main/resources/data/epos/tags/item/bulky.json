@@ -1,0 +1,33 @@
+{
+  "values": [
+    "#minecraft:spears",
+    "minecraft:bow",
+    "minecraft:crossbow",
+    "minecraft:trident",
+    "minecraft:shield",
+    "#minecraft:beds",
+    "#minecraft:boats",
+    "#minecraft:chest_boats",
+    "#minecraft:anvil",
+    "minecraft:barrel",
+    "minecraft:chest",
+    "minecraft:trapped_chest",
+    "minecraft:saddle",
+    {
+      "id": "epos:armour_stand",
+      "required": false
+    },
+    {
+      "id": "epos:weapon_rack",
+      "required": false
+    },
+    {
+      "id": "epos:weapon_stand",
+      "required": false
+    },
+    {
+      "id": "epos:grindstone",
+      "required": false
+    }
+  ]
+}

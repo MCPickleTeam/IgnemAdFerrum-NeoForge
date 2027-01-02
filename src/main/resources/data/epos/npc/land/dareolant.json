@@ -1,0 +1,230 @@
+{
+  "faction": "epos:dareolant",
+  "palettes": {
+    "drab": [
+      "#3E5A32",
+      "#6B5A3A",
+      "#7A6A4A",
+      "#4A3A2A",
+      "#8A7E62"
+    ],
+    "livery": [
+      "#3E7D2C",
+      "#3E7D2C",
+      "#376E27",
+      "#2F5F21",
+      "#448A30"
+    ]
+  },
+  "professions": {
+    "epos:warrior": {
+      "outfit": [
+        {
+          "slot": "helmet",
+          "options": [
+            {
+              "item": "epos:steel_great_helm",
+              "weight": 3,
+              "worn": [
+                0.15,
+                0.45
+              ]
+            },
+            {
+              "item": "epos:steel_great_helm",
+              "weight": 2,
+              "parts": [
+                "epos:helmet_plume"
+              ],
+              "worn": [
+                0.15,
+                0.45
+              ]
+            },
+            {
+              "item": "epos:steel_bascinet",
+              "weight": 3,
+              "worn": [
+                0.15,
+                0.45
+              ],
+              "parts": [
+                "epos:helmet_visor",
+                "epos:plate_chain"
+              ]
+            },
+            {
+              "item": "epos:steel_bascinet",
+              "parts": [
+                "epos:helmet_plume",
+                "epos:helmet_visor",
+                "epos:plate_chain"
+              ],
+              "worn": [
+                0.15,
+                0.45
+              ]
+            },
+            {
+              "item": "epos:iron_bascinet",
+              "weight": 3,
+              "worn": [
+                0.15,
+                0.45
+              ],
+              "parts": [
+                "epos:helmet_visor",
+                "epos:plate_chain"
+              ]
+            }
+          ]
+        },
+        {
+          "slot": "cuirass",
+          "chance": 0.75,
+          "options": [
+            {
+              "item": "epos:iron_cuirass",
+              "weight": 3,
+              "worn": [
+                0.15,
+                0.45
+              ],
+              "parts": [
+                "epos:plate_back",
+                "epos:plate_belly"
+              ]
+            },
+            {
+              "item": "epos:steel_cuirass",
+              "weight": 3,
+              "worn": [
+                0.15,
+                0.45
+              ],
+              "parts": [
+                "epos:plate_back",
+                "epos:plate_belly"
+              ]
+            },
+            {
+              "item": "epos:iron_coat_of_plates",
+              "weight": 2,
+              "worn": [
+                0.15,
+                0.45
+              ]
+            }
+          ]
+        },
+        {
+          "slot": "vambrace",
+          "chance": 0.7,
+          "options": [
+            {
+              "item": "epos:iron_vambraces",
+              "weight": 3,
+              "parts": [
+                "epos:arm_elbow"
+              ],
+              "worn": [
+                0.15,
+                0.45
+              ]
+            },
+            {
+              "item": "epos:iron_vambraces",
+              "weight": 2,
+              "parts": [
+                "epos:arm_shoulder_plate"
+              ],
+              "worn": [
+                0.15,
+                0.45
+              ]
+            },
+            {
+              "item": "epos:steel_vambraces",
+              "weight": 2,
+              "parts": [
+                "epos:arm_elbow",
+                "epos:arm_shoulder_plate"
+              ],
+              "worn": [
+                0.15,
+                0.45
+              ]
+            }
+          ]
+        },
+        {
+          "slot": "greaves",
+          "chance": 0.6,
+          "options": [
+            {
+              "item": "epos:iron_greaves",
+              "weight": 3,
+              "parts": [
+                "epos:leg_knee"
+              ],
+              "worn": [
+                0.15,
+                0.45
+              ]
+            },
+            {
+              "item": "epos:steel_greaves",
+              "weight": 2,
+              "parts": [
+                "epos:leg_knee"
+              ],
+              "worn": [
+                0.15,
+                0.45
+              ]
+            },
+            {
+              "item": "epos:steel_closed_greaves",
+              "parts": [
+                "epos:leg_knee"
+              ],
+              "worn": [
+                0.15,
+                0.45
+              ]
+            }
+          ]
+        },
+        {
+          "slot": "boots",
+          "chance": 0.5,
+          "options": [
+            {
+              "item": "epos:iron_sabatons",
+              "weight": 3,
+              "worn": [
+                0.15,
+                0.45
+              ]
+            },
+            {
+              "item": "epos:iron_mail_sabatons",
+              "weight": 2,
+              "worn": [
+                0.15,
+                0.45
+              ]
+            },
+            {
+              "item": "epos:steel_plate_sabatons",
+              "worn": [
+                0.15,
+                0.45
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

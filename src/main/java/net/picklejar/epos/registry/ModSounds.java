@@ -24,6 +24,9 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> BLINDLING_STRANGE_HURT = near("entity.blindling.strange_hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> BLINDLING_STRANGE_DEATH = near("entity.blindling.strange_death");
     public static final DeferredHolder<SoundEvent, SoundEvent> PICKAXE_RING = near("block.pickaxe_ring");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BOW_STRUNG = near("item.bow_strung");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BOW_CREAK = near("item.bow_creak");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BOW_SLIPPED = near("item.bow_slipped");
 
     private ModSounds() {
     }

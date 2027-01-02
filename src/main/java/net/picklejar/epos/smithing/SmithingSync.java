@@ -60,6 +60,8 @@ public final class SmithingSync {
         loaders.put(Heft.DensityLoader.ID, new Heft.DensityLoader());
         loaders.put(Heft.RulesLoader.ID, new Heft.RulesLoader());
         loaders.put(Upgrades.Loader.ID, new Upgrades.Loader());
+        loaders.put(ArmorRecipes.Loader.ID, new ArmorRecipes.Loader());
+        loaders.put(ArmorSlots.Loader.ID, new ArmorSlots.Loader());
         return loaders;
     }
 

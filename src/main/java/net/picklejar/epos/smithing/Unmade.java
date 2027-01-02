@@ -7,6 +7,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
+import net.picklejar.epos.common.catalog.items.MetalCatalog;
 
 public final class Unmade {
     public static final float BURN_HEAT = 550;
@@ -36,32 +37,34 @@ public final class Unmade {
     public static boolean isPlate(ItemStack stack) {
         String[] what = metalAndPiece(stack);
         return what != null && switch (what[1]) {
-            case "helmet", "cuirass", "vambraces", "greaves", "gauntlets" -> true;
-            default -> false;
+            case "gauntlets" -> true;
+            default -> MetalCatalog.PLATE_PIECES.stream().anyMatch(part -> part.suffix().equals(what[1]));
         };
     }
 
     public static boolean isMail(ItemStack stack) {
         String[] what = metalAndPiece(stack);
-        return what != null && what[1].startsWith("mail_") && !what[1].equals("mail_sheet");
+        return what != null && what[1].startsWith("mail_") && !what[1].equals("mail_sheet") && !MetalCatalog.isFeet(what[1]);
     }
 
     public static boolean hasFittings(ItemStack stack) {
-        if (!isPlate(stack) || Boolean.TRUE.equals(stack.get(Smithing.STRIPPED.get()))) {
-            return false;
+        if (!isPlate(stack) || !rusty(stack)) {
+            return Upgrades.anyComesOff(stack);
         }
-        return rusty(stack) || stack.has(Smithing.LINING.get()) || Boolean.TRUE.equals(stack.get(Smithing.CHAINED.get()));
+        return !Boolean.TRUE.equals(stack.get(Smithing.STRIPPED.get()));
     }
 
     public static ItemStack strip(ItemStack piece, Consumer<ItemStack> back, RandomSource random) {
         ItemStack result = piece.copy();
-        String metal = metalAndPiece(piece)[0];
-        if (Boolean.TRUE.equals(piece.get(Smithing.CHAINED.get())) || rusty(piece) && random.nextFloat() < 0.5F) {
-            var chains = BuiltInRegistries.ITEM.getOptional(Identifier.parse("epos:" + metal + "_chains"));
-            back.accept(new ItemStack(chains.orElse(BuiltInRegistries.ITEM.getValue(Identifier.parse("epos:iron_chains")))));
+        if (!rusty(piece)) {
+            Upgrades.comesOff(piece).forEach(back);
+            Upgrades.takeOff(result);
+            return result;
         }
-        if (piece.has(Smithing.LINING.get()) && !rusty(piece)) {
-            back.accept(item("minecraft:white_wool", 1));
+        String[] what = metalAndPiece(piece);
+        if (Boolean.TRUE.equals(piece.get(Smithing.CHAINED.get())) || random.nextFloat() < 0.5F) {
+            var chains = BuiltInRegistries.ITEM.getOptional(Identifier.parse("epos:" + what[0] + "_chains"));
+            back.accept(new ItemStack(chains.orElse(BuiltInRegistries.ITEM.getValue(Identifier.parse("epos:iron_chains")))));
         }
         result.remove(Smithing.LINING.get());
         result.remove(Smithing.CHAINED.get());
@@ -111,6 +114,12 @@ public final class Unmade {
         return out;
     }
 
+    private static void add(List<ItemStack> out, String item, int count) {
+        for (int i = 0; i < count; i++) {
+            out.add(item(item, 1));
+        }
+    }
+
     public static boolean burnable(ItemStack stack) {
         return isPlate(stack);
     }
@@ -129,27 +138,21 @@ public final class Unmade {
         float left = left(piece);
         int base = quality(piece);
         List<ItemStack> out = new ArrayList<>();
-        String construction = piece.get(Smithing.CONSTRUCTION.get());
-        if ("riveted".equals(construction) || "moremian".equals(construction)) {
-            for (int i = 0; i < 4; i++) {
-                out.add(item("epos:" + metal + "_plate", 1));
+        ArmorRecipes.Recipe recipe = ArmorRecipes.of(what[1]);
+        if (recipe != null && recipe.salvage() > 0) {
+            add(out, "epos:" + metal + "_plate", recipe.salvage());
+        } else if (recipe != null) {
+            add(out, "epos:" + metal + "_" + recipe.from(), recipe.count());
+            for (MailWork.Need need : recipe.needs()) {
+                if (need.item().startsWith("epos:")) {
+                    add(out, need.item().replace(ArmorRecipes.METAL, metal), need.count());
+                }
             }
-        } else {
-            switch (what[1]) {
-                case "helmet" -> out.add(item("epos:" + metal + "_helmet_bowl", 1));
-                case "cuirass" -> {
-                    out.add(item("epos:" + metal + "_breastplate", 1));
-                    out.add(item("epos:" + metal + "_backplate", 1));
-                }
-                case "vambraces" -> {
-                    out.add(item("epos:" + metal + "_vambrace_tube", 1));
-                    out.add(item("epos:" + metal + "_vambrace_tube", 1));
-                }
-                case "greaves" -> {
-                    out.add(item("epos:" + metal + "_greave_shell", 1));
-                    out.add(item("epos:" + metal + "_greave_shell", 1));
-                }
-                default -> out.add(item("epos:" + metal + "_gauntlet_plates", 1));
+            if (Boolean.TRUE.equals(piece.get(Smithing.BACK.get()))) {
+                add(out, "epos:" + metal + "_backplate", 1);
+            }
+            if (piece.has(Smithing.BELLY.get()) || Visor.on(piece)) {
+                add(out, "epos:" + metal + "_plate", 1);
             }
         }
         for (ItemStack part : out) {

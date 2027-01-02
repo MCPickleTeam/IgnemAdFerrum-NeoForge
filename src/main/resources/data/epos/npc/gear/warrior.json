@@ -54,10 +54,105 @@
           ]
         },
         {
+          "item": "epos:iron_kettle_hat",
+          "weight": 3,
+          "worn": [
+            0.15,
+            0.45
+          ]
+        },
+        {
+          "item": "epos:iron_sallet",
+          "weight": 3,
+          "worn": [
+            0.15,
+            0.45
+          ]
+        },
+        {
+          "item": "epos:steel_sallet",
+          "weight": 2,
+          "worn": [
+            0.15,
+            0.45
+          ]
+        },
+        {
+          "item": "epos:steel_barbute",
+          "weight": 2,
+          "worn": [
+            0.15,
+            0.45
+          ]
+        },
+        {
+          "item": "epos:steel_bascinet",
+          "worn": [
+            0.15,
+            0.45
+          ],
+          "parts": [
+            "epos:helmet_visor",
+            "epos:plate_chain"
+          ]
+        },
+        {
+          "item": "epos:steel_great_helm",
+          "worn": [
+            0.15,
+            0.45
+          ]
+        },
+        {
           "item": "epos:steel_helmet",
           "worn": [
             0.15,
             0.45
+          ]
+        },
+        {
+          "worn": [
+            0.15,
+            0.45
+          ],
+          "item": "epos:iron_sallet",
+          "weight": 2,
+          "parts": [
+            "epos:helmet_nasal"
+          ]
+        },
+        {
+          "worn": [
+            0.15,
+            0.45
+          ],
+          "item": "epos:steel_sallet",
+          "weight": 1,
+          "parts": [
+            "epos:helmet_visor"
+          ]
+        },
+        {
+          "worn": [
+            0.15,
+            0.45
+          ],
+          "item": "epos:steel_sallet",
+          "weight": 1,
+          "parts": [
+            "epos:helmet_nasal",
+            "epos:helmet_cheeks"
+          ]
+        },
+        {
+          "worn": [
+            0.15,
+            0.45
+          ],
+          "item": "epos:steel_barbute",
+          "weight": 1,
+          "parts": [
+            "epos:helmet_plume"
           ]
         }
       ]
@@ -113,10 +208,52 @@
     },
     {
       "slot": "cuirass",
-      "chance": 0.2,
+      "chance": 0.3,
       "options": [
         {
           "item": "epos:iron_cuirass",
+          "weight": 4,
+          "worn": [
+            0.15,
+            0.45
+          ]
+        },
+        {
+          "item": "epos:iron_cuirass",
+          "weight": 2,
+          "worn": [
+            0.15,
+            0.45
+          ],
+          "parts": [
+            "epos:plate_back",
+            "epos:plate_belly"
+          ]
+        },
+        {
+          "item": "epos:iron_coat_of_plates",
+          "weight": 2,
+          "worn": [
+            0.15,
+            0.45
+          ]
+        },
+        {
+          "item": "epos:iron_banded_cuirass",
+          "worn": [
+            0.15,
+            0.45
+          ]
+        },
+        {
+          "item": "epos:iron_scale_armor",
+          "worn": [
+            0.15,
+            0.45
+          ]
+        },
+        {
+          "item": "epos:steel_peascod_cuirass",
           "worn": [
             0.15,
             0.45
@@ -126,10 +263,143 @@
     },
     {
       "slot": "vambrace",
-      "chance": 0.3,
+      "chance": 0.4,
       "options": [
         {
           "item": "epos:iron_vambraces",
+          "weight": 3,
+          "worn": [
+            0.15,
+            0.45
+          ]
+        },
+        {
+          "item": "epos:iron_splinted_vambraces",
+          "weight": 3,
+          "worn": [
+            0.15,
+            0.45
+          ]
+        },
+        {
+          "item": "epos:iron_vambraces",
+          "weight": 2,
+          "parts": [
+            "epos:arm_elbow"
+          ],
+          "worn": [
+            0.15,
+            0.45
+          ]
+        },
+        {
+          "item": "epos:iron_vambraces",
+          "weight": 2,
+          "parts": [
+            "epos:arm_shoulder_lames"
+          ],
+          "worn": [
+            0.15,
+            0.45
+          ]
+        },
+        {
+          "item": "epos:iron_splinted_vambraces",
+          "weight": 2,
+          "parts": [
+            "epos:arm_shoulder_simple"
+          ],
+          "worn": [
+            0.15,
+            0.45
+          ]
+        },
+        {
+          "item": "epos:steel_vambraces",
+          "parts": [
+            "epos:arm_elbow",
+            "epos:arm_shoulder_plate"
+          ],
+          "worn": [
+            0.15,
+            0.45
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "greaves",
+      "chance": 0.3,
+      "options": [
+        {
+          "item": "epos:iron_greaves",
+          "weight": 3,
+          "worn": [
+            0.15,
+            0.45
+          ]
+        },
+        {
+          "item": "epos:iron_splinted_greaves",
+          "weight": 3,
+          "worn": [
+            0.15,
+            0.45
+          ]
+        },
+        {
+          "item": "epos:iron_greaves",
+          "weight": 2,
+          "parts": [
+            "epos:leg_knee"
+          ],
+          "worn": [
+            0.15,
+            0.45
+          ]
+        },
+        {
+          "item": "epos:steel_closed_greaves",
+          "parts": [
+            "epos:leg_knee"
+          ],
+          "worn": [
+            0.15,
+            0.45
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "boots",
+      "chance": 0.2,
+      "options": [
+        {
+          "item": "epos:iron_plated_shoes",
+          "weight": 4,
+          "worn": [
+            0.15,
+            0.45
+          ]
+        },
+        {
+          "item": "epos:iron_mail_sabatons",
+          "weight": 2,
+          "worn": [
+            0.15,
+            0.45
+          ]
+        },
+        {
+          "item": "epos:iron_sabatons",
+          "weight": 2,
+          "worn": [
+            0.15,
+            0.45
+          ]
+        },
+        {
+          "item": "epos:steel_plate_sabatons",
           "worn": [
             0.15,
             0.45

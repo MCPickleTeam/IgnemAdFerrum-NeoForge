@@ -1,0 +1,26 @@
+{
+  "values": {
+    "epos:quiver": {
+      "items": "minecraft:arrows"
+    },
+    "epos:dagger_sheath": {
+      "heads": [
+        "dagger"
+      ],
+      "ticks": 7
+    },
+    "epos:sword_sheath": {
+      "heads": [
+        "short_sword",
+        "hunting_sword"
+      ],
+      "ticks": 11
+    },
+    "epos:long_sword_sheath": {
+      "heads": [
+        "long_sword"
+      ],
+      "ticks": 16
+    }
+  }
+}

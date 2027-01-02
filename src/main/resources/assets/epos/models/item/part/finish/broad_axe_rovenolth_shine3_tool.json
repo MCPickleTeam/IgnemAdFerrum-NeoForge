@@ -1,0 +1,1 @@
+{ "parent": "minecraft:item/handheld", "textures": { "layer0": "epos:item/part/finish/broad_axe_rovenolth_shine3" } }

@@ -1,0 +1,1 @@
+{ "type": "epos:disassemble", "when": { "work": "mirror_armor" }, "grants": [ "epos:faction/antois/mirror_armor" ], "share": 0.6 }

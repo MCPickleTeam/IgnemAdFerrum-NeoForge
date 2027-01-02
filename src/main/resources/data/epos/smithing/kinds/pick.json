@@ -1,1 +1,1 @@
-{ "speed": 1.0, "blow": 1.0, "mines": "pickaxe", "holds": "eye", "knowledge": "epos:standard/pick" }
+{ "speed": 1, "blow": 1, "mines": "pickaxe", "holds": "eye", "knowledge": "epos:standard/pick", "carry": "back" }

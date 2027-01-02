@@ -24,6 +24,10 @@ public final class OreLoot {
             new Drop("lapis_ore", "lapis_lazuli", 4, 9, false, FORTUNE),
             new Drop("redstone_ore", "redstone", 4, 5, false, FORTUNE_MORE));
 
+    private static final String CURSED = "{ \"type\": \"minecraft:item\", \"name\": \"epos:stony_cursed_moralite_ore\", \"conditions\": [{ "
+            + "\"condition\": \"minecraft:any_of\", \"terms\": [{ \"condition\": \"minecraft:location_check\", \"predicate\": { \"biomes\": "
+            + "\"#epos:cursed_ground\" } }, { \"condition\": \"minecraft:random_chance\", \"chance\": 0.08 }] }] },\n";
+
     private OreLoot() {
     }
 
@@ -34,6 +38,9 @@ public final class OreLoot {
         }
         for (Path table : tables) {
             String id = table.getFileName().toString().replace(".json", "");
+            if (id.endsWith("moralite_ore")) {
+                Files.writeString(table, moralite(id, id.endsWith("poor_moralite_ore")), StandardCharsets.UTF_8);
+            }
             for (Drop drop : DROPS) {
                 if (id.equals(drop.ore()) || id.endsWith("_" + drop.ore())) {
                     Files.writeString(table, json(id, drop), StandardCharsets.UTF_8);
@@ -43,11 +50,20 @@ public final class OreLoot {
         }
     }
 
-    private static String json(String id, Drop drop) {
+    private static String whole(String id) {
         return "{ \"type\": \"minecraft:block\", \"pools\": [{ \"rolls\": 1, \"entries\": [{ \"type\": \"minecraft:alternatives\", \"children\": [\n"
                 + "  { \"type\": \"minecraft:item\", \"name\": \"epos:" + id + "\", \"conditions\": [{ \"condition\": \"minecraft:match_tool\", "
                 + "\"predicate\": { \"predicates\": { \"minecraft:enchantments\": [{ \"enchantments\": \"minecraft:silk_touch\", "
-                + "\"levels\": { \"min\": 1 } }] } } }] },\n"
+                + "\"levels\": { \"min\": 1 } }] } } }] },\n";
+    }
+
+    private static String moralite(String id, boolean poor) {
+        return whole(id) + "  " + CURSED + "  { \"type\": \"minecraft:item\", \"name\": \"epos:" + (poor ? "small_" : "") + "stony_moralite_ore\", "
+                + "\"functions\": [ " + FORTUNE + "{ \"function\": \"minecraft:explosion_decay\" } ] }\n] }] }] }\n";
+    }
+
+    private static String json(String id, Drop drop) {
+        return whole(id)
                 + "  { \"type\": \"minecraft:item\", \"name\": \"minecraft:" + drop.item() + "\"" + (drop.half() ? HALF : "") + ", \"functions\": [ "
                 + "{ \"function\": \"minecraft:set_count\", \"count\": { \"type\": \"minecraft:uniform\", \"min\": " + drop.least()
                 + ", \"max\": " + drop.most() + " } }, " + drop.fortune() + "{ \"function\": \"minecraft:explosion_decay\" } ] }\n] }] }] }\n";

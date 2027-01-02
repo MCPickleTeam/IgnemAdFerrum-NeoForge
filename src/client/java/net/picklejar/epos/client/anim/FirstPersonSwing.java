@@ -1,5 +1,6 @@
 package net.picklejar.epos.client.anim;
 
+import net.picklejar.epos.equipment.Sheathing;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
@@ -59,6 +60,21 @@ public final class FirstPersonSwing {
         CombatAnimator.Action action = CombatAnimator.action(player.getId());
         AttackDirection direction = CombatAnimator.stance(player);
         Pose stance = CombatAnimator.armed(player) ? stance(direction) : Pose.REST;
+        float drawn = CombatAnimator.drawn(action);
+        if (drawn >= 0) {
+            Pose hip = switch (action.direction().ordinal()) {
+                case Sheathing.HEAD -> new Pose(18, 40, -12, 0.08F);
+                case Sheathing.BACK -> new Pose(-18, 72, 20, 0.15F);
+                default -> new Pose(48, -62, -34, 0.12F);
+            };
+            Pose out = switch (action.direction().ordinal()) {
+                case Sheathing.HEAD -> new Pose(14, 64, -12, 0.08F);
+                case Sheathing.BACK -> new Pose(-8, 24, 8, 0);
+                default -> new Pose(24, 12 + 26 * CombatAnimator.reach(action), 16, 0);
+            };
+            return stance.lerp(hip, CombatAnimator.part(drawn, 0, Sheathing.DRAWN)).lerp(out, CombatAnimator.part(drawn, Sheathing.DRAWN, CombatAnimator.OUT))
+                    .lerp(stance, CombatAnimator.part(drawn, CombatAnimator.OUT, 1));
+        }
         if (action != null && (action.kind() == SwingS2C.ATTACK || action.kind() == SwingS2C.WORK
                 || action.kind() == SwingS2C.SMITH)) {
             float p = action.progress();
@@ -102,7 +118,7 @@ public final class FirstPersonSwing {
 
     public static void apply(PoseStack poseStack, InteractionHand hand) {
         Player player = Minecraft.getInstance().player;
-        if (player == null || hand != InteractionHand.MAIN_HAND) {
+        if (player == null || StringPose.hand(poseStack, player, hand) || hand != InteractionHand.MAIN_HAND) {
             return;
         }
         long now = System.currentTimeMillis();
@@ -111,7 +127,7 @@ public final class FirstPersonSwing {
         Pose target = target(player);
         CombatAnimator.Action working = CombatAnimator.action(player.getId());
         boolean swinging = CombatAnimator.swinging(player.getId()) || working != null && (working.kind() == SwingS2C.WORK
-                || working.kind() == SwingS2C.SMITH);
+                || working.kind() == SwingS2C.SMITH || CombatAnimator.drawn(working) >= 0);
         shown = swinging ? target : shown.lerp(target, Math.min(1, frame * 14));
         poseStack.translate(0, 0, shown.z);
         poseStack.mulPose(Axis.YP.rotationDegrees(shown.yaw));

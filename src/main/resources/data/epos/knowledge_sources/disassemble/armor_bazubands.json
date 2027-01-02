@@ -1,0 +1,1 @@
+{ "type": "epos:disassemble", "when": { "work": "bazubands" }, "grants": [ "epos:armor/bazubands" ], "share": 0.6 }

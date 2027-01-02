@@ -1,0 +1,37 @@
+{
+  "slot": "shoulders",
+  "on": "splinted_vambraces,bazubands",
+  "also_on": "vambraces",
+  "action": "rivet",
+  "label": "smithing.epos.upgrade_arm_shoulder_scales",
+  "line": "smithing.epos.has_arm_shoulder_scales",
+  "needs": [
+    {
+      "item": "epos:{metal}_lames",
+      "count": 8
+    },
+    {
+      "item": "epos:fiber_twine",
+      "count": 2
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 2
+    }
+  ],
+  "sets": {
+    "epos:shoulders": "scales"
+  },
+  "look": "shoulder_scales",
+  "comes_off": true,
+  "weight": 1.4,
+  "armor": {
+    "stamina_cost_increase": 0.01,
+    "protected_parts": {
+      "shoulder": {
+        "protection": 0.9,
+        "impact_mitigation": 0.34
+      }
+    }
+  }
+}

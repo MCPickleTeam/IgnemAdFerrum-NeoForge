@@ -1,0 +1,37 @@
+{
+  "slot": "shoulders",
+  "on": "vambraces",
+  "also_on": "splinted_vambraces,bazubands",
+  "action": "rivet",
+  "label": "smithing.epos.upgrade_arm_shoulder_plate",
+  "line": "smithing.epos.has_arm_shoulder_plate",
+  "needs": [
+    {
+      "item": "epos:{metal}_plate",
+      "count": 2
+    },
+    {
+      "item": "#epos:nails",
+      "count": 4
+    },
+    {
+      "item": "minecraft:leather"
+    }
+  ],
+  "sets": {
+    "epos:shoulders": "plate"
+  },
+  "look": "shoulder_plate",
+  "comes_off": true,
+  "weight": 2.2,
+  "armor": {
+    "stamina_cost_increase": 0.015,
+    "attack_speed_penalty": 0.01,
+    "protected_parts": {
+      "shoulder": {
+        "protection": 1,
+        "impact_mitigation": 0.46
+      }
+    }
+  }
+}

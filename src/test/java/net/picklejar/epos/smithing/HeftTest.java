@@ -24,6 +24,17 @@ class HeftTest {
     }
 
     @Test
+    void aGuardStopsByItsShapeWeightAndMetal() {
+        double iron = Heft.stops(1, 5 * RULES.unit() * Heft.IRON, 1);
+        assertEquals(1, iron, 0.01);
+        assertTrue(Heft.stops(1.2, 6 * RULES.unit() * Heft.IRON, 1) > iron);
+        assertTrue(Heft.stops(1, 5 * RULES.unit() * Heft.IRON, 1.2) > iron);
+        assertTrue(Heft.stops(1, 5 * RULES.unit() * 9, 1) > iron);
+        assertTrue(Heft.stops(1, 5 * RULES.unit() * 19.3, 0.5) < iron);
+        assertTrue(Heft.stops(1, 0.08, 0.6) < 0.5 * iron);
+    }
+
+    @Test
     void denserMetalIsSlower() {
         assertTrue(RULES.speed(heft(27, 19.3, 0.8, 0.12, 0.6)) < RULES.speed(heft(27, Heft.IRON, 0.8, 0.12, 0.6)));
     }

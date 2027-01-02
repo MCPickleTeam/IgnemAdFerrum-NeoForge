@@ -1,9 +1,25 @@
 {
-  "name": { "translate": "faction.epos.dareolant" },
+  "name": {
+    "translate": "faction.epos.dareolant"
+  },
   "color": "#3E7D2C",
-  "lands": [ "Dareolant" ],
+  "lands": [
+    "Dareolant"
+  ],
   "seats": [
-    { "x": 2265, "z": 1520, "radius": 185 },
-    { "x": 2360, "z": 1530, "radius": 150, "strength": 0.9 }
-  ]
+    {
+      "x": 2265,
+      "z": 1520,
+      "radius": 185
+    },
+    {
+      "x": 2360,
+      "z": 1530,
+      "radius": 150,
+      "strength": 0.9
+    }
+  ],
+  "relations": {
+    "epos:rovenolth": "enemy"
+  }
 }

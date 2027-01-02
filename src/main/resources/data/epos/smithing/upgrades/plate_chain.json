@@ -1,3 +1,54 @@
-{ "on": "plate", "knowledge": "epos:upgrade/chain", "label": "smithing.epos.upgrade_chain.{piece}", "line": "smithing.epos.plate_chained.{piece}",
-  "needs": [ { "item": "epos:{metal}_chains", "count": 2, "count_by": { "cuirass": 3, "vambraces": 1 } }, { "item": "#epos:nails", "count": 2 } ],
-  "sets": { "epos:chained": true } }
+{
+  "slot": "rings",
+  "on": "plate",
+  "knowledge": "epos:upgrade/chain",
+  "label": "smithing.epos.upgrade_chain.{piece}",
+  "line": "smithing.epos.plate_chained.{piece}",
+  "needs": [
+    {
+      "item": "epos:{metal}_chains",
+      "count": 2,
+      "count_by": {
+        "vambraces": 1,
+        "splinted_vambraces": 1,
+        "bazubands": 1
+      }
+    },
+    {
+      "item": "#epos:nails",
+      "count": 2
+    }
+  ],
+  "sets": {
+    "epos:chained": true
+  },
+  "look": "chained",
+  "weight": 0.8,
+  "armor_by": {
+    "helmet": {
+      "protected_parts": {
+        "neck": {
+          "protection": 0.85,
+          "impact_mitigation": 0.14
+        }
+      }
+    },
+    "vambraces": {
+      "protected_parts": {
+        "hand": {
+          "protection": 0.85,
+          "impact_mitigation": 0.14
+        }
+      }
+    },
+    "greaves": {
+      "protected_parts": {
+        "foot": {
+          "protection": 0.85,
+          "impact_mitigation": 0.14
+        }
+      }
+    }
+  },
+  "comes_off": true
+}

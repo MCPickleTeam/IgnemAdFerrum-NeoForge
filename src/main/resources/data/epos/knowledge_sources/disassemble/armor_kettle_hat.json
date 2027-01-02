@@ -1,0 +1,1 @@
+{ "type": "epos:disassemble", "when": { "work": "kettle_hat" }, "grants": [ "epos:armor/kettle_hat" ], "share": 0.6 }

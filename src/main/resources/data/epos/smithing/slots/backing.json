@@ -1,0 +1,1 @@
+{ "widened_by": "epos:inventive", "order": 55, "needs": [ "head" ], "kinds": [ "bow" ], "work": 5, "sound": "minecraft:block.wool.place", "place": [ 52, 62 ], "wears": { "shot": 0.45 } }

@@ -246,7 +246,7 @@ public class AssemblyBenchBlock extends BaseEntityBlock implements net.picklejar
     }
 
     private static boolean held(Player player, int slot) {
-        return slot == Inventory.SLOT_OFFHAND || slot >= 0 && slot < Inventory.INVENTORY_SIZE && TooHeavyTho.open(player, slot);
+        return slot == Inventory.SLOT_OFFHAND || slot == net.picklejar.epos.equipment.RightHand.PLACE || slot >= 0 && slot < Inventory.INVENTORY_SIZE && TooHeavyTho.open(player, slot);
     }
 
     private static void layFrom(Level level, Player player, AssemblyBenchBlockEntity bench, ItemStack stack) {
@@ -266,7 +266,12 @@ public class AssemblyBenchBlock extends BaseEntityBlock implements net.picklejar
         String kind = bench.planned();
         Carving.Carve carve = Carving.byOption(bench.plannedPart());
         boolean whole = ModularTools.isTool(bench.piece()) && ModularTools.finished(bench.piece());
+        boolean armour = MailWork.isPlateArmour(bench.piece());
         if (bench.work(player)) {
+            if (!armour && MailWork.isPlateArmour(bench.piece())) {
+                player.awardStat(Smithing.ASSEMBLED.get());
+                net.picklejar.epos.guide.Guide.did(player, "assembled");
+            }
             ToolSlots.Slot slot = ToolSlots.of(kind);
             level.playSound(null, bench.getBlockPos(), slot != null ? SoundEvent.createVariableRangeEvent(slot.sound())
                     : carve != null ? SoundEvent.createVariableRangeEvent(Identifier.parse(carve.sound())) : switch (kind) {

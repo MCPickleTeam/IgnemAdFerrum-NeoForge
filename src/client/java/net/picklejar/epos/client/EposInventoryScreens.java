@@ -33,7 +33,7 @@ public final class EposInventoryScreens {
     }
 
     public static void registerScreens(RegisterMenuScreensEvent event) {
-        event.register(EposInventoryMenu.TYPE.get(), EposInventoryScreen::new);
+        event.register(EposInventoryMenu.TYPE.get(), EposInventoryScreen<EposInventoryMenu>::new);
         event.register(Smithing.CRATE_MENU.get(), CrateScreen::new);
         event.register(SearchMenu.TYPE.get(), SearchScreen::new);
     }
@@ -80,7 +80,7 @@ public final class EposInventoryScreens {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
-        if (screen instanceof EposInventoryScreen || screen instanceof CreativeModeInventoryScreen || minecraft.player == null) {
+        if (screen instanceof EposInventoryScreen<?> || screen instanceof CreativeModeInventoryScreen || minecraft.player == null) {
             return;
         }
         List<Slot> hotbar = new ArrayList<>();
@@ -144,7 +144,7 @@ public final class EposInventoryScreens {
     }
 
     public static void onForeground(ScreenEvent.Render.Foreground event) {
-        if (!(event.getScreen() instanceof AbstractContainerScreen<?> screen) || screen instanceof EposInventoryScreen) {
+        if (!(event.getScreen() instanceof AbstractContainerScreen<?> screen) || screen instanceof EposInventoryScreen<?>) {
             return;
         }
         Set<Long> shown = new HashSet<>();

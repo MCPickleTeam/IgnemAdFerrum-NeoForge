@@ -79,7 +79,7 @@ class ToolCheckTest {
                 boolean eye = kind.holds().equals("eye");
                 boolean before = switch (module.holds()) {
                     case "eye" -> eye;
-                    case "tang" -> !eye;
+                    case "tang", "stock" -> kind.holds().equals(module.holds());
                     case "pair" -> false;
                     default -> true;
                 };
@@ -97,14 +97,20 @@ class ToolCheckTest {
     @Test
     void handlesAreAsLongAsBefore() throws IOException {
         for (HeadKinds.Kind kind : kinds()) {
-            boolean pole = kind.id().equals("spear") || kind.id().equals("broad_axe");
-            assertEquals(kind.blade() ? "short" : pole ? "long" : "normal", kind.handle(), kind.id());
+            if (kind.shoots()) {
+                continue;
+            }
+            boolean pole = List.of("spear", "broad_axe", "halberd").contains(kind.id());
+            assertEquals(kind.blade() && !kind.id().equals("great_sword") ? "short" : pole ? "long" : "normal", kind.handle(), kind.id());
         }
     }
 
     @Test
     void everyPartOfOursHasItsLook() throws IOException {
-        String looks = Files.readString(Path.of("src/main/resources/assets/epos/items/modular_tool.json"));
+        String looks = "";
+        for (String item : List.of("modular_tool", "bow", "crossbow")) {
+            looks += Files.readString(Path.of("src/main/resources/assets/epos/items/" + item + ".json"));
+        }
         for (ModularTools.Module part : modules()) {
             assertEquals("", part.look(), part.item());
             assertTrue(!part.slot().equals(ToolSlots.HEAD) || looks.contains("\"when\": \"" + part.key() + "\""), part.key());

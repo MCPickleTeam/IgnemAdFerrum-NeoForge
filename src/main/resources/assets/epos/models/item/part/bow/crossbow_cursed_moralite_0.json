@@ -1,0 +1,1 @@
+{ "parent": "epos:item/part/crossbow_base", "textures": { "layer0": "epos:item/part/bow/crossbow_cursed_moralite_0" } }

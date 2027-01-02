@@ -1,0 +1,1 @@
+{ "type": "epos:disassemble", "when": { "work": "barbute" }, "grants": [ "epos:armor/barbute" ], "share": 0.6 }

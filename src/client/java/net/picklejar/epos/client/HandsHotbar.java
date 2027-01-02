@@ -10,6 +10,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.picklejar.epos.equipment.RightHand;
 import net.picklejar.epos.equipment.TooHeavyTho;
 
 public final class HandsHotbar {
@@ -42,18 +43,31 @@ public final class HandsHotbar {
         int y = graphics.guiHeight() - 22;
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR, 182, 22, 0, 0, x, y, width() - 1, 22);
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR, 182, 22, 181, 0, x + width() - 1, y, 1, 22);
-        int selected = Math.min(TooHeavyTho.hands() - 1, player.getInventory().getSelectedSlot());
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SELECTION, x - 1 + selected * 20, y - 1, 24, 23);
+        int selected = player.getInventory().getSelectedSlot();
+        if (selected != RightHand.PLACE) {
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SELECTION, x - 1 + Math.min(TooHeavyTho.hands() - 1, selected) * 20, y - 1, 24, 23);
+        }
         ItemStack offhand = player.getOffhandItem();
         boolean leftHanded = player.getMainArm() == HumanoidArm.LEFT;
         if (!offhand.isEmpty()) {
-            int ox = leftHanded ? x + width() : x - 29;
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, leftHanded ? OFFHAND_RIGHT : OFFHAND_LEFT, ox, y - 1, 29, 24);
-            item(graphics, minecraft, player, offhand, ox + (leftHanded ? 10 : 3), y + 3, 0);
+            beside(graphics, minecraft, player, offhand, x, y, leftHanded, false);
+        }
+        if (RightHand.open(player)) {
+            beside(graphics, minecraft, player, player.getInventory().getItem(RightHand.PLACE), x, y, !leftHanded, selected == RightHand.PLACE);
         }
         for (int i = 0; i < TooHeavyTho.hands(); i++) {
             item(graphics, minecraft, player, player.getInventory().getItem(i), x + 3 + i * 20, y + 3, i + 1);
         }
+    }
+
+    private static void beside(GuiGraphicsExtractor graphics, Minecraft minecraft, LocalPlayer player, ItemStack stack, int x, int y, boolean right, boolean chosen) {
+        int left = right ? x + width() : x - 29;
+        int at = left + (right ? 10 : 3);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, right ? OFFHAND_RIGHT : OFFHAND_LEFT, left, y - 1, 29, 24);
+        if (chosen) {
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SELECTION, at - 4, y - 1, 24, 23);
+        }
+        item(graphics, minecraft, player, stack, at, y + 3, 0);
     }
 
     private static void item(GuiGraphicsExtractor graphics, Minecraft minecraft, LocalPlayer player, ItemStack stack,
@@ -73,13 +87,12 @@ public final class HandsHotbar {
         }
         event.setCanceled(true);
         int step = event.getScrollDeltaY() > 0 ? -1 : 1;
-        int selected = Math.min(TooHeavyTho.hands() - 1, player.getInventory().getSelectedSlot());
-        player.getInventory().setSelectedSlot(Math.floorMod(selected + step, TooHeavyTho.hands()));
+        player.getInventory().setSelectedSlot(RightHand.next(player.getInventory().getSelectedSlot(), step, TooHeavyTho.hands(), !RightHand.free(player)));
     }
 
     public static void clampSelection() {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player != null && player.getInventory().getSelectedSlot() >= TooHeavyTho.hands()) {
+        if (player != null && player.getInventory().getSelectedSlot() >= TooHeavyTho.hands() && player.getInventory().getSelectedSlot() != RightHand.PLACE) {
             player.getInventory().setSelectedSlot(TooHeavyTho.hands() - 1);
         }
     }

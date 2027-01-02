@@ -1,5 +1,8 @@
 package net.picklejar.epos.entity;
 
+import net.picklejar.epos.network.SwingS2C;
+import net.picklejar.epos.equipment.TooHeavyTho;
+import net.picklejar.epos.equipment.Carried;
 import com.mojang.serialization.Codec;
 import net.minecraft.world.entity.Pose;
 import net.picklejar.epos.entity.behavior.Acts;
@@ -171,6 +174,7 @@ public class Person extends Monster {
         if (!stowed.isEmpty() && getMainHandItem().isEmpty()) {
             setItemSlot(EquipmentSlot.MAINHAND, stowed);
             stowed = ItemStack.EMPTY;
+            carried(SwingS2C.DRAW);
         }
     }
 
@@ -178,6 +182,25 @@ public class Person extends Monster {
         if (stowed.isEmpty()) {
             stowed = getMainHandItem();
             setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+            carried(stowed.isEmpty() ? SwingS2C.STANCE : SwingS2C.SHEATHE);
+        }
+    }
+
+    public ItemStack stowed() {
+        return stowed;
+    }
+
+    private void carried(int movement) {
+        if (level().isClientSide()) {
+            return;
+        }
+        Carried.send(this, Carried.of(this));
+        for (EquipmentSlotKind kind : TooHeavyTho.BELT) {
+            TooHeavyTho.Holds holds = TooHeavyTho.holds(worn(kind));
+            if (movement != SwingS2C.STANCE && holds != null && holds.sheath() && holds.takes(movement == SwingS2C.DRAW ? getMainHandItem() : stowed)) {
+                PacketDistributor.sendToPlayersTrackingEntity(this, new SwingS2C(getId(), movement, 0, holds.ticks(), holds.ticks()));
+                return;
+            }
         }
     }
 
@@ -615,11 +638,15 @@ public class Person extends Monster {
             places.add(new Search.Place(() -> worn(kind), stack -> {
                 wear(kind, stack);
                 PacketDistributor.sendToPlayersTrackingEntity(this, new WornS2C(getId(), WornSync.entries(wornList())));
+                carried(SwingS2C.STANCE);
             }, () -> Layering.wornOver(this::worn, kind) != null));
         }
         places.add(new Search.Place(this::getMainHandItem, stack -> setItemSlot(EquipmentSlot.MAINHAND, stack)));
         places.add(new Search.Place(this::getOffhandItem, stack -> setItemSlot(EquipmentSlot.OFFHAND, stack)));
-        places.add(new Search.Place(() -> stowed, stack -> stowed = stack));
+        places.add(new Search.Place(() -> stowed, stack -> {
+            stowed = stack;
+            carried(SwingS2C.STANCE);
+        }));
         for (int i = 0; pockets != null && i < pockets.size(); i++) {
             int pocket = i;
             places.add(new Search.Place(() -> pockets.get(pocket), stack -> pockets.set(pocket, stack)));
@@ -648,6 +675,9 @@ public class Person extends Monster {
         person.worn().forEach(this::wear);
         stowed = ItemStack.EMPTY;
         setItemSlot(EquipmentSlot.MAINHAND, person.weapon());
+        if (worn(EquipmentSlotKind.BELT).isEmpty()) {
+            wear(EquipmentSlotKind.BELT, TooHeavyTho.sheathFor(person.weapon()));
+        }
         setItemSlot(EquipmentSlot.OFFHAND, !person.offhand().isEmpty() && !Shields.twoHanded(person.weapon()) ? person.offhand() : ItemStack.EMPTY);
         behave();
     }

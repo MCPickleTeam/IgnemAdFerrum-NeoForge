@@ -1,0 +1,31 @@
+{
+  "slot": "face",
+  "on": "sallet,bascinet,shishak",
+  "also_on": "kettle_hat,barbute",
+  "action": "rivet",
+  "label": "smithing.epos.upgrade_helmet_nasal",
+  "line": "smithing.epos.has_helmet_nasal",
+  "needs": [
+    {
+      "item": "epos:{metal}_lames"
+    },
+    {
+      "item": "#epos:nails",
+      "count": 1
+    }
+  ],
+  "sets": {
+    "epos:face": "nasal"
+  },
+  "look": "nasal",
+  "comes_off": true,
+  "weight": 0.1,
+  "armor": {
+    "protected_parts": {
+      "face": {
+        "protection": 0.45,
+        "impact_mitigation": 0.22
+      }
+    }
+  }
+}

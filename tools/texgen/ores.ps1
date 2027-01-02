@@ -39,6 +39,8 @@ $bloomTones = @{
   gold   = @("#201804", "#2E2206", "#4A360C", "#664C12", "#86661C", "#A8842A", "#D0AC48")
   silver = @("#1C1E22", "#282A2E", "#3C3F44", "#54585E", "#6E737A", "#8C9299", "#B4BAC2")
   tin    = @("#1E1E1A", "#2A2A26", "#3E3E38", "#56564E", "#6E6E64", "#8A8A7E", "#A8A89A")
+  moralite = @("#0F0908", "#1A1110", "#2A1B19", "#3C2723", "#50352F", "#664740", "#806058")
+  cursed_moralite = @("#080A07", "#10130D", "#1C2217", "#2B3324", "#3E4834", "#586347", "#7C8660")
   steel  = @("#16181C", "#20232A", "#30343C", "#444A54", "#5C636E", "#7A838F", "#A0A8B4")
 }
 function Bloom($m) {
@@ -73,6 +75,13 @@ foreach ($m in $metals.Keys) {
   Bloom $m
 }
 Bloom "steel"
+$moralite = @("#231512", "#3A221E", "#53322C", "#714840"); $cursed = @("#141810", "#283022", "#434D35", "#767F58")
+foreach ($ore in @("stony_moralite_ore", "item/stony_iron_ore", $moralite), @("small_stony_moralite_ore", "item/small_stony_iron_ore", $moralite), @("stony_cursed_moralite_ore", "item/stony_iron_ore", $cursed)) {
+  $from = Ours $ore[1]; $own = Recolour $from $ore[2] $null $null
+  for ($y = 0; $y -lt 16; $y++) { for ($x = 0; $x -lt 16; $x++) { if (& $patches $x $y) { continue }; $own.SetPixel($x, $y, $from.GetPixel($x, $y)) } }
+  $own.Save("$root\item\$($ore[0]).png", [System.Drawing.Imaging.ImageFormat]::Png)
+}
+Bloom "moralite"; Bloom "cursed_moralite"
 (Recolour (Vanilla "item/gunpowder") @("#121010", "#1E1B1A", "#2C2826", "#3C3734") $null $null).Save("$root\item\charcoal_dust.png", [System.Drawing.Imaging.ImageFormat]::Png)
 (Recolour (Vanilla "item/gunpowder") @("#5E5A56", "#78736E", "#938E88", "#AEA9A2") $null $null).Save((Join-Path $root "item/ash.png"), [System.Drawing.Imaging.ImageFormat]::Png)
 (Recolour (Vanilla "item/string") @("#2E4A1E", "#3F6428", "#58823A", "#7AA04E") $null $null).Save((Join-Path $root "item/plant_fiber.png"), [System.Drawing.Imaging.ImageFormat]::Png)

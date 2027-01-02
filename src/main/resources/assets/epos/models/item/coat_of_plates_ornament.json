@@ -1,0 +1,1 @@
+{ "parent": "minecraft:item/generated", "textures": { "layer0": "epos:item/coat_of_plates_ornament" } }

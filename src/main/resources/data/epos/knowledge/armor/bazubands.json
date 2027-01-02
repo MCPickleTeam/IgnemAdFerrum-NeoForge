@@ -1,0 +1,1 @@
+{ "category": "epos:armor", "items": [ "epos:*_vambrace_tube" ], "implies": [ "epos:smithing/plate" ] }

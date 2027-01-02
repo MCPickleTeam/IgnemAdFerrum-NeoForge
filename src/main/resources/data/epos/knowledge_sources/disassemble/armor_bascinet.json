@@ -1,0 +1,1 @@
+{ "type": "epos:disassemble", "when": { "work": "bascinet" }, "grants": [ "epos:armor/bascinet" ], "share": 0.6 }

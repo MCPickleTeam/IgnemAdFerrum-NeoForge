@@ -1,0 +1,22 @@
+{
+  "slot": "wrap",
+  "on": "#epos:sheaths",
+  "action": "sew",
+  "label": "smithing.epos.upgrade_sheath_red",
+  "line": "smithing.epos.has_sheath_red",
+  "needs": [
+    {
+      "item": "minecraft:leather",
+      "count": 1
+    },
+    {
+      "item": "minecraft:red_dye",
+      "count": 1
+    }
+  ],
+  "sets": {
+    "epos:sheath_wrap": "red"
+  },
+  "look": "red",
+  "comes_off": true
+}

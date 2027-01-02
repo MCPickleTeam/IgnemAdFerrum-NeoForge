@@ -1,0 +1,18 @@
+{
+  "slot": "wrap",
+  "on": "#epos:sheaths",
+  "action": "sew",
+  "label": "smithing.epos.upgrade_sheath_cord",
+  "line": "smithing.epos.has_sheath_cord",
+  "needs": [
+    {
+      "item": "epos:fiber_twine",
+      "count": 2
+    }
+  ],
+  "sets": {
+    "epos:sheath_wrap": "cord"
+  },
+  "look": "cord",
+  "comes_off": true
+}

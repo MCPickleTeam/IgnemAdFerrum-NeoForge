@@ -98,7 +98,7 @@ public final class NpcRecipes {
         }
     }
 
-    record Option(String item, String arms, int weight, String palette, float wornMin, float wornMax) {
+    record Option(String item, String arms, int weight, String palette, float wornMin, float wornMax, List<String> parts) {
     }
 
     record Slot(EquipmentSlotKind kind, float chance, List<Option> options) {
@@ -154,7 +154,7 @@ public final class NpcRecipes {
 
         private ItemStack make(Option option, RandomSource random) {
             if (option.arms() != null) {
-                return net.picklejar.epos.smithing.Arms.make(Identifier.parse(option.arms()), random);
+                return net.picklejar.epos.smithing.Arms.make(Identifier.parse(option.arms()), random, faction);
             }
             ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(option.item())));
             if (stack.isDamageableItem()) {
@@ -164,6 +164,12 @@ public final class NpcRecipes {
             List<Integer> colours = option.palette() == null ? null : palettes.get(option.palette());
             if (colours != null && !colours.isEmpty()) {
                 stack.set(DataComponents.DYED_COLOR, new DyedItemColor(colours.get(random.nextInt(colours.size()))));
+            }
+            for (String part : option.parts()) {
+                var upgrade = net.picklejar.epos.smithing.Upgrades.byId(part);
+                if (upgrade != null) {
+                    net.picklejar.epos.smithing.Upgrades.apply(upgrade, stack);
+                }
             }
             return stack;
         }
@@ -290,7 +296,8 @@ public final class NpcRecipes {
             }
             options.add(new Option(option.has("item") ? option.get("item").getAsString() : null,
                     option.has("arms") ? option.get("arms").getAsString() : null, option.has("weight") ? option.get("weight").getAsInt() : 1,
-                    option.has("palette") ? option.get("palette").getAsString() : null, min, max));
+                    option.has("palette") ? option.get("palette").getAsString() : null, min, max,
+                    option.has("parts") ? option.getAsJsonArray("parts").asList().stream().map(one -> Identifier.parse(one.getAsString()).toString()).toList() : List.of()));
         }
         return options;
     }

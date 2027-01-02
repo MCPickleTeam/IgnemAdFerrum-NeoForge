@@ -1,1 +1,1 @@
-{ "type": "epos:disassemble", "when": { "work": "brigandine" }, "grants": [ "epos:armor/brigandine" ], "share": 0.6 }
+{ "type": "epos:disassemble", "when": { "work": "brigandine" }, "grants": [ "epos:faction/moremia/brigandine" ], "share": 0.6 }

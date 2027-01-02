@@ -1,0 +1,1 @@
+{ "type": "epos:add_item", "conditions": [ { "condition": "minecraft:entity_properties", "entity": "this", "predicate": { "type": "#epos:has_sinew" } }, { "condition": "minecraft:random_chance", "chance": 0.8 } ], "item": "epos:sinew" }

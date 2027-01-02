@@ -1,1 +1,1 @@
-{ "speed": 1.0, "blow": 5.5, "arm": 0.8, "mines": "none", "holds": "tang", "blade": true, "combat": "epos:long_sword", "knowledge": "epos:standard/long_sword" }
+{ "speed": 1, "blow": 5.5, "arm": 0.8, "mines": "none", "holds": "tang", "blade": true, "combat": "epos:long_sword", "knowledge": "epos:standard/long_sword", "bulky": true }

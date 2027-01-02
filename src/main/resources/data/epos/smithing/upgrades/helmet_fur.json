@@ -1,0 +1,21 @@
+{
+  "slot": "fur",
+  "on": "kettle_hat,shishak",
+  "also_on": "sallet,barbute,great_helm,bascinet",
+  "action": "sew",
+  "label": "smithing.epos.upgrade_helmet_fur",
+  "line": "smithing.epos.has_helmet_fur",
+  "needs": [
+    {
+      "item": "minecraft:rabbit_hide",
+      "count": 2
+    }
+  ],
+  "sets": {
+    "epos:fur": true
+  },
+  "look": "fur",
+  "comes_off": true,
+  "weight": 0.3,
+  "warmth": 1
+}

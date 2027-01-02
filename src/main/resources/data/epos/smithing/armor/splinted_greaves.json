@@ -1,0 +1,16 @@
+{
+  "from": "lames",
+  "count": 6,
+  "needs": [
+    {
+      "item": "#epos:nails",
+      "count": 6
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 3
+    }
+  ],
+  "binding": "#epos:nails",
+  "salvage": 1
+}

@@ -1,0 +1,1 @@
+{ "category": "epos:armor", "items": [ "epos:*_greave_shell" ], "implies": [ "epos:smithing/plate" ] }

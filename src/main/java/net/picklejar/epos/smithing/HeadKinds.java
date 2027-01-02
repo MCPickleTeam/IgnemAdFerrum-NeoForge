@@ -15,12 +15,21 @@ import net.picklejar.epos.combat.WeaponStats;
 
 public final class HeadKinds {
     public record Kind(String id, float speed, float blow, double arm, String mines, String action, String holds, boolean blade,
-            String combat, JsonObject combatSet, JsonObject combatShort, boolean throwable, String knowledge, float wear, boolean hammer, String handle) {
+            String combat, JsonObject combatSet, JsonObject combatShort, boolean throwable, String knowledge, float wear, boolean hammer, String handle, boolean edge, String item, String carry, boolean bulky) {
+        public boolean shoots() {
+            return !item.isEmpty();
+        }
+
+        public boolean bare() {
+            return handle.equals(BARE);
+        }
+
         public boolean weapon() {
             return mines.equals("none");
         }
     }
 
+    public static final String BARE = "none";
     private static final Map<String, Kind> KINDS = new HashMap<>();
 
     private HeadKinds() {
@@ -40,7 +49,7 @@ public final class HeadKinds {
 
     public static Kind of(String kind) {
         Kind found = KINDS.get(kind);
-        return found != null ? found : new Kind(kind, 1.0F, 1.0F, 0, "none", null, "tang", false, null, null, null, false, "", 1.0F, false, "normal");
+        return found != null ? found : new Kind(kind, 1.0F, 1.0F, 0, "none", null, "tang", false, null, null, null, false, "", 1.0F, false, "normal", false, "", "", false);
     }
 
     static Kind parse(String id, JsonObject json) {
@@ -60,7 +69,12 @@ public final class HeadKinds {
                 json.has("knowledge") ? Identifier.parse(json.get("knowledge").getAsString()).toString() : "",
                 json.has("wear") ? json.get("wear").getAsFloat() : 1.0F,
                 json.has("hammer") && json.get("hammer").getAsBoolean(),
-                json.has("handle") ? json.get("handle").getAsString() : blade ? "short" : "normal");
+                json.has("handle") ? json.get("handle").getAsString() : blade ? "short" : "normal",
+                json.has("edge") ? json.get("edge").getAsBoolean() : blade || json.has("mines") && json.get("mines").getAsString().equals("axe"),
+                json.has("item") ? Identifier.parse(json.get("item").getAsString()).toString() : "",
+                json.has("carry") ? json.get("carry").getAsString() : "",
+                json.has("bulky") ? json.get("bulky").getAsBoolean() : json.has("item") || json.has("carry")
+                        || json.has("handle") && json.get("handle").getAsString().equals("long"));
     }
 
     public static final class Loader extends SimplePreparableReloadListener<Map<String, Kind>> {

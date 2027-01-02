@@ -1,0 +1,23 @@
+{
+  "slot": "edge",
+  "on": "cuirass",
+  "action": "rivet",
+  "label": "smithing.epos.upgrade_plate_edge",
+  "line": "smithing.epos.has_plate_edge",
+  "needs": [
+    {
+      "item": "epos:brass_plate"
+    },
+    {
+      "item": "#epos:nails",
+      "count": 2
+    }
+  ],
+  "sets": {
+    "epos:edging": "brass"
+  },
+  "look": "edge",
+  "comes_off": true,
+  "durability": 40,
+  "weight": 0.3
+}

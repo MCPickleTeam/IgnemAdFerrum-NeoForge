@@ -66,17 +66,6 @@ function Segment($bitmap) {
   for ($y = 0; $y -lt $bitmap.Height; $y++) { for ($x = 0; $x -lt 8; $x++) { $c = $bitmap.GetPixel($x, $y); if ($c.A -ge 128) { $out.SetPixel($x + 4, $y, $c) } } }
   return $out
 }
-function Moremian($bitmap) {
-  $out = New-Object System.Drawing.Bitmap($bitmap.Width, $bitmap.Height, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
-  for ($y = 0; $y -lt $bitmap.Height; $y++) { for ($x = 0; $x -lt $bitmap.Width; $x++) {
-    $c = $bitmap.GetPixel($x, $y); if ($c.A -lt 128) { continue }
-    if ($c.GetSaturation() -gt 0.28 -and $c.GetBrightness() -gt 0.12) { $out.SetPixel($x, $y, $c); continue }   # its leather as drawn
-    $l = $c.GetBrightness()
-    $n = if (($y % 3) -eq 1 -and ($x % 3) -eq 1 -and $l -gt 0.25) { Hsl2Rgb 44 0.62 (0.35 + 0.4 * $l) 255 } else { Hsl2Rgb 356 0.48 (0.12 + 0.42 * $l) 255 }
-    $out.SetPixel($x, $y, $n)
-  } }
-  return $out
-}
 $patterns = @{
   plate = Override "iron_plate"; armor_plate = Override "iron_armor_plate"; wire = Override "steel_wire"; chains = Override "iron_chains"
   nails = Ours "item/rivets"; rod = Vanilla "item/stick"; mail_sheet = $sheet; nugget = Vanilla "item/iron_nugget"
@@ -84,7 +73,7 @@ $patterns = @{
   helmet = Override "iron_helmet"; cuirass = Override "iron_cuirass"; vambraces = Override "iron_vambraces"; greaves = Override "iron_greaves"
   helmet_bowl = MetalOnly (Override "iron_helmet"); breastplate = MetalOnly (Override "iron_cuirass"); backplate = MetalOnly (Override "iron_cuirass") -back
   vambrace_tube = MetalOnly (Override "iron_vambraces"); greave_shell = MetalOnly (Override "iron_greaves")
-  moremian_armor_plate = Moremian (Override "iron_armor_plate"); gauntlets = Ours "item/leather_gloves"; gauntlet_plates = Ours "item/leather_gloves"
+  gauntlets = Ours "item/leather_gloves"; gauntlet_plates = Ours "item/leather_gloves"
 }
 $list = Get-Content "$PSScriptRoot\..\..\src\generated\texgen\metals.json" -Raw | ConvertFrom-Json
 $ingotTemplate = Ours "item/iron_ingot"

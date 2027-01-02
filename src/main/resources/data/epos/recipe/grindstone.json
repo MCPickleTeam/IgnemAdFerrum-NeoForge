@@ -1,0 +1,1 @@
+{ "type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["TST", "PPP"], "key": { "T": "minecraft:stick", "S": "minecraft:smooth_stone", "P": "#minecraft:planks" }, "result": { "id": "epos:grindstone", "count": 1 } }

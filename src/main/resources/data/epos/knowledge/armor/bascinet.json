@@ -1,0 +1,1 @@
+{ "category": "epos:armor", "items": [ "epos:*_bascinet_bowl" ], "implies": [ "epos:smithing/plate" ] }

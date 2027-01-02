@@ -1,0 +1,1 @@
+{ "type": "epos:disassemble", "when": { "work": "lamellar" }, "grants": [ "epos:armor/lamellar" ], "share": 0.6 }

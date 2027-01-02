@@ -5,12 +5,15 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -19,6 +22,8 @@ import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.picklejar.epos.Epos;
@@ -58,6 +63,7 @@ public final class WornLayer<S extends HumanoidRenderState, M extends HumanoidMo
     public static void clear() {
         WORN.clear();
         WornExtras.clear();
+        WornMesh.clear();
     }
 
     public static void addLayers(EntityRenderersEvent.AddLayers event) {
@@ -75,33 +81,47 @@ public final class WornLayer<S extends HumanoidRenderState, M extends HumanoidMo
                 (RenderLayerParent) (Object) renderer));
     }
 
-    private record Worn(String id, float dirt, float blood, float wet, int dye, String construction, boolean chained, boolean lined) {
+    private record Worn(String id, float dirt, float blood, float wet, int dye, Set<String> looks, Map<String, String> metals, Identifier trim) {
         private static final Map<String, Worn> PARSED = new HashMap<>();
 
         static Worn parse(String entry) {
             return PARSED.computeIfAbsent(entry, Worn::read);
         }
 
-        private static Worn read(String entry) {
-            String[] parts = entry.split("#");
+        private static Worn read(String whole) {
+            String[] entryAndTrim = whole.split("%", 2);
+            Identifier trim = entryAndTrim.length > 1 ? Identifier.tryParse(entryAndTrim[1]) : null;
+            String[] parts = entryAndTrim[0].split("#");
             String[] idAndVariant = parts[0].split("@", 2);
             String id = idAndVariant[0];
-            String construction = "";
-            boolean chained = false;
-            boolean lined = false;
-            if (idAndVariant.length > 1) {
-                String[] variant = idAndVariant[1].split(",", -1);
-                construction = variant[0];
-                for (int i = 1; i < variant.length; i++) {
-                    chained |= variant[i].equals("c");
-                    lined |= variant[i].equals("l");
+            Set<String> looks = new java.util.HashSet<>();
+            Map<String, String> metals = new HashMap<>();
+            for (String look : idAndVariant.length > 1 ? idAndVariant[1].split(",") : new String[0]) {
+                String[] lookAndMetal = look.split("=", 2);
+                looks.add(lookAndMetal[0]);
+                if (lookAndMetal.length > 1) {
+                    metals.put(lookAndMetal[0], lookAndMetal[1]);
                 }
             }
             if (parts.length < 2 || parts[1].length() < 3) {
-                return new Worn(id, 0, 0, 0, -1, construction, chained, lined);
+                return new Worn(id, 0, 0, 0, -1, looks, metals, trim);
             }
             int dye = parts.length > 2 ? Integer.parseInt(parts[2], 16) : -1;
-            return new Worn(id, digit(parts[1], 0), digit(parts[1], 1), digit(parts[1], 2), dye, construction, chained, lined);
+            return new Worn(id, digit(parts[1], 0), digit(parts[1], 1), digit(parts[1], 2), dye, looks, metals, trim);
+        }
+
+        Worn of(String metal) {
+            if (metal == null) {
+                return this;
+            }
+            var own = net.picklejar.epos.common.catalog.items.MetalCatalog.ofItem(id);
+            String path = id.substring(id.indexOf(':') + 1);
+            Worn other = new Worn("epos:" + metal + "_" + (own == null ? path : path.substring(own.id.length() + 1)), dirt, blood, wet, dye, looks, metals, trim);
+            return exists(other.texture("")) ? other : this;
+        }
+
+        TextureAtlasSprite sprite() {
+            return trim == null ? null : Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.ARMOR_TRIMS).getSprite(trim);
         }
 
         private static float digit(String digits, int at) {
@@ -110,13 +130,6 @@ public final class WornLayer<S extends HumanoidRenderState, M extends HumanoidMo
 
         Identifier texture(String suffix) {
             Identifier item = Identifier.parse(id);
-            if (!construction.isEmpty() && (suffix.isEmpty() || suffix.startsWith("_extra"))) {
-                Identifier own = Identifier.fromNamespaceAndPath(Epos.MODID,
-                        "textures/entity/worn/" + item.getPath() + "_" + construction + suffix + ".png");
-                if (exists(own)) {
-                    return own;
-                }
-            }
             return Identifier.fromNamespaceAndPath(Epos.MODID,
                     "textures/entity/worn/" + item.getPath() + suffix + ".png");
         }
@@ -143,10 +156,11 @@ public final class WornLayer<S extends HumanoidRenderState, M extends HumanoidMo
         } else {
             passes.add(new Object[]{thing.texture(""), wet, false});
         }
-        if (thing.chained() && Worn.exists(thing.texture("_chained"))) {
+        boolean plain = WornMesh.of(thing.id()).isEmpty();
+        if (plain && thing.looks().contains("chained") && Worn.exists(thing.texture("_chained"))) {
             passes.add(new Object[]{thing.texture("_chained"), wet, false});
         }
-        if (thing.lined() && Worn.exists(thing.texture("_lined"))) {
+        if (plain && thing.looks().contains("lined") && Worn.exists(thing.texture("_lined"))) {
             passes.add(new Object[]{thing.texture("_lined"), wet, false});
         }
         if (thing.dirt() > 0 && ClientSettings.wornSoiling) {
@@ -187,6 +201,10 @@ public final class WornLayer<S extends HumanoidRenderState, M extends HumanoidMo
         if (worn == null || state.isInvisible || !layers) {
             return;
         }
+        draw(poseStack, collector, light, state, getParentModel(), worn);
+    }
+
+    static void draw(PoseStack poseStack, SubmitNodeCollector collector, int light, HumanoidRenderState state, HumanoidModel<?> figure, List<String> worn) {
         EquipmentSlotKind[] kinds = EquipmentSlotKind.values();
         int order = 0;
         int outer = EquipmentSlotKind.TABARD.ordinal();
@@ -199,6 +217,21 @@ public final class WornLayer<S extends HumanoidRenderState, M extends HumanoidMo
                 Worn thing = Worn.parse(worn.get(i));
                 Place place = placeOf(kinds[i]);
                 if (place == null) {
+                    continue;
+                }
+                var mesh = place == Place.BODY || place == Place.LEGS ? Optional.<WornMesh>empty() : WornMesh.of(thing.id());
+                if (mesh.isPresent()) {
+                    poseStack.pushPose();
+                    figure.root().translateAndRotate(poseStack);
+                    boolean covered = place == Place.BODY_ONLY && overGarment;
+                    for (ModelPart part : carriers(place, figure)) {
+                        boolean mirror = part == figure.rightArm || part == figure.rightLeg;
+                        poseStack.pushPose();
+                        part.translateAndRotate(poseStack);
+                        order = submitMesh(mesh.get(), thing, poseStack, collector, order, covered, mirror, light);
+                        poseStack.popPose();
+                    }
+                    poseStack.popPose();
                     continue;
                 }
                 HumanoidModel<HumanoidRenderState> model = modelFor(kinds[i], place);
@@ -221,6 +254,40 @@ public final class WornLayer<S extends HumanoidRenderState, M extends HumanoidMo
         }
     }
 
+    private static List<ModelPart> carriers(Place place, HumanoidModel<?> model) {
+        return switch (place) {
+            case HEAD -> List.of(model.head);
+            case ARMS -> List.of(model.rightArm, model.leftArm);
+            case SHINS -> List.of(model.rightLeg, model.leftLeg);
+            default -> List.of(model.body);
+        };
+    }
+
+    private static int submitMesh(WornMesh mesh, Worn thing, PoseStack poseStack, SubmitNodeCollector collector, int order, boolean covered, boolean mirror, int light) {
+        List<String> metals = new ArrayList<>();
+        metals.add(null);
+        metals.addAll(new java.util.TreeSet<>(thing.metals().values()));
+        TextureAtlasSprite trim = thing.sprite();
+        for (boolean stain : new boolean[] {false, true}) {
+            for (String metal : metals) {
+                for (Object[] pass : passes(thing.of(metal))) {
+                    if ((boolean) pass[2] != stain) {
+                        continue;
+                    }
+                    Identifier texture = (Identifier) pass[0];
+                    collector.order(order++).submitCustomGeometry(poseStack,
+                            stain ? RenderTypes.armorTranslucent(texture) : RenderTypes.armorCutoutNoCull(texture),
+                            (pose, buffer) -> mesh.draw(pose, buffer, thing.looks(), thing.metals(), metal, covered, mirror, (int) pass[1], light));
+                }
+            }
+            if (!stain && trim != null) {
+                collector.order(order++).submitCustomGeometry(poseStack, Sheets.armorTrimsSheet(true),
+                        (pose, buffer) -> mesh.drawTrim(pose, buffer, trim, thing.looks(), covered, mirror, wetTint(thing.wet()), light));
+            }
+        }
+        return order;
+    }
+
     public static void submitFirstPersonArms(int entityId, PlayerModel player, PoseStack poseStack,
             SubmitNodeCollector collector, int light) {
         List<String> worn = WORN.get(entityId);
@@ -238,6 +305,16 @@ public final class WornLayer<S extends HumanoidRenderState, M extends HumanoidMo
                 if (place != Place.BODY && place != Place.ARMS) {
                     continue;
                 }
+                var mesh = place == Place.ARMS ? WornMesh.of(thing.id()) : Optional.<WornMesh>empty();
+                if (mesh.isPresent()) {
+                    for (ModelPart arm : List.of(player.rightArm, player.leftArm)) {
+                        poseStack.pushPose();
+                        arm.translateAndRotate(poseStack);
+                        submitMesh(mesh.get(), thing, poseStack, collector, 0, false, arm == player.rightArm, light);
+                        poseStack.popPose();
+                    }
+                    continue;
+                }
                 HumanoidModel<HumanoidRenderState> model = modelFor(kinds[i], place);
                 for (ModelPart[] pair : new ModelPart[][]{{model.rightArm, player.rightArm}, {model.leftArm, player.leftArm}}) {
                     pair[0].loadPose(pair[1].storePose());
@@ -251,6 +328,16 @@ public final class WornLayer<S extends HumanoidRenderState, M extends HumanoidMo
                 }
             }
         }
+    }
+
+    static boolean visorDown(int entityId) {
+        List<String> worn = WORN.get(entityId);
+        int helmet = EquipmentSlotKind.HELMET.ordinal();
+        if (worn == null || helmet >= worn.size() || worn.get(helmet).isEmpty()) {
+            return false;
+        }
+        Set<String> looks = Worn.parse(worn.get(helmet)).looks();
+        return looks.contains("visor") && !looks.contains("up");
     }
 
     private static int wetTint(float wet) {

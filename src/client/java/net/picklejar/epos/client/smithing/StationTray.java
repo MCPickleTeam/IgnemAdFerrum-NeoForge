@@ -12,6 +12,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.picklejar.epos.client.HandsHotbar;
 import net.picklejar.epos.client.PaperUi;
+import net.picklejar.epos.equipment.RightHand;
 import net.picklejar.epos.equipment.TooHeavyTho;
 import net.picklejar.epos.network.StationActionC2S;
 import net.picklejar.epos.smithing.AssemblyBenchBlockEntity;
@@ -119,6 +120,9 @@ public final class StationTray {
         }
         if (!player.getOffhandItem().isEmpty()) {
             cells.add(new Cell(Inventory.SLOT_OFFHAND, player.getMainArm() == HumanoidArm.LEFT ? x + HandsHotbar.width() + 8 : x - 28, y));
+        }
+        if (!RightHand.free(player)) {
+            cells.add(new Cell(RightHand.PLACE, player.getMainArm() == HumanoidArm.LEFT ? x - 28 : x + HandsHotbar.width() + 8, y));
         }
         for (int i = 0; i < places(); i++) {
             cells.add(new Cell(TooHeavyTho.BAG_START + i, left() + PAD + i % COLUMNS * CELL, top() + HEAD + i / COLUMNS * CELL));

@@ -1,0 +1,1 @@
+{ "kind": "carve", "part": [ "carve_epos:*_bowstring" ], "motion": "wrap", "pause": 14, "target": { "points": 5, "radius": 0.05, "slack": 0.09 } }

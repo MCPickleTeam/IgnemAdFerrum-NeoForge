@@ -1,0 +1,1 @@
+{ "item": "epos:wooden_crossbow_prod", "slot": "head", "kind": "crossbow", "key": "crossbow_wood", "material": "hornbeam", "weight": 0.9, "becomes": "epos:crossbow", "made_with": [ "epos:maple_crossbow_stock", "epos:bowstring", "epos:fiber_twine", "epos:iron_crossbow_trigger" ] }

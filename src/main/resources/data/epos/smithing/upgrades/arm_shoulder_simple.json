@@ -1,0 +1,34 @@
+{
+  "slot": "shoulders",
+  "on": "vambraces,splinted_vambraces,bazubands",
+  "action": "rivet",
+  "label": "smithing.epos.upgrade_arm_shoulder_simple",
+  "line": "smithing.epos.has_arm_shoulder_simple",
+  "needs": [
+    {
+      "item": "epos:{metal}_armor_plate",
+      "count": 2
+    },
+    {
+      "item": "#epos:nails",
+      "count": 2
+    },
+    {
+      "item": "minecraft:leather"
+    }
+  ],
+  "sets": {
+    "epos:shoulders": "simple"
+  },
+  "look": "shoulder_simple",
+  "comes_off": true,
+  "weight": 1,
+  "armor": {
+    "protected_parts": {
+      "shoulder": {
+        "protection": 0.65,
+        "impact_mitigation": 0.38
+      }
+    }
+  }
+}

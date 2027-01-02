@@ -1,0 +1,22 @@
+{
+  "slot": "cover",
+  "on": "#epos:sheaths",
+  "action": "rivet",
+  "label": "smithing.epos.upgrade_sheath_wood",
+  "line": "smithing.epos.has_sheath_wood",
+  "needs": [
+    {
+      "item": "#minecraft:planks",
+      "count": 1
+    },
+    {
+      "item": "#epos:nails",
+      "count": 2
+    }
+  ],
+  "sets": {
+    "epos:sheath_cover": "wood"
+  },
+  "look": "wood",
+  "comes_off": true
+}

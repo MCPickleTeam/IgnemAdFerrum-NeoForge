@@ -20,15 +20,19 @@ Metals, tool parts, anvil forms, bench work, knowledge, quests and hints are dat
 A datapack can add its own the same way.
 
 A tool part is `smithing/modules/<name>.json`, its material `smithing/tool_materials/<name>.json`, a kind of head `smithing/kinds/<name>.json`,
-a place on the tool `smithing/slots/<name>.json`. A part that names something that is not there gets a line in the log with its file.
+a place on the tool `smithing/slots/<name>.json` (`"by_hand": true` keeps it off the bench, like a bowstring). A part that names something that is not there gets a line in the log with its file.
 `holds` in a kind says how the head sits: `eye`, `tang` or a word of your own. A part with the same `holds` fits it, a part with `any` fits every head.
-`"hammer": true` in a kind lets the tool work at the anvil and the benches. A hammer that is not assembled goes into the item tag `c:tools/hammer`.
+`"edge": true` in a kind gives a metal head an edge that dulls and is sharpened on the grinding wheel; blades and axes have it without asking. `"hammer": true` in a kind lets the tool work at the anvil and the benches. A hammer that is not assembled goes into the item tag `c:tools/hammer`.
 A part looks on the tool like its own item, put where ours are: draw a head 16×16 in the corner of the tool, a blade 32×32. `"look": "<addon>:<name>"` takes the item model `assets/<addon>/items/<name>.json` instead,
 and `key` of a part Epos has borrows its look.
+`kinds` in a slot says which kinds of head have that place: `["bow"]` only bows, `["!bow"]` all but bows. A kind with `"item": "epos:bow"` or `"epos:crossbow"` shoots, `"handle": "none"` means it has no handle at all.
+Every part wears on its own. `wears` in a slot is the share of the strain it takes: `{ "blow": 0.35, "guard": 0.25, "shot": 0.1 }`. `durability` in a module is how long the part lasts; a metal part without it lasts by its metal and weight. A worn out part falls off, a metal head never does.
+A carving at the bench takes a second thing with `with` and `with_count`.
 `handle` in a kind is the length JEI shows it with: `short`, `normal`, `long` or the `length` of your own handle. Without it blades get `short`, the rest `normal`.
 
 Do not write speed, damage or weight for a weapon: Epos works them out of the parts.
 - Weight is the metal that goes into the part on the anvil times the density of the material. A part with no anvil recipe takes `"weight"` in kilograms, or `"volume"` in nuggets of metal.
+- A guard stops a blow by its shape, weight and metal: `"covers"` in its module is the shape (1 is a plain bar, 1.2 a curved one), weight comes from volume and density, strength from `mail` of the metal.
 - The density of a material is `smithing/density/<name>.json`: `{ "material": "ebony", "density": 1.1 }`, iron is 7.8. `bulk` is how many times more of it a part takes.
 - `arm` in a kind and in a slot is how far from the hand the weight sits. Without it a head takes the length of the handle: `short` 0.6, `normal` 1, `long` 1.6. A pommel is below the hand, so its `arm` is negative.
 - Weight times arm gives the speed, the force of the blow and the strength it needs. `smithing/handling/weapons.json` holds the numbers for all weapons at once.
@@ -52,11 +56,15 @@ Put `epos_metals/index.json` in the root of the jar (`src/main/resources/epos_me
 
 | Field | What it is |
 |---|---|
-| `kind` | `hard`: everything, tools and armour too; `soft`: plates, nails, rods and wire; `brittle`: only the ingot |
+| `kind` | `hard`: everything, tools and armour too; `armour`: armour, mail and their parts, no tools, weapons or nails; `soft`: plates, nails, rods and wire; `brittle`: only the ingot |
 | `names` | `en_us` is required. `uk_ua` is optional: a list of four forms (masculine, feminine, neuter, plural) or of one that goes after the noun. Without it the English name is shown |
 | `tool` | `tier` as in `minecraft:incorrect_for_<tier>_tool` or a block tag of your own, `speed`, `durability`, `damage`. Required for every kind |
 | `blows` | hammer blows for a plate; the other pieces are counted from it |
 | `mail` | how well armour of it protects and how long it lasts, iron is 1 |
+| `against` | optional, `{ "thrust": 1.05, "strike": 0.95, "slash": 1.05 }`: what its armour holds better or worse, times `mail` |
+| `lasts` | optional: how long its armour lasts beside iron, the same as `mail` if left out |
+| `burden` | optional: how much more breath its armour takes, `1.5` is half as much again |
+| `knowledge` | optional, the id of a knowledge: who does not have it cannot forge the metal or make anything of it |
 | `color` | optional, `#RRGGBB`, the colour of all its items. Without it Epos makes no ingot and does not read `heat` and `alloy` |
 | `heat` | needed with `color`: `melts`, `work` (from and to), `burns` in degrees, `hardness` under the hammer, iron is 1 |
 | `ingot` | optional, the ingot it is forged from, `epos:<id>_ingot` by default |
@@ -83,7 +91,9 @@ A land says which map it is on with `"map": "<addon>:maps/<name>"`; the lands of
 People are data too, put together from three parts:
 - `npc/land/<id>.json`: `faction` and `palettes`, and under `professions` what differs there, for example `{ "epos:warrior": { "worth": 40 } }`.
 - `npc/profession/<id>.json`: `behavior`, `dialogue`, `trade`, `levels`, `worth`, and the `gear` they wear.
-- `npc/gear/<id>.json`: `outfit`, `weapons`, `offhand`, `drops`.
+- `smithing/armor/<kind>.json`: what a kind of armour is put together from. `from` is the main part on the bench and gives the metal, `count` how many of them it takes, `needs` the rest; `epos:{metal}_...` there takes any armour metal and the piece remembers which. `binding` names the need that tells kinds of one part apart (twine, nails, rings), `knowledge` what the smith must know (`epos:armor/<kind>` by default), `salvage` how many plates a rusty one burns down to.
+- `smithing/armor_slots/<id>.json`: a place for parts on armour, `order` is its line in the bench book, the name is `smithing.<namespace>.armor_slot_<id>`. `"slot"` in `smithing/upgrades/<id>.json` puts a part there; one place holds one part, a new one pushes the old one out if that has `comes_off`. `armor_by` gives the cover by the kind of piece: `helmet`, `vambraces`, `greaves`.
+- `npc/gear/<id>.json`: `outfit`, `weapons`, `offhand`, `drops`. A piece comes bare, as a player makes it. `"parts": ["epos:helmet_plume"]` puts those upgrades on it. An upgrade with `"not_with": ["epos:helmet_visor"]` is not offered while that one is on the piece. `"on"` lists the pieces it usually goes on, `"also_on"` the ones only a smith with `"widened_by"` (`epos:inventive` by default) will try. A part whose first need is `epos:{metal}_...` takes any armour metal and keeps that metal and quality: weight follows its density, protection its strength. In item models `"property": "epos:fitted", "look": "visor"` gives that metal; in `worn_mesh` a face with `"when"` is drawn in it, unless it has `"own": true`. Vanilla armour trims: put the piece in `minecraft:trimmable_armor` and add `"trim": "head"`, `"body"`, `"arms"`, `"legs"` or `"feet"` to its `worn_mesh` (arms, legs and feet are drawn for the left side and mirrored on the right); the vanilla picture is laid on every face without `"plain": true` (`"trim_span": [top, bottom]` changes the heights, for the piece or for one face). In the item model `"type": "epos:trim"` is the tint of the trim material.
 Every profession lives in every land by itself: the land `<id>:hill` and the profession `epos:smith` give the person `<id>:hill_smith`. A profession of yours gets its namespace in the name when the land is not yours: `epos:ternus_<id>.cook`. A land has the same id as its settlement, and that one file is all a new land needs. Names of professions are the translations `profession.<ns>.<path>`.
 `grades` of a profession are its levels of mastery: `{ "master": { "weight": 1, "rank": 2, "purse": 2 } }` and whatever else differs. `weight` beside `grades` is that of the ordinary one, `rank` goes from 0 to 2 (1 by default), `purse` multiplies the money. Goods in `epos/trade` with a `rank` are only sold from that rank on.
 Someone without a land is written whole in `npc/<id>.json`: clothes, colours, weapons, height, health, `attributes`, `faction`, `outlaw`, `behavior`, or a `gear`. Such a file also replaces the composed person of the same name.
@@ -101,6 +111,12 @@ Guards punish with `epos:pillory`, `epos:shackles` (hang them one block above th
 
 A person or a profession can have `"levels": { "strength": [3, 9], "vitality": [3, 9], "agility": [3, 8], "fighting": [1, 4] }` on the scale of a player, 1 to 20. Strength and vitality make the body bigger.
 
+A pouch is an item of the place `bag` with a line in the data map `epos:bag_places`: how many places it gives. `epos:bag_holds` makes a quiver or a sheath of it: `{ "items": "minecraft:arrows" }` lets in only that tag, `{ "heads": ["long_sword"], "ticks": 16 }` only weapons with such heads, drawn in so many ticks. The model of the item takes the property `epos:fill`, from 0 to 1, how full it is; a sheath hangs down from the middle of its model and is stretched to the blade. `"carry": "back"` in `smithing/kinds` puts a weapon on the back, otherwise blades and short tools hang at the hip. What rings in a pouch is the tag `epos:rattles`, coins and metal ring by themselves.
+
+Large things go into no pouch: the tag `epos:bulky`, every cuirass, and weapons of a kind with `"bulky": true`. Kinds with a long handle, with `carry` and bows are large without that line, `"bulky": false` lets them in.
+
+The parts of a sheath are upgrades like those of armour, `smithing/upgrades` on `#epos:sheaths` in the places `cover`, `wrap` and `fittings`. They change only its look. A model in `items/` picks a part with the select property `epos:upgrade`: `"slot": "cover"`, and a case is the `look` of the upgrade, or the metal when its part is of metal, or an empty text when nothing is there.
+
 The data map `epos:looks` says how a worn item looks, from -20 to 20: `{ "values": { "epos:steel_helmet": 4 } }`. A dialogue with a node `bag` lets its people ask to see the bag; a choice there `settles` with `searched` or `trusted`.
 
 `epos/folk_names` holds names of people by `factions`, `epos/nature` their tempers, where `yields` is how easily they lower a price and `brawls` how readily they answer with fists and `mercy` how readily they spare the one who surrenders. The picture of a temper is `textures/gui/talk/nature/<id>.png`, 12 by 12. A line can ask for `natures`, `opinion` and `met`; a choice can have a `check` (`opinion`, `natures` or `skill` with `level`) that leads to `fails`.
@@ -112,6 +128,7 @@ What people have in their pockets when searched is the loot table `epos:people/p
 Furniture in a building is filled by `"loot"`: a loot table on an entry of `contents`, or on a mark in the `key` of a drawn layout. The tables of the mod are in `loot_table/furniture/`.
 Their entry `epos:gear` takes things from people: `{ "type": "epos:gear", "by": "watchman", "pieces": ["tabard", "helmet"] }` gives one of the pieces that a watchman of that land wears, in the same colours and as worn.
 So a land of your own needs no tables. A full id in `by` is the same person in every land, and `"arms": "epos:watchman"` instead of `by` makes a weapon.
+With `"own": { "arms": "epos:own", "chance": 0.5 }` a file in `arms` sometimes gives the weapon of the person's own land: a head whose `style` is the path of their faction. Its `kind` must be listed in `arms/own.json`.
 
 Wild wheat, rye and oats grow by climate, so they come to your biomes by themselves if those are in `minecraft:is_overworld` or `epos:terrumbra_biomes`. To change where they grow or how many there are, replace
 `data/epos/worldgen/placed_feature/wild_wheat.json`, `wild_rye.json` or `wild_oats.json`; to keep them out, replace `data/epos/neoforge/biome_modifier/wild_grains.json`.

@@ -1,4 +1,8 @@
 {
+  "own": {
+    "arms": "epos:own",
+    "chance": 0.3
+  },
   "kinds": {
     "spear": { "weight": 5, "parts": { "handle": { "items": { "epos:haft": 1 } } } },
     "axe": 3,

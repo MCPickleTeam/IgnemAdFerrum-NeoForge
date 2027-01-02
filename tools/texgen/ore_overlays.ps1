@@ -61,6 +61,7 @@ foreach ($ore in "iron", "copper", "gold", "coal", "redstone", "lapis", "diamond
 }
 $zip.Dispose()
 $rich["tin"] = Get-Recoloured $rich["iron"] @("#4F6468", "#6C8A8D", "#8FB0B1", "#B4CFCE", "#DCECEA")
+$rich["moralite"] = Get-Recoloured $rich["iron"] @("#2A1613", "#412520", "#59342E", "#71463F", "#8C5D55")
 $rich["silver"] = Get-Recoloured $rich["gold"] @("#62625F", "#8B8B8A", "#B2B2B3", "#D8D8DA", "#F6F6F8")
 foreach ($ore in $rich.Keys) {
   Save-Overlay $rich[$ore] "$($ore)_ore"

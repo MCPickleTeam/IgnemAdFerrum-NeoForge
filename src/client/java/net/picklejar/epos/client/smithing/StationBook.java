@@ -10,6 +10,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -24,7 +25,10 @@ import net.picklejar.epos.smithing.AnvilWork;
 import net.picklejar.epos.smithing.AssemblyBenchBlockEntity;
 import net.picklejar.epos.smithing.Hammers;
 import net.picklejar.epos.smithing.Heat;
+import net.picklejar.epos.smithing.ArmorRecipes;
+import net.picklejar.epos.smithing.ArmorSlots;
 import net.picklejar.epos.smithing.MailWork;
+import net.picklejar.epos.smithing.Upgrades;
 import net.picklejar.epos.smithing.Metals;
 import net.picklejar.epos.smithing.ModularTools;
 import net.picklejar.epos.smithing.ToolSlots;
@@ -574,7 +578,8 @@ public final class StationBook {
             return durability > 0 ? Component.translatable("smithing.epos.pair_stats", durability) : Component.translatable("smithing.epos.pair_loose");
         }
         ModularTools.Stats stats = ModularTools.stats(tool);
-        return stats == null ? Component.translatable("smithing.epos.tool_unfinished") : statsLine(stats);
+        return stats == null ? Component.translatable("smithing.epos.tool_unfinished") : ModularTools.shoots(tool)
+                ? Component.translatable("smithing.epos.shot_tool", stats.durability(), String.format("%.1f", 1 / stats.speed()), Math.round(stats.damage() * 100)) : statsLine(stats);
     }
 
     private static Component moduleName(String key) {
@@ -651,6 +656,10 @@ public final class StationBook {
             if (!open) {
                 continue;
             }
+            if (ModularTools.byHand(slot)) {
+                entries.add(new Entry(List.of(), Component.translatable(rules.lang("by_hand")), null, null, 8, WARM));
+                continue;
+            }
             if (!usable && there == null) {
                 entries.add(new Entry(List.of(), Component.translatable(ModularTools.closedWhy(slot)), null, null, 8, BAD));
                 continue;
@@ -716,18 +725,26 @@ public final class StationBook {
 
     private static void mail(List<Entry> entries, AssemblyBenchBlockEntity bench, Player player, boolean whole) {
         ItemStack piece = bench.piece();
+        Stock stock = Stock.of(player, bench);
+        List<MailWork.Option> options = new ArrayList<>(MailWork.options(piece, player));
+        List<MailWork.Option> parts = options.stream().filter(option -> Upgrades.byId(option.id()) != null || option.id().startsWith(MailWork.OFF)).toList();
+        List<MailWork.Option> kinds = options.stream().filter(option -> ArmorRecipes.of(option.id()) != null).toList();
+        options.removeAll(parts);
+        options.removeAll(kinds);
         if (whole) {
             entries.add(Entry.picture(List.of(piece.copyWithCount(1)), piece.getHoverName(), PaperUi.ink()));
-            MailWork.describe(piece, text -> entries.add(Entry.line(text)));
+            MailWork.describeItself(piece, text -> entries.add(Entry.line(text)));
+        }
+        slots(entries, bench, stock, parts);
+        kinds(entries, bench, stock, kinds);
+        if (whole && !options.isEmpty()) {
             entries.add(Entry.line(Component.empty()));
         }
-        var options = MailWork.options(piece, player);
         if (whole && options.stream().anyMatch(option -> !option.result().isEmpty())) {
             entries.add(Entry.line(Component.translatable("smithing.epos.carve")));
         }
-        Stock stock = Stock.of(player, bench);
         for (var option : options) {
-            boolean planned = bench.plannedSlot().equals("work") && bench.plannedPart().equals(option.id());
+            boolean planned = planned(bench, option.id());
             ItemStack made = option.result();
             if (!made.isEmpty()) {
                 int more = option.needs().stream().mapToInt(MailWork.Need::count).sum();
@@ -737,13 +754,9 @@ public final class StationBook {
                 continue;
             }
             entries.add(new Entry(List.of(), Component.literal(planned ? "◆ " : "◇ ").append(option.label()), "pick", "work|" + option.id(), 0, 0));
-            for (var need : option.needs()) {
-                int has = MailWork.has(stock, need);
-                entries.add(new Entry(List.of(need.icon()), need.name().copy().append(Component.literal("  " + has + "/" + need.count())),
-                        null, null, 10, has >= need.count() ? GOOD : BAD));
-            }
+            needs(entries, stock, option, 10);
         }
-        if (options.isEmpty()) {
+        if (options.isEmpty() && parts.isEmpty() && kinds.isEmpty()) {
             entries.add(Entry.line(Component.translatable("smithing.epos.mail_nothing")));
         }
         if (!whole) {
@@ -753,6 +766,124 @@ public final class StationBook {
             boolean can = bench.canWork(player);
             entries.add(Entry.line(Component.empty()));
             entries.add(Entry.line(can ? how(bench) : Component.translatable("smithing.epos.bench_no_part"), can ? GOOD : BAD));
+        }
+    }
+
+    private static boolean planned(AssemblyBenchBlockEntity bench, String work) {
+        return bench.plannedSlot().equals("work") && bench.plannedPart().equals(work);
+    }
+
+    private static void needs(List<Entry> entries, Stock stock, MailWork.Option option, int indent) {
+        for (var wanted : option.needs()) {
+            var need = MailWork.chosen(stock, wanted);
+            int has = MailWork.has(stock, need);
+            entries.add(new Entry(List.of(need.icon()), need.name().copy().append(Component.literal("  " + has + "/" + need.count())),
+                    null, null, indent, has >= need.count() ? GOOD : BAD));
+        }
+    }
+
+    private static void slots(List<Entry> entries, AssemblyBenchBlockEntity bench, Stock stock, List<MailWork.Option> parts) {
+        ItemStack piece = bench.piece();
+        for (ArmorSlots.Slot slot : ArmorSlots.all()) {
+            Upgrades.Upgrade there = Upgrades.in(piece, slot.id());
+            List<MailWork.Option> fitting = parts.stream().filter(option -> Upgrades.byId(option.id()) instanceof Upgrades.Upgrade one && one.slot().equals(slot.id())).toList();
+            if (there == null && fitting.isEmpty()) {
+                continue;
+            }
+            String key = "armor:" + slot.id();
+            boolean open = key.equals(openSlot);
+            ItemStack part = there == null ? ItemStack.EMPTY : Upgrades.part(there, piece);
+            var text = Component.literal(open ? "▼ " : "▶ ").append(Component.translatable(slot.lang())).append(": ")
+                    .append(part.isEmpty() ? Component.literal("—") : named(part));
+            entries.add(new Entry(List.of(part), text, "open", key, 0, 0));
+            if (!open) {
+                continue;
+            }
+            for (var option : fitting) {
+                part(entries, bench, stock, option, fitting.size() > 1);
+            }
+            if (there != null && there.comesOff()) {
+                String off = MailWork.OFF + there.id();
+                entries.add(new Entry(List.of(), Component.literal(planned(bench, off) ? "◆ " : "− ").append(Component.translatable("smithing.epos.take_off")),
+                        "pick", "work|" + off, 8, 0));
+            }
+        }
+    }
+
+    private static MutableComponent named(ItemStack part) {
+        var name = Component.empty().append(part.getHoverName());
+        return part.has(Smithing.QUALITY.get()) ? name.append(" · ").append(Quality.name(Quality.of(part))) : name;
+    }
+
+    private static void part(List<Entry> entries, AssemblyBenchBlockEntity bench, Stock stock, MailWork.Option option, boolean several) {
+        MailWork.Need main = option.needs().getFirst();
+        List<MailWork.Need> lying = MailWork.lying(stock, main);
+        if (lying.isEmpty()) {
+            entries.add(new Entry(List.of(main.icon()), Component.empty().append(option.label()).append(": ").append(main.name()).append("  0/" + main.count()), null, null, 8, WARM));
+            return;
+        }
+        for (MailWork.Need one : lying) {
+            String work = main.any() ? option.id() + "@" + one.item() : option.id();
+            boolean planned = planned(bench, work);
+            int has = MailWork.has(stock, one);
+            var label = Component.literal(planned ? "◆ " : "+ ");
+            if (several) {
+                label.append(option.label()).append(": ");
+            }
+            label.append(one.name());
+            if (one.count() > 1 || has < one.count()) {
+                label.append("  " + has + "/" + one.count());
+            }
+            entries.add(new Entry(List.of(one.icon()), label, "pick", "work|" + work, 8, has >= one.count() ? 0 : BAD));
+            if (planned) {
+                MailWork.Option whole = MailWork.option(bench.piece(), work);
+                if (whole != null) {
+                    needs(entries, stock, whole, 16);
+                }
+            }
+        }
+    }
+
+    private static void kinds(List<Entry> entries, AssemblyBenchBlockEntity bench, Stock stock, List<MailWork.Option> kinds) {
+        Map<String, List<MailWork.Option>> bound = new LinkedHashMap<>();
+        for (var option : kinds) {
+            bound.computeIfAbsent(ArmorRecipes.of(option.id()).binding(), key -> new ArrayList<>()).add(option);
+        }
+        for (var group : bound.entrySet()) {
+            boolean alone = bound.size() == 1;
+            String key = "bind:" + group.getKey();
+            boolean open = alone || key.equals(openSlot);
+            if (!alone) {
+                var need = MailWork.binding(bench.piece(), group.getKey());
+                entries.add(new Entry(List.of(need.icon()), Component.literal(open ? "▼ " : "▶ ").append(Component.translatable("smithing.epos.bound_with", need.name())),
+                        "open", key, 0, 0));
+            }
+            if (!open) {
+                continue;
+            }
+            for (var option : group.getValue()) {
+                kind(entries, bench, stock, option, alone ? 0 : 8);
+            }
+        }
+    }
+
+    private static void kind(List<Entry> entries, AssemblyBenchBlockEntity bench, Stock stock, MailWork.Option option, int indent) {
+        boolean planned = bench.plannedSlot().equals("work") && (bench.plannedPart().equals(option.id()) || bench.plannedPart().startsWith(option.id() + "@"));
+        boolean can = option.needs().stream().allMatch(need -> MailWork.has(stock, need) >= need.count());
+        entries.add(new Entry(List.of(MailWork.resultOf(bench.piece(), option.id())), Component.literal(planned ? "◆ " : "◇ ").append(option.label()),
+                "pick", "work|" + option.id(), indent, can ? 0 : BAD));
+        if (!planned) {
+            return;
+        }
+        MailWork.Option whole = MailWork.option(bench.piece(), bench.plannedPart());
+        needs(entries, stock, whole == null ? option : whole, indent + 10);
+        MailWork.Need any = option.needs().stream().filter(MailWork.Need::any).findFirst().orElse(null);
+        List<MailWork.Need> lying = any == null ? List.of() : MailWork.lying(stock, any);
+        if (lying.size() > 1) {
+            for (MailWork.Need one : lying) {
+                String work = option.id() + "@" + one.item();
+                entries.add(new Entry(List.of(one.icon()), Component.literal(planned(bench, work) ? "◆ " : "+ ").append(one.name()), "pick", "work|" + work, indent + 10, 0));
+            }
         }
     }
 

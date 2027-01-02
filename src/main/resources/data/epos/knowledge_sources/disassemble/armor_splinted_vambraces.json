@@ -1,0 +1,1 @@
+{ "type": "epos:disassemble", "when": { "work": "splinted_vambraces" }, "grants": [ "epos:armor/splinted_vambraces" ], "share": 0.6 }

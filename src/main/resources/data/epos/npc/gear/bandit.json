@@ -180,7 +180,14 @@
       "options": [
         {
           "item": "epos:rusty_iron_helmet",
-          "weight": 6
+          "weight": 3
+        },
+        {
+          "item": "epos:rusty_iron_kettle_hat",
+          "weight": 2
+        },
+        {
+          "item": "epos:rusty_iron_sallet"
         },
         {
           "item": "epos:iron_helmet",
@@ -207,15 +214,36 @@
     },
     {
       "slot": "cuirass",
-      "chance": 0.15,
+      "chance": 0.2,
       "options": [
         {
           "item": "epos:rusty_iron_cuirass",
-          "weight": 7
+          "weight": 5
+        },
+        {
+          "item": "epos:rusty_iron_cuirass",
+          "weight": 2,
+          "parts": [
+            "epos:plate_back",
+            "epos:plate_belly"
+          ]
+        },
+        {
+          "item": "epos:cuir_bouilli_cuirass",
+          "weight": 4,
+          "palette": "drab",
+          "worn": [
+            0.3,
+            0.7
+          ]
+        },
+        {
+          "item": "epos:rusty_iron_coat_of_plates",
+          "weight": 2
         },
         {
           "item": "epos:iron_cuirass",
-          "weight": 2,
+          "weight": 1,
           "worn": [
             0.25,
             0.65
@@ -227,6 +255,10 @@
           "worn": [
             0.3,
             0.7
+          ],
+          "parts": [
+            "epos:plate_back",
+            "epos:plate_belly"
           ]
         }
       ]
@@ -254,6 +286,10 @@
             0.3,
             0.7
           ]
+        },
+        {
+          "item": "epos:rusty_iron_splinted_greaves",
+          "weight": 4
         }
       ]
     },
@@ -280,6 +316,23 @@
             0.3,
             0.7
           ]
+        },
+        {
+          "item": "epos:rusty_iron_splinted_vambraces",
+          "weight": 4
+        }
+      ]
+    },
+    {
+      "slot": "boots",
+      "chance": 0.06,
+      "options": [
+        {
+          "item": "epos:rusty_iron_plated_shoes",
+          "weight": 3
+        },
+        {
+          "item": "epos:rusty_iron_mail_sabatons"
         }
       ]
     },

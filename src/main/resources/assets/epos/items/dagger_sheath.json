@@ -1,0 +1,290 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:display_context",
+  "cases": [
+   {
+    "when": [
+     "gui",
+     "firstperson_righthand",
+     "firstperson_lefthand",
+     "thirdperson_righthand",
+     "thirdperson_lefthand",
+     "head"
+    ],
+    "model": {
+     "type": "minecraft:composite",
+     "models": [
+      {
+       "type": "minecraft:select",
+       "property": "epos:upgrade",
+       "slot": "cover",
+       "cases": [
+        {
+         "when": "dark",
+         "model": {
+          "type": "minecraft:model",
+          "model": "epos:item/belt/dagger_sheath_flat_cover_dark"
+         }
+        },
+        {
+         "when": "wood",
+         "model": {
+          "type": "minecraft:model",
+          "model": "epos:item/belt/dagger_sheath_flat_cover_wood"
+         }
+        }
+       ],
+       "fallback": {
+        "type": "minecraft:model",
+        "model": "epos:item/belt/dagger_sheath_flat_cover_plain"
+       }
+      },
+      {
+       "type": "minecraft:select",
+       "property": "epos:upgrade",
+       "slot": "wrap",
+       "cases": [
+        {
+         "when": "cord",
+         "model": {
+          "type": "minecraft:model",
+          "model": "epos:item/belt/dagger_sheath_flat_wrap_cord"
+         }
+        },
+        {
+         "when": "red",
+         "model": {
+          "type": "minecraft:model",
+          "model": "epos:item/belt/dagger_sheath_flat_wrap_red"
+         }
+        }
+       ],
+       "fallback": {
+        "type": "minecraft:empty"
+       }
+      },
+      {
+       "type": "minecraft:select",
+       "property": "epos:upgrade",
+       "slot": "fittings",
+       "cases": [
+        {
+         "when": "",
+         "model": {
+          "type": "minecraft:model",
+          "model": "epos:item/belt/dagger_sheath_flat_fittings_plain"
+         }
+        },
+        {
+         "when": "bronze",
+         "model": {
+          "type": "minecraft:model",
+          "model": "epos:item/belt/dagger_sheath_flat_fittings_bronze"
+         }
+        },
+        {
+         "when": "iron",
+         "model": {
+          "type": "minecraft:model",
+          "model": "epos:item/belt/dagger_sheath_flat_fittings_iron"
+         }
+        },
+        {
+         "when": "rusty_iron",
+         "model": {
+          "type": "minecraft:model",
+          "model": "epos:item/belt/dagger_sheath_flat_fittings_rusty_iron"
+         }
+        },
+        {
+         "when": "steel",
+         "model": {
+          "type": "minecraft:model",
+          "model": "epos:item/belt/dagger_sheath_flat_fittings_steel"
+         }
+        },
+        {
+         "when": "black_steel",
+         "model": {
+          "type": "minecraft:model",
+          "model": "epos:item/belt/dagger_sheath_flat_fittings_black_steel"
+         }
+        },
+        {
+         "when": "hartstal",
+         "model": {
+          "type": "minecraft:model",
+          "model": "epos:item/belt/dagger_sheath_flat_fittings_hartstal"
+         }
+        },
+        {
+         "when": "moralite",
+         "model": {
+          "type": "minecraft:model",
+          "model": "epos:item/belt/dagger_sheath_flat_fittings_moralite"
+         }
+        },
+        {
+         "when": "cursed_moralite",
+         "model": {
+          "type": "minecraft:model",
+          "model": "epos:item/belt/dagger_sheath_flat_fittings_cursed_moralite"
+         }
+        }
+       ],
+       "fallback": {
+        "type": "minecraft:model",
+        "model": "epos:item/belt/dagger_sheath_flat_fittings_iron"
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:composite",
+   "models": [
+    {
+     "type": "minecraft:select",
+     "property": "epos:upgrade",
+     "slot": "cover",
+     "cases": [
+      {
+       "when": "dark",
+       "model": {
+        "type": "minecraft:model",
+        "model": "epos:item/belt/dagger_sheath_cover_dark"
+       }
+      },
+      {
+       "when": "wood",
+       "model": {
+        "type": "minecraft:model",
+        "model": "epos:item/belt/dagger_sheath_cover_wood"
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:model",
+      "model": "epos:item/belt/dagger_sheath_cover_plain"
+     }
+    },
+    {
+     "type": "minecraft:select",
+     "property": "epos:upgrade",
+     "slot": "wrap",
+     "cases": [
+      {
+       "when": "cord",
+       "model": {
+        "type": "minecraft:model",
+        "model": "epos:item/belt/dagger_sheath_wrap_cord"
+       }
+      },
+      {
+       "when": "red",
+       "model": {
+        "type": "minecraft:model",
+        "model": "epos:item/belt/dagger_sheath_wrap_red"
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:empty"
+     }
+    },
+    {
+     "type": "minecraft:select",
+     "property": "epos:upgrade",
+     "slot": "fittings",
+     "cases": [
+      {
+       "when": "",
+       "model": {
+        "type": "minecraft:model",
+        "model": "epos:item/belt/dagger_sheath_fittings_plain"
+       }
+      },
+      {
+       "when": "bronze",
+       "model": {
+        "type": "minecraft:model",
+        "model": "epos:item/belt/dagger_sheath_fittings_bronze"
+       }
+      },
+      {
+       "when": "iron",
+       "model": {
+        "type": "minecraft:model",
+        "model": "epos:item/belt/dagger_sheath_fittings_iron"
+       }
+      },
+      {
+       "when": "rusty_iron",
+       "model": {
+        "type": "minecraft:model",
+        "model": "epos:item/belt/dagger_sheath_fittings_rusty_iron"
+       }
+      },
+      {
+       "when": "steel",
+       "model": {
+        "type": "minecraft:model",
+        "model": "epos:item/belt/dagger_sheath_fittings_steel"
+       }
+      },
+      {
+       "when": "black_steel",
+       "model": {
+        "type": "minecraft:model",
+        "model": "epos:item/belt/dagger_sheath_fittings_black_steel"
+       }
+      },
+      {
+       "when": "hartstal",
+       "model": {
+        "type": "minecraft:model",
+        "model": "epos:item/belt/dagger_sheath_fittings_hartstal"
+       }
+      },
+      {
+       "when": "moralite",
+       "model": {
+        "type": "minecraft:model",
+        "model": "epos:item/belt/dagger_sheath_fittings_moralite"
+       }
+      },
+      {
+       "when": "cursed_moralite",
+       "model": {
+        "type": "minecraft:model",
+        "model": "epos:item/belt/dagger_sheath_fittings_cursed_moralite"
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:model",
+      "model": "epos:item/belt/dagger_sheath_fittings_iron"
+     }
+    },
+    {
+     "type": "minecraft:range_dispatch",
+     "property": "epos:fill",
+     "entries": [
+      {
+       "threshold": 0.01,
+       "model": {
+        "type": "minecraft:model",
+        "model": "epos:item/belt/dagger_sheath_hilt"
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:empty"
+     }
+    }
+   ]
+  }
+ }
+}

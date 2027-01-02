@@ -1,0 +1,31 @@
+{
+  "slot": "neck",
+  "on": "chest",
+  "also_on": "epos:cuir_bouilli_cuirass",
+  "action": "rivet",
+  "label": "smithing.epos.upgrade_plate_gorget",
+  "line": "smithing.epos.has_plate_gorget",
+  "needs": [
+    {
+      "item": "epos:{metal}_armor_plate"
+    },
+    {
+      "item": "#epos:nails",
+      "count": 2
+    }
+  ],
+  "sets": {
+    "epos:gorget": true
+  },
+  "look": "gorget",
+  "comes_off": true,
+  "weight": 1,
+  "armor": {
+    "protected_parts": {
+      "neck": {
+        "protection": 0.85,
+        "impact_mitigation": 0.34
+      }
+    }
+  }
+}

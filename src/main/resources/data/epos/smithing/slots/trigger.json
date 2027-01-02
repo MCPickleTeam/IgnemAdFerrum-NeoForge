@@ -1,0 +1,1 @@
+{ "widened_by": "epos:inventive", "order": 35, "needs": [ "head", "handle" ], "kinds": [ "crossbow" ], "required": true, "work": 3, "sound": "minecraft:block.anvil.land", "volume": 0.2, "place": [ 30, 66 ], "wears": { "shot": 0.5 } }

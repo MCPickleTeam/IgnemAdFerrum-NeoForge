@@ -3,15 +3,40 @@ using System.Drawing;
 using System.Drawing.Imaging;
 
 public static class Arms {
+  static Bitmap Rotten(Bitmap b) {
+    if ("rotten".Equals(b.Tag)) return b;
+    b.Tag = "rotten";
+    for (int y = 0; y < b.Height; y++) for (int x = 0; x < b.Width; x++) {
+      Color c = b.GetPixel(x, y);
+      if (c.A == 0 || c.G <= c.R || c.R < c.B || Math.Sin(x * .9 + 1.3 * Math.Sin(y * .7)) + Math.Sin(y * 1.1 + 1.7 * Math.Sin(x * .5)) < 1.3) continue;
+      b.SetPixel(x, y, Color.FromArgb(c.A, (int)(c.G * .98), (int)(c.G * .66), (int)(c.G * .58)));
+    }
+    return b;
+  }
+
+  public static Bitmap Layered(Bitmap b, string name) {
+    if (name.Contains("cursed_moralite")) return Rotten(b);
+    if (!name.Contains("hartstal") || "layered".Equals(b.Tag)) return b;
+    b.Tag = "layered";
+    for (int y = 0; y < b.Height; y++) for (int x = 0; x < b.Width; x++) {
+      Color c = b.GetPixel(x, y);
+      if (c.A == 0 || c.B < c.R || c.B - c.R > 34 || c.G < c.R || c.R + c.G + c.B < 110) continue;
+      double band = Math.Sin(1.3 * (x - y) * .5 + 1.5 * Math.Sin((x - y) * .55) + .9 * (x + y)), by = band > .3 ? 1.25 : band < -.3 ? .72 : 1;
+      b.SetPixel(x, y, Color.FromArgb(c.A, (int)Math.Min(255, c.R * by), (int)Math.Min(255, c.G * by), (int)Math.Min(255, c.B * by)));
+    }
+    return b;
+  }
+
     const int S = 32, E = 31, GL = 20;
     delegate Color? Ink(int l, int d, int x, int y);
     static readonly Color Gem = Hex(0x8E5BC4), GemLit = Hex(0xCFA5F2), GemDark = Hex(0x4E2C78);
 
     static Color Hex(int c) { return Color.FromArgb(255, c >> 16 & 255, c >> 8 & 255, c & 255); }
     static Bitmap Sheet(int n) { return new Bitmap(n, n, PixelFormat.Format32bppArgb); }
-    static Bitmap Draw(Ink ink) {
-        Bitmap b = Sheet(S);
-        for (int y = 0; y < S; y++) for (int x = 0; x < S; x++) { Color? c = ink(x + E - y, E - y - x, x, y); if (c.HasValue) b.SetPixel(x, y, c.Value); }
+    static Bitmap Draw(Ink ink) { return Draw(S, ink); }
+    static Bitmap Draw(int n, Ink ink) {
+        Bitmap b = Sheet(n);
+        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) { Color? c = ink(x + n - 1 - y, n - 1 - y - x, x, y); if (c.HasValue) b.SetPixel(x, y, c.Value); }
         return b;
     }
     static Color Rusted(Color[] m, int k, int x, int y, bool rust) {
@@ -54,6 +79,23 @@ public static class Arms {
             else if (d == 0) k = part < groove ? (style == "fuller" ? 1 : 2) : 4;
             else k = d > 0 ? (lit ? 5 : 4) : d == -1 ? 3 : 2;
             return Rusted(m, k, x, y, rust);
+        });
+    }
+
+    public static Bitmap Great(int size, int from, int ricasso, int top, Color[] m, bool rust) {
+        return Draw(size, delegate(int l, int d, int x, int y) {
+            int n = Math.Abs(d);
+            if (from == GL && l <= GL && l > 10) return d == 0 || d == 1 || d == -1 && l > 16 ? Rusted(m, d == 1 ? 3 : d == 0 ? 2 : 1, x, y, rust) : (Color?)null;
+            if (l <= from || l > top) return null;
+            double lug = l - ricasso - 1 - n * 0.4;
+            if (n > 1 && n <= 5 && Math.Abs(lug) <= (n >= 4 ? 1.6 : 1.1)) return Rusted(m, lug < -0.5 ? 1 : n >= 4 ? 5 : d > 0 ? 4 : 3, x, y, rust);
+            if (l <= ricasso) return n > 1 ? (Color?)null : Rusted(m, d == 1 ? 4 : d == 0 ? 2 : 1, x, y, rust);
+            int left = top - l, w = left < 2 ? 0 : left < 7 ? 1 : 2;
+            if (n > w) return null;
+            if (w == 0) return Rusted(m, 5, x, y, rust);
+            if (w == 1) return Rusted(m, d == 1 ? 5 : d == 0 ? 4 : 2, x, y, rust);
+            bool lit = (l / 2) % 7 < 2, groove = (l - ricasso) / (double)(top - ricasso) < 0.55;
+            return Rusted(m, d == 2 ? 5 : d == -2 ? 1 : d == 0 ? (groove ? 2 : 4) : d > 0 ? (lit ? 5 : 4) : 3, x, y, rust);
         });
     }
 
@@ -160,13 +202,17 @@ public static class Arms {
         int n = i.Width, a = n, b = n, c = -1, d = -1;
         for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) if (i.GetPixel(x, y).A > 0) { a = Math.Min(a, x); b = Math.Min(b, y); c = Math.Max(c, x); d = Math.Max(d, y); }
         int dx = (n - (c - a + 1)) / 2 - a, dy = (n - (d - b + 1)) / 2 - b;
-        Bitmap o = Sheet(n);
+        Bitmap o = Sheet(n); o.Tag = i.Tag;
         for (int y = b; y <= d; y++) for (int x = a; x <= c; x++) { Color p = i.GetPixel(x, y); if (p.A > 0) o.SetPixel(x + dx, y + dy, p); }
         return o;
     }
 
     public static Bitmap Hold(Color[] m) {
-        return Draw(delegate(int l, int d, int x, int y) { return l < 1 || l > 18 || Math.Abs(d) > 1 ? (Color?)null : m[l < 3 || l > 16 ? (d > 0 ? 2 : 1) : d == 1 ? 4 : d == 0 ? 3 : 1]; });
+        return Draw(delegate(int l, int d, int x, int y) { return l < 3 || l > 18 || Math.Abs(d) > 1 ? (Color?)null : m[l < 5 || l > 16 ? (d > 0 ? 2 : 1) : d == 1 ? 4 : d == 0 ? 3 : 1]; });
+    }
+
+    public static Bitmap LongHold(Color[] m) {
+        return Draw(delegate(int l, int d, int x, int y) { return l < 3 || l > 26 || Math.Abs(d) > 1 ? (Color?)null : m[l < 5 || l > 24 ? (d > 0 ? 2 : 1) : (l * 7 + d * 3 + 21) % 11 == 0 ? (d == 1 ? 3 : d == 0 ? 2 : 0) : d == 1 ? 4 : d == 0 ? 3 : 1]; });
     }
 
     public static Bitmap Shaft(Color[] m, int from) {
@@ -190,12 +236,24 @@ public static class Arms {
     static int HeadTone(string kind, int l, int d) {
         int n = Math.Abs(d), k, eye = Eye(l, d);
         switch (kind) {
-            case "spear": case "spear_moremia": {
-                if (kind == "spear_moremia" && n > 1 && n <= 8 && l >= 41 + (n - 2) * 0.5 && l <= 45 + (n - 2) * 0.35) return n >= 7 ? (d > 0 ? 5 : 3) : d > 0 ? 4 : 2;
+            case "spear": case "spear_ottorlan": {
+                if (kind == "spear_ottorlan" && n > 1 && n <= 8 && l >= 41 + (n - 2) * 0.5 && l <= 45 + (n - 2) * 0.35) return n >= 7 ? (d > 0 ? 5 : 3) : d > 0 ? 4 : 2;
                 if (l < 36 || l > 62) return -1;
                 double w = l < 46 ? -1 : l < 51 ? 1 + (l - 46) * 0.7 : Math.Min(4, (62.6 - l) * 0.42);
                 if (n > w) return l > 47 || n > 1 ? -1 : l == 37 || l == 38 || l == 43 || l == 44 ? 1 : d > 0 ? 4 : d == 0 ? 3 : 1;
                 return d == 0 ? (l < 57 ? 2 : 4) : d > 0 ? (d == 1 ? 4 : 5) : d == -1 ? 3 : d == -2 ? 2 : 1;
+            }
+            case "broad_axe_rovenolth": {
+                if (eye >= 0) return eye;
+                if (d < 0) return n <= 5 && l >= 41 && l <= 47 ? (l > 45 ? 3 : l > 42 ? 2 : 1) : -1;
+                return Bit(l, d, 15, 2, 10);
+            }
+            case "halberd_rovenolth": {
+                if (eye >= 0) return eye;
+                if (l > 47) { double w = l < 50 ? 1.2 : Math.Min(2.6, (62.6 - l) * 0.45); if (l <= 62 && n <= w) return d == 0 ? (l < 58 ? 2 : 4) : d > 0 ? 5 : d == -1 ? 3 : 1; }
+                if (d > 0) return Bit(l, d, 12, 2, 6);
+                double beak = 3.4 * (1 - (n - 2) / 10.0), o = l - (44.5 - (n - 2) * 0.3);
+                return n > 11 || Math.Abs(o) > beak + 0.2 ? -1 : o > beak - 1.5 ? 4 : o > -1 ? 3 : 1;
             }
             case "hatchet": case "axe": case "broad_axe": {
                 if (eye >= 0) return eye;
@@ -268,7 +326,7 @@ public static class Arms {
         Bitmap o = Sheet(n);
         int[] nick = { 0, 16, 36, 56 }, rust = { 0, 0, 30, 50 }, scratch = { 0, 14, 14, 16 };
         for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) {
-            if (i.GetPixel(x, y).A < 128 || n == S && x + E - y <= GL) continue;
+            if (i.GetPixel(x, y).A < 128 || n >= S && x + n - 1 - y <= GL) continue;
             bool edge = x == 0 || y == 0 || x == n - 1 || y == n - 1 || i.GetPixel(x - 1, y).A < 128 || i.GetPixel(x + 1, y).A < 128
                 || i.GetPixel(x, y - 1).A < 128 || i.GetPixel(x, y + 1).A < 128;
             int l = x + n - 1 - y;
@@ -283,17 +341,17 @@ public static class Arms {
         int n = i.Width, low = 2 * n, high = 0;
         Bitmap o = Sheet(n);
         System.Collections.Generic.List<double> all = new System.Collections.Generic.List<double>();
-        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) if (i.GetPixel(x, y).A >= 128 && !(n == S && x + E - y <= GL)) {
+        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) if (i.GetPixel(x, y).A >= 128 && !(n >= S && x + n - 1 - y <= GL)) {
             all.Add(Lum(i.GetPixel(x, y)));
             low = Math.Min(low, x + n - 1 - y);
             high = Math.Max(high, x + n - 1 - y);
         }
         all.Sort();
         double bright = all[(int)(all.Count * 0.5)];
-        int every = n == 32 ? 12 : 7, inlay = low + Math.Max(3, (high - low) / 4);
+        int every = n >= 32 ? 12 : 7, inlay = low + Math.Max(3, (high - low) / 4);
         for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) {
             Color c = i.GetPixel(x, y);
-            if (c.A < 128 || n == S && x + E - y <= GL) continue;
+            if (c.A < 128 || n >= S && x + n - 1 - y <= GL) continue;
             int l = x + n - 1 - y, d = Math.Abs(n - 1 - y - x), at = l % every;
             bool edge = x == 0 || y == 0 || x == n - 1 || y == n - 1 || i.GetPixel(x - 1, y).A < 128 || i.GetPixel(x + 1, y).A < 128
                 || i.GetPixel(x, y - 1).A < 128 || i.GetPixel(x, y + 1).A < 128;

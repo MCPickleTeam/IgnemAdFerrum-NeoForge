@@ -25,6 +25,8 @@ public record SwingS2C(int entityId, int kind, int direction, int durationTicks,
     public static final int SMITH = 9;
     public static final int FINISH = 10;
     public static final int FINISHED = 11;
+    public static final int DRAW = 12;
+    public static final int SHEATHE = 13;
 
     public static final Type<SwingS2C> TYPE = new Type<>(Identifier.fromNamespaceAndPath(Epos.MODID, "swing"));
     public static final StreamCodec<ByteBuf, SwingS2C> STREAM_CODEC = StreamCodec.composite(

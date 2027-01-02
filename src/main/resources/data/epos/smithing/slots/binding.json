@@ -1,1 +1,1 @@
-{ "widened_by": "epos:inventive", "arm": 0.4, "order": 30, "needs": ["handle"], "any": ["head", "pair"], "required": true, "weight": 0.1, "work": 4, "missing": { "durability": 0.55, "speed": 0.9, "damage": 0.9 }, "place": [70, 32] }
+{ "widened_by": "epos:inventive", "arm": 0.4, "order": 30, "needs": [ "handle" ], "kinds": [ "!bow" ], "any": [ "head", "pair" ], "required": true, "weight": 0.1, "work": 4, "missing": { "durability": 0.55, "speed": 0.9, "damage": 0.9 }, "place": [ 70, 32 ], "wears": { "blow": 0.4, "guard": 0.2, "shot": 0.3 } }

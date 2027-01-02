@@ -1,1 +1,1 @@
-{ "widened_by": "epos:inventive", "order": 10, "starts": true, "required": true, "weight": 0.2, "work": 3, "place": [34, 44] }
+{ "widened_by": "epos:inventive", "order": 10, "starts": true, "required": true, "weight": 0.2, "work": 3, "place": [ 34, 44 ], "wears": { "blow": 0.35, "guard": 0.25, "shot": 0.1 } }

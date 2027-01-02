@@ -13,6 +13,7 @@
     "BundleContentsMixin",
     "HopperMixin",
     "InventoryMixin",
+    "CarriedItemMixin",
     "SlotMixin",
     "ShapedRecipeMixin",
     "SlotPositionAccessor",

@@ -1,0 +1,1 @@
+{ "type": "epos:disassemble", "when": { "work": "shishak" }, "grants": [ "epos:armor/shishak" ], "share": 0.6 }

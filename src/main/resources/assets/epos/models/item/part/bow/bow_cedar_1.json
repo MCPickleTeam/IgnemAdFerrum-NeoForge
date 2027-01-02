@@ -1,0 +1,1 @@
+{ "parent": "epos:item/part/longbow_base", "textures": { "layer0": "epos:item/part/bow/bow_cedar_1" } }

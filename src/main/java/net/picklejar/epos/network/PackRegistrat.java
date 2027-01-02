@@ -87,6 +87,14 @@ public class PackRegistrat {
                 DodgeC2S.STREAM_CODEC,
                 DoNotSpamition.limit(unbound(DodgeC2S::handle)));
         builder.playToServer(
+                VisorC2S.TYPE,
+                VisorC2S.STREAM_CODEC,
+                DoNotSpamition.limit(VisorC2S::handle));
+        builder.playToServer(
+                SheatheC2S.TYPE,
+                SheatheC2S.STREAM_CODEC,
+                DoNotSpamition.limit(unbound(SheatheC2S::handle)));
+        builder.playToServer(
                 FistGuardC2S.TYPE,
                 FistGuardC2S.STREAM_CODEC,
                 DoNotSpamition.limit(FistGuardC2S::handle));
@@ -94,6 +102,11 @@ public class PackRegistrat {
                 WornS2C.TYPE,
                 WornS2C.STREAM_CODEC,
                 WornS2C::handle);
+        builder.playToClient(
+                CarriedS2C.TYPE,
+                CarriedS2C.STREAM_CODEC,
+                CarriedS2C::handle);
+        builder.playToClient(StringS2C.TYPE, StringS2C.STREAM_CODEC, StringS2C::handle);
         builder.playToClient(
                 StatusS2C.TYPE,
                 StatusS2C.STREAM_CODEC,
@@ -179,6 +192,8 @@ public class PackRegistrat {
         builder.playToClient(TalkS2C.TYPE, TalkS2C.STREAM_CODEC, TalkS2C::handle);
         builder.playToServer(SurrenderC2S.TYPE, SurrenderC2S.STREAM_CODEC, DoNotSpamition.limit(SurrenderC2S::handle));
         builder.playToServer(PickUpC2S.TYPE, PickUpC2S.STREAM_CODEC, DoNotSpamition.limit(unbound(PickUpC2S::handle)));
+        builder.playToServer(StringC2S.TYPE, StringC2S.STREAM_CODEC, DoNotSpamition.limit(unbound(StringC2S::handle)));
+        builder.playToServer(GrindC2S.TYPE, GrindC2S.STREAM_CODEC, DoNotSpamition.limit(unbound(GrindC2S::handle)));
         builder.playToServer(SitC2S.TYPE, SitC2S.STREAM_CODEC, DoNotSpamition.limit(unbound(SitC2S::handle)));
         builder.playToClient(
                 ConfigSyncS2C.TYPE,

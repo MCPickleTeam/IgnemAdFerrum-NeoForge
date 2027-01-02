@@ -1,0 +1,32 @@
+{
+  "slot": "belly",
+  "on": "cuirass",
+  "also_on": "mirror_armor,brigandine,coat_of_plates,lamellar,scale_armor,bekhterets,epos:cuir_bouilli_cuirass",
+  "action": "rivet",
+  "label": "smithing.epos.upgrade_plate_bands",
+  "line": "smithing.epos.has_plate_bands",
+  "needs": [
+    {
+      "item": "epos:{metal}_armor_plate",
+      "count": 2
+    },
+    {
+      "item": "#epos:nails",
+      "count": 4
+    }
+  ],
+  "sets": {
+    "epos:belly": "bands"
+  },
+  "look": "belly_bands",
+  "comes_off": true,
+  "weight": 1.5,
+  "armor": {
+    "protected_parts": {
+      "abdomen": {
+        "protection": 0.95,
+        "impact_mitigation": 0.4
+      }
+    }
+  }
+}

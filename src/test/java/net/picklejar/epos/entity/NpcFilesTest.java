@@ -140,4 +140,32 @@ class NpcFilesTest {
             });
         }
     }
+
+    @Test
+    void everyLandsWeaponIsInTheOwnArms() throws IOException {
+        Map<Identifier, JsonObject> arms = files("arms");
+        JsonObject kinds = arms.get(id("epos:own")).getAsJsonObject("kinds");
+        Map<Identifier, JsonObject> factions = files("epos/faction");
+        for (net.picklejar.epos.common.catalog.items.MetalCatalog.Head head : net.picklejar.epos.common.catalog.items.MetalCatalog.HEADS) {
+            if (!head.style().equals("common")) {
+                assertTrue(kinds.has(head.kind()), head.kind());
+                assertTrue(factions.containsKey(id("epos:" + head.style())), head.style());
+            }
+        }
+        for (JsonObject set : arms.values()) {
+            assertTrue(!set.has("own") || arms.containsKey(id(set.getAsJsonObject("own").get("arms").getAsString())));
+        }
+    }
+
+    @Test
+    void onlyMoremianWarriorsWearBrigandines() throws IOException {
+        Map<Identifier, JsonObject> all = everybody().all();
+        JsonObject warrior = all.get(id("epos:moremia_warrior"));
+        long cuirasses = warrior.getAsJsonArray("outfit").asList().stream()
+                .filter(slot -> slot.getAsJsonObject().get("slot").getAsString().equals("cuirass")).count();
+        assertEquals(1, cuirasses);
+        assertTrue(warrior.toString().contains("_brigandine"));
+        assertTrue(warrior.toString().contains("iron_mail_hauberk"));
+        all.forEach((who, person) -> assertTrue(!person.toString().contains("_brigandine") || person.get("faction").getAsString().equals("epos:moremia"), who.toString()));
+    }
 }

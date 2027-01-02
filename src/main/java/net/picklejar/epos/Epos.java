@@ -208,6 +208,10 @@ public class Epos {
         BandageItem.register(modEventBus);
         FencingManualItem.register(modEventBus);
         WornSync.register();
+        net.picklejar.epos.equipment.Carried.register();
+        net.picklejar.epos.equipment.Sheathing.register();
+        net.picklejar.epos.smithing.Stringing.register();
+        net.picklejar.epos.equipment.RightHand.register();
         Soiling.register();
         TerrumbraWolves.register();
         net.picklejar.epos.commands.EposPermissions.register();

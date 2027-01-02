@@ -1,0 +1,32 @@
+{
+  "slot": "face",
+  "on": "sallet,bascinet",
+  "also_on": "kettle_hat,shishak,barbute",
+  "action": "rivet",
+  "label": "smithing.epos.upgrade_helmet_visor",
+  "line": "smithing.epos.has_helmet_visor",
+  "needs": [
+    {
+      "item": "epos:{metal}_plate"
+    },
+    {
+      "item": "#epos:nails",
+      "count": 2
+    }
+  ],
+  "sets": {
+    "epos:face": "visor"
+  },
+  "look": "visor",
+  "comes_off": true,
+  "weight": 0.8,
+  "armor": {
+    "stamina_cost_increase": 0.05,
+    "protected_parts": {
+      "face": {
+        "protection": 0.9,
+        "impact_mitigation": 0.38
+      }
+    }
+  }
+}

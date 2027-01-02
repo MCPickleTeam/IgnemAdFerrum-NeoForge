@@ -20,5 +20,135 @@
       "#24407A",
       "#1F3868"
     ]
+  },
+  "professions": {
+    "epos:warrior": {
+      "outfit": [
+        {
+          "slot": "helmet",
+          "options": [
+            {
+              "item": "epos:iron_shishak",
+              "weight": 3,
+              "worn": [
+                0.15,
+                0.45
+              ],
+              "parts": [
+                "epos:helmet_nasal",
+                "epos:helmet_band",
+                "epos:plate_chain"
+              ]
+            },
+            {
+              "item": "epos:steel_shishak",
+              "weight": 2,
+              "worn": [
+                0.15,
+                0.45
+              ],
+              "parts": [
+                "epos:helmet_nasal",
+                "epos:helmet_band",
+                "epos:plate_chain"
+              ]
+            },
+            {
+              "item": "epos:iron_kettle_hat",
+              "worn": [
+                0.15,
+                0.45
+              ]
+            },
+            {
+              "worn": [
+                0.15,
+                0.45
+              ],
+              "item": "epos:iron_shishak",
+              "weight": 2,
+              "parts": [
+                "epos:helmet_fur",
+                "epos:helmet_nasal",
+                "epos:helmet_band",
+                "epos:plate_chain"
+              ]
+            }
+          ]
+        },
+        {
+          "slot": "cuirass",
+          "chance": 0.35,
+          "options": [
+            {
+              "item": "epos:iron_lamellar",
+              "weight": 3,
+              "worn": [
+                0.15,
+                0.45
+              ]
+            },
+            {
+              "item": "epos:iron_bekhterets",
+              "weight": 2,
+              "worn": [
+                0.15,
+                0.45
+              ]
+            },
+            {
+              "item": "epos:steel_bekhterets",
+              "worn": [
+                0.15,
+                0.45
+              ]
+            }
+          ]
+        },
+        {
+          "slot": "vambrace",
+          "chance": 0.4,
+          "options": [
+            {
+              "item": "epos:iron_bazubands",
+              "weight": 4,
+              "worn": [
+                0.15,
+                0.45
+              ]
+            },
+            {
+              "item": "epos:iron_bazubands",
+              "weight": 2,
+              "parts": [
+                "epos:arm_shoulder_scales"
+              ],
+              "worn": [
+                0.15,
+                0.45
+              ]
+            },
+            {
+              "item": "epos:steel_bazubands",
+              "weight": 2,
+              "worn": [
+                0.15,
+                0.45
+              ]
+            },
+            {
+              "item": "epos:steel_bazubands",
+              "parts": [
+                "epos:arm_shoulder_scales"
+              ],
+              "worn": [
+                0.15,
+                0.45
+              ]
+            }
+          ]
+        }
+      ]
+    }
   }
 }

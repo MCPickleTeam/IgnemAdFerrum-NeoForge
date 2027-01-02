@@ -1,0 +1,1 @@
+{ "parent": "epos:item/part/bow_base", "textures": { "layer0": "epos:item/part/bow/tips_bone_bent_4" } }

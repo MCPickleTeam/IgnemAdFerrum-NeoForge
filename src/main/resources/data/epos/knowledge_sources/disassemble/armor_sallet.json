@@ -1,0 +1,1 @@
+{ "type": "epos:disassemble", "when": { "work": "sallet" }, "grants": [ "epos:armor/sallet" ], "share": 0.6 }

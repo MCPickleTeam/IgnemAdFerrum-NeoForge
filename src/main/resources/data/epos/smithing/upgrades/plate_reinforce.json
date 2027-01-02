@@ -1,0 +1,33 @@
+{
+  "slot": "chest",
+  "on": "cuirass,brigandine",
+  "also_on": "banded_cuirass,coat_of_plates,lamellar,scale_armor,bekhterets,epos:cuir_bouilli_cuirass",
+  "action": "rivet",
+  "label": "smithing.epos.upgrade_plate_reinforce",
+  "line": "smithing.epos.has_plate_reinforce",
+  "needs": [
+    {
+      "item": "epos:{metal}_armor_plate"
+    },
+    {
+      "item": "#epos:nails",
+      "count": 4
+    }
+  ],
+  "sets": {
+    "epos:reinforced": true
+  },
+  "look": "reinforced",
+  "comes_off": true,
+  "weight": 1.5,
+  "armor": {
+    "defense": {
+      "thrust": 6,
+      "strike": 5,
+      "slash": 6
+    }
+  },
+  "not_with": [
+    "epos:plate_mirror"
+  ]
+}

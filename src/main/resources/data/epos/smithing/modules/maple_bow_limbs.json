@@ -1,0 +1,1 @@
+{ "item": "epos:maple_bow_limbs", "slot": "head", "kind": "bow", "key": "bow_maple", "material": "maple", "speed": 1, "weight": 0.9, "becomes": "epos:bow", "made_with": [ "epos:bowstring" ] }

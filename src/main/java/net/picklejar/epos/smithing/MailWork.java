@@ -24,7 +24,11 @@ public final class MailWork {
     private MailWork() {
     }
 
-    public record Need(String item, int count) {
+    public record Need(String item, int count, boolean any) {
+        public Need(String item, int count) {
+            this(item, count, false);
+        }
+
         public ItemStack icon() {
             if (item.startsWith("#")) {
                 var tag = ItemTags.create(Identifier.parse(item.substring(1)));
@@ -40,7 +44,8 @@ public final class MailWork {
             if (item.startsWith("#")) {
                 return Component.translatable("smithing.epos.need_tag." + item.substring(1).replace(':', '.').replace('/', '.'));
             }
-            return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(item))).getHoverName();
+            Component name = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(item))).getHoverName();
+            return any ? Component.translatable("smithing.epos.any_metal", name) : name;
         }
     }
 
@@ -85,19 +90,34 @@ public final class MailWork {
     }
 
     public static boolean isGarment(ItemStack stack) {
-        return metalOf(stack) != null && suffix(stack).startsWith("mail_") && !suffix(stack).equals("mail_sheet");
+        return metalOf(stack) != null && suffix(stack).startsWith("mail_") && !suffix(stack).equals("mail_sheet") && !isFeet(stack);
     }
 
     public static boolean isPlateArmour(ItemStack stack) {
-        return metalOf(stack) != null && switch (suffix(stack)) {
-            case "helmet", "cuirass", "vambraces", "greaves" -> true;
-            default -> false;
-        };
+        return metalOf(stack) != null && !suffix(stack).equals("gauntlets") && WORKS.contains(suffix(stack));
+    }
+
+    private static final List<String> WORKS = MetalCatalog.PLATE_PIECES.stream().map(MetalCatalog.Part::suffix).toList();
+
+    public static String family(ItemStack stack) {
+        String suffix = suffix(stack);
+        return MetalCatalog.isHelmet(suffix) ? "helmet" : MetalCatalog.isArms(suffix) ? "vambraces" : MetalCatalog.isLegs(suffix) ? "greaves" : suffix;
+    }
+
+    public static boolean isChest(ItemStack stack) {
+        return MetalCatalog.isChest(suffix(stack));
+    }
+
+    static boolean isFeet(ItemStack stack) {
+        return MetalCatalog.isFeet(suffix(stack));
+    }
+
+    public static boolean isFront(ItemStack stack) {
+        return suffix(stack).equals("cuirass") && !stack.has(Smithing.BACK.get()) && !stack.has(Smithing.BELLY.get());
     }
 
     public static boolean isArmorPlate(ItemStack stack) {
-        return metalOf(stack) != null && (suffix(stack).equals("armor_plate") || suffix(stack).equals("moremian_armor_plate"))
-                && metalOf(stack).kind.armour;
+        return metalOf(stack) != null && suffix(stack).equals("armor_plate") && metalOf(stack).kind.armour;
     }
 
     public static boolean isPlate(ItemStack stack) {
@@ -111,7 +131,7 @@ public final class MailWork {
     public static boolean workable(ItemStack stack) {
         return !stack.isEmpty() && (isRings(stack) || isWire(stack) || isSheet(stack) || isGarment(stack) || isPlate(stack) || isArmorPlate(stack)
                 || isPlateArmour(stack) || isShapedPart(stack) || !Carving.of(stack).isEmpty()
-                || Unmade.isPlate(stack) || Unmade.isMail(stack) || Patching.of(stack) != null);
+                || Unmade.isPlate(stack) || Unmade.isMail(stack) || Upgrades.takes(stack) || Patching.of(stack) != null);
     }
 
     private static void crafted(Player player, ItemStack made) {
@@ -138,6 +158,17 @@ public final class MailWork {
 
     public static final String TAKE_APART = "take_apart";
     public static final String ARMOR = "epos:armor/";
+    public static final String OFF = "off:";
+
+    static String plain(String planned) {
+        int at = planned.indexOf('@');
+        return at < 0 ? planned : planned.substring(0, at);
+    }
+
+    static int order(String kind) {
+        int at = WORKS.indexOf(kind);
+        return at < 0 ? WORKS.size() : at;
+    }
 
     public static List<Option> options(ItemStack piece, Player player) {
         return options(piece).stream().filter(option -> allowed(player, piece, option)).toList();
@@ -145,10 +176,14 @@ public final class MailWork {
 
     public static boolean allowed(Player player, ItemStack piece, Option option) {
         if (option.id().equals(TAKE_APART)) {
-            return !knowsWork(player, workOf(piece)) || !isGarment(piece) && partsOf(piece).stream().anyMatch(part -> !Making.canMake(player, part));
+            return isGarment(piece) ? !knowsWork(player, workOf(piece))
+                    : !knowsWork(player, workOf(piece)) || partsOf(piece).stream().anyMatch(part -> !Making.canMake(player, part));
         }
         Upgrades.Upgrade upgrade = Upgrades.byId(option.id());
         if (upgrade != null && !upgrade.knowledge().isEmpty() && !net.picklejar.epos.knowledge.Knowledge.knows(player, upgrade.knowledge())) {
+            return false;
+        }
+        if (upgrade != null && Upgrades.unusual(upgrade, piece) && !net.picklejar.epos.knowledge.Knowledge.knows(player, upgrade.widenedBy())) {
             return false;
         }
         if (option.kind().equals("garment") && !knowsWork(player, option.id())) {
@@ -164,16 +199,13 @@ public final class MailWork {
         }
         String metal = metal(piece);
         String made = switch (id) {
-            case "chains", "armor_plate", "moremian_armor_plate" -> metal + "_" + id;
+            case "chains", "armor_plate" -> metal + "_" + id;
             case "begin" -> sheet(metal).substring(sheet(metal).indexOf(':') + 1);
             case "coif", "chausses", "hauberk" -> metal + "_mail_" + id;
             default -> null;
         };
-        if (made == null && PLATE.containsKey(id) && isArmorPlate(piece)) {
-            made = metal + "_" + PLATE.get(id).piece();
-        }
-        if (made == null && isShapedPart(piece) && SHAPED.get(suffix(piece)).containsKey(id)) {
-            made = metal + "_" + SHAPED.get(suffix(piece)).get(id).piece();
+        if (made == null && recipe(piece, id) != null) {
+            made = metal + "_" + id;
         }
         if (made == null) {
             return ItemStack.EMPTY;
@@ -182,8 +214,22 @@ public final class MailWork {
         return BuiltInRegistries.ITEM.containsKey(item) ? new ItemStack(BuiltInRegistries.ITEM.getValue(item)) : ItemStack.EMPTY;
     }
 
+    private static ArmorRecipes.Recipe recipe(ItemStack part, String kind) {
+        return ArmorRecipes.from(part).stream().filter(recipe -> recipe.kind().equals(kind)).findFirst().orElse(null);
+    }
+
+    private static String knowledge(String work) {
+        ArmorRecipes.Recipe recipe = ArmorRecipes.of(work);
+        return recipe == null ? ARMOR + work : recipe.knowledge();
+    }
+
+    static List<String> telling(List<String> ids) {
+        List<String> works = ids.stream().filter(id -> id.startsWith(ARMOR) || ArmorRecipes.all().values().stream().anyMatch(recipe -> recipe.knowledge().equals(id))).toList();
+        return works.size() < 2 ? ids : ids.stream().filter(id -> !works.contains(id)).toList();
+    }
+
     public static boolean knowsWork(Player player, String work) {
-        return work == null || net.picklejar.epos.knowledge.Knowledge.knows(player, ARMOR + work);
+        return work == null || net.picklejar.epos.knowledge.Knowledge.knows(player, knowledge(work));
     }
 
     public static String workOf(ItemStack stack) {
@@ -194,10 +240,10 @@ public final class MailWork {
         if (isGarment(stack)) {
             return suffix.substring("mail_".length());
         }
-        if (!List.of("helmet", "cuirass", "vambraces", "greaves", "gauntlets").contains(suffix)) {
+        if (!WORKS.contains(suffix)) {
             return null;
         }
-        return suffix.equals("cuirass") && !"shaped".equals(stack.get(Smithing.CONSTRUCTION.get())) ? "brigandine" : suffix;
+        return suffix;
     }
 
     private static List<ItemStack> partsOf(ItemStack armor) {
@@ -207,23 +253,24 @@ public final class MailWork {
         if (isGarment(armor)) {
             return Unmade.unpick(armor, net.minecraft.util.RandomSource.create());
         }
-        if ("brigandine".equals(work)) {
-            String plate = "moremian".equals(armor.get(Smithing.CONSTRUCTION.get())) ? "moremian_armor_plate" : "armor_plate";
-            parts.add(new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse("epos:" + metal + "_" + plate)), PLATE.get("brigandine").plates()));
+        ArmorRecipes.Recipe recipe = ArmorRecipes.of(work);
+        if (recipe == null) {
             return parts;
         }
-        for (var entry : SHAPED.entrySet()) {
-            ShapedRecipe recipe = entry.getValue().get(work);
-            if (recipe == null) {
-                continue;
+        parts.add(new Need("epos:" + metal + "_" + recipe.from(), recipe.count()).icon());
+        Map<String, Fitted> own = armor.getOrDefault(Smithing.FITTED.get(), Map.of());
+        for (Need need : recipe.needs()) {
+            if (ArmorRecipes.Recipe.ofMetal(need)) {
+                Fitted fitted = own.get(ArmorRecipes.Recipe.memory(need));
+                parts.add(new Need(fitted != null ? fitted.item() : of(need, metal), need.count()).icon());
             }
-            parts.add(new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse("epos:" + metal + "_" + entry.getKey()))));
-            if (recipe.other() != null) {
-                parts.add(new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse("epos:" + metal + "_" + recipe.other())), recipe.others()));
-            }
-            return parts;
         }
+        parts.addAll(Upgrades.comesOff(armor));
         return parts;
+    }
+
+    private static String of(Need need, String metal) {
+        return need.item().replace(ArmorRecipes.METAL, metal);
     }
 
     public static List<Option> options(ItemStack piece) {
@@ -238,9 +285,9 @@ public final class MailWork {
         String metal = metal(piece);
         for (Carving.Carve carve : Carving.of(piece)) {
             options.add(new Option(carve.option(), "carve", carve.result().getHoverName(),
-                    carve.count() > 1 ? List.of(new Need(carve.from(), carve.count() - 1)) : List.of()));
+                    carve.needs()));
         }
-        if (Unmade.hasFittings(piece)) {
+        if (Unmade.rusty(piece) && Unmade.hasFittings(piece)) {
             options.add(new Option("strip", "remove", Component.translatable("smithing.epos.strip_fittings"), List.of()));
         }
         if (Unmade.isMail(piece)) {
@@ -257,8 +304,6 @@ public final class MailWork {
             if (kind != null && kind.kind.armour) {
                 options.add(new Option("armor_plate", "rivet", Component.translatable("smithing.epos.make_armor_plate"),
                         List.of(new Need("minecraft:leather", 1), new Need("#epos:nails", 2))));
-                options.add(new Option("moremian_armor_plate", "sew", Component.translatable("smithing.epos.make_moremian_armor_plate"),
-                        List.of(new Need("minecraft:leather", 1), new Need("#minecraft:wool", 1), new Need("epos:brass_nails", 4))));
             }
         } else if (isRings(piece)) {
             options.add(new Option("begin", "weave", Component.translatable("smithing.epos.mail_begin"), List.of(new Need(rings(metal), 3))));
@@ -269,36 +314,14 @@ public final class MailWork {
             options.add(new Option("coif", "garment", Component.translatable("item.epos." + metal + "_mail_coif"), List.of()));
             options.add(new Option("chausses", "garment", Component.translatable("item.epos." + metal + "_mail_chausses"), List.of(new Need(sheet(metal), 1))));
             options.add(new Option("hauberk", "garment", Component.translatable("item.epos." + metal + "_mail_hauberk"), List.of(new Need(sheet(metal), 3))));
-        } else if (isArmorPlate(piece)) {
-            for (var entry : PLATE.entrySet()) {
-                PlateRecipe recipe = entry.getValue();
+        } else if (!ArmorRecipes.from(piece).isEmpty()) {
+            for (ArmorRecipes.Recipe recipe : ArmorRecipes.from(piece)) {
                 List<Need> needs = new ArrayList<>();
-                if (recipe.plates() > 1) {
-                    needs.add(new Need("epos:" + metal + "_" + suffix(piece), recipe.plates() - 1));
+                if (recipe.count() > 1) {
+                    needs.add(new Need("epos:" + metal + "_" + recipe.from(), recipe.count() - 1));
                 }
-                needs.add(new Need("#epos:nails", recipe.nails()));
-                needs.add(new Need("minecraft:leather", recipe.leather()));
-                if (recipe.chains() > 0) {
-                    needs.add(new Need("epos:" + metal + "_chains", recipe.chains()));
-                }
-                options.add(new Option(entry.getKey(), "garment", Component.translatable("smithing.epos.plate." + entry.getKey()), needs));
-            }
-        } else if (isShapedPart(piece)) {
-            for (String key : List.of("helmet", "cuirass", "vambraces", "greaves", "gauntlets")) {
-                ShapedRecipe recipe = SHAPED.get(suffix(piece)).get(key);
-                if (recipe == null) {
-                    continue;
-                }
-                List<Need> needs = new ArrayList<>();
-                if (recipe.other() != null) {
-                    needs.add(new Need("epos:" + metal + "_" + recipe.other(), recipe.others()));
-                }
-                needs.add(new Need("minecraft:leather", recipe.leather()));
-                needs.add(new Need("#epos:nails", recipe.nails()));
-                if (recipe.chains() > 0) {
-                    needs.add(new Need("epos:" + metal + "_chains", recipe.chains()));
-                }
-                options.add(new Option(key, "garment", Component.translatable("smithing.epos.plate." + key), needs));
+                recipe.needs().forEach(need -> needs.add(new Need(of(need, metal), need.count(), need.any())));
+                options.add(new Option(recipe.kind(), "garment", Component.translatable("smithing.epos.plate." + recipe.kind()), needs));
             }
         } else if (isPlateArmour(piece)) {
             if (piece.isDamaged()) {
@@ -320,7 +343,7 @@ public final class MailWork {
     public static List<Job> jobs() {
         List<Job> jobs = new ArrayList<>();
         for (Carving.Carve carve : Carving.all()) {
-            jobs.add(new Job(new Need(carve.from(), carve.count()), "carve", List.of(), carve.result()));
+            jobs.add(new Job(new Need(carve.from(), carve.count()), "carve", carve.with(), carve.result()));
         }
         for (var item : BuiltInRegistries.ITEM) {
             ItemStack piece = new ItemStack(item);
@@ -334,11 +357,9 @@ public final class MailWork {
             }
             for (Option option : options(piece)) {
                 String made = switch (option.id()) {
-                    case "chains", "armor_plate", "moremian_armor_plate" -> metal + option.id();
+                    case "chains", "armor_plate" -> metal + option.id();
                     case "coif", "chausses", "hauberk" -> metal + "mail_" + option.id();
-                    case "brigandine" -> metal + "cuirass";
-                    case "helmet", "cuirass", "vambraces", "greaves", "gauntlets" -> metal + option.id();
-                    default -> null;
+                    default -> WORKS.contains(option.id()) ? metal + option.id() : null;
                 };
                 if (made != null) {
                     jobs.add(new Job(new Need(id(piece), 1), option.kind(), option.needs(), new Need(made, option.id().equals("chains") ? 3 : 1).icon()));
@@ -348,13 +369,37 @@ public final class MailWork {
         return jobs;
     }
 
-    public static Option option(ItemStack piece, String id) {
+    public static Option option(ItemStack piece, String planned) {
+        String id = plain(planned);
         for (Option option : options(piece)) {
             if (option.id().equals(id)) {
-                return option;
+                return id.equals(planned) ? option : pinned(option, planned.substring(id.length() + 1));
             }
         }
         return null;
+    }
+
+    private static Option pinned(Option option, String part) {
+        List<Need> needs = new ArrayList<>(option.needs());
+        for (int i = 0; i < needs.size(); i++) {
+            Need need = needs.get(i);
+            if (need.any()) {
+                if (ofEveryMetal(need).stream().noneMatch(one -> one.item().equals(part))) {
+                    return null;
+                }
+                needs.set(i, new Need(part, need.count()));
+                return new Option(option.id(), option.kind(), option.label(), List.copyOf(needs));
+            }
+        }
+        return null;
+    }
+
+    public static Need binding(ItemStack part, String item) {
+        return new Need(item.replace(ArmorRecipes.METAL, metal(part)), 1);
+    }
+
+    public static List<Need> lying(Stock stock, Need need) {
+        return ofEveryMetal(need).stream().map(one -> new Need(one.item(), need.count())).filter(one -> has(stock, one) > 0).toList();
     }
 
     private static boolean matches(ItemStack stack, Need need) {
@@ -367,7 +412,28 @@ public final class MailWork {
         return item && (!isSheet(stack) || woven(stack) >= ROWS);
     }
 
+    public static List<Need> ofEveryMetal(Need need) {
+        MetalCatalog own = MetalCatalog.ofItem(need.item());
+        if (!need.any() || own == null) {
+            return List.of(need);
+        }
+        String part = need.item().substring(("epos:" + own.id + "_").length());
+        return java.util.Arrays.stream(MetalCatalog.values()).filter(metal -> metal.kind.armour && metal.rustedFrom == null).map(metal -> new Need("epos:" + metal.id + "_" + part, need.count())).toList();
+    }
+
+    public static Need chosen(Stock stock, Need need) {
+        if (!need.any()) {
+            return need;
+        }
+        List<Need> metals = ofEveryMetal(need);
+        ItemStack first = stock.find(stack -> metals.stream().anyMatch(one -> matches(stack, one) && has(stock, one) >= one.count()));
+        return first == null ? need : metals.stream().filter(one -> matches(first, one)).findFirst().orElse(need);
+    }
+
     public static int has(Stock stock, Need need) {
+        if (need.any()) {
+            return ofEveryMetal(need).stream().mapToInt(one -> has(stock, one)).max().orElse(0);
+        }
         return stock.count(stack -> matches(stack, need));
     }
 
@@ -384,50 +450,36 @@ public final class MailWork {
         return true;
     }
 
-    private static String take(Stock stock, Need need, Consumer<ItemStack> each) {
+    private static String take(Stock stock, Need wanted, Consumer<ItemStack> each) {
+        Need found = chosen(stock, wanted);
+        Need need = new Need(found.item(), found.count());
         ItemStack first = stock.take(stack -> matches(stack, need), need.count(), each);
         return first == null ? null : id(first);
     }
 
-    private record PlateRecipe(String piece, int plates, int nails, int leather, int chains) {
-    }
-
-    private static final Map<String, PlateRecipe> PLATE = new LinkedHashMap<>();
-
-    private record ShapedRecipe(String piece, String other, int others, int leather, int nails, int chains) {
-    }
-
-    private static final Map<String, Map<String, ShapedRecipe>> SHAPED = new LinkedHashMap<>();
-
-    static {
-        SHAPED.put("helmet_bowl", Map.of("helmet", new ShapedRecipe("helmet", null, 0, 1, 2, 0)));
-        SHAPED.put("breastplate", Map.of("cuirass", new ShapedRecipe("cuirass", "backplate", 1, 2, 4, 0)));
-        SHAPED.put("backplate", Map.of("cuirass", new ShapedRecipe("cuirass", "breastplate", 1, 2, 4, 0)));
-        SHAPED.put("vambrace_tube", Map.of("vambraces", new ShapedRecipe("vambraces", "vambrace_tube", 1, 1, 2, 0)));
-        SHAPED.put("greave_shell", Map.of("greaves", new ShapedRecipe("greaves", "greave_shell", 1, 2, 2, 0)));
-        SHAPED.put("gauntlet_plates", Map.of("gauntlets", new ShapedRecipe("gauntlets", null, 0, 2, 4, 0)));
+    static ItemStack extra(String work) {
+        ArmorRecipes.Recipe recipe = ArmorRecipes.of(work);
+        return recipe == null ? ItemStack.EMPTY : recipe.needs().stream().filter(need -> need.item().startsWith("epos:") && !ArmorRecipes.Recipe.ofMetal(need))
+                .findFirst().map(Need::icon).orElse(ItemStack.EMPTY);
     }
 
     public static boolean isShapedPart(ItemStack stack) {
-        return metalOf(stack) != null && SHAPED.containsKey(suffix(stack));
-    }
-
-    static {
-        PLATE.put("brigandine", new PlateRecipe("cuirass", 4, 8, 2, 0));
+        return !isArmorPlate(stack) && !ArmorRecipes.from(stack).isEmpty();
     }
 
     static void waste(Stock stock, ItemStack piece, String id) {
         Option option = option(piece, id);
         if (option != null && !option.needs().isEmpty()) {
-            take(stock, new Need(option.needs().getFirst().item(), 1), used -> { });
+            take(stock, new Need(option.needs().getFirst().item(), 1, option.needs().getFirst().any()), used -> { });
         }
     }
 
-    public static ItemStack perform(Player player, Stock stock, ItemStack piece, String id) {
-        Option option = option(piece, id);
-        if (option == null || !can(stock, piece, id) || !allowed(player, piece, option)) {
+    public static ItemStack perform(Player player, Stock stock, ItemStack piece, String planned) {
+        Option option = option(piece, planned);
+        if (option == null || !can(stock, piece, planned) || !allowed(player, piece, option)) {
             return piece;
         }
+        String id = option.id();
         if (id.equals(TAKE_APART)) {
             if (player instanceof net.minecraft.server.level.ServerPlayer server) {
                 double share = net.picklejar.epos.knowledge.KnowledgeSources.number(server, net.picklejar.epos.knowledge.KnowledgeSources.DISASSEMBLE, piece, "share", 0.6);
@@ -435,6 +487,10 @@ public final class MailWork {
                 Making.teachParts(server, parts);
                 net.picklejar.epos.knowledge.Knowledge.grant(server, Upgrades.learned(piece), net.picklejar.epos.knowledge.KnowledgeSources.DISASSEMBLE);
                 net.picklejar.epos.knowledge.KnowledgeSources.fire(server, net.picklejar.epos.knowledge.KnowledgeSources.DISASSEMBLE, piece.copy());
+                ItemStack extra = extra(workOf(piece));
+                if (!extra.isEmpty()) {
+                    parts.add(extra);
+                }
                 for (ItemStack part : parts) {
                     for (int i = 0; i < part.getCount(); i++) {
                         if (player.getRandom().nextDouble() < share) {
@@ -445,31 +501,38 @@ public final class MailWork {
             }
             return ItemStack.EMPTY;
         }
+        if (id.startsWith(OFF)) {
+            ItemStack bare = piece.copy();
+            takeOff(player, Upgrades.byId(id.substring(OFF.length())), bare);
+            return bare;
+        }
         String nails = null;
         List<ItemStack> plates = new ArrayList<>(List.of(piece.copyWithCount(1)));
         List<ItemStack> metals = new ArrayList<>(List.of(piece.copyWithCount(1)));
+        List<ItemStack> fitted = new ArrayList<>();
+        Map<Need, List<ItemStack>> taken = new LinkedHashMap<>();
         for (Need need : option.needs()) {
-            String taken = take(stock, need, used -> {
+            String item = take(stock, need, used -> {
                 metals.add(used);
+                taken.computeIfAbsent(need, key -> new ArrayList<>()).add(used);
+                if (need == option.needs().getFirst()) {
+                    fitted.add(used);
+                }
                 if (isArmorPlate(used) || isShapedPart(used)) {
                     plates.add(used);
                 }
             });
-            nails = need.item().equals("#epos:nails") ? taken : nails;
+            nails = need.item().equals("#epos:nails") ? item : nails;
         }
         String metal = metal(piece);
         ItemStack result = piece.copy();
-        PlateRecipe plate = PLATE.get(id);
-        ShapedRecipe shaped = isShapedPart(piece) ? SHAPED.get(suffix(piece)).get(id) : null;
-        if ((plate != null && isArmorPlate(piece)) || shaped != null) {
-            String made = shaped != null ? shaped.piece() : plate.piece();
-            result = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse("epos:" + metal + "_" + made)));
-            result.set(Smithing.CONSTRUCTION.get(), shaped != null ? "shaped" : suffix(piece).startsWith("moremian") ? "moremian" : "riveted");
+        ArmorRecipes.Recipe recipe = recipe(piece, id);
+        if (recipe != null) {
+            result = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse("epos:" + metal + "_" + id)));
             if (plates.stream().anyMatch(part -> part.has(Smithing.QUALITY.get()))) {
                 int sum = plates.stream().mapToInt(part -> Quality.of(part) * part.getCount()).sum();
                 Quality.set(result, Math.round(sum / (float) plates.stream().mapToInt(ItemStack::getCount).sum()));
             }
-            plate = shaped != null ? new PlateRecipe(made, 0, shaped.nails(), shaped.leather(), shaped.chains()) : plate;
             var nailMetal = nails == null ? null : metalOf(new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(nails))));
             if (nailMetal != null) {
                 result.set(Smithing.NAILS.get(), nailMetal.id);
@@ -477,8 +540,13 @@ public final class MailWork {
                     result.set(DataComponents.MAX_DAMAGE, Math.round(result.getMaxDamage() * 0.8F));
                 }
             }
-            if (plate.chains() > 0) {
-                result.set(Smithing.CHAINED.get(), true);
+            int first = option.needs().size() - recipe.needs().size();
+            for (int i = 0; i < recipe.needs().size(); i++) {
+                Need need = recipe.needs().get(i);
+                List<ItemStack> used = taken.get(option.needs().get(first + i));
+                if (ArmorRecipes.Recipe.ofMetal(need) && used != null) {
+                    Upgrades.remember(result, ArmorRecipes.Recipe.memory(need), Fitted.of(used));
+                }
             }
             float missing = Amounts.missing(metals);
             if (missing > 0 && result.isDamageableItem()) {
@@ -516,11 +584,15 @@ public final class MailWork {
         }
         Upgrades.Upgrade upgrade = Upgrades.byId(id);
         if (upgrade != null) {
-            Upgrades.apply(upgrade, result);
+            Upgrades.Upgrade old = Upgrades.in(result, upgrade.slot());
+            if (old != null) {
+                takeOff(player, old, result);
+            }
+            Upgrades.apply(upgrade, result, fitted);
             return result;
         }
         switch (id) {
-            case "armor_plate", "moremian_armor_plate" -> {
+            case "armor_plate" -> {
                 result = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse("epos:" + metal + "_" + id)));
                 crafted(player, result);
             }
@@ -543,7 +615,24 @@ public final class MailWork {
         return result;
     }
 
+    private static void takeOff(Player player, Upgrades.Upgrade upgrade, ItemStack piece) {
+        ItemStack part = Upgrades.part(upgrade, piece);
+        if (player instanceof net.minecraft.server.level.ServerPlayer server) {
+            Making.teachParts(server, List.of(part));
+            if (!upgrade.knowledge().isEmpty()) {
+                net.picklejar.epos.knowledge.Knowledge.grant(server, List.of(upgrade.knowledge()), net.picklejar.epos.knowledge.KnowledgeSources.DISASSEMBLE);
+            }
+        }
+        Upgrades.takeOff(upgrade, piece);
+        player.getInventory().placeItemBackInInventory(part);
+    }
+
     public static void describe(ItemStack stack, Consumer<Component> lines) {
+        describeItself(stack, lines);
+        Upgrades.describe(stack, lines);
+    }
+
+    public static void describeItself(ItemStack stack, Consumer<Component> lines) {
         if (Unmade.burnable(stack) && !Unmade.hasFittings(stack) && Unmade.rusty(stack)) {
             lines.accept(Component.translatable("smithing.epos.salvage_forge").withColor(0x9A7A50));
         } else if (Unmade.hasFittings(stack) && Unmade.rusty(stack)) {
@@ -553,9 +642,6 @@ public final class MailWork {
             lines.accept(Component.translatable("smithing.epos.mail_woven", woven(stack), ROWS).withColor(0xA0A0A0));
         }
         if (isPlateArmour(stack)) {
-            if (stack.has(Smithing.CONSTRUCTION.get())) {
-                lines.accept(Component.translatable("smithing.epos.construction." + stack.get(Smithing.CONSTRUCTION.get())).withColor(0xA0A0A0));
-            }
             if (stack.has(Smithing.NAILS.get())) {
                 var nails = MetalCatalog.byId(stack.get(Smithing.NAILS.get()));
                 lines.accept(Component.translatable("smithing.epos.plate_nails", new ItemStack(BuiltInRegistries.ITEM.getValue(
@@ -565,6 +651,6 @@ public final class MailWork {
                 }
             }
         }
-        Upgrades.describe(stack, lines);
+        Upgrades.describeMixed(stack, lines);
     }
 }

@@ -65,7 +65,9 @@ public final class GearLoot extends LootPoolSingletonContainer {
     protected void createItemStack(Consumer<ItemStack> output, LootContext context) {
         ItemStack stack;
         if (arms.isPresent()) {
-            stack = Arms.make(arms.get(), context.getRandom());
+            Identifier land = context.getOptionalParameter(LAND);
+            NpcRecipes.Recipe local = land == null ? null : NpcRecipes.get(land.withSuffix("_warrior"));
+            stack = Arms.make(arms.get(), context.getRandom(), local == null ? null : local.faction());
         } else {
             NpcRecipes.Recipe wearer = NpcRecipes.get(wearer(by.orElseThrow(), context.getOptionalParameter(LAND)));
             stack = wearer == null ? ItemStack.EMPTY : wearer.piece(pieces, context.getRandom());

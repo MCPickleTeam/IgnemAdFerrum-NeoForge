@@ -26,7 +26,7 @@ import net.picklejar.epos.equipment.Looks;
 import net.picklejar.epos.network.StatusS2C;
 import net.picklejar.epos.skills.Skills;
 
-public class EposInventoryScreen extends AbstractContainerScreen<EposInventoryMenu> {
+public class EposInventoryScreen<M extends EposInventoryMenu> extends AbstractContainerScreen<M> {
     private static final Identifier BACKGROUND = Identifier.fromNamespaceAndPath(Epos.MODID, "textures/gui/inventory/equipment.png");
     private static final Identifier ATLAS = Identifier.fromNamespaceAndPath(Epos.MODID, "textures/gui/inventory/atlas.png");
     private static final Identifier GHOSTS = Identifier.fromNamespaceAndPath(Epos.MODID, "textures/gui/inventory/ghosts.png");
@@ -34,7 +34,7 @@ public class EposInventoryScreen extends AbstractContainerScreen<EposInventoryMe
     private static final int HEIGHT = 234;
     private static final int TEXTURE = 256;
     private static final int TEXT = 0xFFE8D5B0;
-    private static final int TEXT_DIM = 0xFF9A8670;
+    protected static final int TEXT_DIM = 0xFF9A8670;
     private static final Identifier ZONES = Identifier.fromNamespaceAndPath(Epos.MODID, "textures/gui/condition_screen.png");
     private static final Identifier HITFLOW = Identifier.fromNamespaceAndPath(Epos.MODID, "textures/gui/hud/hitflow.png");
     private static final int LOOKS_X = 143;
@@ -47,7 +47,7 @@ public class EposInventoryScreen extends AbstractContainerScreen<EposInventoryMe
     private static final int BOX_MAIN_Y = 187;
     private static final int BOX_HOTBAR_Y = 209;
 
-    public EposInventoryScreen(EposInventoryMenu menu, Inventory inventory, Component title) {
+    public EposInventoryScreen(M menu, Inventory inventory, Component title) {
         super(menu, inventory, title, WIDTH, HEIGHT);
     }
 
@@ -62,23 +62,57 @@ public class EposInventoryScreen extends AbstractContainerScreen<EposInventoryMe
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
         graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos, topPos, 0, 0, WIDTH, HEIGHT, TEXTURE, TEXTURE);
-        for (EquipmentSlotKind kind : EquipmentSlotKind.values()) {
-            Slot slot = menu.slotOf(kind);
-            if (!slot.hasItem()) {
-                int[] uv = ghost(kind.ghost());
-                graphics.blit(RenderPipelines.GUI_TEXTURED, GHOSTS, leftPos + slot.x, topPos + slot.y, uv[0], uv[1],
-                        16, 16, 16, 16, 96, 48, 0x90FFFFFF);
-            }
+        extractPlaces(graphics);
+        extractMiddle(graphics, mouseX, mouseY, partialTick);
+        extractRows(graphics);
+        extractRightHand(graphics);
+        extractBoxes(graphics, mouseX, mouseY);
+    }
+
+    public java.util.List<net.minecraft.client.renderer.Rect2i> rightHand() {
+        Slot hand = menu.slots.get(EposInventoryMenu.RIGHT_HAND);
+        return hand.isActive() ? java.util.List.of(new net.minecraft.client.renderer.Rect2i(leftPos + hand.x - 6, topPos + hand.y - 6, 28, 28)) : java.util.List.of();
+    }
+
+    private void extractRightHand(GuiGraphicsExtractor graphics) {
+        Slot hand = menu.slots.get(EposInventoryMenu.RIGHT_HAND);
+        if (hand.isActive()) {
+            int x = leftPos + hand.x;
+            int y = topPos + hand.y;
+            graphics.fill(x - 6, y - 6, x + 22, y + 22, 0xFF0E0807);
+            graphics.fill(x - 6, y - 5, x + 21, y + 21, PANEL);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, x - 1, y - 1, STRIP_X, BOX_HOTBAR_Y, 18, 18, TEXTURE, TEXTURE);
         }
+    }
+
+    protected void extractPlaces(GuiGraphicsExtractor graphics) {
+        for (EquipmentSlotKind kind : EquipmentSlotKind.values()) {
+            extractGhost(graphics, menu.slotOf(kind), kind);
+        }
+    }
+
+    protected final void extractGhost(GuiGraphicsExtractor graphics, Slot slot, EquipmentSlotKind kind) {
+        if (!slot.hasItem()) {
+            int[] uv = ghost(kind.ghost());
+            graphics.blit(RenderPipelines.GUI_TEXTURED, GHOSTS, leftPos + slot.x, topPos + slot.y, uv[0], uv[1],
+                    16, 16, 16, 16, 96, 48, 0x90FFFFFF);
+        }
+    }
+
+    protected final void extractRecess(GuiGraphicsExtractor graphics, Slot slot, EquipmentSlotKind kind) {
+        graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos + slot.x - 1, topPos + slot.y - 1,
+                EposInventoryMenu.EQUIPMENT_X - 1 + kind.column * EposInventoryMenu.EQUIPMENT_STEP_X,
+                EposInventoryMenu.EQUIPMENT_Y - 1 + kind.row * EposInventoryMenu.EQUIPMENT_STEP_Y, 18, 18, TEXTURE, TEXTURE);
+    }
+
+    protected void extractMiddle(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, leftPos + 94, topPos + 24, leftPos + 170,
                 topPos + 160, 54, 0.0625F, mouseX, mouseY, minecraft.player);
         extractBody(graphics, mouseX, mouseY);
         extractLooks(graphics, mouseX, mouseY);
-        extractRows(graphics);
-        extractBoxes(graphics, mouseX, mouseY);
     }
 
-    private static final int PANEL = 0xFF221615;
+    protected static final int PANEL = 0xFF221615;
     private static final int STRIP_X = 45;
     private static final int STRIP_END = 207;
 
@@ -87,10 +121,23 @@ public class EposInventoryScreen extends AbstractContainerScreen<EposInventoryMe
         int onPage = Math.max(0, Math.min(9, places - menu.page() * 9));
         recess(graphics, BOX_MAIN_Y, onPage);
         recess(graphics, BOX_HOTBAR_Y, TooHeavyTho.hands());
+        extractHolders(graphics, onPage);
         if (places == 0) {
             Component none = Component.translatable("equipment.epos.no_bag_short");
             graphics.text(font, none, leftPos + (STRIP_X + STRIP_END - font.width(none)) / 2, topPos + BOX_MAIN_Y + 5,
                     TEXT_DIM, false);
+        }
+    }
+
+    private void extractHolders(GuiGraphicsExtractor graphics, int onPage) {
+        for (int i = 0; i < onPage; i++) {
+            int place = TooHeavyTho.BAG_START + menu.page() * 9 + i;
+            if (TooHeavyTho.onlyFor(minecraft.player, place) && minecraft.player.getInventory().getItem(place).isEmpty()) {
+                int x = leftPos + EposInventoryMenu.ROW_X + i * 18;
+                int y = topPos + EposInventoryMenu.MAIN_Y;
+                graphics.item(TooHeavyTho.holder(minecraft.player, place), x, y);
+                graphics.fill(x, y, x + 16, y + 16, 0xB0221615);
+            }
         }
     }
 
@@ -211,7 +258,7 @@ public class EposInventoryScreen extends AbstractContainerScreen<EposInventoryMe
             graphics.text(font, pages, leftPos + BOX_LEFT_X + BOX_WIDTH - font.width(pages) - 2, topPos + BOX_MAIN_Y + 9,
                     TEXT_DIM, false);
         } else if (places > 0) {
-            ItemStack bag = menu.slotOf(EquipmentSlotKind.BAG).getItem();
+            ItemStack bag = menu.slotOf(menu.slotOf(EquipmentSlotKind.BAG).hasItem() ? EquipmentSlotKind.BAG : EquipmentSlotKind.BELT).getItem();
             graphics.item(bag, leftPos + BOX_LEFT_X + (BOX_WIDTH - 16) / 2, topPos + BOX_MAIN_Y + 1);
             int used = 0;
             for (int i = 0; i < places; i++) {
@@ -245,7 +292,10 @@ public class EposInventoryScreen extends AbstractContainerScreen<EposInventoryMe
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         layeringHint(graphics, mouseX, mouseY);
-        ScreenTabs.render(graphics, font, ScreenTabs.Page.INVENTORY, leftPos, topPos, imageWidth, imageHeight, mouseX, mouseY);
+        bagHint(graphics, mouseX, mouseY);
+        if (tabs()) {
+            ScreenTabs.render(graphics, font, ScreenTabs.Page.INVENTORY, leftPos, topPos, imageWidth, imageHeight, mouseX, mouseY);
+        }
         if (mouseY >= topPos + EposInventoryMenu.MAIN_Y && mouseY < topPos + EposInventoryMenu.MAIN_Y + 16
                 && mouseX >= leftPos + EposInventoryMenu.ROW_X && mouseX < leftPos + EposInventoryMenu.ROW_X + 162
                 && TooHeavyTho.mainPlaces(minecraft.player) == 0 && menu.getCarried().isEmpty()) {
@@ -255,6 +305,19 @@ public class EposInventoryScreen extends AbstractContainerScreen<EposInventoryMe
             graphics.setTooltipForNextFrame(font, Component.translatable(minecraft.player.isCreative()
                     ? "equipment.epos.creative" : "equipment.epos.crafting"), mouseX, mouseY);
         }
+    }
+
+    private void bagHint(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        int column = Math.floorDiv(mouseX - leftPos - EposInventoryMenu.ROW_X, 18);
+        int y = topPos + EposInventoryMenu.MAIN_Y;
+        int place = TooHeavyTho.BAG_START + menu.page() * 9 + column;
+        if (menu.getCarried().isEmpty() || column < 0 || column > 8 || mouseY < y || mouseY >= y + 16 || !TooHeavyTho.open(minecraft.player, place)
+                || TooHeavyTho.takes(minecraft.player, place, menu.getCarried())) {
+            return;
+        }
+        graphics.setTooltipForNextFrame(font, font.split(TooHeavyTho.onlyFor(minecraft.player, place)
+                ? Component.translatable("equipment.epos.not_for", TooHeavyTho.holder(minecraft.player, place).getHoverName())
+                : Component.translatable("equipment.epos.bulky"), 180), mouseX, mouseY);
     }
 
     private void layeringHint(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
@@ -291,7 +354,7 @@ public class EposInventoryScreen extends AbstractContainerScreen<EposInventoryMe
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (event.button() == 0) {
-            if (menu.getCarried().isEmpty()
+            if (tabs() && menu.getCarried().isEmpty()
                     && ScreenTabs.click(ScreenTabs.Page.INVENTORY, event.x(), event.y(), leftPos, topPos, imageWidth, imageHeight)) {
                 return true;
             }
@@ -313,7 +376,7 @@ public class EposInventoryScreen extends AbstractContainerScreen<EposInventoryMe
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (menu.getCarried().isEmpty() && ScreenTabs.key(ScreenTabs.Page.INVENTORY, event)) {
+        if (tabs() && menu.getCarried().isEmpty() && ScreenTabs.key(ScreenTabs.Page.INVENTORY, event)) {
             return true;
         }
         return super.keyPressed(event);
@@ -333,6 +396,10 @@ public class EposInventoryScreen extends AbstractContainerScreen<EposInventoryMe
         minecraft.gameMode.handleInventoryButtonClick(menu.containerId, button);
     }
 
+    protected boolean tabs() {
+        return true;
+    }
+
     private static int[] ghost(String name) {
         return switch (name) {
             case "hat" -> new int[] {0, 0};
@@ -350,7 +417,6 @@ public class EposInventoryScreen extends AbstractContainerScreen<EposInventoryMe
             case "shoes" -> new int[] {0, 32};
             case "socks" -> new int[] {16, 32};
             case "boots" -> new int[] {32, 32};
-            case "charm" -> new int[] {48, 32};
             case "tabard" -> new int[] {80, 32};
             default -> new int[] {64, 32};
         };

@@ -1,0 +1,1 @@
+{ "parent": "minecraft:item/handheld", "textures": { "layer0": "epos:item/black_steel_war_hammer_head" } }

@@ -1,17 +1,48 @@
 {
-  "name": { "translate": "faction.epos.rovenolth" },
+  "name": {
+    "translate": "faction.epos.rovenolth"
+  },
   "color": "#8FB35A",
-  "lands": [ "Rovenolth" ],
-  "loosely_held": [ "Garnnoir Lan" ],
+  "lands": [
+    "Rovenolth"
+  ],
+  "loosely_held": [
+    "Garnnoir Lan"
+  ],
   "seats": [
-    { "x": 1870, "z": 1285, "radius": 212 },
-    { "x": 1450, "z": 1205, "radius": 125, "strength": 0.8 },
-    { "x": 1800, "z": 1235, "radius": 125, "strength": 0.9 },
-    { "x": 1560, "z": 1015, "radius": 40, "strength": 0.5 },
-    { "x": 1585, "z": 1235, "radius": 150, "strength": 0.4 }
+    {
+      "x": 1870,
+      "z": 1285,
+      "radius": 212
+    },
+    {
+      "x": 1450,
+      "z": 1205,
+      "radius": 125,
+      "strength": 0.8
+    },
+    {
+      "x": 1800,
+      "z": 1235,
+      "radius": 125,
+      "strength": 0.9
+    },
+    {
+      "x": 1560,
+      "z": 1015,
+      "radius": 40,
+      "strength": 0.5
+    },
+    {
+      "x": 1585,
+      "z": 1235,
+      "radius": 150,
+      "strength": 0.4
+    }
   ],
   "relations": {
     "epos:antoie_alt": "ally",
-    "epos:ternus": "enemy"
+    "epos:ternus": "enemy",
+    "epos:dareolant": "enemy"
   }
 }

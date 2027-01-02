@@ -17,6 +17,31 @@
   "professions": {
     "epos:mercenary": {
       "title": "entity.epos.antois_mercenary"
+    },
+    "epos:warrior": {
+      "outfit": [
+        {
+          "slot": "cuirass",
+          "chance": 0.4,
+          "options": [
+            {
+              "item": "epos:iron_mirror_armor",
+              "weight": 3,
+              "worn": [
+                0.15,
+                0.45
+              ]
+            },
+            {
+              "item": "epos:steel_mirror_armor",
+              "worn": [
+                0.15,
+                0.45
+              ]
+            }
+          ]
+        }
+      ]
     }
   }
 }

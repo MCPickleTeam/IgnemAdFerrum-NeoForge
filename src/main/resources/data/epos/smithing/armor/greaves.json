@@ -1,0 +1,15 @@
+{
+  "from": "greave_shell",
+  "count": 2,
+  "needs": [
+    {
+      "item": "#epos:nails",
+      "count": 2
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 2
+    }
+  ],
+  "binding": "#epos:nails"
+}

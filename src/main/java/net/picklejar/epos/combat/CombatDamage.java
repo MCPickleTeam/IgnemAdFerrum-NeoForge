@@ -36,6 +36,7 @@ import net.picklejar.epos.equipment.EquipmentSlotKind;
 import net.picklejar.epos.equipment.PlayerEquipment;
 import net.picklejar.epos.network.SwingS2C;
 import net.picklejar.epos.settings.Features;
+import net.picklejar.epos.smithing.Edge;
 import net.picklejar.epos.skills.Skills;
 
 public final class CombatDamage {
@@ -81,6 +82,7 @@ public final class CombatDamage {
         }
         LivingEntity target = event.getEntity();
         if (!target.typeHolder().is(HUMANOID)) {
+            event.setAmount((float) (event.getAmount() * Edge.bites(attacker.getMainHandItem(), CombatData.weapon(attacker).panel())));
             WeaponWear.flesh(attacker);
             return;
         }
@@ -91,7 +93,7 @@ public final class CombatDamage {
         AttackDirection direction = AttackDirection.of(attacker);
         DamageProfile panel = direction.panel(weapon.panel());
         double base = event.getAmount() * Stamina.attackMultiplier(attacker) * Wounds.attackMultiplier(attacker)
-                * Swing.masterDamage() * WeaponWear.holds(attacker.getMainHandItem())
+                * Swing.masterDamage() * WeaponWear.holds(attacker.getMainHandItem()) * Edge.bites(attacker.getMainHandItem(), panel)
                 * direction.effectiveness(weapon.panel())
                 * Skills.meleeDamage(attacker, weapon.style(), attacker.getMainHandItem());
         BodyPart part = attacker instanceof Player && Features.on(Features.Feature.BODY_AIM)

@@ -9,8 +9,6 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.picklejar.epos.skills.Skills;
 
 public final class BowAim {
-    private static final float FULL_DRAW_SECONDS = 1.0F;
-
     private static float lastYawOffset;
     private static float lastPitchOffset;
     private static boolean drawing;
@@ -20,6 +18,17 @@ public final class BowAim {
 
     private static boolean drawingBow(LocalPlayer player) {
         return player != null && player.isUsingItem() && player.getUseItem().getItem() instanceof BowItem;
+    }
+
+    public static void holdsCrossbow(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
+        event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
+            @Override
+            public net.minecraft.client.model.HumanoidModel.ArmPose getArmPose(net.minecraft.world.entity.LivingEntity holder,
+                    net.minecraft.world.InteractionHand hand, net.minecraft.world.item.ItemStack stack) {
+                return !holder.swinging && net.minecraft.world.item.CrossbowItem.isCharged(stack)
+                        ? net.minecraft.client.model.HumanoidModel.ArmPose.CROSSBOW_HOLD : null;
+            }
+        }, net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("epos", "crossbow")));
     }
 
     public static void onRenderLayer(RenderGuiLayerEvent.Pre event) {
@@ -41,7 +50,7 @@ public final class BowAim {
             LockOn.letGo();
         }
         float seconds = player.getTicksUsingItem() / 20.0F + (float) event.getPartialTick() / 20.0F;
-        float held = Math.max(0, seconds - FULL_DRAW_SECONDS);
+        float held = Math.max(0, seconds - net.picklejar.epos.smithing.Bows.full(player.getUseItem()) / 20);
         float tiredness = (float) (1 + 2 * (1 - Math.min(1, StaminaHud.ratio() / 0.6)));
         if (StaminaHud.winded()) {
             tiredness *= 2;

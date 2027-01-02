@@ -28,7 +28,7 @@ public abstract class SlotMixin {
 
     @Inject(method = "mayPlace", at = @At("HEAD"), cancellable = true)
     private void epos$mayPlace(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
-        if (epos$shut() || !(container instanceof Inventory) && Carrying.kept(stack)) {
+        if (epos$shut() || container instanceof Inventory inventory && !TooHeavyTho.takes(inventory.player, getContainerSlot(), stack) || !(container instanceof Inventory) && Carrying.kept(stack)) {
             cir.setReturnValue(false);
         }
     }

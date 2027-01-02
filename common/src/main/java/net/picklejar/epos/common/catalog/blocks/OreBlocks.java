@@ -32,6 +32,8 @@ public final class OreBlocks {
     public enum Entry implements BlockDefinition {
         TIN_ORE("tin_ore", "epos:stony_tin_ore", "epos:tin_ingot"),
         POOR_TIN_ORE("poor_tin_ore", "epos:small_stony_tin_ore", "epos:tin_nugget"),
+        MORALITE_ORE("moralite_ore", "epos:stony_moralite_ore", "epos:moralite_ingot"),
+        POOR_MORALITE_ORE("poor_moralite_ore", "epos:small_stony_moralite_ore", "epos:moralite_nugget"),
         SILVER_ORE("silver_ore", "epos:stony_silver_ore", "epos:silver_ingot"),
         POOR_SILVER_ORE("poor_silver_ore", "epos:small_stony_silver_ore", "epos:silver_nugget"),
         IRON_ORE("iron_ore", "epos:stony_iron_ore", "minecraft:iron_ingot", true),

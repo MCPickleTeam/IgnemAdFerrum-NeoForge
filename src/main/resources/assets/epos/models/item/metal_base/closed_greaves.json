@@ -1,0 +1,1 @@
+{ "parent": "minecraft:item/generated", "textures": { "layer0": "epos:item/metal_base/closed_greaves" } }

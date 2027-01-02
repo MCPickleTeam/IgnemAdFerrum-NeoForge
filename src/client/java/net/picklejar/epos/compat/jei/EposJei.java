@@ -158,4 +158,14 @@ public final class EposJei implements IModPlugin {
         }
         return hammer;
     }
+
+    @Override
+    public void registerGuiHandlers(mezz.jei.api.registration.IGuiHandlerRegistration registration) {
+        registration.addGenericGuiContainerHandler(net.picklejar.epos.client.EposInventoryScreen.class, new mezz.jei.api.gui.handlers.IGuiContainerHandler<net.picklejar.epos.client.EposInventoryScreen<?>>() {
+            @Override
+            public java.util.List<net.minecraft.client.renderer.Rect2i> getGuiExtraAreas(net.picklejar.epos.client.EposInventoryScreen<?> screen) {
+                return screen.rightHand();
+            }
+        });
+    }
 }

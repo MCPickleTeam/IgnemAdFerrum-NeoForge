@@ -1,3 +1,18 @@
-{ "on": "garment", "knowledge": "epos:upgrade/edging", "label": "smithing.epos.mail_edging", "line": "smithing.epos.mail_edged",
-  "needs": [ { "item": "minecraft:leather", "count": 2 } ],
-  "sets": { "epos:edging": "leather" }, "durability": 60 }
+{
+  "slot": "edge",
+  "on": "garment",
+  "knowledge": "epos:upgrade/edging",
+  "label": "smithing.epos.mail_edging",
+  "line": "smithing.epos.mail_edged",
+  "needs": [
+    {
+      "item": "minecraft:leather",
+      "count": 2
+    }
+  ],
+  "sets": {
+    "epos:edging": "leather"
+  },
+  "durability": 60,
+  "comes_off": true
+}

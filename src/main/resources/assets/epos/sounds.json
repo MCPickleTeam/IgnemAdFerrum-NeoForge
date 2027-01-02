@@ -14,6 +14,18 @@
   "entity.person.blip.wooden": {
     "sounds": ["epos:entity/person/blip_wooden"]
   },
+  "item.bow_creak": {
+    "subtitle": "subtitles.epos.bow_creak",
+    "sounds": ["epos:item/bow_creak1", "epos:item/bow_creak2", "epos:item/bow_creak3"]
+  },
+  "item.bow_slipped": {
+    "subtitle": "subtitles.epos.bow_slipped",
+    "sounds": ["epos:item/bow_slipped"]
+  },
+  "item.bow_strung": {
+    "subtitle": "subtitles.epos.bow_strung",
+    "sounds": ["epos:item/bow_strung"]
+  },
   "block.pickaxe_ring": {
     "subtitle": "subtitles.epos.pickaxe_ring",
     "sounds": [

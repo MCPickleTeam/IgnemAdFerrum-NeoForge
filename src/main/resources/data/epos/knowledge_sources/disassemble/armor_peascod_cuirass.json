@@ -1,0 +1,1 @@
+{ "type": "epos:disassemble", "when": { "work": "peascod_cuirass" }, "grants": [ "epos:armor/peascod_cuirass" ], "share": 0.6 }

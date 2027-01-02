@@ -1,0 +1,1 @@
+{ "type": "epos:disassemble", "when": { "work": "plated_shoes" }, "grants": [ "epos:armor/plated_shoes" ], "share": 0.6 }

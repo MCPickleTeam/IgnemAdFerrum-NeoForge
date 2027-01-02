@@ -1,0 +1,1 @@
+{ "type": "epos:disassemble", "when": { "work": "mail_sabatons" }, "grants": [ "epos:armor/mail_sabatons" ], "share": 0.6 }

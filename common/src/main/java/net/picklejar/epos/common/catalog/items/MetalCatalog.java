@@ -106,6 +106,14 @@ public final class MetalCatalog {
         if (json.has("density")) {
             metal.density = json.get("density").getAsDouble();
         }
+        if (json.has("knowledge")) {
+            metal.knowledge = json.get("knowledge").getAsString();
+        }
+        if (json.has("against")) {
+            metal.against = json.getAsJsonObject("against");
+        }
+        metal.lasts = json.has("lasts") ? json.get("lasts").getAsDouble() : metal.mail;
+        metal.burden = json.has("burden") ? json.get("burden").getAsDouble() : 1;
         if (tool.has("becomes")) {
             metal.becomes = tool.getAsJsonObject("becomes");
         }
@@ -115,6 +123,7 @@ public final class MetalCatalog {
     public enum Kind {
         SOFT(true, false, true, false, false),
         HARD(true, true, true, true, true),
+        ARMOUR(true, false, true, true, true),
         BRITTLE(false, false, false, false, false);
 
         public final boolean forge;
@@ -122,6 +131,7 @@ public final class MetalCatalog {
         public final boolean wire;
         public final boolean mail;
         public final boolean armour;
+        public final boolean nails;
 
         Kind(boolean forge, boolean tools, boolean wire, boolean mail, boolean armour) {
             this.forge = forge;
@@ -129,6 +139,7 @@ public final class MetalCatalog {
             this.wire = wire;
             this.mail = mail;
             this.armour = armour;
+            this.nails = forge && (tools || !armour);
         }
     }
 
@@ -155,6 +166,18 @@ public final class MetalCatalog {
     public final boolean addon;
     public final String rustedFrom;
     public double density = 7.8;
+    public String knowledge = "";
+    private JsonObject against = new JsonObject();
+    public double lasts;
+    public double burden = 1;
+
+    public double against(String blow) {
+        return mail * (against.has(blow) ? against.get(blow).getAsDouble() : 1);
+    }
+
+    public double heft() {
+        return density / 7.85;
+    }
     public JsonObject becomes = new JsonObject();
 
     private MetalCatalog(String id, Kind kind, String ingot, String ingotTexture, String english, String[] ukrainian, String tier,
@@ -202,7 +225,6 @@ public final class MetalCatalog {
     public static final Part NUGGET = new Part("nugget", "Nugget", "самородок", 0, false);
     public static final Part PLATE = new Part("plate", "Plate", "пластина", 1, false);
     public static final Part ARMOR_PLATE = new Part("armor_plate", "Armor Plate", "бронеплита", 1, false);
-    public static final Part MOREMIAN_ARMOR_PLATE = new Part("moremian_armor_plate", "Moremian Armor Plate", "моремська бронеплита", 1, false);
     public static final Part NAILS = new Part("nails", "Nails", "цвяхи", 3, false);
     public static final Part ROD = new Part("rod", "Rod", "жезл", 0, false);
     public static final Part GUARD = new Part("guard", "Guard", "гарда", 1, false);
@@ -234,10 +256,19 @@ public final class MetalCatalog {
     }
 
     public static final Part MOREMIAN_TESAK_BLADE = new Part("moremian_tesak_blade", "Moremian Tesak Blade", "лезо моремського тесака", 2, false);
-    public static final Part MOREMIAN_LONG_SWORD_BLADE = new Part("moremian_long_sword_blade", "Moremian Long Sword Blade",
-            "лезо моремського довгого меча", 2, false);
-    public static final Part MOREMIAN_SPEAR_HEAD = new Part("moremian_spear_head", "Moremian Spear Head", "моремське вістря списа", 2, false);
+    public static final Part KAMERLAN_LONG_SWORD_BLADE = new Part("kamerlan_long_sword_blade", "Kamerlan Long Sword Blade",
+            "лезо камерланського довгого меча", 2, false);
+    public static final Part OTTORLAN_SPEAR_HEAD = new Part("ottorlan_spear_head", "Ottorlan Spear Head", "отторланське вістря списа", 2, false);
     public static final Part TERNUS_SABRE_BLADE = new Part("ternus_sabre_blade", "Ternus Sabre Blade", "лезо тернуської шаблі", 2, false);
+
+    public static final Part ROVENOLTH_BROAD_AXE_BLADE = new Part("rovenolth_broad_axe_blade", "Rovenolth Battle Axe Blade",
+            "лезо ровенолтської бойової сокири", 2, false);
+    public static final Part ROVENOLTH_HALBERD_HEAD = new Part("rovenolth_halberd_head", "Rovenolth Halberd Head",
+            "лезо ровенолтської алебарди", 2, false);
+    public static final Part DAREOLANT_GREAT_SWORD_BLADE = new Part("dareolant_great_sword_blade", "Dareolant Zweihander Blade",
+            "лезо дареолантського цвайгендера", 2, false);
+
+    public static final Part CROSSBOW_PROD = new Part("crossbow_prod", "Crossbow Prod", "плечі арбалета", 3, false);
 
     public static final List<Head> HEADS = List.of(
             new Head("pick", null, "plate", 1, null, 1.0F, 1, false),
@@ -256,9 +287,17 @@ public final class MetalCatalog {
             new Head("cudgel", CUDGEL_HEAD, "plate", 1, null, 0.6F, 2, true),
             new Head("mace", MACE_HEAD, "ingot", 2, null, 1.8F, 2, true),
             new Head("hunting_sword", MOREMIAN_TESAK_BLADE, "plate", 2, null, 1.8F, 2, true, "moremia", 6, "\"damage\": 1.5, \"speed\": 0.95"),
-            new Head("long_sword", MOREMIAN_LONG_SWORD_BLADE, "rod", 3, null, 3.0F, 2, true, "moremia", 6, "\"damage\": 0.5, \"durability\": 60"),
-            new Head("spear", MOREMIAN_SPEAR_HEAD, "plate", 1, null, 1.5F, 2, true, "moremia", 6, "\"damage\": 0.5, \"durability\": 40"),
-            new Head("short_sword", TERNUS_SABRE_BLADE, "plate", 2, null, 1.9F, 2, true, "ternus", 6, "\"damage\": 0.5, \"speed\": 1.08"));
+            new Head("long_sword", KAMERLAN_LONG_SWORD_BLADE, "rod", 3, null, 3.0F, 2, true, "kamerlan", 6, "\"damage\": 0.5, \"durability\": 60"),
+            new Head("spear", OTTORLAN_SPEAR_HEAD, "plate", 1, null, 1.5F, 2, true, "ottorlan", 6, "\"damage\": 0.5, \"durability\": 40"),
+            new Head("short_sword", TERNUS_SABRE_BLADE, "plate", 2, null, 1.9F, 2, true, "ternus", 6, "\"damage\": 0.5, \"speed\": 1.08"),
+            new Head("great_sword", DAREOLANT_GREAT_SWORD_BLADE, "rod", 5, null, 3.6F, 2, true, "dareolant", 6, ""),
+            new Head("broad_axe", ROVENOLTH_BROAD_AXE_BLADE, "ingot", 4, null, 2.4F, 1, true, "rovenolth", 6, "\"damage\": 1.5, \"durability\": 40"),
+            new Head("halberd", ROVENOLTH_HALBERD_HEAD, "ingot", 3, null, 3.0F, 1, true, "rovenolth", 6, ""),
+            new Head("crossbow", CROSSBOW_PROD, "rod", 2, null, 2.0F, 1, true));
+    public static final Part CROSSBOW_TRIGGER = new Part("crossbow_trigger", "Crossbow Trigger", "спуск арбалета", 0, false);
+    public static final Part BOW_TIPS = new Part("bow_tips", "Bow Tips", "кінчики лука", 3, false);
+    public static final Part CROSSBOW_LEVER = new Part("crossbow_lever", "Crossbow Lever", "довгий спуск арбалета", 0, false);
+    public static final Part CROSSBOW_STIRRUP = new Part("crossbow_stirrup", "Crossbow Stirrup", "стремено арбалета", 2, false);
     public static final Part WIRE = new Part("wire", "Wire", "дріт", 0, false);
     public static final Part CHAINS = new Part("chains", "Chains", "ланцюги", 3, false);
     public static final Part MAIL_SHEET = new Part("mail_sheet", "Mail Sheet", "кольчужне полотно", 2, true);
@@ -266,19 +305,88 @@ public final class MetalCatalog {
     public static final Part MAIL_HAUBERK = new Part("mail_hauberk", "Mail Hauberk", "кольчуга", 1, true, new GearSpec("chainmail", 1, 9.0), 260);
     public static final Part MAIL_CHAUSSES = new Part("mail_chausses", "Mail Chausses", "кольчужні шосси", 3, true, new GearSpec("chausses", 1, 4.5), 260);
     public static final Part HELMET = new Part("helmet", "Helmet", "шолом", 0, true, new GearSpec("helmet", 0, 2.2), 420);
-    public static final Part CUIRASS = new Part("cuirass", "Cuirass", "кіраса", 1, true, new GearSpec("cuirass", 0, 8.0), 420);
+    public static final Part SALLET = new Part("sallet", "Sallet", "салад", 0, true, new GearSpec("helmet", 0, 2.4), 420);
+    public static final Part KETTLE_HAT = new Part("kettle_hat", "Kettle Hat", "капалін", 0, true, new GearSpec("helmet", 0, 2.0), 420);
+    public static final Part SHISHAK = new Part("shishak", "Shishak", "шишак", 0, true, new GearSpec("helmet", 0, 2.0), 420);
+    public static final Part BARBUTE = new Part("barbute", "Barbute", "барбют", 0, true, new GearSpec("helmet", 0, 2.7), 420);
+    public static final Part GREAT_HELM = new Part("great_helm", "Great Helm", "глухий шолом", 0, true, new GearSpec("helmet", 0, 3.3), 420);
+    public static final Part BASCINET = new Part("bascinet", "Bascinet", "бацинет", 0, true, new GearSpec("helmet", 0, 3.0), 420);
+    public static final List<Part> HELMETS = List.of(HELMET, SALLET, KETTLE_HAT, SHISHAK, BARBUTE, GREAT_HELM, BASCINET);
+    public static final Part CUIRASS = chest("cuirass", "Cuirass", "кіраса", 1, 4.0);
+    public static final Part PEASCOD_CUIRASS = chest("peascod_cuirass", "Peascod Cuirass", "гусячі груди", 3, 8.5);
+    public static final Part BANDED_CUIRASS = chest("banded_cuirass", "Banded Cuirass", "кіраса зі смуг", 1, 7.5);
+    public static final Part BRIGANDINE = chest("brigandine", "Brigandine", "бригантина", 1, 6.0);
+    public static final Part COAT_OF_PLATES = chest("coat_of_plates", "Coat of Plates", "панцир із пластин", 0, 6.5);
+    public static final Part LAMELLAR = chest("lamellar", "Lamellar", "ламеляр", 0, 6.5);
+    public static final Part SCALE_ARMOR = chest("scale_armor", "Scale Armor", "панцир із луски", 0, 7.0);
+    public static final Part BEKHTERETS = chest("bekhterets", "Bekhterets", "бехтерець", 0, 6.0);
+    public static final Part MIRROR_ARMOR = chest("mirror_armor", "Mirror Armor", "дзеркало", 2, 3.5);
+    public static final List<Part> CHESTS = List.of(CUIRASS, PEASCOD_CUIRASS, BANDED_CUIRASS, BRIGANDINE, COAT_OF_PLATES, LAMELLAR, SCALE_ARMOR, BEKHTERETS, MIRROR_ARMOR);
     public static final Part VAMBRACES = new Part("vambraces", "Vambraces", "наручі", 3, true, new GearSpec("vambrace", 0, 1.6), 420);
-    public static final Part GREAVES = new Part("greaves", "Greaves", "наголінники", 3, true, new GearSpec("greaves", 0, 2.5), 420);
+    public static final Part SPLINTED_VAMBRACES = new Part("splinted_vambraces", "Splinted Vambraces", "наручі з шин", 3, true, new GearSpec("vambrace", 0, 1.3), 420);
+    public static final Part BAZUBANDS = new Part("bazubands", "Bazubands", "базубанди", 3, true, new GearSpec("vambrace", 0, 1.5), 420);
+    public static final List<Part> ARMS = List.of(VAMBRACES, SPLINTED_VAMBRACES, BAZUBANDS);
+    public static final Part GREAVES = new Part("greaves", "Greaves", "наголінники", 3, true, new GearSpec("greaves", 0, 1.9), 420);
+    public static final Part CLOSED_GREAVES = new Part("closed_greaves", "Closed Greaves", "закриті наголінники", 3, true, new GearSpec("greaves", 0, 2.7), 420);
+    public static final Part SPLINTED_GREAVES = new Part("splinted_greaves", "Splinted Greaves", "наголінники з шин", 3, true, new GearSpec("greaves", 0, 1.9), 420);
+    public static final List<Part> LEGS = List.of(GREAVES, CLOSED_GREAVES, SPLINTED_GREAVES);
+    public static final Part SABATONS = new Part("sabatons", "Sabatons", "латне взуття зі смуг", 2, true, new GearSpec("boots", 0, 1.5), 420);
+    public static final Part PLATE_SABATONS = new Part("plate_sabatons", "Plate Sabatons", "суцільне латне взуття", 2, true, new GearSpec("boots", 0, 1.9), 420);
+    public static final Part MAIL_SABATONS = new Part("mail_sabatons", "Mail Sabatons", "кольчужне взуття з носаком", 2, true, new GearSpec("boots", 0, 1.3), 420);
+    public static final Part PLATED_SHOES = new Part("plated_shoes", "Plated Shoes", "черевики з накладками", 3, true, new GearSpec("boots", 0, 1.1), 420);
+    public static final List<Part> FEET = List.of(SABATONS, PLATE_SABATONS, MAIL_SABATONS, PLATED_SHOES);
+    public static final List<Part> LIMBS = all(all(ARMS, LEGS.toArray(new Part[0])), FEET.toArray(new Part[0]));
     public static final List<Part> MAIL_PIECES = List.of(MAIL_COIF, MAIL_HAUBERK, MAIL_CHAUSSES);
     public static final Part GAUNTLETS = new Part("gauntlets", "Gauntlets", "латні рукавиці", 3, true, new GearSpec("gloves", 0, 1.0), 380);
-    public static final List<Part> PLATE_PIECES = List.of(HELMET, CUIRASS, VAMBRACES, GREAVES, GAUNTLETS);
+    public static final List<Part> PLATE_PIECES = all(all(HELMETS, CHESTS.toArray(new Part[0])), all(LIMBS, GAUNTLETS).toArray(new Part[0]));
     public static final Part HELMET_BOWL = new Part("helmet_bowl", "Helmet Bowl", "чаша шолома", 1, false);
-    public static final Part BREASTPLATE = new Part("breastplate", "Breastplate", "нагрудник", 0, false);
+    public static final Part SALLET_BOWL = new Part("sallet_bowl", "Sallet Bowl", "чаша салада", 1, false);
+    public static final Part KETTLE_HAT_BOWL = new Part("kettle_hat_bowl", "Kettle Hat Bowl", "чаша капаліна", 1, false);
+    public static final Part SHISHAK_BOWL = new Part("shishak_bowl", "Shishak Bowl", "чаша шишака", 1, false);
+    public static final Part BARBUTE_BOWL = new Part("barbute_bowl", "Barbute Bowl", "чаша барбюта", 1, false);
+    public static final Part GREAT_HELM_BOWL = new Part("great_helm_bowl", "Great Helm Bowl", "чаша глухого шолома", 1, false);
+    public static final Part BASCINET_BOWL = new Part("bascinet_bowl", "Bascinet Bowl", "чаша бацинета", 1, false);
+    public static final List<Part> BOWLS = List.of(HELMET_BOWL, SALLET_BOWL, KETTLE_HAT_BOWL, SHISHAK_BOWL, BARBUTE_BOWL, GREAT_HELM_BOWL, BASCINET_BOWL);
+    public static final Part BREASTPLATE = new Part("breastplate", "Breastplate Blank", "заготовка нагрудника", 1, false);
+    public static final Part PEASCOD_PLATE = new Part("peascod_plate", "Peascod Blank", "заготовка гусячих грудей", 1, false);
+    public static final Part MIRROR_PLATE = new Part("mirror_plate", "Mirror Plate", "дзеркальна пластина", 1, false);
+    public static final Part LAMES = new Part("lames", "Small Plates", "дрібні пластинки", 3, false);
     public static final Part BACKPLATE = new Part("backplate", "Backplate", "наспинник", 0, false);
     public static final Part VAMBRACE_TUBE = new Part("vambrace_tube", "Vambrace Tube", "гнута пластина наруча", 1, false);
     public static final Part GREAVE_SHELL = new Part("greave_shell", "Greave Shell", "гнута пластина наголінника", 1, false);
+    public static final Part SABATON_SHELL = new Part("sabaton_shell", "Sabaton Shell", "гнута пластина взуття", 1, false);
     public static final Part GAUNTLET_PLATES = new Part("gauntlet_plates", "Gauntlet Plates", "пластини рукавиць", 3, false);
-    public static final List<Part> SHAPED = List.of(HELMET_BOWL, BREASTPLATE, BACKPLATE, VAMBRACE_TUBE, GREAVE_SHELL, GAUNTLET_PLATES);
+    public static final List<Part> SHAPED = all(BOWLS, BREASTPLATE, PEASCOD_PLATE, MIRROR_PLATE, LAMES, BACKPLATE, VAMBRACE_TUBE, GREAVE_SHELL, SABATON_SHELL, GAUNTLET_PLATES);
+
+    private static Part chest(String suffix, String english, String ukrainian, int gender, double weight) {
+        return new Part(suffix, english, ukrainian, gender, true, new GearSpec("cuirass", 0, weight), 420);
+    }
+
+    private static List<Part> all(List<Part> first, Part... rest) {
+        List<Part> all = new ArrayList<>(first);
+        all.addAll(List.of(rest));
+        return List.copyOf(all);
+    }
+
+    public static boolean isChest(String suffix) {
+        return CHESTS.stream().anyMatch(part -> part.suffix().equals(suffix));
+    }
+
+    public static boolean isArms(String suffix) {
+        return ARMS.stream().anyMatch(part -> part.suffix().equals(suffix));
+    }
+
+    public static boolean isLegs(String suffix) {
+        return LEGS.stream().anyMatch(part -> part.suffix().equals(suffix));
+    }
+
+    public static boolean isFeet(String suffix) {
+        return FEET.stream().anyMatch(part -> part.suffix().equals(suffix));
+    }
+
+    public static boolean isHelmet(String suffix) {
+        return HELMETS.stream().anyMatch(part -> part.suffix().equals(suffix));
+    }
 
     public List<Part> parts() {
         List<Part> parts = new ArrayList<>();
@@ -290,17 +398,16 @@ public final class MetalCatalog {
         }
         if (kind.forge) {
             parts.add(PLATE);
+        }
+        if (kind.nails) {
             parts.add(NAILS);
         }
         if (kind.armour) {
             parts.add(ARMOR_PLATE);
-            parts.add(MOREMIAN_ARMOR_PLATE);
             parts.add(ROD);
-            parts.add(GUARD);
-            parts.add(CURVED_GUARD);
-            parts.add(ORNATE_GUARD);
-            parts.add(POMMEL);
-            parts.add(DISC_POMMEL);
+            if (kind.tools) {
+                parts.addAll(List.of(GUARD, CURVED_GUARD, ORNATE_GUARD, POMMEL, DISC_POMMEL, BOW_TIPS, CROSSBOW_TRIGGER, CROSSBOW_LEVER, CROSSBOW_STIRRUP));
+            }
             parts.addAll(SHAPED);
             parts.addAll(PLATE_PIECES);
         }
@@ -385,8 +492,8 @@ public final class MetalCatalog {
                 String ukrainian = metal.ukrainianName(part);
                 String english = metal.englishName(part);
                 if (part.gear() != null) {
-                    int wear = Math.round(part.wear() * metal.mail);
-                    definitions.add(() -> GearItems.entry(id, part.gear(), wear, false, null, english, ukrainian));
+                    int wear = (int) Math.round(part.wear() * metal.lasts);
+                    definitions.add(() -> GearItems.entry(id, new GearSpec(part.gear().slot(), part.gear().warmth(), Math.round(part.gear().weight() * metal.heft() * 10) / 10.0), wear, false, null, english, ukrainian));
                     continue;
                 }
                 boolean material = part != PICK_HALF && part != AXE_HALF && HEADS.stream().noneMatch(h -> h.part() == part)

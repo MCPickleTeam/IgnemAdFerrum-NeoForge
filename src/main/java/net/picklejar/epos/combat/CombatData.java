@@ -34,6 +34,7 @@ import net.picklejar.epos.smithing.HeadKinds;
 import net.picklejar.epos.smithing.ModularTools;
 import net.picklejar.epos.smithing.Quality;
 import net.picklejar.epos.smithing.Smithing;
+import net.picklejar.epos.smithing.Upgrades;
 
 public final class CombatData {
     private record Entry(String key, JsonObject json) {}
@@ -233,26 +234,29 @@ public final class CombatData {
             return stats;
         }
         boolean lined = stack.has(Smithing.LINING.get());
-        boolean chained = Boolean.TRUE.equals(stack.get(Smithing.CHAINED.get()));
-        String construction = stack.get(Smithing.CONSTRUCTION.get());
-        boolean riveted = "riveted".equals(construction) || "moremian".equals(construction);
+        var added = Upgrades.guarding(stack);
         boolean graded = stack.has(Smithing.QUALITY.get());
-        if (lined || chained || riveted || graded) {
+        double mixed = Upgrades.mixed(stack, metal -> metal.mail);
+        if (lined || mixed != 1 || graded || !added.isEmpty()) {
+            double burden = stats.staminaCostIncrease();
             DamageProfile defense = lined ? stats.defense().plus(new DamageProfile(2, 7, 2)) : stats.defense();
-            defense = riveted ? defense.scale("moremian".equals(construction) ? 0.95 : 0.8) : defense;
+            for (var upgrade : added) {
+                burden += WeaponStats.number(upgrade.armorOn(stack), "stamina_cost_increase", 0);
+            }
+            defense = mixed == 1 ? defense : defense.scale(mixed);
             defense = graded ? defense.scale(0.7 + 0.3 * Quality.factor(stack)) : defense;
+            double thrust = stats.defense().thrust();
+            for (var upgrade : added) {
+                defense = defense.plus(ArmorStats.read(upgrade.armorOn(stack), stats.material()).defense().scale(Upgrades.strength(upgrade, stack)));
+            }
             Map<BodyPart, ArmorStats.Cover> parts = new EnumMap<>(BodyPart.class);
             parts.putAll(stats.parts());
-            if (chained) {
-                String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
-                String joint = id.endsWith("_helmet") ? "neck" : id.endsWith("_cuirass") ? "thigh" : id.endsWith("_vambraces") ? "hand"
-                        : id.endsWith("_greaves") ? "foot" : null;
-                BodyPart part = joint == null ? null : BodyPart.byId(joint);
-                if (part != null) {
-                    parts.merge(part, new ArmorStats.Cover(0.85, 0.14), (a, b) -> a.protection() >= b.protection() ? a : b);
-                }
+            for (var upgrade : added) {
+                double share = Upgrades.against(upgrade, stack, thrust);
+                ArmorStats.read(upgrade.armorOn(stack), stats.material()).parts().forEach((part, cover) ->
+                        parts.merge(part, new ArmorStats.Cover(cover.protection() * share, Math.min(0.6, cover.impactMitigation() * share)), (a, b) -> a.protection() >= b.protection() ? a : b));
             }
-            stats = new ArmorStats(defense, Map.copyOf(parts), stats.staminaCostIncrease(), stats.attackSpeedPenalty(),
+            stats = new ArmorStats(defense, Map.copyOf(parts), burden, stats.attackSpeedPenalty(),
                     stats.movementSpeedPenalty(), stats.floor(), stats.material());
         }
         return stats;

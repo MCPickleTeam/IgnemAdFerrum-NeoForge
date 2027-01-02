@@ -1,0 +1,1 @@
+{ "parent": "epos:item/part/crossbow_base", "textures": { "layer0": "epos:item/part/bow/cord_hide_cross_2" } }

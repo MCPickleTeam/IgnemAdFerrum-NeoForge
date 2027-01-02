@@ -38,7 +38,7 @@ public class Seat extends Entity {
         });
     }
 
-    static InteractionResult sit(Level level, BlockPos pos, Direction facing, Player player) {
+    public static InteractionResult sit(Level level, BlockPos pos, Direction facing, Player player) {
         if (player.isSecondaryUseActive() || player.isPassenger() || !level.getEntitiesOfClass(Seat.class, new AABB(pos)).isEmpty()) {
             return InteractionResult.PASS;
         }

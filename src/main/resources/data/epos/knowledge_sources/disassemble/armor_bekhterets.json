@@ -1,0 +1,1 @@
+{ "type": "epos:disassemble", "when": { "work": "bekhterets" }, "grants": [ "epos:armor/bekhterets" ], "share": 0.6 }

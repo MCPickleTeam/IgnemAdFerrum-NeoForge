@@ -1,0 +1,1 @@
+{ "type": "epos:disassemble", "when": { "work": "scale_armor" }, "grants": [ "epos:armor/scale_armor" ], "share": 0.6 }

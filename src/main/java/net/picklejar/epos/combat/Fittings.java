@@ -1,6 +1,7 @@
 package net.picklejar.epos.combat;
 
 import net.minecraft.world.item.ItemStack;
+import net.picklejar.epos.smithing.Heft;
 import net.picklejar.epos.smithing.ModularTools;
 import net.picklejar.epos.smithing.Quality;
 import net.picklejar.epos.smithing.Smithing;
@@ -25,10 +26,10 @@ public final class Fittings {
         if (ModularTools.isTool(weapon)) {
             for (ToolSlots.Slot slot : ToolSlots.all()) {
                 if (slot.guarding() != Guarding.NONE && ModularTools.in(weapon, slot.id()) != null) {
-                    double effect = Quality.effect("fitting", factor(weapon, slot.id()));
-                    block += slot.guarding().block() * effect;
+                    double effect = Quality.effect("fitting", factor(weapon, slot.id())) * WeaponWear.holdsAt(1 - ModularTools.partWear(weapon, slot.id()));
+                    block += slot.guarding().block() * effect * Heft.stops(weapon, slot.id());
                     cost += slot.guarding().cost() * effect;
-                    window += slot.guarding().window() * effect;
+                    window += slot.guarding().window() * effect * Heft.covers(weapon, slot.id());
                 }
             }
         } else {
@@ -48,7 +49,7 @@ public final class Fittings {
         WeaponStats stats = CombatData.weapon(weapon);
         DamageProfile panel = stats.panel();
         boolean blunt = panel.strike() > panel.thrust() && panel.strike() > panel.slash();
-        double heft = ModularTools.isTool(weapon) ? net.picklejar.epos.smithing.Heft.impact(weapon) : 1;
+        double heft = ModularTools.isTool(weapon) ? Heft.impact(weapon) : 1;
         return stats.baseImpact() * heft * (0.5 + 0.5 * WeaponWear.holds(weapon)) * (blunt ? Quality.effect("impact", factor(weapon, ToolSlots.HEAD)) : 1);
     }
 

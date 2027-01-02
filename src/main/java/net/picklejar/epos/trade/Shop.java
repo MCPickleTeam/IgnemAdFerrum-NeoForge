@@ -203,6 +203,7 @@ public final class Shop {
 
     private static boolean roomFor(Player player, Deal deal, List<ItemStack> coins) {
         List<ItemStack> slots = new ArrayList<>();
+        List<Integer> places = new ArrayList<>();
         List<ItemStack> carried = carried(player);
         Map<Lot, Integer> goes = new HashMap<>(deal.gives);
         for (int i = 0; i < carried.size(); i++) {
@@ -214,6 +215,7 @@ public final class Shop {
             });
             if (TooHeavyTho.open(player, i)) {
                 slots.add(stack);
+                places.add(i);
             }
         }
         List<ItemStack> comes = new ArrayList<>(coins);
@@ -222,7 +224,7 @@ public final class Shop {
             int rest = stack.getCount();
             for (int i = 0; i < slots.size() && rest > 0; i++) {
                 ItemStack there = slots.get(i);
-                int some = there.isEmpty() ? rest : ItemStack.isSameItemSameComponents(there, stack) ? Math.min(rest, there.getMaxStackSize() - there.getCount()) : 0;
+                int some = !TooHeavyTho.takes(player, places.get(i), stack) ? 0 : there.isEmpty() ? rest : ItemStack.isSameItemSameComponents(there, stack) ? Math.min(rest, there.getMaxStackSize() - there.getCount()) : 0;
                 if (some > 0) {
                     slots.set(i, stack.copyWithCount(there.getCount() + some));
                     rest -= some;

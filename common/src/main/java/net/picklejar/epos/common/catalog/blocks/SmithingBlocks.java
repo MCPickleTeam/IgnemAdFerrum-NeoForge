@@ -16,6 +16,7 @@ public final class SmithingBlocks {
         BLOOMERY("bloomery", "epos:bloomery", "minecraft:terracotta", 2.5F, MineableTool.PICKAXE),
         INGOT_MOULD("ingot_mould", "epos:ingot_mould", "minecraft:terracotta", 1.0F, MineableTool.PICKAXE),
         MILLSTONE("millstone", "epos:millstone", "minecraft:stone", 2.5F, MineableTool.PICKAXE),
+        GRINDSTONE("grindstone", "epos:grindstone", "minecraft:oak_planks", 2.0F, MineableTool.AXE),
         BENCH_CRATE("bench_crate", "epos:bench_crate", "minecraft:barrel", 2.0F, MineableTool.AXE),
         FIBER_RACK("fiber_rack", "epos:fiber_rack", "minecraft:oak_planks", 0.5F, MineableTool.AXE),
         HAND_LOOM("hand_loom", "epos:work_frame", "minecraft:oak_planks", 1.5F, MineableTool.AXE),

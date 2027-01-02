@@ -1,5 +1,6 @@
 package net.picklejar.epos.client.anim;
 
+import net.picklejar.epos.equipment.Sheathing;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.HashMap;
@@ -97,6 +98,10 @@ public final class CombatAnimator {
             if (!self || !HammerHand.swing()) {
                 start(packet.entityId(), packet.kind(), direction, packet.durationTicks() / 20F, packet.style());
             }
+            return;
+        }
+        if (packet.kind() == SwingS2C.DRAW || packet.kind() == SwingS2C.SHEATHE) {
+            start(packet.entityId(), packet.kind(), direction, packet.durationTicks() / 20F, packet.style());
             return;
         }
         if (packet.kind() != SwingS2C.STANCE) {
@@ -308,14 +313,60 @@ public final class CombatAnimator {
             }
         }
         StationPose.apply(model, player);
+        StringPose.apply(model, player);
         applyAction(model, action, entityId);
         react(model, entityId);
         lean(model, entityId);
         GatherPose.apply(model, player);
     }
 
+    static float drawn(Action action) {
+        return action == null ? -1 : action.kind() == SwingS2C.DRAW ? action.progress() : action.kind() == SwingS2C.SHEATHE ? 1 - action.progress() : -1;
+    }
+
+    static float reach(Action action) {
+        return Mth.clamp((action.style() - 7) / 9F, 0, 1);
+    }
+
+    static float part(float t, float from, float to) {
+        float p = Mth.clamp((t - from) / (to - from), 0, 1);
+        return p * p * (3 - 2 * p);
+    }
+
+    static final float OUT = 0.75F;
+
+    private static void draw(HumanoidModel<?> model, Action action) {
+        float t = drawn(action);
+        float reached = part(t, 0, Sheathing.DRAWN);
+        float out = part(t, Sheathing.DRAWN, OUT);
+        float back = part(t, OUT, 1);
+        float far = reach(action);
+        float weight = reached * (1 - back);
+        int where = action.direction().ordinal();
+        if (where != Sheathing.HIP) {
+            boolean head = where == Sheathing.HEAD;
+            model.rightArm.xRot = lerp(model.rightArm.xRot, head ? lerp(-2.25F, -2.7F, out) : lerp(-2.95F, -1.6F, out), weight);
+            model.rightArm.yRot = lerp(model.rightArm.yRot, head ? -0.5F : lerp(0.25F, -0.1F, out), weight);
+            model.rightArm.zRot = lerp(model.rightArm.zRot, 0, weight);
+            return;
+        }
+        model.rightArm.xRot = lerp(model.rightArm.xRot, lerp(-0.95F, lerp(-1.2F, -2.2F, far), out), weight);
+        model.rightArm.yRot = lerp(model.rightArm.yRot, lerp(-1.15F, lerp(-0.7F, -0.25F, far), out), weight);
+        model.rightArm.zRot = lerp(model.rightArm.zRot, 0, weight);
+        float hold = reached * (1 - out);
+        model.leftArm.xRot = lerp(model.leftArm.xRot, 0.35F, hold);
+        model.leftArm.zRot = lerp(model.leftArm.zRot, -0.12F, hold);
+        model.head.xRot += 0.25F * hold;
+        if (current >= 0) {
+            float[] pose = ITEM.computeIfAbsent(current, id -> new float[6]);
+            pose[0] = lerp(pose[0], lerp(130, 35, out), weight);
+        }
+    }
+
     private static void applyAction(HumanoidModel<?> model, Action action, int entityId) {
-        if (action != null) {
+        if (drawn(action) >= 0) {
+            draw(model, action);
+        } else if (action != null) {
             String name = switch (action.kind()) {
                 case SwingS2C.ATTACK, SwingS2C.WORK, SwingS2C.SMITH -> "attack_" + action.direction().animationName + suffix(action.style());
                 case SwingS2C.BLOCK -> blockName(action.direction(), action.style());

@@ -35,7 +35,7 @@ function Lining($plate) {
     if ($plate.GetPixel($x, $y).A -ge 128 -and $plate.GetPixel($x, $y + 1).A -lt 128) { $b.SetPixel($x, $y + 1, $(if ($x % 3 -eq 0) { $shade } else { $cream })) } } }
   return $b
 }
-$covers = [ordered]@{ riveted = @("#6A4428", "#9A9890", 4); moremian = @("#7A2422", "#D0A848", 3) }
+$covers = [ordered]@{ riveted = @("#6A4428", "#9A9890", 4) }
 $under = @{ helmet = "mail_coif"; cuirass = "mail_hauberk"; vambraces = "mail_hauberk"; greaves = "mail_chausses"; gauntlets = $null }
 $mailIcon = Ours "item/iron_mail_coif"
 foreach ($metal in $list) {

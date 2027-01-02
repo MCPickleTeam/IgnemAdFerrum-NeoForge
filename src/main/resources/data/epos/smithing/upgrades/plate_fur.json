@@ -1,0 +1,20 @@
+{
+  "slot": "fur",
+  "on": "chest,epos:cuir_bouilli_cuirass",
+  "action": "sew",
+  "label": "smithing.epos.upgrade_plate_fur",
+  "line": "smithing.epos.has_plate_fur",
+  "needs": [
+    {
+      "item": "minecraft:rabbit_hide",
+      "count": 3
+    }
+  ],
+  "sets": {
+    "epos:fur": true
+  },
+  "look": "fur",
+  "comes_off": true,
+  "weight": 0.5,
+  "warmth": 2
+}

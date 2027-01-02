@@ -37,7 +37,7 @@ public final class CatalogTabs {
         group("natural_blocks", "minecraft:raw_iron_block");
         group("natural_blocks", "type:ore");
 
-        group("functional_blocks", "epos:assembly_bench", "epos:work_frame", "epos:fiber_rack", "epos:millstone", "epos:vat", "epos:kettle");
+        group("functional_blocks", "epos:assembly_bench", "epos:work_frame", "epos:fiber_rack", "epos:millstone", "epos:grindstone", "epos:vat", "epos:kettle");
         group("functional_blocks", "epos:forge", "epos:bellows", "epos:smithing_anvil", "epos:bloomery", "epos:ingot_mould");
         group("functional_blocks", "epos:hearth", "epos:ember", "epos:charcoal_pile", "epos:ash_layer", "epos:chimney", "epos:brick_chimney");
         group("functional_blocks", "epos:bench_crate");
@@ -58,9 +58,12 @@ public final class CatalogTabs {
         group("tools_and_utilities", "epos:fire_drill", "epos:bandage");
         group("tools_and_utilities", "epos:info_book", "epos:lore_book", "epos:fencing_manual", "epos:blueprint");
 
-        for (String weapon : new String[] {"dagger", "hunting_sword", "short_sword", "long_sword", "spear", "cudgel", "mace", "war_hammer"}) {
+        for (String weapon : new String[] {"dagger", "hunting_sword", "short_sword", "long_sword", "great_sword", "spear", "halberd", "cudgel", "mace", "war_hammer"}) {
             group("combat", "part:" + weapon);
         }
+        group("combat", "epos:bow", "epos:crossbow", "minecraft:arrow", "minecraft:spectral_arrow");
+        group("combat", "part:bow", "part:string", "part:tips", "part:backing");
+        group("combat", "part:crossbow", "part:stock", "part:trigger", "part:stirrup");
         group("combat", "part:weapon", "weapon");
         group("combat", "part:guard");
         group("combat", "epos:shield");
@@ -78,7 +81,8 @@ public final class CatalogTabs {
         group("ingredients", "wire");
         group("ingredients", "nails");
         group("ingredients", "chains", "forged");
-        group("ingredients", "armor_plate", "moremian_armor_plate", "helmet_bowl", "breastplate", "backplate", "vambrace_tube", "greave_shell",
+        group("ingredients", "armor_plate", "helmet_bowl", "sallet_bowl", "kettle_hat_bowl", "shishak_bowl", "barbute_bowl", "great_helm_bowl", "bascinet_bowl",
+                "breastplate", "peascod_plate", "mirror_plate", "lames", "backplate", "vambrace_tube", "greave_shell", "sabaton_shell",
                 "gauntlet_plates", "mail_sheet");
         group("ingredients", "item");
         group("ingredients", "rock");

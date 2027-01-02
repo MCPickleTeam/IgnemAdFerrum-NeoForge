@@ -60,19 +60,22 @@ public final class AnvilWork {
 
     private static Work reforge(ItemStack stack) {
         var metal = MailWork.metalOf(stack);
-        if (metal == null || !metal.kind.forge || metal.rustedFrom == null) {
+        if (metal == null || !metal.kind.forge) {
             return null;
         }
         String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
         String suffix = id.substring(id.indexOf(':') + 1 + metal.id.length() + 1);
         ModularTools.Module module = ModularTools.of(stack);
-        boolean head = module != null && module.slot().equals("head");
+        boolean head = module != null && (module.slot().equals("head") || Amounts.base(id) > 0 && !module.slot().equals(ToolSlots.HANDLE));
         boolean part = suffix.equals("plate") || suffix.equals("rod") || MailWork.isShapedPart(stack);
         if (!head && !part) {
             return null;
         }
         float wear = stack.getOrDefault(Smithing.WEAR.get(), 0.0F);
-        String result = "epos:" + metal.rustedFrom + "_" + suffix;
+        if (metal.rustedFrom == null && (!head || wear <= 0)) {
+            return null;
+        }
+        String result = metal.rustedFrom == null ? id : "epos:" + metal.rustedFrom + "_" + suffix;
         if (!BuiltInRegistries.ITEM.containsKey(Identifier.parse(result))) {
             result = id;
         }

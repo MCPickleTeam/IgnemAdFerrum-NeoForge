@@ -1,0 +1,30 @@
+{
+  "slot": "back",
+  "on": "cuirass",
+  "action": "rivet",
+  "label": "smithing.epos.upgrade_plate_back",
+  "line": "smithing.epos.has_plate_back",
+  "needs": [
+    {
+      "item": "epos:{metal}_backplate"
+    },
+    {
+      "item": "#epos:nails",
+      "count": 2
+    }
+  ],
+  "sets": {
+    "epos:back": true
+  },
+  "look": "back",
+  "comes_off": true,
+  "weight": 2.5,
+  "armor": {
+    "protected_parts": {
+      "chest": {
+        "protection": 1,
+        "impact_mitigation": 0.5
+      }
+    }
+  }
+}

@@ -24,7 +24,6 @@ import net.picklejar.epos.skills.Skills;
 public final class Archery {
     private static final double DRAW_COST = 0.15;
     private static final double HOLD_COST = 0.45;
-    private static final int FULL_DRAW_TICKS = 20;
     private static final double GLANCE_BELOW = 0.25;
 
     private Archery() {
@@ -51,7 +50,7 @@ public final class Archery {
         if (player.getTicksUsingItem() == 5) {
             Guide.did(player, "bow_drawn");
         }
-        boolean full = player.getTicksUsingItem() >= FULL_DRAW_TICKS && using.getItem() instanceof BowItem;
+        boolean full = player.getTicksUsingItem() >= net.picklejar.epos.smithing.Bows.full(using) && using.getItem() instanceof BowItem;
         Stamina.spend(player, (full ? HOLD_COST : DRAW_COST) * (Skills.has(player, Perk.Kind.BOW_ENDURANCE) ? 0.7 : 1.0));
         if (Stamina.winded(player)) {
             player.stopUsingItem();
@@ -81,7 +80,8 @@ public final class Archery {
         double base = event.getAmount() * (owner != null && !spear && projectile instanceof AbstractArrow
                 ? Skills.bowDamage(owner)
                         * (Skills.has(owner, Perk.Kind.LONG_SHOT) && owner.distanceTo(target) > 20 ? 1.15 : 1.0) : 1.0)
-                * (projectile.getWeaponItem() == null ? 1.0 : WeaponWear.holds(projectile.getWeaponItem()));
+                * (projectile.getWeaponItem() == null ? 1.0 : WeaponWear.holds(projectile.getWeaponItem())
+                        * net.picklejar.epos.smithing.Edge.bites(projectile.getWeaponItem(), panel(projectile)));
         CombatDamage.Hit hit = CombatDamage.resolveLayers(base, panel(projectile), part, CombatDamage.worn(target),
                 1 - Stamina.armourReduction(target), Stamina.winded(target));
         LivingEntity shooter = projectile.getOwner() instanceof LivingEntity living ? living : null;

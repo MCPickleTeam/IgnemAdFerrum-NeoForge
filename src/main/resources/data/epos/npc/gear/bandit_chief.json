@@ -24,14 +24,46 @@
       "options": [
         {
           "item": "epos:rusty_iron_helmet",
-          "weight": 3
+          "weight": 9
         },
         {
           "item": "epos:iron_helmet",
-          "weight": 2,
+          "weight": 6,
           "worn": [
             0.2,
             0.5
+          ]
+        },
+        {
+          "item": "epos:rusty_iron_barbute",
+          "weight": 3
+        },
+        {
+          "item": "epos:iron_bascinet",
+          "worn": [
+            0.2,
+            0.5
+          ],
+          "weight": 3,
+          "parts": [
+            "epos:helmet_visor",
+            "epos:plate_chain"
+          ]
+        },
+        {
+          "item": "epos:black_steel_sallet",
+          "weight": 1,
+          "worn": [
+            0.3,
+            0.6
+          ]
+        },
+        {
+          "item": "epos:cursed_moralite_barbute",
+          "weight": 1,
+          "worn": [
+            0.3,
+            0.6
           ]
         }
       ]
@@ -43,6 +75,31 @@
         {
           "item": "epos:shoulder_mantle",
           "palette": "drab"
+        }
+      ]
+    },
+    {
+      "slot": "cuirass",
+      "chance": 0.4,
+      "options": [
+        {
+          "item": "epos:iron_cuirass",
+          "weight": 3,
+          "worn": [
+            0.2,
+            0.5
+          ]
+        },
+        {
+          "item": "epos:rusty_iron_scale_armor",
+          "weight": 2
+        },
+        {
+          "item": "epos:iron_coat_of_plates",
+          "worn": [
+            0.2,
+            0.5
+          ]
         }
       ]
     }

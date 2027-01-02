@@ -69,7 +69,7 @@ public final class PlayerEquipment implements Container {
             return;
         }
         PlayerEquipment equipment = of(player);
-        equipment.bagLeaving(BAG);
+        equipment.pack();
         for (int i = 0; i < equipment.items.size(); i++) {
             ItemStack stack = equipment.items.get(i);
             if (!stack.isEmpty()) {
@@ -99,36 +99,40 @@ public final class PlayerEquipment implements Container {
         return items.get(slot);
     }
 
-    private static final int BAG = EquipmentSlotKind.BAG.keptIndex();
-
-    private void bagLeaving(int slot) {
-        if (slot == BAG && owner instanceof ServerPlayer && !items.get(slot).isEmpty()) {
-            TooHeavyTho.pack(owner, items.get(slot));
+    private void pack() {
+        if (owner instanceof ServerPlayer) {
+            TooHeavyTho.BELT.forEach(kind -> TooHeavyTho.pack(owner, kind));
         }
+    }
+
+    private ItemStack changing(int slot, Supplier<ItemStack> change) {
+        boolean belt = TooHeavyTho.BELT.contains(EquipmentSlotKind.KEPT[slot]) && owner instanceof ServerPlayer;
+        if (belt) {
+            pack();
+        }
+        ItemStack result = change.get();
+        if (belt) {
+            TooHeavyTho.BELT.forEach(kind -> TooHeavyTho.unpack(owner, kind));
+        }
+        return result;
     }
 
     @Override
     public ItemStack removeItem(int slot, int amount) {
-        bagLeaving(slot);
-        ItemStack removed = ContainerHelper.removeItem(items, slot, amount);
+        ItemStack removed = changing(slot, () -> ContainerHelper.removeItem(items, slot, amount));
         setChanged();
         return removed;
     }
 
     @Override
     public ItemStack removeItemNoUpdate(int slot) {
-        bagLeaving(slot);
-        return ContainerHelper.takeItem(items, slot);
+        return changing(slot, () -> ContainerHelper.takeItem(items, slot));
     }
 
     @Override
     public void setItem(int slot, ItemStack stack) {
         if (stack != items.get(slot) && !ItemStack.matches(stack, items.get(slot))) {
-            bagLeaving(slot);
-            items.set(slot, stack);
-            if (slot == BAG && owner instanceof ServerPlayer) {
-                TooHeavyTho.unpack(owner, stack);
-            }
+            changing(slot, () -> items.set(slot, stack));
         }
         setChanged();
     }

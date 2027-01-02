@@ -116,6 +116,10 @@ public final class KnowledgeSources {
     }
 
     public static boolean item(JsonObject when, ItemStack stack) {
+        if (when.has("metal")) {
+            var metal = net.picklejar.epos.smithing.MailWork.metalOf(stack);
+            return metal != null && metal.id.equals(when.get("metal").getAsString());
+        }
         if (when.has("work")) {
             return when.get("work").getAsString().equals(net.picklejar.epos.smithing.MailWork.workOf(stack));
         }

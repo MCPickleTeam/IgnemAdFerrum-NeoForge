@@ -15,7 +15,7 @@ public enum EquipmentSlotKind {
     GLOVES(2, 0, null), SLEEVE(2, 1, null), VAMBRACE(2, 2, null),
     TROUSERS(3, 0, null), CHAUSSES(3, 1, null), GREAVES(3, 2, EquipmentSlot.LEGS),
     SHOES(4, 0, null), SOCKS(4, 1, null), BOOTS(4, 2, EquipmentSlot.FEET),
-    CHARM(5, 0, null), TABARD(5, 1, null), BAG(5, 2, null);
+    BELT(5, 0, null), TABARD(5, 1, null), BAG(5, 2, null);
 
     public final int row;
     public final int column;
@@ -55,7 +55,7 @@ public enum EquipmentSlotKind {
             return true;
         }
         if (stack.getItem() instanceof EquipmentItem item) {
-            return item.kind() == this;
+            return item.kind() == this || this == BELT && item.kind() == BAG;
         }
         return stack.is(tag) && !net.picklejar.epos.smithing.TongsItem.loaded(stack);
     }

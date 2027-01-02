@@ -32,9 +32,17 @@ public final class ToolSlots {
         }
     }
 
-    public record Slot(String id, int order, List<String> needs, List<String> any, List<String> unless, boolean blade, String handleLength, boolean starts,
+    public record Slot(String id, int order, List<String> needs, List<String> any, List<String> unless, boolean blade, List<String> handleLengths, boolean starts,
             boolean required, float weight, int work, Identifier sound, float volume, Factors missing,
-            List<Integer> place, String widenedBy, net.picklejar.epos.combat.Fittings.Guarding guarding, double arm) {
+            List<Integer> place, String widenedBy, net.picklejar.epos.combat.Fittings.Guarding guarding, double arm, List<String> kinds, Map<String, Float> wears, boolean byHand) {
+        float wears(String strain) {
+            return wears.getOrDefault(strain, wears.isEmpty() ? 0.2F : 0F);
+        }
+
+        boolean suits(String kind) {
+            return kinds.isEmpty() || (kind != null && kinds.contains(kind) || kinds.stream().allMatch(one -> one.startsWith("!"))) && !kinds.contains("!" + kind);
+        }
+
         public String lang(String what) {
             int colon = id.indexOf(':');
             return "smithing." + (colon < 0 ? Epos.MODID : id.substring(0, colon)) + "." + what + "_" + id.substring(colon + 1);
@@ -87,18 +95,26 @@ public final class ToolSlots {
         return List.copyOf(found);
     }
 
-    private static Slot parse(String id, JsonObject json) {
+    private static Map<String, Float> shares(JsonObject json) {
+        Map<String, Float> found = new HashMap<>();
+        if (json.has("wears")) {
+            json.getAsJsonObject("wears").entrySet().forEach(one -> found.put(one.getKey(), one.getValue().getAsFloat()));
+        }
+        return Map.copyOf(found);
+    }
+
+    static Slot parse(String id, JsonObject json) {
         List<Integer> place = null;
         if (json.has("place")) {
             var at = json.getAsJsonArray("place");
             place = List.of(at.get(0).getAsInt(), at.get(1).getAsInt());
         }
-        return new Slot(id, (int) number(json, "order", 100), names(json, "needs"), names(json, "any"), names(json, "unless"), flag(json, "blade"), text(json, "handle_length", null),
+        return new Slot(id, (int) number(json, "order", 100), names(json, "needs"), names(json, "any"), names(json, "unless"), flag(json, "blade"), json.has("handle_length") && json.get("handle_length").isJsonPrimitive() ? List.of(json.get("handle_length").getAsString()) : names(json, "handle_length"),
                 flag(json, "starts"), flag(json, "required"), number(json, "weight", 0), Math.clamp((int) number(json, "work", 4), 1, 10),
                 Identifier.parse(text(json, "sound", "minecraft:block.wood.hit")), number(json, "volume", 0.8F),
                 Factors.parse(json, "missing"), place,
                 json.has("widened_by") ? Identifier.parse(json.get("widened_by").getAsString()).toString() : "",
-                guarding(json), json.has("arm") ? json.get("arm").getAsDouble() : 0);
+                guarding(json), json.has("arm") ? json.get("arm").getAsDouble() : 0, names(json, "kinds"), shares(json), flag(json, "by_hand"));
     }
 
     public static final class Loader extends SimplePreparableReloadListener<Map<String, Slot>> {

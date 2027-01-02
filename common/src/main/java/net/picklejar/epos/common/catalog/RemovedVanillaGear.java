@@ -48,6 +48,8 @@ public final class RemovedVanillaGear {
                 recipes.add("minecraft:" + item + "_dyed");
             }
         }
+        recipes.add("minecraft:bow");
+        recipes.add("minecraft:crossbow");
         STONE_TOOLS.forEach(tool -> recipes.add("minecraft:" + tool));
         TRAINING.forEach(weapon -> recipes.add("minecraft:" + weapon));
         return recipes;

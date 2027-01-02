@@ -1,1 +1,1 @@
-{ "kind": "carve", "part": ["carve_epos:stick_*", "carve_epos:planks_*", "carve_epos:log_*"], "motion": "scrape", "pause": 14, "target": { "points": 5, "radius": 0.05, "slack": 0.09 } }
+{ "kind": "carve", "part": ["carve_epos:stick_*", "carve_epos:planks_*", "carve_epos:log_*", "carve_epos:*_bow_limbs", "carve_epos:*_crossbow_stock", "carve_epos:*_crossbow_prod", "carve_epos:*_tips", "carve_epos:*_backing"], "motion": "scrape", "pause": 14, "target": { "points": 5, "radius": 0.05, "slack": 0.09 } }

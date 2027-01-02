@@ -1,0 +1,15 @@
+{
+  "from": "lames",
+  "count": 12,
+  "needs": [
+    {
+      "item": "epos:fiber_twine",
+      "count": 4
+    },
+    {
+      "item": "minecraft:leather"
+    }
+  ],
+  "binding": "epos:fiber_twine",
+  "salvage": 3
+}

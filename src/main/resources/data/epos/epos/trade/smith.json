@@ -86,6 +86,14 @@
       "chance": 0.7,
       "rank": 2,
       "reputation": 20
+    },
+    {
+      "item": "epos:iron_kettle_hat",
+      "price": 110,
+      "stock": 1,
+      "chance": 0.5,
+      "rank": 2,
+      "reputation": 20
     }
   ],
   "buys": [

@@ -1,0 +1,35 @@
+{
+  "density": 9,
+  "kind": "hard",
+  "color": "#2C2A2D",
+  "knowledge": "epos:faction/rovenolth/vornshtar",
+  "names": {
+    "en_us": "Vornshtar",
+    "uk_ua": [
+      "із ворнштару"
+    ]
+  },
+  "tool": {
+    "tier": "netherite",
+    "speed": 8,
+    "durability": 1050,
+    "damage": 3.8
+  },
+  "blows": 19,
+  "mail": 1.27,
+  "against": {
+    "thrust": 1.08,
+    "strike": 1,
+    "slash": 0.95
+  },
+  "lasts": 1.4,
+  "heat": {
+    "melts": 1500,
+    "work": [
+      950,
+      1150
+    ],
+    "burns": 1250,
+    "hardness": 1.8
+  }
+}

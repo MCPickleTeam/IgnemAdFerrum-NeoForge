@@ -1,0 +1,38 @@
+{
+  "slot": "knees",
+  "on": "greaves,closed_greaves",
+  "also_on": "splinted_greaves",
+  "action": "rivet",
+  "label": "smithing.epos.upgrade_leg_knee",
+  "line": "smithing.epos.has_leg_knee",
+  "needs": [
+    {
+      "item": "epos:{metal}_plate"
+    },
+    {
+      "item": "#epos:nails",
+      "count": 2
+    },
+    {
+      "item": "minecraft:leather"
+    }
+  ],
+  "sets": {
+    "epos:knee": true
+  },
+  "look": "knee",
+  "comes_off": true,
+  "weight": 0.7,
+  "armor": {
+    "protected_parts": {
+      "knee": {
+        "protection": 1,
+        "impact_mitigation": 0.45
+      },
+      "thigh": {
+        "protection": 0.3,
+        "impact_mitigation": 0.2
+      }
+    }
+  }
+}

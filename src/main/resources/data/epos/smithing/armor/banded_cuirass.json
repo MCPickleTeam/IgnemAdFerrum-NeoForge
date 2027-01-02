@@ -1,0 +1,16 @@
+{
+  "from": "armor_plate",
+  "count": 5,
+  "needs": [
+    {
+      "item": "#epos:nails",
+      "count": 8
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 3
+    }
+  ],
+  "binding": "#epos:nails",
+  "salvage": 5
+}

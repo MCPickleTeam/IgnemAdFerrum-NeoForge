@@ -6,6 +6,7 @@ import java.util.Map;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.picklejar.epos.common.catalog.items.MetalCatalog;
 import net.picklejar.epos.Epos;
 import net.picklejar.epos.combat.CombatData;
 import net.picklejar.epos.combat.WeaponStats;
@@ -14,6 +15,8 @@ import net.picklejar.epos.skills.Skills;
 
 public final class Heft {
     public static final double IRON = 7.85;
+    private static final double USUAL_GUARD = 0.204;
+    private static final double SOFT = 0.6;
 
     public record Load(double weight, double heft) {
         static final Load NONE = new Load(0, 0);
@@ -106,6 +109,24 @@ public final class Heft {
         }
         Density density = DENSITIES.get(part.material());
         return volume * rules().unit() * (density == null ? IRON : density.density() * density.bulk());
+    }
+
+    public static double covers(ItemStack tool, String slot) {
+        ModularTools.Module part = ModularTools.moduleIn(tool, slot);
+        return part == null ? 0 : part.covers();
+    }
+
+    public static double stops(ItemStack tool, String slot) {
+        ModularTools.Module part = ModularTools.moduleIn(tool, slot);
+        if (part == null) {
+            return 0;
+        }
+        MetalCatalog metal = MetalCatalog.byId(part.material());
+        return stops(part.covers(), weight(part), metal == null ? SOFT : metal.mail);
+    }
+
+    static double stops(double covers, double kilos, double strength) {
+        return covers * Math.clamp(Math.sqrt(kilos / USUAL_GUARD), 0.5, 1.4) * Math.clamp(strength, 0.3, 1.5);
     }
 
     public static Load of(ItemStack tool) {

@@ -48,6 +48,14 @@
           ]
         },
         {
+          "item": "epos:iron_kettle_hat",
+          "weight": 3,
+          "worn": [
+            0.2,
+            0.5
+          ]
+        },
+        {
           "item": "epos:felt_hat",
           "palette": "livery"
         }

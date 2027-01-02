@@ -72,6 +72,7 @@ public final class EposCatalogs {
         ItemRegistry.registerCatalog(namespace, SpawnEggItems.Entry.values());
         ItemRegistry.registerCatalog(namespace, BookItems.Entry.values());
         ItemRegistry.registerCatalog(namespace, SmithingItems.Entry.values());
+        ItemRegistry.registerCatalog(namespace, net.picklejar.epos.common.catalog.items.BowItems.definitions());
         ItemRegistry.registerCatalog(namespace, WoodBlocks.planks());
         ItemRegistry.registerCatalog(namespace, VatBlocks.Liquids.values());
         ItemRegistry.registerCatalog(namespace, Rocks.items());

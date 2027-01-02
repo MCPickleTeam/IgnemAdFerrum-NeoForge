@@ -85,6 +85,15 @@ public final class Smithing {
             COMPONENTS.registerComponentType("woven", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Float>> WEAR =
             COMPONENTS.registerComponentType("wear", b -> b.persistent(Codec.FLOAT).networkSynchronized(ByteBufCodecs.FLOAT));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Float>> EDGE =
+            COMPONENTS.registerComponentType("edge", b -> b.persistent(Codec.FLOAT).networkSynchronized(ByteBufCodecs.FLOAT).ignoreSwapAnimation());
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<java.util.List<Float>>> EDGE_PLACES =
+            COMPONENTS.registerComponentType("edge_places", b -> b.persistent(Codec.FLOAT.listOf()).networkSynchronized(ByteBufCodecs.FLOAT.apply(ByteBufCodecs.list())).ignoreSwapAnimation());
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Float>> BAG_FILL =
+            COMPONENTS.registerComponentType("bag_fill", b -> b.persistent(Codec.FLOAT).networkSynchronized(ByteBufCodecs.FLOAT).ignoreSwapAnimation());
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<java.util.Map<String, Float>>> PART_WEAR =
+            COMPONENTS.registerComponentType("part_wear", b -> b.persistent(Codec.unboundedMap(Codec.STRING, Codec.FLOAT))
+                    .networkSynchronized(ByteBufCodecs.map(java.util.HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.FLOAT)).ignoreSwapAnimation());
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Float>> CRAFT =
             COMPONENTS.registerComponentType("craft", b -> b.persistent(Codec.FLOAT).networkSynchronized(ByteBufCodecs.FLOAT));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<java.util.List<String>>> GUESSED =
@@ -101,8 +110,40 @@ public final class Smithing {
             COMPONENTS.registerComponentType("shown", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> COUNTED =
             COMPONENTS.registerComponentType("counted", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> CONSTRUCTION =
-            COMPONENTS.registerComponentType("construction", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> BACK =
+            COMPONENTS.registerComponentType("back", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> FUR =
+            COMPONENTS.registerComponentType("fur", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> GORGET =
+            COMPONENTS.registerComponentType("gorget", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> REINFORCED =
+            COMPONENTS.registerComponentType("reinforced", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> BELLY =
+            COMPONENTS.registerComponentType("belly", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<java.util.Map<String, Fitted>>> FITTED =
+            COMPONENTS.registerComponentType("fitted", b -> b.persistent(Fitted.CODEC).networkSynchronized(Fitted.STREAM_CODEC));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> MIRROR =
+            COMPONENTS.registerComponentType("mirror", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> FACE =
+            COMPONENTS.registerComponentType("face", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> SHEATH_COVER =
+            COMPONENTS.registerComponentType("sheath_cover", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> SHEATH_WRAP =
+            COMPONENTS.registerComponentType("sheath_wrap", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> SHEATH_FITTINGS =
+            COMPONENTS.registerComponentType("sheath_fittings", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> VISOR_UP =
+            COMPONENTS.registerComponentType("visor_up", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> SHOULDERS =
+            COMPONENTS.registerComponentType("shoulders", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> ELBOW =
+            COMPONENTS.registerComponentType("elbow", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> KNEE =
+            COMPONENTS.registerComponentType("knee", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> CHEEKS =
+            COMPONENTS.registerComponentType("cheeks", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> PLUME =
+            COMPONENTS.registerComponentType("plume", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> NAILS =
             COMPONENTS.registerComponentType("nails", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> CHAINED =
@@ -130,6 +171,8 @@ public final class Smithing {
             BLOCK_ENTITIES.register("assembly_bench", () -> new BlockEntityType<>(AssemblyBenchBlockEntity::new, Set.of(block("assembly_bench"))));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BloomeryBlockEntity>> BLOOMERY_ENTITY =
             BLOCK_ENTITIES.register("bloomery", () -> new BlockEntityType<>(BloomeryBlockEntity::new, Set.of(block("bloomery"))));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GrindstoneBlockEntity>> GRINDSTONE_ENTITY =
+            BLOCK_ENTITIES.register("grindstone", () -> new BlockEntityType<>(GrindstoneBlockEntity::new, Set.of(block("grindstone"))));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MillstoneBlockEntity>> MILLSTONE_ENTITY =
             BLOCK_ENTITIES.register("millstone", () -> new BlockEntityType<>(MillstoneBlockEntity::new, Set.of(block("millstone"))));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CrateBlockEntity>> CRATE_ENTITY =
@@ -173,10 +216,13 @@ public final class Smithing {
         BlockFactories.register("epos:bloomery", (entry, properties) -> new BloomeryBlock(properties));
         BlockFactories.register("epos:ingot_mould", (entry, properties) -> new MouldBlock(properties));
         BlockFactories.register("epos:millstone", (entry, properties) -> new MillstoneBlock(properties));
+        BlockFactories.register("epos:grindstone", (entry, properties) -> new GrindstoneBlock(properties));
         BlockFactories.register("epos:bench_crate", (entry, properties) -> new CrateBlock(properties));
         BlockFactories.register("epos:work_frame", (entry, properties) -> new net.picklejar.epos.craft.WorkFrameBlock(entry.id(), properties));
         BlockFactories.register("epos:fiber_rack", (entry, properties) -> new FiberRackBlock(properties));
         ItemFactories.register("epos:modular_tool", (entry, properties) -> new ModularTools.ModularToolItem(properties));
+        ItemFactories.register("epos:bow", (entry, properties) -> new Bows.Bow(properties));
+        ItemFactories.register("epos:crossbow", (entry, properties) -> new Bows.Crossbow(properties));
         ItemFactories.register("epos:crucible", (entry, properties) -> new Crucibles.CrucibleItem(
                 properties, entry.id().contains("cementation"), entry.id().contains("ceramic")));
         ItemFactories.register("epos:tongs", (entry, properties) -> new TongsItem(properties));
@@ -314,6 +360,9 @@ public final class Smithing {
 
     public static void describe(ItemStack stack, Consumer<Component> tooltip, boolean advanced) {
         MailWork.describe(stack, tooltip);
+        if (!ModularTools.isTool(stack)) {
+            Stringing.describe(stack, tooltip);
+        }
         if (stack.has(HEAT.get())) {
             float t = Heat.of(stack, clientNow);
             int stage = Heat.stage(t);

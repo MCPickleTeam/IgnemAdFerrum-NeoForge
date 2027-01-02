@@ -1,0 +1,38 @@
+{
+  "slot": "cheeks",
+  "on": "sallet",
+  "also_on": "kettle_hat",
+  "action": "rivet",
+  "label": "smithing.epos.upgrade_helmet_cheeks",
+  "line": "smithing.epos.has_helmet_cheeks",
+  "needs": [
+    {
+      "item": "epos:{metal}_armor_plate"
+    },
+    {
+      "item": "#epos:nails",
+      "count": 2
+    }
+  ],
+  "sets": {
+    "epos:cheeks": true
+  },
+  "look": "cheeks",
+  "comes_off": true,
+  "not_with": [
+    "epos:helmet_visor"
+  ],
+  "weight": 0.4,
+  "armor": {
+    "protected_parts": {
+      "side_head": {
+        "protection": 1,
+        "impact_mitigation": 0.42
+      },
+      "face": {
+        "protection": 0.4,
+        "impact_mitigation": 0.18
+      }
+    }
+  }
+}

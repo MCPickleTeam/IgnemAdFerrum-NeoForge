@@ -147,6 +147,10 @@ public class EposSettingsScreen extends Screen {
         }
         y = add(y, "settings.epos.leaves", true, () -> ClientSettings.leaves.label(),
                 () -> ClientSettings.leaves = ClientSettings.leaves.next());
+        headings.add(new Heading("settings.epos.section.experimental", y));
+        y += 16;
+        y = add(y, "settings.epos.bench_hands", true, () -> yesNo(ClientSettings.benchHands),
+                () -> ClientSettings.benchHands = !ClientSettings.benchHands);
         return y;
     }
 

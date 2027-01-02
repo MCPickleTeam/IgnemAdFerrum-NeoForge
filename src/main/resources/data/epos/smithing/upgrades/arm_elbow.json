@@ -1,0 +1,31 @@
+{
+  "slot": "elbows",
+  "on": "vambraces",
+  "also_on": "splinted_vambraces",
+  "action": "rivet",
+  "label": "smithing.epos.upgrade_arm_elbow",
+  "line": "smithing.epos.has_arm_elbow",
+  "needs": [
+    {
+      "item": "epos:{metal}_plate"
+    },
+    {
+      "item": "#epos:nails",
+      "count": 2
+    }
+  ],
+  "sets": {
+    "epos:elbow": true
+  },
+  "look": "elbow",
+  "comes_off": true,
+  "weight": 0.5,
+  "armor": {
+    "protected_parts": {
+      "arm": {
+        "protection": 1,
+        "impact_mitigation": 0.48
+      }
+    }
+  }
+}

@@ -84,6 +84,8 @@
       "protected_parts": { "chest": { "protection": 1, "impact_mitigation": 0.25 }, "abdomen": { "protection": 1, "impact_mitigation": 0.25 },
                            "shoulder": { "protection": 1, "impact_mitigation": 0.22 }, "arm": { "protection": 1, "impact_mitigation": 0.2 },
                            "thigh": { "protection": 0.5, "impact_mitigation": 0.15 } } },
+    "epos:cuir_bouilli_cuirass": { "material": "soft", "stamina_cost_increase": 0.02, "movement_speed_penalty": 0.01, "defense": { "thrust": 26, "strike": 22, "slash": 40 },
+      "protected_parts": { "chest": { "protection": 1, "impact_mitigation": 0.28 }, "abdomen": { "protection": 1, "impact_mitigation": 0.26 } } },
     "epos:cuir_bouilli_vambraces": { "material": "soft", "stamina_cost_increase": 0.01, "defense": { "thrust": 26, "strike": 22, "slash": 40 },
       "protected_parts": { "arm": { "protection": 1, "impact_mitigation": 0.25 }, "hand": { "protection": 0.3, "impact_mitigation": 0.1 },
                            "shoulder": { "protection": 0.8, "impact_mitigation": 0.2 } } },

@@ -1,0 +1,1 @@
+{ "category": "epos:armor", "items": [ "epos:*_sabaton_shell" ], "implies": [ "epos:smithing/plate" ] }

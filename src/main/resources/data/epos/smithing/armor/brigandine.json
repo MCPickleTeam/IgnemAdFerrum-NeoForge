@@ -1,0 +1,17 @@
+{
+  "from": "armor_plate",
+  "count": 4,
+  "needs": [
+    {
+      "item": "#epos:nails",
+      "count": 8
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 2
+    }
+  ],
+  "binding": "#epos:nails",
+  "knowledge": "epos:faction/moremia/brigandine",
+  "salvage": 4
+}

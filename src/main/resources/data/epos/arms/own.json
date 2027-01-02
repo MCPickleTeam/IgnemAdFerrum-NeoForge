@@ -1,0 +1,110 @@
+{
+  "kinds": {
+    "hunting_sword": {
+      "weight": 1,
+      "parts": {
+        "handle": {
+          "items": {
+            "epos:short_handle": 1
+          }
+        }
+      }
+    },
+    "short_sword": {
+      "weight": 1,
+      "parts": {
+        "handle": {
+          "items": {
+            "epos:short_handle": 1
+          }
+        }
+      }
+    },
+    "long_sword": {
+      "weight": 1,
+      "parts": {
+        "handle": {
+          "items": {
+            "epos:short_handle": 1
+          }
+        }
+      }
+    },
+    "spear": {
+      "weight": 1,
+      "parts": {
+        "handle": {
+          "items": {
+            "epos:haft": 1
+          }
+        }
+      }
+    },
+    "great_sword": {
+      "weight": 1,
+      "parts": {
+        "handle": {
+          "items": {
+            "minecraft:stick": 1
+          }
+        }
+      }
+    },
+    "broad_axe": {
+      "weight": 1,
+      "parts": {
+        "handle": {
+          "items": {
+            "epos:haft": 1
+          }
+        }
+      }
+    },
+    "halberd": {
+      "weight": 1,
+      "parts": {
+        "handle": {
+          "items": {
+            "epos:haft": 1
+          }
+        }
+      }
+    }
+  },
+  "metals": {
+    "iron": 1
+  },
+  "parts": {
+    "handle": {
+      "items": {
+        "epos:short_handle": 1
+      }
+    },
+    "guard": {
+      "items": {
+        "epos:iron_guard": 3,
+        "epos:iron_curved_guard": 2,
+        "epos:steel_guard": 1
+      }
+    },
+    "binding": {
+      "items": {
+        "epos:wedge": 1,
+        "epos:iron_nails": 3
+      }
+    },
+    "wrap": {
+      "chance": 0.8,
+      "items": {
+        "minecraft:leather": 1
+      }
+    },
+    "pommel": {
+      "chance": 0.9,
+      "items": {
+        "epos:iron_pommel": 3,
+        "epos:iron_disc_pommel": 2
+      }
+    }
+  }
+}

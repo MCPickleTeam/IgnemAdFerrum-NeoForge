@@ -2,6 +2,10 @@
   "values": {
     "epos:straw_pouch": 3,
     "epos:belt_pouch": 6,
-    "epos:satchel": 9
+    "epos:satchel": 9,
+    "epos:quiver": 3,
+    "epos:dagger_sheath": 1,
+    "epos:sword_sheath": 1,
+    "epos:long_sword_sheath": 1
   }
 }

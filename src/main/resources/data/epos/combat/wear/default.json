@@ -1,11 +1,13 @@
 {
   "worn_from": 0.75,
   "worn_least": 0.55,
+  "honed": 0.1,
+  "edge_from": 0.5,
+  "edge_least": 0.5,
   "flesh": 0.2,
   "layers": [0.5, 1.0, 2.0],
   "blunt_layers": [0.5, 0.5, 1.0],
   "parried": 1.5,
   "shield": 1.0,
-  "guarding": 0.5,
   "hardness": [0.5, 2.0]
 }

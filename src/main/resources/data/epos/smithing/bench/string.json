@@ -1,0 +1,1 @@
+{ "kind": "string", "motion": "join", "pause": 18, "target": { "points": 3, "radius": 0.06, "slack": 0.1 } }

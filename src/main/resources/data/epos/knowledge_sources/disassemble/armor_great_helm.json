@@ -1,0 +1,1 @@
+{ "type": "epos:disassemble", "when": { "work": "great_helm" }, "grants": [ "epos:armor/great_helm" ], "share": 0.6 }

@@ -1,0 +1,20 @@
+{
+  "slot": "crest",
+  "on": "sallet,barbute,great_helm",
+  "also_on": "kettle_hat,shishak,bascinet",
+  "action": "sew",
+  "label": "smithing.epos.upgrade_helmet_plume",
+  "line": "smithing.epos.has_helmet_plume",
+  "needs": [
+    {
+      "item": "minecraft:feather",
+      "count": 4
+    }
+  ],
+  "sets": {
+    "epos:plume": true
+  },
+  "look": "plume",
+  "comes_off": true,
+  "weight": 0.1
+}

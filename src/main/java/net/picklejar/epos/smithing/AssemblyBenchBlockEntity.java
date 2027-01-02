@@ -160,7 +160,7 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
             MailWork.Option option = MailWork.option(piece(), part);
             return MailWork.can(stock, piece(), part) && option != null && MailWork.allowed(player, piece(), option);
         }
-        if (!part.isEmpty() && !ModularTools.open(ModularTools.asTool(piece()), slot)) {
+        if (ModularTools.byHand(slot) || !part.isEmpty() && !ModularTools.open(ModularTools.asTool(piece()), slot)) {
             return false;
         }
         ItemStack found = kind.equals("remove") ? ItemStack.EMPTY : findPart(stock);
@@ -290,7 +290,7 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
     }
 
     public BenchWork.Act act() {
-        return BenchWork.of(planned(), part);
+        return BenchWork.of(planned(), MailWork.plain(part));
     }
 
     private void prepare(Player player) {

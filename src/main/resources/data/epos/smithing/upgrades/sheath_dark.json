@@ -1,0 +1,22 @@
+{
+  "slot": "cover",
+  "on": "#epos:sheaths",
+  "action": "sew",
+  "label": "smithing.epos.upgrade_sheath_dark",
+  "line": "smithing.epos.has_sheath_dark",
+  "needs": [
+    {
+      "item": "minecraft:leather",
+      "count": 1
+    },
+    {
+      "item": "minecraft:black_dye",
+      "count": 1
+    }
+  ],
+  "sets": {
+    "epos:sheath_cover": "dark"
+  },
+  "look": "dark",
+  "comes_off": true
+}

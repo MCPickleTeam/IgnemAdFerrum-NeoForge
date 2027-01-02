@@ -71,6 +71,7 @@ import net.picklejar.epos.client.TalkView;
 import net.picklejar.epos.client.TerritoryToast;
 import net.picklejar.epos.client.SeeYa;
 import net.picklejar.epos.client.ThrownSpearRenderer;
+import net.picklejar.epos.client.CarriedLayer;
 import net.picklejar.epos.client.WornLayer;
 import net.picklejar.epos.client.anim.BoneAnimations;
 import net.picklejar.epos.client.anim.CombatAnimator;
@@ -119,6 +120,12 @@ public class EposClient {
         modEventBus.addListener(this::onRegisterKeyMappings);
         modEventBus.addListener(this::onRegisterGuiLayers);
         modEventBus.addListener(PartProperty::register);
+        modEventBus.addListener(net.picklejar.epos.client.smithing.DrawProperty::register);
+        modEventBus.addListener(net.picklejar.epos.client.smithing.FillProperty::register);
+        modEventBus.addListener(net.picklejar.epos.client.smithing.UpgradeProperty::register);
+        modEventBus.addListener(net.picklejar.epos.client.BowAim::holdsCrossbow);
+        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.ItemTintSources event) -> event.register(net.minecraft.resources.Identifier.fromNamespaceAndPath(Epos.MODID, "trim"), net.picklejar.epos.client.smithing.TrimTint.MAP_CODEC));
+        modEventBus.addListener(net.picklejar.epos.client.smithing.FittedProperty::register);
         modEventBus.addListener(net.picklejar.epos.client.smithing.FinishProperty::register);
         net.picklejar.epos.client.banner.EposBannerRenderer.register(modEventBus);
         modEventBus.addListener(net.picklejar.epos.client.BoundModel::register);
@@ -230,10 +237,20 @@ public class EposClient {
         NeoForge.EVENT_BUS.addListener(LockOn::onClientTick);
         NeoForge.EVENT_BUS.addListener(DodgeInput::onClientTick);
         NeoForge.EVENT_BUS.addListener(SitInput::onClientTick);
+        NeoForge.EVENT_BUS.addListener(net.picklejar.epos.client.GrindView::onClientTick);
+        NeoForge.EVENT_BUS.addListener(net.picklejar.epos.client.GrindView::onInteraction);
+        NeoForge.EVENT_BUS.addListener(net.picklejar.epos.client.StringView::onRenderLayer);
+        NeoForge.EVENT_BUS.addListener(net.picklejar.epos.client.StringView::onTick);
+        NeoForge.EVENT_BUS.addListener(net.picklejar.epos.client.StringView::onInteraction);
+        NeoForge.EVENT_BUS.addListener(net.picklejar.epos.client.StringView::onMovement);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, net.picklejar.epos.client.GrindView::onRenderHand);
         NeoForge.EVENT_BUS.addListener(SurrenderInput::onClientTick);
+        NeoForge.EVENT_BUS.addListener(net.picklejar.epos.client.VisorInput::onClientTick);
+        NeoForge.EVENT_BUS.addListener(net.picklejar.epos.client.SheatheInput::onClientTick);
         HitFlowHud.install();
         StatusHud.install();
         WornLayer.install();
+        CarriedLayer.install();
         modEventBus.addListener(BodyBlood::addLayers);
         modEventBus.addListener(PersonRenderer::registerLayers);
         modEventBus.addListener(PersonRenderer::registerRenderers);
@@ -252,6 +269,7 @@ public class EposClient {
             event.registerBlockEntityRenderer(net.picklejar.epos.vat.Vats.VAT_ENTITY.get(), net.picklejar.epos.client.LiquidRenderer::vat);
             event.registerBlockEntityRenderer(net.picklejar.epos.vat.Vats.KETTLE_ENTITY.get(), net.picklejar.epos.client.LiquidRenderer::kettle);
             event.registerBlockEntityRenderer(net.picklejar.epos.smithing.Smithing.MILLSTONE_ENTITY.get(), net.picklejar.epos.client.MillstoneRenderer::new);
+            event.registerBlockEntityRenderer(net.picklejar.epos.smithing.Smithing.GRINDSTONE_ENTITY.get(), net.picklejar.epos.client.GrindstoneRenderer::new);
             event.registerBlockEntityRenderer(net.picklejar.epos.craft.FrameWork.ENTITY.get(), net.picklejar.epos.client.HideRenderer::new);
         });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RecipesReceivedEvent event) -> net.picklejar.epos.vat.Vats.receive(event.getRecipeMap()));
@@ -259,6 +277,8 @@ public class EposClient {
         modEventBus.addListener(StillItems::registerPipelines);
         NeoForge.EVENT_BUS.addListener(StillItems::onLeave);
         modEventBus.addListener(net.picklejar.epos.client.StolenMark::register);
+        modEventBus.addListener(net.picklejar.epos.client.EdgeMark::register);
+        NeoForge.EVENT_BUS.addListener(net.picklejar.epos.client.EdgeMark::tooltip);
         NeoForge.EVENT_BUS.addListener(net.picklejar.epos.client.StolenMark::tooltip);
         NeoForge.EVENT_BUS.addListener(StillItems::beforeFeatures);
         NeoForge.EVENT_BUS.addListener(StillItems::afterFeatures);
@@ -270,7 +290,10 @@ public class EposClient {
             }
         });
         modEventBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) -> event.registerBlockEntityRenderer(net.picklejar.epos.fire.Hearths.HEARTH_ENTITY.get(), net.picklejar.epos.client.HearthRenderer::new));
-        modEventBus.addListener((EntityRenderersEvent.AddLayers event) -> WornLayer.addLayers(event));
+        modEventBus.addListener((EntityRenderersEvent.AddLayers event) -> {
+            WornLayer.addLayers(event);
+            CarriedLayer.addLayers(event);
+        });
         modEventBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) -> event.registerBlockEntityRenderer(net.picklejar.epos.fire.Hearths.EMBER_ENTITY.get(), net.picklejar.epos.client.EmberRenderer::new));
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.BlockTintSources event) -> {
             event.register(net.picklejar.epos.client.EmberTint.all(), net.picklejar.epos.fire.Hearths.block("ember"));
@@ -320,6 +343,8 @@ public class EposClient {
             MapPlaces.clear();
             StatusHud.clear();
             WornLayer.clear();
+            CarriedLayer.clear();
+            net.picklejar.epos.smithing.Stringing.clear();
             CombatAnimator.clear();
             SwingTrail.clear();
             BodyBlood.clear();
@@ -350,6 +375,8 @@ public class EposClient {
         event.register(DodgeInput.DODGE_KEY);
         event.register(SitInput.SIT_KEY);
         event.register(SurrenderInput.SURRENDER_KEY);
+        event.register(net.picklejar.epos.client.VisorInput.VISOR_KEY);
+        event.register(net.picklejar.epos.client.SheatheInput.SHEATHE_KEY);
         event.register(StationView.MODE_KEY);
     }
 
@@ -392,6 +419,8 @@ public class EposClient {
     }
 
     public void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
+        event.registerBelowAll(Identifier.fromNamespaceAndPath(Epos.MODID, "visor"),
+                (gui, deltaTracker) -> net.picklejar.epos.client.VisorInput.render(gui));
         Identifier layerId = Identifier.fromNamespaceAndPath(Epos.MODID, "interaction_progress");
         event.registerAboveAll(layerId, (gui, deltaTracker) -> InteractionProgressBarRenderer.renderProgressBar(gui, deltaTracker));
         event.registerAboveAll(Identifier.fromNamespaceAndPath(Epos.MODID, "captive"),
@@ -403,6 +432,10 @@ public class EposClient {
         event.registerAboveAll(Identifier.fromNamespaceAndPath(Epos.MODID, "breaking"), BreakingClient::render);
         event.registerAboveAll(Identifier.fromNamespaceAndPath(Epos.MODID, "hint"),
                 (gui, deltaTracker) -> HintNote.render(gui));
+        event.registerAboveAll(Identifier.fromNamespaceAndPath(Epos.MODID, "grinding"),
+                (gui, deltaTracker) -> net.picklejar.epos.client.GrindView.render(gui));
+        event.registerAboveAll(Identifier.fromNamespaceAndPath(Epos.MODID, "stringing"),
+                (gui, deltaTracker) -> net.picklejar.epos.client.StringView.render(gui));
         event.registerAboveAll(Identifier.fromNamespaceAndPath(Epos.MODID, "stamina"),
                 (gui, deltaTracker) -> StaminaHud.render(gui));
         event.registerAboveAll(Identifier.fromNamespaceAndPath(Epos.MODID, "combat_rose"),

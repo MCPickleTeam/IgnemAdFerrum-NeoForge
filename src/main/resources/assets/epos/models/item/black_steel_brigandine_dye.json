@@ -1,0 +1,1 @@
+{ "parent": "minecraft:item/generated", "textures": { "layer0": "epos:item/black_steel_brigandine_dye" } }

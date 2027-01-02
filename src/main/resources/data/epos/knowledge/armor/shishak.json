@@ -1,0 +1,1 @@
+{ "category": "epos:armor", "items": [ "epos:*_shishak_bowl" ], "implies": [ "epos:smithing/plate" ] }

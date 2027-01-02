@@ -1,1 +1,46 @@
-{ "model": { "type": "minecraft:select", "property": "minecraft:display_context", "cases": [ { "when": "fixed", "model": { "type": "minecraft:model", "model": "epos:item/satchel_placed" } } ], "fallback": { "type": "minecraft:model", "model": "epos:item/satchel" } } }
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:display_context",
+  "cases": [
+   {
+    "when": [
+     "gui",
+     "firstperson_righthand",
+     "firstperson_lefthand",
+     "thirdperson_righthand",
+     "thirdperson_lefthand",
+     "head"
+    ],
+    "model": {
+     "type": "minecraft:model",
+     "model": "epos:item/satchel"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:range_dispatch",
+   "property": "epos:fill",
+   "entries": [
+    {
+     "threshold": 0.01,
+     "model": {
+      "type": "minecraft:model",
+      "model": "epos:item/belt/satchel_half"
+     }
+    },
+    {
+     "threshold": 0.67,
+     "model": {
+      "type": "minecraft:model",
+      "model": "epos:item/belt/satchel_full"
+     }
+    }
+   ],
+   "fallback": {
+    "type": "minecraft:model",
+    "model": "epos:item/belt/satchel_empty"
+   }
+  }
+ }
+}

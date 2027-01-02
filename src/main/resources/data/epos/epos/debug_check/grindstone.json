@@ -1,0 +1,16 @@
+{
+  "items": {
+    "epos:grindstone": 1
+  },
+  "steps": [
+    {
+      "translate": "check.epos.grindstone.1"
+    },
+    {
+      "translate": "check.epos.grindstone.2"
+    }
+  ],
+  "title": {
+    "translate": "check.epos.grindstone"
+  }
+}

@@ -1,0 +1,1 @@
+{ "order": 25, "needs": [ "head" ], "kinds": [ "bow", "crossbow" ], "required": true, "by_hand": true, "work": 4, "sound": "minecraft:block.wool.place", "place": [ 44, 20 ], "wears": { "shot": 1 } }

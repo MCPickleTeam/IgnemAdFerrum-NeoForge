@@ -1,0 +1,1 @@
+{ "type": "epos:disassemble", "when": { "metal": "black_steel" }, "grants": [ "epos:faction/rovenolth/vornshtar" ], "share": 0.6 }

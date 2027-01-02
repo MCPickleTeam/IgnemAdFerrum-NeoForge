@@ -15,5 +15,34 @@
       "#30516A",
       "#45769A"
     ]
+  },
+  "professions": {
+    "epos:warrior": {
+      "outfit": [
+        {
+          "slot": "cuirass",
+          "chance": 0.4,
+          "options": [
+            {
+              "item": "epos:iron_brigandine",
+              "weight": 3,
+              "worn": [
+                0.15,
+                0.45
+              ],
+              "palette": "livery"
+            },
+            {
+              "item": "epos:steel_brigandine",
+              "worn": [
+                0.15,
+                0.45
+              ],
+              "palette": "livery"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

@@ -25,6 +25,7 @@ public final class ClientSettings {
     public static boolean menuNotes = true;
     public static boolean mainMenu = true;
     public static boolean stationLean = true;
+    public static boolean benchHands;
     public static boolean speechBubbles = true;
     public static boolean voices = true;
     public static boolean gradeLook = true;
@@ -72,6 +73,7 @@ public final class ClientSettings {
             notice.chosen = flag(properties, notice.property, notice.chosen);
         }
         stationLean = flag(properties, "station_lean", stationLean);
+        benchHands = flag(properties, "bench_hands", benchHands);
         speechBubbles = flag(properties, "speech_bubbles", speechBubbles);
         voices = flag(properties, "voices", voices);
         gradeLook = flag(properties, "grade_look", gradeLook);
@@ -101,6 +103,7 @@ public final class ClientSettings {
             properties.setProperty(notice.property, Boolean.toString(notice.chosen));
         }
         properties.setProperty("station_lean", Boolean.toString(stationLean));
+        properties.setProperty("bench_hands", Boolean.toString(benchHands));
         properties.setProperty("speech_bubbles", Boolean.toString(speechBubbles));
         properties.setProperty("voices", Boolean.toString(voices));
         properties.setProperty("grade_look", Boolean.toString(gradeLook));

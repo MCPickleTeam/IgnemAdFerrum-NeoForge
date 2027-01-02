@@ -1,0 +1,23 @@
+{
+  "slot": "edge",
+  "on": "shishak",
+  "action": "rivet",
+  "label": "smithing.epos.upgrade_helmet_band",
+  "line": "smithing.epos.has_helmet_band",
+  "needs": [
+    {
+      "item": "epos:brass_plate"
+    },
+    {
+      "item": "#epos:nails",
+      "count": 2
+    }
+  ],
+  "sets": {
+    "epos:edging": "brass"
+  },
+  "look": "edge",
+  "comes_off": true,
+  "durability": 20,
+  "weight": 0.2
+}

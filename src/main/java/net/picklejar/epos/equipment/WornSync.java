@@ -10,6 +10,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.equipment.EquipmentAssets;
+import net.minecraft.world.item.equipment.trim.ArmorTrim;
+import net.minecraft.world.item.equipment.trim.TrimPatterns;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -66,22 +69,40 @@ public final class WornSync {
             var dyed = stack.get(DataComponents.DYED_COLOR);
             ids.add(BuiltInRegistries.ITEM.getKey(stack.getItem()) + variant(stack) + "#" + digit(stack, Soiling.DIRT)
                     + digit(stack, Soiling.BLOOD) + digit(stack, Soiling.WET)
-                    + (dyed == null ? "" : String.format("#%06x", dyed.rgb() & 0xFFFFFF)));
+                    + (dyed == null ? "" : String.format("#%06x", dyed.rgb() & 0xFFFFFF)) + trim(stack));
         }
         return ids;
     }
 
+    private static String trim(ItemStack stack) {
+        ArmorTrim trim = stack.get(DataComponents.TRIM);
+        if (trim == null) {
+            return "";
+        }
+        var metal = net.picklejar.epos.smithing.MailWork.metalOf(stack);
+        String family = net.picklejar.epos.smithing.MailWork.family(stack);
+        boolean plates = family.equals("helmet") || family.equals("vambraces") || net.picklejar.epos.common.catalog.items.MetalCatalog.isFeet(family);
+        boolean belt = family.equals("greaves") || trim.pattern().is(TrimPatterns.SHAPER) && !plates;
+        return "%" + trim.layerAssetId(belt ? "trims/entity/humanoid_leggings" : "trims/entity/humanoid", metal == null ? EquipmentAssets.LEATHER
+                : metal.id.equals("bronze") ? EquipmentAssets.COPPER : EquipmentAssets.IRON);
+    }
+
     private static String variant(ItemStack stack) {
         List<String> parts = new ArrayList<>();
-        String construction = stack.get(Smithing.CONSTRUCTION.get());
-        parts.add(construction == null || construction.equals("shaped") ? "" : construction);
-        if (Boolean.TRUE.equals(stack.get(Smithing.CHAINED.get()))) {
-            parts.add("c");
-        }
         if (stack.has(Smithing.LINING.get())) {
-            parts.add("l");
+            parts.add("lined");
         }
-        return parts.size() == 1 && parts.get(0).isEmpty() ? "" : "@" + String.join(",", parts);
+        for (var upgrade : net.picklejar.epos.smithing.Upgrades.on(stack)) {
+            if (!upgrade.look().isEmpty()) {
+                String metal = net.picklejar.epos.smithing.Upgrades.metalOf(stack, upgrade.look());
+                var own = net.picklejar.epos.smithing.MailWork.metalOf(stack);
+                parts.add(metal.isEmpty() || own != null && metal.equals(own.id) ? upgrade.look() : upgrade.look() + "=" + metal);
+            }
+        }
+        if (net.picklejar.epos.smithing.Visor.raised(stack)) {
+            parts.add("up");
+        }
+        return parts.isEmpty() ? "" : "@" + String.join(",", parts);
     }
 
     private static int digit(ItemStack stack, String key) {

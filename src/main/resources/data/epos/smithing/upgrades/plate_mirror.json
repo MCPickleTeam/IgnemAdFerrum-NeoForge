@@ -1,0 +1,32 @@
+{
+  "slot": "chest",
+  "also_on": "brigandine,coat_of_plates,lamellar,scale_armor,bekhterets,epos:cuir_bouilli_cuirass",
+  "action": "rivet",
+  "label": "smithing.epos.upgrade_plate_mirror",
+  "line": "smithing.epos.has_plate_mirror",
+  "needs": [
+    {
+      "item": "epos:{metal}_mirror_plate",
+      "count": 2
+    },
+    {
+      "item": "minecraft:leather"
+    }
+  ],
+  "sets": {
+    "epos:mirror": true
+  },
+  "look": "mirror",
+  "comes_off": true,
+  "not_with": [
+    "epos:plate_reinforce"
+  ],
+  "weight": 2,
+  "armor": {
+    "defense": {
+      "thrust": 6,
+      "strike": 6,
+      "slash": 7
+    }
+  }
+}

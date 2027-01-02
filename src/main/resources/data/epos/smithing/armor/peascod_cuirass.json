@@ -1,0 +1,17 @@
+{
+  "from": "peascod_plate",
+  "needs": [
+    {
+      "item": "epos:{metal}_backplate"
+    },
+    {
+      "item": "#epos:nails",
+      "count": 4
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 2
+    }
+  ],
+  "binding": "#epos:nails"
+}

@@ -1,0 +1,1 @@
+{ "type": "epos:disassemble", "when": { "work": "coat_of_plates" }, "grants": [ "epos:armor/coat_of_plates" ], "share": 0.6 }

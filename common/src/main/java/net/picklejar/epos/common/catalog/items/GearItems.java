@@ -46,6 +46,8 @@ public final class GearItems {
         BUFF_COAT("buff_coat", "chainmail", 2, 4.0, LEATHER_WEAR, true, "Buff Coat", "Баф-кот", null),
         CUIR_BOUILLI_VAMBRACES("cuir_bouilli_vambraces", "vambrace", 0, 0.8, LEATHER_WEAR, true, "Cuir Bouilli Vambraces", "Наручі з вареної шкіри", null),
         CUIR_BOUILLI_GREAVES("cuir_bouilli_greaves", "greaves", 0, 1.0, LEATHER_WEAR, true, "Cuir Bouilli Greaves", "Наголінники з вареної шкіри", null),
+        CUIR_BOUILLI_CUIRASS("cuir_bouilli_cuirass", "cuirass", 0, 3.0, LEATHER_WEAR, true, "Cuir Bouilli Cuirass", "Кіраса з вареної шкіри",
+                RecipePresets.shaped("cuir_bouilli_cuirass", 1, List.of("T T", "LLL", "LLL"), 'T', TWINE, 'L', "stiff_leather")),
         LEATHER_GLOVES("leather_gloves", "gloves", 1, 0.3, CLOTH, true, "Leather Gloves", "Шкіряні рукавиці",
                 RecipePresets.shaped("leather_gloves", 1, List.of("L L"), 'L', LEATHER)),
         PADDED_SLEEVES("padded_sleeves", "sleeve", 1, 1.0, CLOTH, true, "Padded Sleeves", "Стьобані рукави",
@@ -61,14 +63,20 @@ public final class GearItems {
                 RecipePresets.shaped("foot_wraps", 1, List.of("C C"), 'C', LINEN)),
         RIDING_BOOTS("riding_boots", "shoes", 1, 1.2, CLOTH, true, "Riding Boots", "Чоботи",
                 RecipePresets.shaped("riding_boots", 1, List.of("L L", "L L", "T T"), 'L', LEATHER, 'T', TWINE)),
-        AMULET("amulet", "charm", 0, 0.05, 0, false, "Amulet", "Амулет",
-                RecipePresets.shaped("amulet", 1, List.of("T T", " N "), 'T', TWINE, 'N', "silver_nugget")),
         STRAW_POUCH("straw_pouch", "bag", 0, 0.1, 0, false, "Straw Pouch", "Солом'яний мішечок",
                 RecipePresets.shapeless("straw_pouch", 1, TWINE, "straw_cloth", "straw_cloth", "straw_cloth")),
         BELT_POUCH("belt_pouch", "bag", 0, 0.3, 0, false, "Belt Pouch", "Поясна калита",
                 RecipePresets.shaped("belt_pouch", 1, List.of("TLT", "L L", "LLL"), 'T', TWINE, 'L', LEATHER)),
         SATCHEL("satchel", "bag", 0, 0.9, 0, false, "Satchel", "Заплічна торба",
-                RecipePresets.shaped("satchel", 1, List.of("TLT", "CPC", "LLL"), 'T', TWINE, 'L', LEATHER, 'C', LINEN, 'P', "belt_pouch"));
+                RecipePresets.shaped("satchel", 1, List.of("TLT", "CPC", "LLL"), 'T', TWINE, 'L', LEATHER, 'C', LINEN, 'P', "belt_pouch")),
+        QUIVER("quiver", "bag", 0, 0.5, 0, false, "Quiver", "Колчан",
+                RecipePresets.shaped("quiver", 1, List.of("LTL", "L L", "LLL"), 'T', TWINE, 'L', LEATHER)),
+        DAGGER_SHEATH("dagger_sheath", "bag", 0, 0.15, 0, false, "Dagger Sheath", "Піхви для кинджала",
+                RecipePresets.shaped("dagger_sheath", 1, List.of("TL"), 'T', TWINE, 'L', LEATHER)),
+        SWORD_SHEATH("sword_sheath", "bag", 0, 0.4, 0, false, "Sword Sheath", "Піхви для меча",
+                RecipePresets.shaped("sword_sheath", 1, List.of("TL", " L"), 'T', TWINE, 'L', LEATHER)),
+        LONG_SWORD_SHEATH("long_sword_sheath", "bag", 0, 0.6, 0, false, "Long Sword Sheath", "Піхви для довгого меча",
+                RecipePresets.shaped("long_sword_sheath", 1, List.of("TL", " L", " L"), 'T', TWINE, 'L', LEATHER));
 
         private final String id;
         private final GearSpec gear;
@@ -106,13 +114,18 @@ public final class GearItems {
     public static ItemEntry entry(String id, GearSpec gear, int durability, boolean dyeable, CraftingRecipeSpec recipe,
             String english, String ukrainian) {
         ItemEntry.Builder builder = ItemEntry.builder(id)
-                .factory(FACTORY, gear)
                 .stack(1)
                 .durability(durability)
                 .dyeable(dyeable)
                 
                 .name("en_us", english)
                 .name("uk_ua", ukrainian);
+        if (!gear.slot().isEmpty()) {
+            builder.factory(FACTORY, gear);
+        }
+        if (gear.slot().equals("bag")) {
+            builder.ownItemModel();
+        }
         String vanilla = switch (gear.slot().toLowerCase(Locale.ROOT)) {
             case "helmet" -> "head";
             case "cuirass" -> "chest";
@@ -123,6 +136,9 @@ public final class GearItems {
         if (vanilla != null) {
             boolean metal = !dyeable;
             builder.equip(vanilla, "epos:worn", metal ? "minecraft:item.armor.equip_iron" : "minecraft:item.armor.equip_leather");
+        }
+        if (id.equals("cuir_bouilli_cuirass") || MetalCatalog.ofItem("epos:" + id) != null && !id.endsWith("_helmet") && (vanilla != null || gear.slot().equalsIgnoreCase("vambrace"))) {
+            builder.tag("minecraft:trimmable_armor");
         }
         if (recipe != null) {
             builder.recipe(recipe);

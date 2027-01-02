@@ -89,7 +89,16 @@ public final class Soiling {
         return !stack.isEmpty() && stack.getItem() instanceof EquipmentItem && set(stack, key, get(stack, key) + amount);
     }
 
+    public static EquipmentItem.Stats whole(ItemStack stack, EquipmentItem.Stats stats) {
+        stats = new EquipmentItem.Stats(stats.warmth(), stats.weight() * net.picklejar.epos.smithing.Upgrades.mixed(stack, metal -> metal.heft()));
+        for (var upgrade : net.picklejar.epos.smithing.Upgrades.on(stack)) {
+            stats = stats.plus(new EquipmentItem.Stats(upgrade.warmth(), net.picklejar.epos.smithing.Upgrades.weight(upgrade, stack)));
+        }
+        return stats;
+    }
+
     public static EquipmentItem.Stats effective(ItemStack stack, EquipmentItem.Stats stats) {
+        stats = whole(stack, stats);
         if (EquipmentItem.broken(stack)) {
             stats = new EquipmentItem.Stats(stats.warmth() * EquipmentItem.BROKEN_SHARE, stats.weight());
         } else {

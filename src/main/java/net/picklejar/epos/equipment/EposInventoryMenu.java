@@ -1,5 +1,6 @@
 package net.picklejar.epos.equipment;
 
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.Container;
@@ -15,7 +16,7 @@ import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.picklejar.epos.Epos;
 
-public final class EposInventoryMenu extends AbstractContainerMenu {
+public class EposInventoryMenu extends AbstractContainerMenu {
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, Epos.MODID);
     public static final Supplier<MenuType<EposInventoryMenu>> TYPE = MENUS.register("inventory",
             () -> IMenuTypeExtension.create((id, inventory, buffer) -> new EposInventoryMenu(id, inventory)));
@@ -23,7 +24,8 @@ public final class EposInventoryMenu extends AbstractContainerMenu {
     public static final int HOTBAR_START = 0;
     public static final int MAIN_START = 9;
     public static final int OFFHAND = 36;
-    public static final int EQUIPMENT_START = 37;
+    public static final int RIGHT_HAND = 37;
+    public static final int EQUIPMENT_START = 38;
     public static final int PAGES = 3;
     public static final int BUTTON_PREVIOUS_PAGE = 0;
     public static final int BUTTON_NEXT_PAGE = 1;
@@ -36,16 +38,22 @@ public final class EposInventoryMenu extends AbstractContainerMenu {
     public static final int MAIN_Y = 188;
     public static final int HOTBAR_Y = 210;
     public static final int OFFHAND_X = 16;
+    public static final int RIGHT_HAND_X = 256;
 
     private final Player player;
     private int page;
+
 
     public static void register(IEventBus modEventBus) {
         MENUS.register(modEventBus);
     }
 
     public EposInventoryMenu(int id, Inventory inventory) {
-        super(TYPE.get(), id);
+        this(TYPE.get(), id, inventory, EQUIPMENT_X);
+    }
+
+    protected EposInventoryMenu(MenuType<?> type, int id, Inventory inventory, int equipmentX) {
+        super(type, id);
         this.player = inventory.player;
         for (int i = 0; i < 9; i++) {
             addSlot(new Slot(inventory, i, ROW_X + i * 18, HOTBAR_Y));
@@ -66,9 +74,15 @@ public final class EposInventoryMenu extends AbstractContainerMenu {
                 super.setByPlayer(newStack, oldStack);
             }
         });
+        addSlot(new Slot(inventory, RightHand.PLACE, RIGHT_HAND_X, HOTBAR_Y) {
+            @Override
+            public boolean isActive() {
+                return hasItem();
+            }
+        });
         PlayerEquipment kept = PlayerEquipment.of(player);
         for (EquipmentSlotKind kind : EquipmentSlotKind.values()) {
-            int x = EQUIPMENT_X + kind.column * EQUIPMENT_STEP_X;
+            int x = equipmentX + kind.column * EQUIPMENT_STEP_X;
             int y = EQUIPMENT_Y + kind.row * EQUIPMENT_STEP_Y;
             if (kind.vanilla != null) {
                 addSlot(new ArmorSlot(inventory, kind, x, y));
@@ -109,6 +123,10 @@ public final class EposInventoryMenu extends AbstractContainerMenu {
         if (!slot.hasItem()) {
             return ItemStack.EMPTY;
         }
+        if (index >= EQUIPMENT_START) {
+            takeOff(clicker, slot, stack -> moveItemStackTo(stack, MAIN_START, OFFHAND, false) || moveItemStackTo(stack, HOTBAR_START, MAIN_START, false));
+            return ItemStack.EMPTY;
+        }
         ItemStack stack = slot.getItem();
         ItemStack original = stack.copy();
         if (index >= OFFHAND) {
@@ -146,6 +164,20 @@ public final class EposInventoryMenu extends AbstractContainerMenu {
         }
         slot.onTake(clicker, stack);
         return original;
+    }
+
+    protected static void takeOff(Player clicker, Slot slot, Predicate<ItemStack> move) {
+        if (!slot.mayPickup(clicker)) {
+            return;
+        }
+        ItemStack stack = slot.remove(slot.getItem().getCount());
+        ItemStack original = stack.copy();
+        if (!move.test(stack)) {
+            slot.set(stack);
+            return;
+        }
+        slot.setByPlayer(ItemStack.EMPTY, original);
+        slot.onTake(clicker, original);
     }
 
     @Override

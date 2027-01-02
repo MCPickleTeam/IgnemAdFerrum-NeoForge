@@ -18,7 +18,7 @@ final class ToolCheck {
         kinds.forEach(kind -> kindIds.add(kind.id()));
         Set<String> heads = new TreeSet<>(Set.of("any", "eye", "pair", "tang"));
         kinds.forEach(kind -> heads.add(kind.holds()));
-        Set<String> parts = new TreeSet<>(Set.of("eye", "tang"));
+        Set<String> parts = new TreeSet<>(Set.of("eye", "stock", "tang"));
         modules.forEach(module -> parts.add(module.holds()));
         List<String> found = new ArrayList<>();
         for (ModularTools.Module module : modules) {
@@ -35,7 +35,7 @@ final class ToolCheck {
         for (HeadKinds.Kind kind : kinds) {
             String where = "smithing/kinds/" + kind.id() + ".json";
             unknown(found, where, "holds", kind.holds(), parts);
-            if (!lengths.isEmpty()) {
+            if (!lengths.isEmpty() && !kind.bare()) {
                 unknown(found, where, "handle", kind.handle(), lengths);
             }
         }

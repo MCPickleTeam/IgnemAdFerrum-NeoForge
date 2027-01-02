@@ -1,0 +1,31 @@
+{
+  "density": 8.6,
+  "kind": "hard",
+  "color": "#47513B",
+  "knowledge": "epos:faction/one_saint_empire/moralite",
+  "names": {
+    "en_us": "Cursed Moralite",
+    "uk_ua": [
+      "із проклятого мораліту"
+    ]
+  },
+  "tool": {
+    "tier": "netherite",
+    "speed": 8,
+    "durability": 450,
+    "damage": 4.5
+  },
+  "blows": 20,
+  "mail": 1.4,
+  "lasts": 0.7,
+  "burden": 1.5,
+  "heat": {
+    "melts": 1250,
+    "work": [
+      800,
+      1050
+    ],
+    "burns": 1130,
+    "hardness": 1.9
+  }
+}

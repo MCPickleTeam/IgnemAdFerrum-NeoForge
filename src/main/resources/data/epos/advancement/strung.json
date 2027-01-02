@@ -1,0 +1,26 @@
+{
+  "parent": "epos:guide/first_steps",
+  "display": {
+    "icon": {
+      "id": "epos:bow"
+    },
+    "title": {
+      "translate": "advancement.epos.strung"
+    },
+    "description": {
+      "translate": "advancement.epos.strung.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "strung": {
+      "trigger": "epos:action",
+      "conditions": {
+        "action": "epos:strung"
+      }
+    }
+  }
+}

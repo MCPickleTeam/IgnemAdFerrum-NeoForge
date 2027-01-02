@@ -1,0 +1,13 @@
+{
+  "from": "great_helm_bowl",
+  "needs": [
+    {
+      "item": "#epos:nails",
+      "count": 2
+    },
+    {
+      "item": "minecraft:leather"
+    }
+  ],
+  "binding": "#epos:nails"
+}

@@ -1,0 +1,22 @@
+{
+  "slot": "fittings",
+  "on": "#epos:sheaths",
+  "action": "rivet",
+  "label": "smithing.epos.upgrade_sheath_fittings",
+  "line": "smithing.epos.has_sheath_fittings",
+  "needs": [
+    {
+      "item": "epos:{metal}_plate",
+      "count": 1
+    },
+    {
+      "item": "#epos:nails",
+      "count": 2
+    }
+  ],
+  "sets": {
+    "epos:sheath_fittings": "metal"
+  },
+  "look": "fittings",
+  "comes_off": true
+}

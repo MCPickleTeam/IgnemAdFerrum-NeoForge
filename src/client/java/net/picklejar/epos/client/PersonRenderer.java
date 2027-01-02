@@ -30,6 +30,7 @@ public final class PersonRenderer extends HumanoidMobRenderer<Person, PersonRend
         super(context, new HumanoidModel<>(context.bakeLayer(LAYER)), 0.5F);
         addLayer(new BodyBlood.Layer<>(this));
         addLayer(new WornLayer<>(this));
+        addLayer(new CarriedLayer<>(this));
     }
 
     @Override

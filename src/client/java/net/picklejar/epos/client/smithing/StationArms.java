@@ -16,6 +16,7 @@ import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.picklejar.epos.smithing.AssemblyBenchBlockEntity;
+import net.picklejar.epos.client.ClientSettings;
 import net.picklejar.epos.client.WornLayer;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -76,7 +77,7 @@ public final class StationArms {
         event.setCanceled(true);
         Minecraft mc = Minecraft.getInstance();
         AbstractClientPlayer player = mc.player;
-        if (event.getHand() != InteractionHand.MAIN_HAND || player == null || !mc.options.getCameraType().isFirstPerson()) {
+        if (!ClientSettings.benchHands || event.getHand() != InteractionHand.MAIN_HAND || player == null || !mc.options.getCameraType().isFirstPerson()) {
             return true;
         }
         var camera = mc.gameRenderer.getMainCamera();

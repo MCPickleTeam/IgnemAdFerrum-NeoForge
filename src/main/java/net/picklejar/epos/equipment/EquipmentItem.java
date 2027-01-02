@@ -37,6 +37,12 @@ public final class EquipmentItem extends Item {
         return stats;
     }
 
+    @Override
+    public Component getName(ItemStack stack) {
+        boolean front = net.picklejar.epos.smithing.MailWork.isFront(stack);
+        return front ? Component.translatable(getDescriptionId() + ".front") : super.getName(stack);
+    }
+
     public static boolean broken(ItemStack stack) {
         return stack.isDamageableItem() && stack.getDamageValue() >= stack.getMaxDamage();
     }
@@ -48,6 +54,7 @@ public final class EquipmentItem extends Item {
         if (broken(stack)) {
             tooltip.accept(Component.translatable("equipment.epos.broken").withStyle(ChatFormatting.RED));
         }
+        Stats stats = Soiling.whole(stack, this.stats);
         line(tooltip, "warmth", stats.warmth);
         if (stats.weight > 0) {
             tooltip.accept(Component.translatable("equipment.epos.stat.weight_value", format(stats.weight))

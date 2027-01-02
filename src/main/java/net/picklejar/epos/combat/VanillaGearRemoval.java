@@ -70,15 +70,12 @@ public final class VanillaGearRemoval {
         if (!active()) {
             return;
         }
-        java.util.Map<String, String> swaps = new java.util.HashMap<>();
+        java.util.Map<String, String> swaps = new java.util.HashMap<>(java.util.Map.of("minecraft:bow", "epos:bow", "minecraft:crossbow", "epos:crossbow"));
         for (String line : ModConfigs.getInstall().getVanillaSubstitutes()) {
             String[] parts = line.split("=", 2);
             if (parts.length == 2 && !parts[0].isBlank() && !parts[1].isBlank()) {
                 swaps.put(parts[0].trim(), parts[1].trim());
             }
-        }
-        if (swaps.isEmpty()) {
-            return;
         }
         event.getRecipeJsons().replaceAll((id, json) -> swap(json, swaps));
     }

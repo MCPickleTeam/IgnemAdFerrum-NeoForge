@@ -2,7 +2,7 @@ param([string]$jar = (Get-ChildItem "$PSScriptRoot\..\..\build\moddev\artifacts\
 Add-Type -AssemblyName System.Drawing
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $assets = (Resolve-Path "$PSScriptRoot\..\..\src\main\resources\assets\epos").Path
-New-Item -ItemType Directory -Force "$assets\textures\item\part\tool", "$assets\textures\item\part\large", "$assets\textures\item\part\pole", "$assets\textures\item\part\staff", "$assets\models\item\part\staff", "$assets\models\item\part\tool", "$assets\models\item\part\large", "$assets\models\item\part\pole", "$assets\items" | Out-Null
+New-Item -ItemType Directory -Force "$assets\textures\item\part\tool", "$assets\textures\item\part\large", "$assets\textures\item\part\pole", "$assets\textures\item\part\staff", "$assets\textures\item\part\grip", "$assets\models\item\part\grip", "$assets\models\item\part\staff", "$assets\models\item\part\tool", "$assets\models\item\part\large", "$assets\models\item\part\pole", "$assets\items" | Out-Null
 function C($h) { [System.Drawing.ColorTranslator]::FromHtml($h) }
 function Lum($c) { return (0.3 * $c.R + 0.59 * $c.G + 0.11 * $c.B) / 255.0 }
 $zip = [System.IO.Compression.ZipFile]::OpenRead($jar)
@@ -13,7 +13,7 @@ function Vanilla($path) {
 }
 function IsWood($c) { return ($c.R - $c.B) -gt 25 }
 function New16() { return New-Object System.Drawing.Bitmap(16, 16, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb) }
-function Save($b, $path) { $b.Save("$assets\textures\item\$path.png", [System.Drawing.Imaging.ImageFormat]::Png) }
+function Save($b, $path) { [void][Arms]::Layered($b, $path); $b.Save("$assets\textures\item\$path.png", [System.Drawing.Imaging.ImageFormat]::Png) }
 
 function Ingot($ref) {
   $ns, $path = $ref.Split(":")
@@ -53,8 +53,8 @@ $weaponSteps = [ordered]@{
   mace = @("px 10 5 g", "px 11 4 g", "px 12 1 b", "px 13 1 l", "px 11 2 b", "px 12 2 l", "px 13 2 w", "px 14 2 l", "px 11 3 d", "px 12 3 b", "px 13 3 l", "px 14 3 b", "px 12 4 d", "px 13 4 d")
   hunting_sword_moremia = @("under 7 11 bbbbb", "under2 9 11 ddd", "axis 6 12 lllllll", "edge 6 12 wwwwwww", "axis 13 13 w")
   short_sword_ternus = @("under 7 11 bbbbb", "axis 6 12 lllllll", "edge 6 11 wwwwww", "axis 13 13 w")
-  long_sword_moremia = @("under 7 13 bbbbbbb", "axis 6 14 lddddddll", "edge 6 13 wwwwwwww", "axis 15 15 w")
-  spear_moremia = @("axis 7 10 gdgd", "cross 10 -2 2 gdbdg", "under 12 13 bb", "axis 11 14 llll", "edge 11 13 www", "axis 15 15 w")
+  long_sword_kamerlan = @("under 7 13 bbbbbbb", "axis 6 14 lddddddll", "edge 6 13 wwwwwwww", "axis 15 15 w")
+  spear_ottorlan = @("axis 7 10 gdgd", "cross 10 -2 2 gdbdg", "under 12 13 bb", "axis 11 14 llll", "edge 11 13 www", "axis 15 15 w")
 }
 $gridCols = @{ o = "#1A1512"; w = "#C9C5BB"; l = "#A39E92"; b = "#77726A"; d = "#4E4A44"; g = "#3E3A36" }
 function BladeGridCols($steps, $cols, $n = 16) { $saved = $script:gridCols; $script:gridCols = $cols; try { return BladeGrid $steps $n } finally { $script:gridCols = $saved } }
@@ -96,7 +96,7 @@ $oneSided = @()                                                  # heads are who
 $partOf = @{ war_hammer = "war_hammer_head"; pick = "pick_half"; axe = "axe_half"; shovel = "shovel_head"; hoe = "hoe_head"; hatchet = "hatchet_blade"; broad_axe = "broad_axe_blade"; hammer = "hammer_head"
   hunting_sword = "hunting_sword_blade"; short_sword = "short_sword_blade"; long_sword = "long_sword_blade"; spear = "spear_head"
   dagger = "dagger_blade"; cudgel = "cudgel_head"; mace = "mace_head"
-  hunting_sword_moremia = "moremian_tesak_blade"; long_sword_moremia = "moremian_long_sword_blade"; spear_moremia = "moremian_spear_head"; short_sword_ternus = "ternus_sabre_blade" }
+  hunting_sword_moremia = "moremian_tesak_blade"; long_sword_kamerlan = "kamerlan_long_sword_blade"; spear_ottorlan = "ottorlan_spear_head"; short_sword_ternus = "ternus_sabre_blade"; great_sword_dareolant = "dareolant_great_sword_blade"; broad_axe_rovenolth = "rovenolth_broad_axe_blade"; halberd_rovenolth = "rovenolth_halberd_head" }
 $script:woodTones = $null
 function Wooden($pattern) {
   if ($script:woodTones -eq $null) {
@@ -124,7 +124,8 @@ $swords = [ordered]@{
   dagger                = @{ t = 11; l = 20; style = "dagger" }
   hunting_sword_moremia = @{ t = 13; l = 27; style = "tesak" }
   short_sword_ternus    = @{ t = 13; l = 28; style = "sabre" }
-  long_sword_moremia    = @{ t = 15; l = 31; style = "fuller" }
+  long_sword_kamerlan    = @{ t = 15; l = 31; style = "fuller" }
+  great_sword_dareolant = @{ t = 15; l = 37; style = "great" }
 }
 $G = 5; $GL = 10
 $iconOf = @{}
@@ -272,8 +273,8 @@ $poleBase = @'
 Set-Content -Path "$assets\models\item\part\large_base.json" -Value $largeBase -Encoding ascii
 Set-Content -Path "$assets\models\item\part\pole_base.json" -Value $poleBase -Encoding ascii
 $ov = Join-Path $PSScriptRoot "overrides\item\part"
-$parents = @{ tool = "minecraft:item/handheld"; large = "epos:item/part/large_base"; pole = "epos:item/part/pole_base"; staff = "epos:item/part/pole_base" }
-$made = @{ tool = @{}; large = @{}; pole = @{}; staff = @{} }
+$parents = @{ tool = "minecraft:item/handheld"; large = "epos:item/part/large_base"; pole = "epos:item/part/pole_base"; staff = "epos:item/part/pole_base"; grip = "epos:item/part/large_base" }
+$made = @{ tool = @{}; large = @{}; pole = @{}; staff = @{}; grip = @{} }
 function Model($place, $name, $texture) {
   Set-Content -Path "$assets\models\item\part\$place\$name.json" -Encoding ascii -Value "{ `"parent`": `"$($parents[$place])`", `"textures`": { `"layer0`": `"$texture`" } }"
   $made[$place][$name] = 1
@@ -283,7 +284,7 @@ function ItemModel($name, $place) {
 }
 function Out($b, $place, $name) {
   $own = "$ov\$place\$name.png"; $to = "$assets\textures\item\part\$place\$name.png"
-  if (Test-Path $own) { Copy-Item $own $to -Force } else { $b.Save($to, [System.Drawing.Imaging.ImageFormat]::Png) }
+  if (Test-Path $own) { Copy-Item $own $to -Force } else { [void][Arms]::Layered($b, $name); $b.Save($to, [System.Drawing.Imaging.ImageFormat]::Png) }
   Model $place $name "epos:item/part/$place/$name"
 }
 function Sheet($n) { return New-Object System.Drawing.Bitmap($n, $n, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb) }
@@ -298,6 +299,10 @@ $ramps = @{
   iron = "#26282B", "#3E4247", "#595E64", "#7A7F84", "#9A9EA1", "#BFC2C3"
   rusty_iron = "#2B2220", "#43352F", "#5C4B42", "#756358", "#8E7C6F", "#A89789"
   steel = "#2A3037", "#474F59", "#69727C", "#929CA5", "#BCC5CB", "#E6EBED"
+  black_steel = "#08090C", "#141519", "#232327", "#36353A", "#504D53", "#7C757A"
+  hartstal = "#171B21", "#29313B", "#414C59", "#5E6C7B", "#7F8E9D", "#AEBBC7"
+  moralite = "#130D0C", "#241816", "#392421", "#4F322D", "#67443E", "#835F57"
+  cursed_moralite = "#0E110C", "#1D2219", "#313A29", "#485239", "#616B4E", "#7F8863"
   bronze = "#3B2412", "#5E3A1B", "#855527", "#AB7436", "#CD9650", "#EBC07E"
   brass = "#4A3212", "#6B4A1B", "#A87A2B", "#C8973C", "#E3B551", "#F6DC92"
   gold = "#6A4210", "#96621A", "#C98D22", "#E8B233", "#F8D558", "#FFF0A6"
@@ -333,6 +338,12 @@ foreach ($h in ($mods | Where-Object { $_.slot -eq "head" })) {
     $m = MetalOf $h
     if (-not $metals.Contains($m)) { continue }
     $spec = $swords[$kk]
+    if ($spec.style -eq "great") {
+      Out ([Arms]::Great(64, 20, 29, $spec.l * 2, (Ramp $m), (Rusty $m))) "large" $h.name
+      Loose ([Arms]::Great(32, 20, 27, 61, (Ramp $m), (Rusty $m))) $h.name
+      Out ([Arms]::Great(32, 34, 39, 62, (Ramp $m), (Rusty $m))) "staff" $h.name
+      continue
+    }
     $b = [Arms]::Blade($spec.style, $spec.l, (Ramp $m), (Rusty $m))
     Out $b "large" $h.name
     Loose $b $h.name
@@ -353,6 +364,11 @@ foreach ($h in ($mods | Where-Object { $_.slot -eq "head" })) {
 
 New-Item -ItemType Directory -Force "$assets\textures\item\part\finish", "$assets\models\item\part\finish" | Out-Null
 $finishes = [ordered]@{}
+function Dots($numbers) { return ($numbers | ForEach-Object { ([double]$_).ToString("0.######", [System.Globalization.CultureInfo]::InvariantCulture) }) -join ", " }
+function Moved($models, $move, $size) {
+  return "{ `"type`": `"minecraft:composite`", `"models`": [ $models ], `"transformation`": { `"translation`": [$(Dots $move)], `"left_rotation`": [0, 0, 0, 1], `"scale`": [$(Dots $size)], `"right_rotation`": [0, 0, 0, 1] } }"
+}
+function Great($kk, $place, $model) { if ($place -eq "large" -and $kk -and $swords.Contains($kk) -and $swords[$kk].style -eq "great") { return Moved $model @(0, 0, 0) @(2, 2, 1) }; return $model }
 foreach ($h in ($mods | Where-Object { $_.slot -eq "head" -and $_.item -like "epos:steel_*" })) {
   $kk = KindOf $h; $blade = $swords.Contains($kk)
   foreach ($from in $(if ($blade) { @("large", "staff") } else { @("tool") })) {
@@ -364,7 +380,8 @@ foreach ($h in ($mods | Where-Object { $_.slot -eq "head" -and $_.item -like "ep
       $b.Save("$assets\textures\item\part\finish\$n$tail.png", [System.Drawing.Imaging.ImageFormat]::Png)
       foreach ($place in $(if ($blade) { @($from) } else { @("tool", "pole") })) {
         Set-Content -Path "$assets\models\item\part\finish\${n}_$place.json" -Encoding ascii -Value "{ `"parent`": `"$($parents[$place])`", `"textures`": { `"layer0`": `"epos:item/part/finish/$n$tail`" } }"
-        $finishes["$place $of"] = @($finishes["$place $of"] | Where-Object { $_ }) + "{ `"when`": `"$n`", `"model`": { `"type`": `"minecraft:model`", `"model`": `"epos:item/part/finish/${n}_$place`" } }"
+        $look = "{ `"type`": `"minecraft:model`", `"model`": `"epos:item/part/finish/${n}_$place`" }"; $look = Great $kk $place $look
+        $finishes["$place $of"] = @($finishes["$place $of"] | Where-Object { $_ }) + "{ `"when`": `"$n`", `"model`": $look }"
       }
     } }
     $src.Dispose()
@@ -416,7 +433,7 @@ foreach ($h in ($mods | Where-Object { $_.slot -eq "handle" })) {
   $wood = if ($h.key -eq "bone") { "bone" } elseif ($h.key -like "*_rod") { $h.key -replace "_rod$", "" } else { "wooden" }
   Out ([Arms]::Shaft((Ramp $wood), $(if ($spec.short) { 18 } else { 4 }))) "tool" $h.name
   if ($spec.short) { $b = [Arms]::Grip((Ramp $(if ($h.key -eq "bone") { "bone" } else { "wooden" }))); Out $b "large" $h.name; if ($h.key -eq "short_handle") { Loose $b $h.name } }
-  else { Out ([Arms]::Hold((Ramp $wood))) "large" $h.name }
+  else { Out ([Arms]::Hold((Ramp $wood))) "large" $h.name; Out ([Arms]::LongHold((Ramp $wood))) "grip" $h.name }
 }
 Copy-Item "$assets\textures\item\part\tool\tool_handle.png" "$assets\textures\item\tool_handle.png" -Force
 
@@ -426,6 +443,7 @@ foreach ($w in ($mods | Where-Object { $_.slot -eq "wrap" })) {
   $ramp = Ramp ($w.key -replace "_wire$", ""); $step = $(if ($w.key -eq "leather") { 4 } else { 2 })
   Out ([Arms]::Wrap($ramp, $step, 20, 29)) "tool" $w.name
   Out ([Arms]::Wrap($ramp, $step, 9, 17)) "large" $w.name
+  Out ([Arms]::Wrap($ramp, $step, 9, 25)) "grip" $w.name
   $b = Sheet 32
   for ($x = 5; $x -le 11; $x++) { $y = 31 - $x; $band = Col $c[$x % 2]; $b.SetPixel($x, $y - 1, $band); $b.SetPixel($x, $y, $band); $b.SetPixel($x + 1, $y, (Col $c[0])) }
   Out $b "pole" $w.name
@@ -467,12 +485,14 @@ foreach ($pm in ($mods | Where-Object { $_.slot -eq "pommel" })) {
 }
 $zip.Dispose()
 
-$bases = @{ "tool" = "minecraft:item/handheld"; "large" = "epos:item/part/large_base"; "pole" = "epos:item/part/pole_base"; "staff" = "epos:item/part/pole_base" }
+$bases = @{ "tool" = "minecraft:item/handheld"; "large" = "epos:item/part/large_base"; "pole" = "epos:item/part/pole_base"; "staff" = "epos:item/part/pole_base"; "grip" = "epos:item/part/large_base" }
 $shift = @{ "pole" = "[0.5, 0.5, 0.25]|0.5"; "staff" = "[0.323, 0.323, 0.167]|0.667" }
 function Sel($slot, $place) {
   $cases = @()
   foreach ($md in ($mods | Where-Object { $_.slot -eq $slot })) {
-    if ($made[$place].Contains($md.name)) { $cases += "{ `"when`": `"$($md.key)`", `"model`": { `"type`": `"minecraft:model`", `"model`": `"epos:item/part/$place/$($md.name)`" } }" }
+    if (-not $made[$place].Contains($md.name)) { continue }
+    $look = "{ `"type`": `"minecraft:model`", `"model`": `"epos:item/part/$place/$($md.name)`" }"; $look = Great (KindOf $md) $place $look
+    $cases += "{ `"when`": `"$($md.key)`", `"model`": $look }"
   }
   if ($slot -eq "handle" -and $made[$place].Contains("tool_handle")) { $cases += "{ `"when`": `"stick`", `"model`": { `"type`": `"minecraft:model`", `"model`": `"epos:item/part/$place/tool_handle`" } }" }
   $own = "{ `"type`": `"epos:own_part`", `"slot`": `"$slot`", `"base`": `"$($bases[$place])`" }"
@@ -487,7 +507,16 @@ function Layers($handle, $head, $rest) {
   return "{ `"type`": `"minecraft:composite`", `"models`": [ $(Sel 'handle' $handle), $(Sel 'pommel' $rest), $(Sel 'wrap' $rest), $(Sel 'head' $head), $(Finish $head), $(Sel 'binding' $rest), $(Sel 'guard' $rest) ] }"
 }
 $toolLook = Layers "tool" "tool" "tool"
-$largeLook = "{ `"type`": `"minecraft:composite`", `"models`": [ $(Sel 'head' 'large'), $(Finish 'large'), $(Sel 'handle' 'large'), $(Sel 'pommel' 'large'), $(Sel 'wrap' 'large'), $(Sel 'binding' 'large'), $(Sel 'guard' 'large') ] }"
+function When($keys) { return ($keys | ForEach-Object { "`"$_`"" }) -join ", " }
+$sticks = When ($mods | Where-Object { $_.slot -eq "handle" -and $made["grip"].Contains($_.name) } | ForEach-Object { $_.key })
+$greats = When ($mods | Where-Object { $_.slot -eq "head" -and $swords.Contains((KindOf $_)) -and $swords[(KindOf $_)].style -eq "great" } | ForEach-Object { $_.key })
+$low = 4                                                            # a stick reaches this many pixels below a short grip: room for the second hand
+function ByStick($stick, $short) { return "{ `"type`": `"minecraft:select`", `"property`": `"epos:part`", `"slot`": `"handle`", `"cases`": [ { `"when`": [ $sticks ], `"model`": $stick } ], `"fallback`": $short }" }
+function Lower($look) { return Moved $look @((-$low / 32), (-$low / 32), 0) @(1, 1, 1) }
+function Fit($look, $from, $to) { $s = [Math]::Round(32 / ($to - $from + 1), 4); return Moved $look @((-$from * $s / 32), (-$from * $s / 32), ((1 - $s) / 2)) @($s, $s, $s) }
+$largeLook = "{ `"type`": `"minecraft:composite`", `"models`": [ $(Sel 'head' 'large'), $(Finish 'large'), $(ByStick (Lower (Sel 'handle' 'grip')) (Sel 'handle' 'large')), $(ByStick (Lower (Sel 'pommel' 'large')) (Sel 'pommel' 'large')), $(ByStick (Lower (Sel 'wrap' 'grip')) (Sel 'wrap' 'large')), $(Sel 'binding' 'large'), $(Sel 'guard' 'large') ] }"
+$inSlot = "{ `"type`": `"minecraft:select`", `"property`": `"epos:part`", `"slot`": `"head`", `"cases`": [ { `"when`": [ $greats ], `"model`": $(ByStick (Fit $largeLook (-$low) 37) (Fit $largeLook 0 37)) } ], `"fallback`": $(ByStick (Fit $largeLook (-$low) 31) $largeLook) }"
+$largeLook = "{ `"type`": `"minecraft:select`", `"property`": `"minecraft:display_context`", `"cases`": [ { `"when`": `"gui`", `"model`": $inSlot } ], `"fallback`": $largeLook }"
 $poleHead = "{ `"type`": `"minecraft:composite`", `"models`": [ $(Sel 'head' 'pole'), $(Finish 'pole') ] }"
 $poleLook = "{ `"type`": `"minecraft:composite`", `"models`": [ $(Sel 'handle' 'pole'), $(Sel 'wrap' 'pole'), $poleHead ] }"
 $staffLook = "{ `"type`": `"minecraft:composite`", `"models`": [ $(Sel 'head' 'staff'), $(Finish 'staff'), $(Sel 'handle' 'staff'), $(Sel 'wrap' 'staff') ] }"

@@ -1,1 +1,1 @@
-{ "order": 57, "pages": [ { "recipe": "epos:vat" }, { }, { }, { "recipe": "epos:copper_kettle" }, { }, { "recipe": "epos:millstone" } ] }
+{ "order": 57, "pages": [ { "recipe": "epos:vat" }, { }, { }, { "recipe": "epos:copper_kettle" }, { }, { "recipe": "epos:millstone" }, { "recipe": "epos:grindstone" } ] }

@@ -1,0 +1,154 @@
+{
+  "faction": "epos:one_saint_empire",
+  "palettes": {
+    "drab": [
+      "#8A8470",
+      "#6A5A48",
+      "#5A3A34",
+      "#7A6E58",
+      "#4A423A"
+    ],
+    "livery": [
+      "#C9C2A5",
+      "#C9C2A5",
+      "#B1AB91",
+      "#99937D",
+      "#DDD5B6"
+    ]
+  },
+  "professions": {
+    "epos:warrior": {
+      "outfit": [
+        {
+          "slot": "helmet",
+          "options": [
+            {
+              "item": "epos:iron_barbute",
+              "weight": 3,
+              "worn": [
+                0.15,
+                0.45
+              ]
+            },
+            {
+              "item": "epos:steel_barbute",
+              "weight": 3,
+              "worn": [
+                0.15,
+                0.45
+              ]
+            },
+            {
+              "item": "epos:steel_barbute",
+              "parts": [
+                "epos:helmet_plume"
+              ],
+              "worn": [
+                0.15,
+                0.45
+              ]
+            },
+            {
+              "item": "epos:iron_kettle_hat",
+              "weight": 2,
+              "worn": [
+                0.15,
+                0.45
+              ]
+            },
+            {
+              "item": "epos:iron_sallet",
+              "parts": [
+                "epos:helmet_nasal"
+              ],
+              "worn": [
+                0.15,
+                0.45
+              ]
+            }
+          ]
+        },
+        {
+          "slot": "cuirass",
+          "chance": 0.45,
+          "options": [
+            {
+              "item": "epos:iron_scale_armor",
+              "weight": 3,
+              "worn": [
+                0.15,
+                0.45
+              ]
+            },
+            {
+              "item": "epos:iron_coat_of_plates",
+              "weight": 3,
+              "worn": [
+                0.15,
+                0.45
+              ]
+            },
+            {
+              "item": "epos:iron_cuirass",
+              "weight": 2,
+              "worn": [
+                0.15,
+                0.45
+              ],
+              "parts": [
+                "epos:plate_back",
+                "epos:plate_belly"
+              ]
+            },
+            {
+              "item": "epos:steel_cuirass",
+              "worn": [
+                0.15,
+                0.45
+              ],
+              "parts": [
+                "epos:plate_back",
+                "epos:plate_belly"
+              ]
+            }
+          ]
+        },
+        {
+          "slot": "vambrace",
+          "chance": 0.4,
+          "options": [
+            {
+              "item": "epos:iron_vambraces",
+              "weight": 3,
+              "worn": [
+                0.15,
+                0.45
+              ]
+            },
+            {
+              "item": "epos:iron_vambraces",
+              "weight": 2,
+              "parts": [
+                "epos:arm_shoulder_simple"
+              ],
+              "worn": [
+                0.15,
+                0.45
+              ]
+            },
+            {
+              "item": "epos:steel_vambraces",
+              "parts": [
+                "epos:arm_elbow"
+              ],
+              "worn": [
+                0.15,
+                0.45
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

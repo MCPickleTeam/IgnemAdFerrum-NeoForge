@@ -21,6 +21,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.picklejar.epos.Epos;
+import org.jspecify.annotations.Nullable;
 public final class Arms {
     record Choice(float chance, Map<String, Integer> items) {
     }
@@ -28,8 +29,11 @@ public final class Arms {
     record Kind(String id, int weight, Map<String, Choice> parts) {
     }
 
+    record Own(Identifier arms, float chance) {
+    }
+
     record Set(List<Kind> kinds, Map<String, Integer> metals, Map<String, Choice> parts, int qualityMin, int qualityMax,
-            float wornMin, float wornMax, Map<String, Float> mobs, float drop) {
+            float wornMin, float wornMax, Map<String, Float> mobs, float drop, @Nullable Own own) {
     }
 
     private static final Map<Identifier, Set> SETS = new LinkedHashMap<>();
@@ -37,8 +41,23 @@ public final class Arms {
     private Arms() {
     }
     public static ItemStack make(Identifier id, RandomSource random) {
+        return make(id, random, null);
+    }
+
+    public static ItemStack make(Identifier id, RandomSource random, @Nullable Identifier faction) {
         Set set = SETS.get(id);
-        return set == null ? ItemStack.EMPTY : make(set, random);
+        if (set == null) {
+            return ItemStack.EMPTY;
+        }
+        Set own = faction == null || set.own() == null ? null : SETS.get(set.own().arms());
+        if (own != null && random.nextFloat() < set.own().chance()) {
+            ItemStack weapon = make(new Set(own.kinds(), set.metals(), own.parts(), set.qualityMin(), set.qualityMax(),
+                    set.wornMin(), set.wornMax(), Map.of(), set.drop(), null), random, faction.getPath());
+            if (!weapon.isEmpty()) {
+                return weapon;
+            }
+        }
+        return make(set, random, "common");
     }
     public static boolean arm(Mob mob) {
         Identifier type = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType());
@@ -50,7 +69,7 @@ public final class Arms {
             if (mob.getRandom().nextFloat() >= chance) {
                 return false;
             }
-            ItemStack weapon = make(set, mob.getRandom());
+            ItemStack weapon = make(set, mob.getRandom(), "common");
             if (weapon.isEmpty()) {
                 return false;
             }
@@ -75,13 +94,13 @@ public final class Arms {
         return null;
     }
 
-    private static ItemStack make(Set set, RandomSource random) {
+    private static ItemStack make(Set set, RandomSource random, String style) {
         List<Kind> kinds = new ArrayList<>(set.kinds());
         while (!kinds.isEmpty()) {
             Kind kind = pickKind(kinds, random);
             kinds.remove(kind);
             Map<String, Integer> heads = new HashMap<>();
-            for (ModularTools.Module module : ModularTools.heads(kind.id())) {
+            for (ModularTools.Module module : ModularTools.heads(kind.id(), style)) {
                 Integer weight = set.metals().get(module.material());
                 if (weight != null && weight > 0) {
                     heads.put(module.item(), weight);
@@ -222,7 +241,9 @@ public final class Arms {
             }
         }
         return new Set(kinds, weights(json.getAsJsonObject("metals")), choices(json.getAsJsonObject("parts")),
-                quality[0], quality[1], worn[0], worn[1], mobs, json.has("drop") ? json.get("drop").getAsFloat() : 0.1F);
+                quality[0], quality[1], worn[0], worn[1], mobs, json.has("drop") ? json.get("drop").getAsFloat() : 0.1F,
+                json.has("own") ? new Own(Identifier.parse(json.getAsJsonObject("own").get("arms").getAsString()),
+                        json.getAsJsonObject("own").get("chance").getAsFloat()) : null);
     }
 
     public static final class Loader extends SimplePreparableReloadListener<Map<Identifier, Set>> {

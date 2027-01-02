@@ -62,6 +62,18 @@ public final class WeaponWear {
         return holds(whole(stack), number("worn_from", 0.75), number("worn_least", 0.55));
     }
 
+    public static double holdsAt(double whole) {
+        return holds(whole, number("worn_from", 0.75), number("worn_least", 0.55));
+    }
+
+    public static double honed() {
+        return number("honed", 0.1);
+    }
+
+    public static double keen(float edge) {
+        return holds(edge, number("edge_from", 0.5), number("edge_least", 0.5));
+    }
+
     static double holds(double whole, double from, double least) {
         return whole >= from || from <= 0 ? 1.0 : least + (1 - least) * Math.max(0, whole) / from;
     }
@@ -92,11 +104,11 @@ public final class WeaponWear {
             wear(attacker, attacker.getMainHandItem(), amount, guard);
         }
         if (!shield && guard != null) {
-            wear(defender, guard, amount * number("guarding", 0.5), attacker == null ? ItemStack.EMPTY : attacker.getMainHandItem());
+            ModularTools.under(ModularTools.GUARD, () -> wear(defender, guard, amount, attacker == null ? ItemStack.EMPTY : attacker.getMainHandItem()));
         }
     }
 
-    private static ItemStack metalPart(ItemStack stack) {
+    public static ItemStack metalPart(ItemStack stack) {
         String head = ModularTools.isTool(stack) ? ModularTools.in(stack, ToolSlots.HEAD) : null;
         return head == null ? stack : new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(head)));
     }

@@ -1,0 +1,1 @@
+{ "type": "epos:disassemble", "when": { "work": "closed_greaves" }, "grants": [ "epos:armor/closed_greaves" ], "share": 0.6 }
