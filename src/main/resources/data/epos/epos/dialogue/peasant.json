@@ -11,8 +11,51 @@
         },
         {
           "say": "dialogue.epos.work.peasant.3"
+        },
+        {
+          "say": "dialogue.epos.work.peasant.4"
+        },
+        {
+          "say": "dialogue.epos.work.peasant.5"
+        },
+        {
+          "say": "dialogue.epos.work.peasant.6"
+        },
+        {
+          "say": "dialogue.epos.work.peasant.7"
+        },
+        {
+          "say": "dialogue.epos.work.peasant.8"
+        },
+        {
+          "say": "dialogue.epos.work.peasant.9"
+        },
+        {
+          "say": "dialogue.epos.work.peasant.10"
+        },
+        {
+          "say": "dialogue.epos.work.peasant.11"
+        },
+        {
+          "say": "dialogue.epos.work.peasant.12"
         }
       ]
     }
+  },
+  "adds": {
+    "chat": [
+      {
+        "say": "dialogue.epos.bark.peasant.chat.1",
+        "reply": "reply_field"
+      },
+      {
+        "say": "dialogue.epos.bark.peasant.chat.2",
+        "reply": "reply_field"
+      },
+      {
+        "say": "dialogue.epos.bark.peasant.chat.3",
+        "reply": "reply_field"
+      }
+    ]
   }
 }

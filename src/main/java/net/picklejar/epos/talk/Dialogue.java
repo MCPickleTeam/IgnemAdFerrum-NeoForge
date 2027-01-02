@@ -10,6 +10,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
@@ -20,7 +21,8 @@ import net.neoforged.neoforge.registries.DataPackRegistryEvent;
 import net.picklejar.epos.Epos;
 import net.picklejar.epos.skills.Skill;
 
-public record Dialogue(Optional<Identifier> parent, Map<String, Node> nodes, Map<String, List<Dialogue.Line>> barks) {
+public record Dialogue(Optional<Identifier> parent, Map<String, Node> nodes, Map<String, List<Dialogue.Line>> barks, Map<String, List<Dialogue.Line>> adds,
+                       Optional<Patience> patience) {
     public static final ResourceKey<Registry<Dialogue>> REGISTRY =
             ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath(Epos.MODID, "dialogue"));
     public static final Identifier COMMON = Identifier.fromNamespaceAndPath(Epos.MODID, "common");
@@ -32,8 +34,26 @@ public record Dialogue(Optional<Identifier> parent, Map<String, Node> nodes, Map
     public static final Codec<Dialogue> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Identifier.CODEC.optionalFieldOf("parent").forGetter(Dialogue::parent),
             Codec.unboundedMap(Codec.STRING, Node.CODEC).optionalFieldOf("nodes", Map.of()).forGetter(Dialogue::nodes),
-            Codec.unboundedMap(Codec.STRING, Line.CODEC.listOf()).optionalFieldOf("barks", Map.of()).forGetter(Dialogue::barks)
+            Codec.unboundedMap(Codec.STRING, Line.CODEC.listOf()).optionalFieldOf("barks", Map.of()).forGetter(Dialogue::barks),
+            Codec.unboundedMap(Codec.STRING, Line.CODEC.listOf()).optionalFieldOf("adds", Map.of()).forGetter(Dialogue::adds),
+            Patience.CODEC.optionalFieldOf("patience").forGetter(Dialogue::patience)
     ).apply(instance, Dialogue::new));
+
+    public record Patience(int answer, int demand, int trade, int last, int rests, int forgives) {
+        static final Patience USUAL = new Patience(1200, 800, 3600, 600, 600, 3);
+        private static final Codec<Patience> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                ExtraCodecs.POSITIVE_INT.optionalFieldOf("answer", USUAL.answer).forGetter(Patience::answer),
+                ExtraCodecs.POSITIVE_INT.optionalFieldOf("demand", USUAL.demand).forGetter(Patience::demand),
+                ExtraCodecs.POSITIVE_INT.optionalFieldOf("trade", USUAL.trade).forGetter(Patience::trade),
+                ExtraCodecs.POSITIVE_INT.optionalFieldOf("last", USUAL.last).forGetter(Patience::last),
+                ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("rests", USUAL.rests).forGetter(Patience::rests),
+                ExtraCodecs.POSITIVE_INT.optionalFieldOf("forgives", USUAL.forgives).forGetter(Patience::forgives)
+        ).apply(instance, Patience::new));
+
+        boolean out(int idle, boolean trades, boolean over, boolean demands) {
+            return idle >= (trades ? trade : over ? last : demands ? demand : answer);
+        }
+    }
 
     public record Range(double min, double max) {
         static final Range ANY = new Range(Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY);
@@ -47,7 +67,8 @@ public record Dialogue(Optional<Identifier> parent, Map<String, Node> nodes, Map
         }
     }
 
-    public record Line(String say, List<Hearsay.Fact> facts, Range reputation, Range unrest, Range opinion, Range met, List<Identifier> natures) {
+    public record Line(String say, List<Hearsay.Fact> facts, Range reputation, Range unrest, Range opinion, Range met, List<Identifier> natures,
+            List<Identifier> factions, Range hours, Optional<Boolean> rain, Optional<String> reply) {
         private static final Codec<Line> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 ExtraCodecs.NON_EMPTY_STRING.fieldOf("say").forGetter(Line::say),
                 Hearsay.Fact.CODEC.listOf().optionalFieldOf("facts", List.of()).forGetter(Line::facts),
@@ -55,8 +76,16 @@ public record Dialogue(Optional<Identifier> parent, Map<String, Node> nodes, Map
                 Range.CODEC.optionalFieldOf("unrest", Range.ANY).forGetter(Line::unrest),
                 Range.CODEC.optionalFieldOf("opinion", Range.ANY).forGetter(Line::opinion),
                 Range.CODEC.optionalFieldOf("met", Range.ANY).forGetter(Line::met),
-                Identifier.CODEC.listOf().optionalFieldOf("natures", List.of()).forGetter(Line::natures)
+                Identifier.CODEC.listOf().optionalFieldOf("natures", List.of()).forGetter(Line::natures),
+                Identifier.CODEC.listOf().optionalFieldOf("factions", List.of()).forGetter(Line::factions),
+                Range.CODEC.optionalFieldOf("hours", Range.ANY).forGetter(Line::hours),
+                Codec.BOOL.optionalFieldOf("rain").forGetter(Line::rain),
+                Codec.STRING.optionalFieldOf("reply").forGetter(Line::reply)
         ).apply(instance, Line::new));
+
+        boolean special() {
+            return !natures.isEmpty() || !factions.isEmpty() || !hours.equals(Range.ANY) || rain.isPresent();
+        }
     }
 
     public record Check(Optional<Skill> skill, Range opinion, int level, List<Identifier> natures, String fails) {
@@ -117,7 +146,7 @@ public record Dialogue(Optional<Identifier> parent, Map<String, Node> nodes, Map
         ).apply(instance, Node::new));
     }
 
-    public record Whole(Map<String, Node> nodes, Map<String, List<Line>> barks) {
+    public record Whole(Map<String, Node> nodes, Map<String, List<Line>> barks, Patience patience) {
     }
 
     public static void registries(DataPackRegistryEvent.NewRegistry event) {
@@ -149,8 +178,9 @@ public record Dialogue(Optional<Identifier> parent, Map<String, Node> nodes, Map
         line.forEach(one -> {
             nodes.putAll(one.nodes);
             barks.putAll(one.barks);
+            one.adds.forEach((occasion, lines) -> barks.merge(occasion, lines, (old, more) -> Stream.concat(old.stream(), more.stream()).toList()));
         });
-        return new Whole(Map.copyOf(nodes), Map.copyOf(barks));
+        return new Whole(Map.copyOf(nodes), Map.copyOf(barks), line.reversed().stream().flatMap(one -> one.patience.stream()).findFirst().orElse(Patience.USUAL));
     }
 
     static List<Choice> choices(Map<String, Node> nodes, String at, Predicate<Choice> open, Predicate<Line> sayable) {

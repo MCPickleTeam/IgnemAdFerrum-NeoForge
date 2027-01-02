@@ -11,8 +11,45 @@
         },
         {
           "say": "dialogue.epos.work.smith.3"
+        },
+        {
+          "say": "dialogue.epos.work.smith.4"
+        },
+        {
+          "say": "dialogue.epos.work.smith.5"
+        },
+        {
+          "say": "dialogue.epos.work.smith.6"
+        },
+        {
+          "say": "dialogue.epos.work.smith.7"
+        },
+        {
+          "say": "dialogue.epos.work.smith.8"
+        },
+        {
+          "say": "dialogue.epos.work.smith.9"
+        },
+        {
+          "say": "dialogue.epos.work.smith.10"
+        },
+        {
+          "say": "dialogue.epos.work.smith.11"
         }
       ]
     }
+  },
+  "adds": {
+    "chat": [
+      {
+        "say": "dialogue.epos.bark.smith.chat.1"
+      },
+      {
+        "say": "dialogue.epos.bark.smith.chat.2"
+      },
+      {
+        "say": "dialogue.epos.bark.smith.chat.3"
+      }
+    ]
   }
 }

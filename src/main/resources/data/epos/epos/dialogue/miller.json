@@ -11,8 +11,42 @@
         },
         {
           "say": "dialogue.epos.work.miller.3"
+        },
+        {
+          "say": "dialogue.epos.work.miller.4"
+        },
+        {
+          "say": "dialogue.epos.work.miller.5"
+        },
+        {
+          "say": "dialogue.epos.work.miller.6"
+        },
+        {
+          "say": "dialogue.epos.work.miller.7"
+        },
+        {
+          "say": "dialogue.epos.work.miller.8"
+        },
+        {
+          "say": "dialogue.epos.work.miller.9"
+        },
+        {
+          "say": "dialogue.epos.work.miller.10"
+        },
+        {
+          "say": "dialogue.epos.work.miller.11"
         }
       ]
     }
+  },
+  "adds": {
+    "chat": [
+      {
+        "say": "dialogue.epos.bark.miller.chat.1"
+      },
+      {
+        "say": "dialogue.epos.bark.miller.chat.2"
+      }
+    ]
   }
 }

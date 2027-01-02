@@ -20,6 +20,7 @@ import net.picklejar.epos.common.config.ModConfigs;
 import net.picklejar.epos.faction.Villages;
 import net.picklejar.epos.network.GatherS2C;
 import net.picklejar.epos.handler.ServerState;
+import net.picklejar.epos.talk.Demands;
 import net.picklejar.epos.talk.Dialogue;
 import net.picklejar.epos.talk.Talks;
 import net.picklejar.epos.trade.Shop;
@@ -129,6 +130,7 @@ public final class Surrender {
 
     public static void defied(Person guard, ServerPlayer player) {
         rise(player);
+        Demands.defied(guard.village(), player);
         WORDS.entrySet().removeIf(one -> one.getValue().player.equals(player.getUUID()) && guard.village() != null && guard.village().equals(one.getKey().village()));
         refuse(guard, player);
     }
@@ -186,6 +188,9 @@ public final class Surrender {
             if (Talks.with(person) == player) {
                 person.getNavigation().stop();
                 word.until = now + COMES;
+            } else if (Talks.hunted(player)) {
+                person.getNavigation().stop();
+                word.until = now + COMES;
             } else if (now + 1 >= word.until) {
                 if (word.ransom > 0) {
                     broken(person, player);
@@ -196,7 +201,9 @@ public final class Surrender {
                 }
             } else {
                 person.getNavigation().stop();
-                if (Talks.confront(player, person, person.outlaw() ? Dialogue.EXTORT : Dialogue.OFFENCE)) {
+                if (!person.outlaw() && Demands.resting(person, player)) {
+                    word.stage = Stage.SPARES;
+                } else if (Talks.confront(player, person, person.outlaw() ? Dialogue.EXTORT : Dialogue.OFFENCE)) {
                     word.stage = person.outlaw() ? Stage.COMES : Stage.SPARES;
                 }
             }

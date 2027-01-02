@@ -101,6 +101,41 @@ class DialogueTest {
     }
 
     @Test
+    void everyAnswerIsThereAndHagglingHasItsWords() throws IOException {
+        Map<Identifier, Dialogue> all = dialogues();
+        Map<String, List<Dialogue.Line>> common = all.get(Dialogue.COMMON).barks();
+        all.values().stream().flatMap(one -> Stream.concat(one.barks().values().stream(), one.adds().values().stream())).flatMap(List::stream)
+                .flatMap(line -> line.reply().stream()).forEach(reply -> assertTrue(common.containsKey(reply), reply));
+        for (String language : List.of("en_us", "uk_ua")) {
+            JsonObject words = json(Path.of("src", "main", "lang", language + ".json"));
+            for (String occasion : List.of("open", "more", "tired", "enough", "no_room", "bye", "insulted", "done", "too_poor", "empty_purse", "gone")) {
+                for (int i = 1; i <= 10; i++) {
+                    assertTrue(words.has("trade.epos." + occasion + "." + i), language + " " + occasion + " " + i);
+                }
+            }
+            all.values().stream().flatMap(one -> one.adds().values().stream()).flatMap(List::stream).forEach(line -> assertTrue(words.has(line.say()), line.say()));
+        }
+    }
+
+    @Test
+    void nobodyRepeatsWhatWasJustSaid() throws IOException {
+        List<Dialogue.Line> lines = dialogues().get(Dialogue.COMMON).barks().get("busy").subList(0, 3);
+        String first = lines.get(0).say();
+        String second = lines.get(1).say();
+        String third = lines.get(2).say();
+        assertEquals(List.of(lines.get(2)), Talks.fresh(lines, List.of(first, second)));
+        assertEquals(List.of(lines.get(1)), Talks.fresh(lines, List.of(second, third, first)));
+    }
+
+    @Test
+    void aTradeAddsItsWordsToTheCommonOnes() throws IOException {
+        Map<Identifier, Dialogue> all = dialogues();
+        Dialogue common = all.get(Dialogue.COMMON);
+        Dialogue smith = all.get(Identifier.parse("epos:smith"));
+        assertEquals(common.barks().get("chat").size() + smith.adds().get("chat").size(), Dialogue.merge(List.of(common, smith)).barks().get("chat").size());
+    }
+
+    @Test
     void everyNameIsTranslated() throws IOException {
         JsonObject words = json(Path.of("src", "main", "lang", "uk_ua.json"));
         try (Stream<Path> banks = Files.list(DATA.resolve("epos/folk_names"))) {

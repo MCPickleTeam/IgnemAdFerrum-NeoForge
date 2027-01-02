@@ -8,6 +8,48 @@
         },
         {
           "say": "dialogue.epos.work.soldier.2"
+        },
+        {
+          "say": "dialogue.epos.work.soldier.3"
+        },
+        {
+          "say": "dialogue.epos.work.soldier.4"
+        },
+        {
+          "say": "dialogue.epos.work.soldier.5"
+        },
+        {
+          "say": "dialogue.epos.work.soldier.6"
+        },
+        {
+          "say": "dialogue.epos.work.soldier.7"
+        },
+        {
+          "say": "dialogue.epos.work.soldier.8"
+        },
+        {
+          "say": "dialogue.epos.work.soldier.9"
+        },
+        {
+          "say": "dialogue.epos.work.soldier.10"
+        },
+        {
+          "say": "dialogue.epos.work.soldier.11",
+          "factions": [
+            "epos:dareolant"
+          ]
+        },
+        {
+          "say": "dialogue.epos.work.soldier.12",
+          "factions": [
+            "epos:rovenolth"
+          ]
+        },
+        {
+          "say": "dialogue.epos.work.soldier.13",
+          "factions": [
+            "epos:antoiedu_lan"
+          ]
         }
       ]
     },
@@ -21,6 +63,60 @@
         },
         {
           "say": "dialogue.epos.offence.stop.3"
+        },
+        {
+          "say": "dialogue.epos.offence.stop.4"
+        },
+        {
+          "say": "dialogue.epos.offence.stop.5"
+        },
+        {
+          "say": "dialogue.epos.offence.stop.6"
+        },
+        {
+          "say": "dialogue.epos.offence.stop.7"
+        },
+        {
+          "say": "dialogue.epos.offence.stop.8"
+        },
+        {
+          "say": "dialogue.epos.offence.stop.9"
+        },
+        {
+          "say": "dialogue.epos.offence.stop.10",
+          "natures": [
+            "epos:grim"
+          ]
+        },
+        {
+          "say": "dialogue.epos.offence.stop.11",
+          "natures": [
+            "epos:kindly"
+          ]
+        },
+        {
+          "say": "dialogue.epos.offence.stop.12",
+          "natures": [
+            "epos:proud"
+          ]
+        },
+        {
+          "say": "dialogue.epos.offence.stop.13",
+          "natures": [
+            "epos:chatty"
+          ]
+        },
+        {
+          "say": "dialogue.epos.offence.stop.14",
+          "natures": [
+            "epos:timid"
+          ]
+        },
+        {
+          "say": "dialogue.epos.offence.stop.15",
+          "natures": [
+            "epos:sly"
+          ]
         }
       ],
       "choices": [
@@ -97,6 +193,36 @@
         },
         {
           "say": "dialogue.epos.offence.paid.2"
+        },
+        {
+          "say": "dialogue.epos.offence.paid.3"
+        },
+        {
+          "say": "dialogue.epos.offence.paid.4"
+        },
+        {
+          "say": "dialogue.epos.offence.paid.5"
+        },
+        {
+          "say": "dialogue.epos.offence.paid.6"
+        },
+        {
+          "say": "dialogue.epos.offence.paid.7",
+          "natures": [
+            "epos:grim"
+          ]
+        },
+        {
+          "say": "dialogue.epos.offence.paid.8",
+          "natures": [
+            "epos:kindly"
+          ]
+        },
+        {
+          "say": "dialogue.epos.offence.paid.9",
+          "natures": [
+            "epos:sly"
+          ]
         }
       ]
     },
@@ -108,6 +234,36 @@
         },
         {
           "say": "dialogue.epos.offence.let_go.2"
+        },
+        {
+          "say": "dialogue.epos.offence.let_go.3"
+        },
+        {
+          "say": "dialogue.epos.offence.let_go.4"
+        },
+        {
+          "say": "dialogue.epos.offence.let_go.5"
+        },
+        {
+          "say": "dialogue.epos.offence.let_go.6"
+        },
+        {
+          "say": "dialogue.epos.offence.let_go.7",
+          "natures": [
+            "epos:kindly"
+          ]
+        },
+        {
+          "say": "dialogue.epos.offence.let_go.8",
+          "natures": [
+            "epos:grim"
+          ]
+        },
+        {
+          "say": "dialogue.epos.offence.let_go.9",
+          "natures": [
+            "epos:timid"
+          ]
         }
       ]
     },
@@ -115,6 +271,21 @@
       "lines": [
         {
           "say": "dialogue.epos.offence.poor.1"
+        },
+        {
+          "say": "dialogue.epos.offence.poor.2"
+        },
+        {
+          "say": "dialogue.epos.offence.poor.3"
+        },
+        {
+          "say": "dialogue.epos.offence.poor.4"
+        },
+        {
+          "say": "dialogue.epos.offence.poor.5",
+          "natures": [
+            "epos:sly"
+          ]
         }
       ],
       "choices": [
@@ -181,6 +352,42 @@
         },
         {
           "say": "dialogue.epos.offence.firm.2"
+        },
+        {
+          "say": "dialogue.epos.offence.firm.3"
+        },
+        {
+          "say": "dialogue.epos.offence.firm.4"
+        },
+        {
+          "say": "dialogue.epos.offence.firm.5"
+        },
+        {
+          "say": "dialogue.epos.offence.firm.6"
+        },
+        {
+          "say": "dialogue.epos.offence.firm.7",
+          "natures": [
+            "epos:grim"
+          ]
+        },
+        {
+          "say": "dialogue.epos.offence.firm.8",
+          "natures": [
+            "epos:kindly"
+          ]
+        },
+        {
+          "say": "dialogue.epos.offence.firm.9",
+          "natures": [
+            "epos:proud"
+          ]
+        },
+        {
+          "say": "dialogue.epos.offence.firm.10",
+          "natures": [
+            "epos:timid"
+          ]
         }
       ],
       "choices": [
@@ -231,6 +438,48 @@
         },
         {
           "say": "dialogue.epos.bag.stop.3"
+        },
+        {
+          "say": "dialogue.epos.bag.stop.4"
+        },
+        {
+          "say": "dialogue.epos.bag.stop.5"
+        },
+        {
+          "say": "dialogue.epos.bag.stop.6"
+        },
+        {
+          "say": "dialogue.epos.bag.stop.7"
+        },
+        {
+          "say": "dialogue.epos.bag.stop.8",
+          "natures": [
+            "epos:grim"
+          ]
+        },
+        {
+          "say": "dialogue.epos.bag.stop.9",
+          "natures": [
+            "epos:kindly"
+          ]
+        },
+        {
+          "say": "dialogue.epos.bag.stop.10",
+          "natures": [
+            "epos:sly"
+          ]
+        },
+        {
+          "say": "dialogue.epos.bag.stop.11",
+          "natures": [
+            "epos:proud"
+          ]
+        },
+        {
+          "say": "dialogue.epos.bag.stop.12",
+          "natures": [
+            "epos:chatty"
+          ]
         }
       ],
       "choices": [
@@ -267,6 +516,33 @@
         },
         {
           "say": "dialogue.epos.bag.clean.2"
+        },
+        {
+          "say": "dialogue.epos.bag.clean.3"
+        },
+        {
+          "say": "dialogue.epos.bag.clean.4"
+        },
+        {
+          "say": "dialogue.epos.bag.clean.5"
+        },
+        {
+          "say": "dialogue.epos.bag.clean.6",
+          "natures": [
+            "epos:sly"
+          ]
+        },
+        {
+          "say": "dialogue.epos.bag.clean.7",
+          "natures": [
+            "epos:proud"
+          ]
+        },
+        {
+          "say": "dialogue.epos.bag.clean.8",
+          "natures": [
+            "epos:kindly"
+          ]
         }
       ]
     },
@@ -278,6 +554,30 @@
         },
         {
           "say": "dialogue.epos.bag.trusted.2"
+        },
+        {
+          "say": "dialogue.epos.bag.trusted.3"
+        },
+        {
+          "say": "dialogue.epos.bag.trusted.4"
+        },
+        {
+          "say": "dialogue.epos.bag.trusted.5",
+          "natures": [
+            "epos:kindly"
+          ]
+        },
+        {
+          "say": "dialogue.epos.bag.trusted.6",
+          "natures": [
+            "epos:sly"
+          ]
+        },
+        {
+          "say": "dialogue.epos.bag.trusted.7",
+          "natures": [
+            "epos:grim"
+          ]
         }
       ]
     },
@@ -288,6 +588,27 @@
         },
         {
           "say": "dialogue.epos.bag.firm.2"
+        },
+        {
+          "say": "dialogue.epos.bag.firm.3"
+        },
+        {
+          "say": "dialogue.epos.bag.firm.4"
+        },
+        {
+          "say": "dialogue.epos.bag.firm.5"
+        },
+        {
+          "say": "dialogue.epos.bag.firm.6",
+          "natures": [
+            "epos:grim"
+          ]
+        },
+        {
+          "say": "dialogue.epos.bag.firm.7",
+          "natures": [
+            "epos:proud"
+          ]
         }
       ],
       "choices": [
@@ -312,6 +633,33 @@
         },
         {
           "say": "dialogue.epos.bag.found.2"
+        },
+        {
+          "say": "dialogue.epos.bag.found.3"
+        },
+        {
+          "say": "dialogue.epos.bag.found.4"
+        },
+        {
+          "say": "dialogue.epos.bag.found.5"
+        },
+        {
+          "say": "dialogue.epos.bag.found.6",
+          "natures": [
+            "epos:kindly"
+          ]
+        },
+        {
+          "say": "dialogue.epos.bag.found.7",
+          "natures": [
+            "epos:proud"
+          ]
+        },
+        {
+          "say": "dialogue.epos.bag.found.8",
+          "natures": [
+            "epos:sly"
+          ]
         }
       ],
       "choices": [
@@ -360,11 +708,89 @@
       },
       {
         "say": "dialogue.epos.bark.soldier.2"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.fight.1"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.fight.2"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.fight.3"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.fight.4"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.fight.5"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.fight.6"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.fight.7",
+        "factions": [
+          "epos:dareolant"
+        ]
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.fight.8",
+        "factions": [
+          "epos:dareolant"
+        ]
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.fight.9",
+        "factions": [
+          "epos:rovenolth"
+        ]
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.fight.10",
+        "factions": [
+          "epos:rovenolth"
+        ]
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.fight.11",
+        "factions": [
+          "epos:ternus"
+        ]
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.fight.12",
+        "factions": [
+          "epos:moremia"
+        ]
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.fight.13",
+        "factions": [
+          "epos:one_saint_empire"
+        ]
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.fight.14",
+        "factions": [
+          "epos:antoiedu_lan"
+        ]
       }
     ],
     "hurt": [
       {
         "say": "dialogue.epos.bark.soldier.3"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.hurt.1"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.hurt.2"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.hurt.3"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.hurt.4"
       }
     ],
     "part": [
@@ -376,6 +802,61 @@
       },
       {
         "say": "dialogue.epos.bark.part.3"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.part.1"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.part.2"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.part.3"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.part.4"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.part.5"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.part.6",
+        "natures": [
+          "epos:grim"
+        ]
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.part.7",
+        "natures": [
+          "epos:kindly"
+        ]
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.part.8",
+        "natures": [
+          "epos:chatty"
+        ]
+      }
+    ],
+    "unanswered": [
+      {
+        "say": "dialogue.epos.bark.soldier.unanswered.1"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.unanswered.2"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.unanswered.3"
+      }
+    ],
+    "sheathe": [
+      {
+        "say": "dialogue.epos.bark.soldier.sheathe.1"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.sheathe.2"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.sheathe.3"
       }
     ],
     "resist": [
@@ -384,6 +865,30 @@
       },
       {
         "say": "dialogue.epos.bark.resist.2"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.resist.1"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.resist.2"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.resist.3"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.resist.4"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.resist.5",
+        "natures": [
+          "epos:kindly"
+        ]
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.resist.6",
+        "natures": [
+          "epos:grim"
+        ]
       }
     ],
     "yielded": [
@@ -403,6 +908,39 @@
       },
       {
         "say": "dialogue.epos.bark.follow.3"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.follow.1"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.follow.2"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.follow.3"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.follow.4"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.follow.5"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.follow.6",
+        "natures": [
+          "epos:kindly"
+        ]
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.follow.7",
+        "natures": [
+          "epos:chatty"
+        ]
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.follow.8",
+        "natures": [
+          "epos:grim"
+        ]
       }
     ],
     "seizes": [
@@ -411,6 +949,34 @@
       },
       {
         "say": "dialogue.epos.bark.seizes.2"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.seizes.1"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.seizes.2"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.seizes.3"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.seizes.4"
+      }
+    ]
+  },
+  "adds": {
+    "chat": [
+      {
+        "say": "dialogue.epos.bark.soldier.chat.1"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.chat.2"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.chat.3"
+      },
+      {
+        "say": "dialogue.epos.bark.soldier.chat.4"
       }
     ]
   }

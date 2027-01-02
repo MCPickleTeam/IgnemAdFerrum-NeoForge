@@ -8,8 +8,42 @@
         },
         {
           "say": "dialogue.epos.work.scholar.2"
+        },
+        {
+          "say": "dialogue.epos.work.scholar.3"
+        },
+        {
+          "say": "dialogue.epos.work.scholar.4"
+        },
+        {
+          "say": "dialogue.epos.work.scholar.5"
+        },
+        {
+          "say": "dialogue.epos.work.scholar.6"
+        },
+        {
+          "say": "dialogue.epos.work.scholar.7"
+        },
+        {
+          "say": "dialogue.epos.work.scholar.8"
+        },
+        {
+          "say": "dialogue.epos.work.scholar.9"
+        },
+        {
+          "say": "dialogue.epos.work.scholar.10"
         }
       ]
     }
+  },
+  "adds": {
+    "chat": [
+      {
+        "say": "dialogue.epos.bark.scholar.chat.1"
+      },
+      {
+        "say": "dialogue.epos.bark.scholar.chat.2"
+      }
+    ]
   }
 }

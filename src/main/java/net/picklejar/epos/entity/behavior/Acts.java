@@ -32,6 +32,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.server.level.ServerPlayer;
 import net.picklejar.epos.entity.Downed;
 import net.picklejar.epos.faction.Villages;
+import net.picklejar.epos.talk.Demands;
 import net.picklejar.epos.talk.Talks;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
@@ -44,7 +45,6 @@ import net.picklejar.epos.entity.Captivity;
 import net.picklejar.epos.entity.Dread;
 import net.picklejar.epos.entity.Gang;
 import net.picklejar.epos.entity.Justice;
-import net.picklejar.epos.entity.Losses;
 import net.picklejar.epos.entity.Person;
 import net.picklejar.epos.entity.Reports;
 import net.picklejar.epos.entity.Surrender;
@@ -312,14 +312,12 @@ public final class Acts {
     private static final class Peacekeeping extends Goal {
         private static final int LOOKS_EVERY = 10;
         private static final int WAITS = 100;
-        private static final int PATIENCE = 3;
         private static final double REACH = 3;
 
         private final Person person;
         private final KeepPeace duty;
         private ServerPlayer culprit;
         private int restsUntil;
-        private int ignored;
 
         private Peacekeeping(Person person, KeepPeace duty) {
             this.person = person;
@@ -334,7 +332,7 @@ public final class Acts {
 
         private boolean owes(ServerPlayer player) {
             return !player.getAbilities().invulnerable && !player.isSpectator() && player.isAlive() && !Downed.is(player) && !Captivity.bound(player) && person.distanceTo(player) <= duty.within()
-                    && (!brawlers(player).isEmpty() || (Villages.of(player.level()).fine(person.village(), player) > 0 || Losses.of(player.level()).wants(person, player)) && person.canAttack(player));
+                    && (!brawlers(player).isEmpty() || person.canAttack(player) && Demands.step(person, player) != Demands.Step.WAITS);
         }
 
         @Override
@@ -371,24 +369,29 @@ public final class Acts {
                 brawlers.forEach(Person::calmDown);
                 person.voice().bark("part");
             }
-            int fine = Villages.of(culprit.level()).fine(person.village(), culprit);
-            if (fine <= 0 && !Losses.of(culprit.level()).wants(person, culprit)) {
-                restsUntil = person.tickCount + WAITS;
-            } else if (fine > 0 ? Talks.accost(culprit, person) : Talks.inspect(culprit, person)) {
-                restsUntil = person.tickCount + WAITS;
-                ignored++;
-            } else if (Talks.with(person) == null && ignored >= PATIENCE) {
-                ignored = 0;
-                person.voice().bark("resist");
-                Surrender.defied(person, culprit);
+            restsUntil = person.tickCount + WAITS;
+            switch (Demands.step(person, culprit)) {
+                case WAITS -> { }
+                case ASKS -> {
+                    if (Villages.of(culprit.level()).fine(person.village(), culprit) > 0) {
+                        Talks.accost(culprit, person);
+                    } else {
+                        Talks.inspect(culprit, person);
+                    }
+                }
+                case WARNS -> {
+                    person.voice().bark("sheathe");
+                    Demands.warned(person, culprit);
+                }
+                case STRIKES -> {
+                    person.voice().bark("resist");
+                    Surrender.defied(person, culprit);
+                }
             }
         }
 
         @Override
         public void stop() {
-            if (culprit != null && Villages.of(culprit.level()).fine(person.village(), culprit) <= 0 && !Losses.of(culprit.level()).wants(person, culprit)) {
-                ignored = 0;
-            }
             person.getNavigation().stop();
             culprit = null;
         }

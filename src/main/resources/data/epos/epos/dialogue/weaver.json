@@ -11,8 +11,42 @@
         },
         {
           "say": "dialogue.epos.work.weaver.3"
+        },
+        {
+          "say": "dialogue.epos.work.weaver.4"
+        },
+        {
+          "say": "dialogue.epos.work.weaver.5"
+        },
+        {
+          "say": "dialogue.epos.work.weaver.6"
+        },
+        {
+          "say": "dialogue.epos.work.weaver.7"
+        },
+        {
+          "say": "dialogue.epos.work.weaver.8"
+        },
+        {
+          "say": "dialogue.epos.work.weaver.9"
+        },
+        {
+          "say": "dialogue.epos.work.weaver.10"
+        },
+        {
+          "say": "dialogue.epos.work.weaver.11"
         }
       ]
     }
+  },
+  "adds": {
+    "chat": [
+      {
+        "say": "dialogue.epos.bark.weaver.chat.1"
+      },
+      {
+        "say": "dialogue.epos.bark.weaver.chat.2"
+      }
+    ]
   }
 }

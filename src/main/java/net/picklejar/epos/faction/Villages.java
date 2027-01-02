@@ -27,6 +27,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.picklejar.epos.Epos;
 import net.picklejar.epos.entity.Person;
+import net.picklejar.epos.talk.Demands;
 import net.picklejar.epos.worldgen.MappedLand;
 import net.picklejar.epos.worldgen.settlement.Settlements;
 import org.jspecify.annotations.Nullable;
@@ -224,6 +225,9 @@ public final class Villages extends SavedData {
         if (at != null) {
             at.ledgers.put(player.getUUID(), new Ledger(at.ledger(player.getUUID()).told, Math.max(0, fine)));
             setDirty();
+            if (fine <= 0) {
+                Demands.settled(village, player);
+            }
         }
     }
 

@@ -27,6 +27,7 @@ public final class Voice extends Goal {
     private static final int FRESH_WOUND = 20;
     private static final double NEAR = 5;
     private static final float REMARKS = 0.6F;
+    private static final String REPLY = "reply";
 
     private final Person person;
     private final boolean sociable;
@@ -34,6 +35,7 @@ public final class Voice extends Goal {
     private LivingEntity foe;
     private int quietUntil;
     private int answersAt = -1;
+    private String answer = REPLY;
 
     public Voice(Person person, boolean sociable) {
         this.person = person;
@@ -63,7 +65,9 @@ public final class Voice extends Goal {
             bark(person.afraid() ? "help" : "hurt");
         } else if (sociable && target == null && !person.asleep() && Talks.with(person) == null) {
             if (answersAt >= 0 && person.tickCount >= answersAt) {
-                bark("reply");
+                if (!bark(answer)) {
+                    bark(REPLY);
+                }
             } else if (answersAt < 0 && person.getRandom().nextInt(reducedTickDelay(THINKS_EVERY)) == 0 && !greet()) {
                 chat();
             }
@@ -122,10 +126,12 @@ public final class Voice extends Goal {
         person.level().getEntitiesOfClass(Person.class, person.getBoundingBox().inflate(NEAR), other -> other != person && other.isAlive()
                 && !person.relation(other).hostile() && person.hasLineOfSight(other)).stream().map(Person::voice)
                 .filter(other -> other != null && other.listens()).findFirst().ifPresent(other -> {
-                    if (bark("chat")) {
+                    Dialogue.Line line = speak("chat");
+                    if (line != null) {
                         person.getLookControl().setLookAt(other.person);
                         other.person.getLookControl().setLookAt(person);
                         other.answersAt = other.person.tickCount + ANSWERS_IN;
+                        other.answer = line.reply().orElse(REPLY);
                     }
                 });
     }
@@ -136,14 +142,19 @@ public final class Voice extends Goal {
     }
 
     public boolean bark(String occasion) {
+        return speak(occasion) != null;
+    }
+
+    private Dialogue.@Nullable Line speak(String occasion) {
         List<Dialogue.Line> lines = Dialogue.of(person.registryAccess(), person.dialogue()).barks().getOrDefault(occasion, List.of()).stream()
-                .filter(line -> line.natures().isEmpty() || person.nature() != null && line.natures().contains(person.nature())).toList();
+                .filter(line -> Talks.fits(person, line)).toList();
         if (lines.isEmpty()) {
             answersAt = -1;
-            return false;
+            return null;
         }
-        say(Hearsay.NOTHING.words(Talks.pick(lines, person)));
-        return true;
+        Dialogue.Line line = Talks.pick(lines, person);
+        say(Hearsay.NOTHING.words(line));
+        return line;
     }
 
     private void say(Component words) {

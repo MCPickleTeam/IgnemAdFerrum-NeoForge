@@ -8,8 +8,42 @@
         },
         {
           "say": "dialogue.epos.work.craftsman.2"
+        },
+        {
+          "say": "dialogue.epos.work.craftsman.3"
+        },
+        {
+          "say": "dialogue.epos.work.craftsman.4"
+        },
+        {
+          "say": "dialogue.epos.work.craftsman.5"
+        },
+        {
+          "say": "dialogue.epos.work.craftsman.6"
+        },
+        {
+          "say": "dialogue.epos.work.craftsman.7"
+        },
+        {
+          "say": "dialogue.epos.work.craftsman.8"
+        },
+        {
+          "say": "dialogue.epos.work.craftsman.9"
+        },
+        {
+          "say": "dialogue.epos.work.craftsman.10"
         }
       ]
     }
+  },
+  "adds": {
+    "chat": [
+      {
+        "say": "dialogue.epos.bark.craftsman.chat.1"
+      },
+      {
+        "say": "dialogue.epos.bark.craftsman.chat.2"
+      }
+    ]
   }
 }

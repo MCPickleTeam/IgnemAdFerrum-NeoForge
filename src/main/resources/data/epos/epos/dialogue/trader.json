@@ -8,8 +8,44 @@
         },
         {
           "say": "dialogue.epos.work.trader.2"
+        },
+        {
+          "say": "dialogue.epos.work.trader.3"
+        },
+        {
+          "say": "dialogue.epos.work.trader.4"
+        },
+        {
+          "say": "dialogue.epos.work.trader.5"
+        },
+        {
+          "say": "dialogue.epos.work.trader.6"
+        },
+        {
+          "say": "dialogue.epos.work.trader.7"
+        },
+        {
+          "say": "dialogue.epos.work.trader.8"
+        },
+        {
+          "say": "dialogue.epos.work.trader.9"
+        },
+        {
+          "say": "dialogue.epos.work.trader.10"
         }
       ]
     }
+  },
+  "adds": {
+    "chat": [
+      {
+        "say": "dialogue.epos.bark.trader.chat.1",
+        "reply": "reply_price"
+      },
+      {
+        "say": "dialogue.epos.bark.trader.chat.2",
+        "reply": "reply_price"
+      }
+    ]
   }
 }

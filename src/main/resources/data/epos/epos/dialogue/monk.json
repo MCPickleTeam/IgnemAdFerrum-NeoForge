@@ -8,8 +8,42 @@
         },
         {
           "say": "dialogue.epos.work.monk.2"
+        },
+        {
+          "say": "dialogue.epos.work.monk.3"
+        },
+        {
+          "say": "dialogue.epos.work.monk.4"
+        },
+        {
+          "say": "dialogue.epos.work.monk.5"
+        },
+        {
+          "say": "dialogue.epos.work.monk.6"
+        },
+        {
+          "say": "dialogue.epos.work.monk.7"
+        },
+        {
+          "say": "dialogue.epos.work.monk.8"
+        },
+        {
+          "say": "dialogue.epos.work.monk.9"
+        },
+        {
+          "say": "dialogue.epos.work.monk.10"
         }
       ]
     }
+  },
+  "adds": {
+    "chat": [
+      {
+        "say": "dialogue.epos.bark.monk.chat.1"
+      },
+      {
+        "say": "dialogue.epos.bark.monk.chat.2"
+      }
+    ]
   }
 }

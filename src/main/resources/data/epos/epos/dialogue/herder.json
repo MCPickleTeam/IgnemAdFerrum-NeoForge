@@ -11,8 +11,44 @@
         },
         {
           "say": "dialogue.epos.work.herder.3"
+        },
+        {
+          "say": "dialogue.epos.work.herder.4"
+        },
+        {
+          "say": "dialogue.epos.work.herder.5"
+        },
+        {
+          "say": "dialogue.epos.work.herder.6"
+        },
+        {
+          "say": "dialogue.epos.work.herder.7"
+        },
+        {
+          "say": "dialogue.epos.work.herder.8"
+        },
+        {
+          "say": "dialogue.epos.work.herder.9"
+        },
+        {
+          "say": "dialogue.epos.work.herder.10"
+        },
+        {
+          "say": "dialogue.epos.work.herder.11"
         }
       ]
     }
+  },
+  "adds": {
+    "chat": [
+      {
+        "say": "dialogue.epos.bark.herder.chat.1",
+        "reply": "reply_field"
+      },
+      {
+        "say": "dialogue.epos.bark.herder.chat.2",
+        "reply": "reply_field"
+      }
+    ]
   }
 }

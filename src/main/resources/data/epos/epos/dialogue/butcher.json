@@ -11,8 +11,42 @@
         },
         {
           "say": "dialogue.epos.work.butcher.3"
+        },
+        {
+          "say": "dialogue.epos.work.butcher.4"
+        },
+        {
+          "say": "dialogue.epos.work.butcher.5"
+        },
+        {
+          "say": "dialogue.epos.work.butcher.6"
+        },
+        {
+          "say": "dialogue.epos.work.butcher.7"
+        },
+        {
+          "say": "dialogue.epos.work.butcher.8"
+        },
+        {
+          "say": "dialogue.epos.work.butcher.9"
+        },
+        {
+          "say": "dialogue.epos.work.butcher.10"
+        },
+        {
+          "say": "dialogue.epos.work.butcher.11"
         }
       ]
     }
+  },
+  "adds": {
+    "chat": [
+      {
+        "say": "dialogue.epos.bark.butcher.chat.1"
+      },
+      {
+        "say": "dialogue.epos.bark.butcher.chat.2"
+      }
+    ]
   }
 }

@@ -2,7 +2,7 @@
 
 # Epos
 
-**Version:** 0.7.25 | **Minecraft:** 26.1.2 | **Loader:** NeoForge
+**Version:** 0.7.26 | **Minecraft:** 26.1.2 | **Loader:** NeoForge
 
 Epos is a survival overhaul set in the Renaissance. It replaces vanilla combat and crafting with directional
 fighting and smithing done by hand, and adds Terrumbra, a world generated from its own map.

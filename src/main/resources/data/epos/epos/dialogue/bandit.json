@@ -10,6 +10,24 @@
         },
         {
           "say": "dialogue.epos.extort.stop.3"
+        },
+        {
+          "say": "dialogue.epos.extort.stop.4"
+        },
+        {
+          "say": "dialogue.epos.extort.stop.5"
+        },
+        {
+          "say": "dialogue.epos.extort.stop.6"
+        },
+        {
+          "say": "dialogue.epos.extort.stop.7"
+        },
+        {
+          "say": "dialogue.epos.extort.stop.8"
+        },
+        {
+          "say": "dialogue.epos.extort.stop.9"
         }
       ],
       "choices": [
@@ -45,6 +63,18 @@
         },
         {
           "say": "dialogue.epos.extort.firm.2"
+        },
+        {
+          "say": "dialogue.epos.extort.firm.3"
+        },
+        {
+          "say": "dialogue.epos.extort.firm.4"
+        },
+        {
+          "say": "dialogue.epos.extort.firm.5"
+        },
+        {
+          "say": "dialogue.epos.extort.firm.6"
         }
       ],
       "choices": [
@@ -69,6 +99,18 @@
         },
         {
           "say": "dialogue.epos.extort.paid.2"
+        },
+        {
+          "say": "dialogue.epos.extort.paid.3"
+        },
+        {
+          "say": "dialogue.epos.extort.paid.4"
+        },
+        {
+          "say": "dialogue.epos.extort.paid.5"
+        },
+        {
+          "say": "dialogue.epos.extort.paid.6"
         }
       ],
       "ends": true
@@ -77,6 +119,18 @@
       "lines": [
         {
           "say": "dialogue.epos.extort.let_go.1"
+        },
+        {
+          "say": "dialogue.epos.extort.let_go.2"
+        },
+        {
+          "say": "dialogue.epos.extort.let_go.3"
+        },
+        {
+          "say": "dialogue.epos.extort.let_go.4"
+        },
+        {
+          "say": "dialogue.epos.extort.let_go.5"
         }
       ],
       "ends": true
@@ -89,11 +143,47 @@
       },
       {
         "say": "dialogue.epos.bark.bandit.2"
+      },
+      {
+        "say": "dialogue.epos.bark.bandit.fight.1"
+      },
+      {
+        "say": "dialogue.epos.bark.bandit.fight.2"
+      },
+      {
+        "say": "dialogue.epos.bark.bandit.fight.3"
+      },
+      {
+        "say": "dialogue.epos.bark.bandit.fight.4"
+      },
+      {
+        "say": "dialogue.epos.bark.bandit.fight.5"
+      },
+      {
+        "say": "dialogue.epos.bark.bandit.fight.6"
+      },
+      {
+        "say": "dialogue.epos.bark.bandit.fight.7"
+      },
+      {
+        "say": "dialogue.epos.bark.bandit.fight.8"
       }
     ],
     "hurt": [
       {
         "say": "dialogue.epos.bark.bandit.3"
+      },
+      {
+        "say": "dialogue.epos.bark.bandit.hurt.1"
+      },
+      {
+        "say": "dialogue.epos.bark.bandit.hurt.2"
+      },
+      {
+        "say": "dialogue.epos.bark.bandit.hurt.3"
+      },
+      {
+        "say": "dialogue.epos.bark.bandit.hurt.4"
       }
     ],
     "spare": [
@@ -102,6 +192,21 @@
       },
       {
         "say": "dialogue.epos.bark.bandit.spare.2"
+      },
+      {
+        "say": "dialogue.epos.bark.bandit.spare.3"
+      },
+      {
+        "say": "dialogue.epos.bark.bandit.spare.4"
+      },
+      {
+        "say": "dialogue.epos.bark.bandit.spare.5"
+      },
+      {
+        "say": "dialogue.epos.bark.bandit.spare.6"
+      },
+      {
+        "say": "dialogue.epos.bark.bandit.spare.7"
       }
     ],
     "no_mercy": [
@@ -113,11 +218,38 @@
       },
       {
         "say": "dialogue.epos.bark.bandit.no_mercy.3"
+      },
+      {
+        "say": "dialogue.epos.bark.bandit.no_mercy.4"
+      },
+      {
+        "say": "dialogue.epos.bark.bandit.no_mercy.5"
+      },
+      {
+        "say": "dialogue.epos.bark.bandit.no_mercy.6"
+      },
+      {
+        "say": "dialogue.epos.bark.bandit.no_mercy.7"
+      },
+      {
+        "say": "dialogue.epos.bark.bandit.no_mercy.8"
       }
     ],
     "resist": [
       {
         "say": "dialogue.epos.bark.bandit.resist.1"
+      },
+      {
+        "say": "dialogue.epos.bark.bandit.resist.2"
+      },
+      {
+        "say": "dialogue.epos.bark.bandit.resist.3"
+      },
+      {
+        "say": "dialogue.epos.bark.bandit.resist.4"
+      },
+      {
+        "say": "dialogue.epos.bark.bandit.resist.5"
       }
     ]
   }

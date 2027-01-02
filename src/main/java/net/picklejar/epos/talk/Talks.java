@@ -4,8 +4,10 @@ import net.picklejar.epos.trade.Coin;
 import net.picklejar.epos.faction.Factions;
 import net.picklejar.epos.faction.Villages;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -14,6 +16,8 @@ import java.util.UUID;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
@@ -23,6 +27,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.picklejar.epos.Epos;
 import net.picklejar.epos.combat.CombatMode;
 import net.picklejar.epos.entity.Captivity;
+import net.picklejar.epos.entity.Downed;
 import net.picklejar.epos.entity.Justice;
 import net.picklejar.epos.entity.Losses;
 import net.picklejar.epos.entity.Person;
@@ -41,6 +46,8 @@ import org.jspecify.annotations.Nullable;
 
 public final class Talks {
     private static final double EARSHOT = 6;
+    private static final double HUNTED_WITHIN = 24;
+    private static final int FRESH_BLOW = 60;
     private static final Map<UUID, Talk> TALKS = ServerState.perServer(new HashMap<>());
 
     private static final class Talk {
@@ -51,18 +58,28 @@ public final class Talks {
         private List<Dialogue.Choice> choices = List.of();
         private boolean answered = true;
         private boolean trading;
+        private boolean last;
         private List<Shop.Lot> goods = List.of();
         private List<Shop.Lot> belongings = List.of();
         private Shop.@Nullable Deal deal;
         private int stands;
+        private final Dialogue.Patience patience;
+        private final boolean demands;
+        private int idle;
 
-        private Talk(Person person, Map<String, Dialogue.Node> nodes) {
+        private Talk(Person person, Dialogue.Whole dialogue, boolean demands) {
             this.person = person;
-            this.nodes = nodes;
+            this.nodes = dialogue.nodes();
+            this.patience = dialogue.patience();
+            this.demands = demands;
         }
     }
 
-    private static final float COMMONPLACE = 0.25F;
+    private static final float COMMONPLACE = 0.35F;
+    private static final int REMEMBERED = 90;
+    private static final int TRADE_WORDS = 10;
+    private static final int DAY = 24000;
+    private static final Set<String> SAID = ServerState.perServer(new LinkedHashSet<>());
     private static final float SPEECH_TRUST = 1.5F;
     private static final int PASSED_XP = 30;
     private static final int HARD_XP = 10;
@@ -75,17 +92,58 @@ public final class Talks {
         NeoForge.EVENT_BUS.addListener((PlayerTickEvent.Post event) -> {
             if (event.getEntity() instanceof ServerPlayer player) {
                 Talk talk = TALKS.get(player.getUUID());
-                if (talk != null && !holds(player, talk.person)) {
-                    end(player);
+                Demands.End end = talk == null ? null : ending(player, talk);
+                if (end != null) {
+                    end(player, end);
+                    if (end == Demands.End.SILENT && !talk.person.outlaw()) {
+                        talk.person.voice().bark(talk.demands ? "unanswered" : "waited");
+                    }
                 }
             }
         });
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> TALKS.remove(event.getEntity().getUUID()));
     }
 
+    private static boolean there(ServerPlayer player, Person person) {
+        return player.isAlive() && !player.isSpectator() && !CombatMode.in(player) && person.level() == player.level() && person.distanceTo(player) <= EARSHOT;
+    }
+
+    private static boolean disturbed(ServerPlayer player, Person person) {
+        return player.hurtTime > 0 || !person.isAlive() || person.isRemoved() || person.hurtTime > 0 || person.getTarget() != null
+                || Captivity.helpless(person) || Captivity.bound(player) || hunted(player);
+    }
+
     private static boolean holds(ServerPlayer player, Person person) {
-        return player.isAlive() && !player.isSpectator() && player.hurtTime == 0 && person.isAlive() && !person.isRemoved() && person.hurtTime == 0
-                && person.getTarget() == null && !Captivity.helpless(person) && !Captivity.bound(player) && person.level() == player.level() && person.distanceTo(player) <= EARSHOT;
+        return there(player, person) && !disturbed(player, person);
+    }
+
+    private static Demands.@Nullable End ending(ServerPlayer player, Talk talk) {
+        if (player.isAlive() && disturbed(player, talk.person)) {
+            return Demands.End.BROKEN;
+        }
+        if (!there(player, talk.person)) {
+            return Demands.End.LEFT;
+        }
+        return talk.patience.out(++talk.idle, talk.trading, talk.last, talk.demands) ? Demands.End.SILENT : null;
+    }
+
+    public static boolean hunted(ServerPlayer player) {
+        LivingEntity striker = player.getLastHurtByMob();
+        return striker != null && striker != player && fresh(player.tickCount, player.getLastHurtByMobTimestamp())
+                || !player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(HUNTED_WITHIN), mob -> mob.isAlive() && mob.getTarget() == player
+                        && !Downed.is(mob) && (mob instanceof Person || mob.hasLineOfSight(player))).isEmpty();
+    }
+
+    static boolean fresh(int now, int struck) {
+        return now - struck < FRESH_BLOW;
+    }
+
+    public static boolean talks(ServerPlayer player) {
+        return TALKS.containsKey(player.getUUID());
+    }
+
+    static Dialogue.Patience patience(Person person) {
+        return Dialogue.of(person.registryAccess(), person.dialogue()).patience();
     }
 
     public static @Nullable Player with(Person person) {
@@ -94,7 +152,7 @@ public final class Talks {
     }
 
     public static void open(ServerPlayer player, Person person) {
-        if (TALKS.containsKey(player.getUUID()) || CombatMode.in(player) || !holds(player, person)) {
+        if (TALKS.containsKey(player.getUUID()) || !holds(player, person)) {
             return;
         }
         if (with(person) != null) {
@@ -108,7 +166,7 @@ public final class Talks {
         if (greeting == null) {
             return;
         }
-        Talk talk = new Talk(person, Dialogue.of(player.registryAccess(), person.dialogue()).nodes());
+        Talk talk = new Talk(person, Dialogue.of(player.registryAccess(), person.dialogue()), false);
         TALKS.put(player.getUUID(), talk);
         person.voice().met(player);
         send(player, talk, greeting, TalkS2C.Stage.THINKS);
@@ -133,11 +191,12 @@ public final class Talks {
     }
 
     public static boolean confront(ServerPlayer player, Person guard, String node) {
-        Map<String, Dialogue.Node> nodes = Dialogue.of(player.registryAccess(), guard.dialogue()).nodes();
+        Dialogue.Whole dialogue = Dialogue.of(player.registryAccess(), guard.dialogue());
+        Map<String, Dialogue.Node> nodes = dialogue.nodes();
         if (!nodes.containsKey(node) || TALKS.containsKey(player.getUUID()) || with(guard) != null || !holds(player, guard)) {
             return false;
         }
-        Talk talk = new Talk(guard, nodes);
+        Talk talk = new Talk(guard, dialogue, true);
         List<Dialogue.Line> lines = nodes.get(node).lines().stream().filter(line -> sayable(player, talk, line)).toList();
         if (lines.isEmpty()) {
             return false;
@@ -167,11 +226,11 @@ public final class Talks {
             }
             case TRUSTED -> Losses.of(player.level()).searched(guard.village(), player);
             case SERVES -> {
-                end(player);
+                end(player, Demands.End.SETTLED);
                 return Justice.sentence(player, guard);
             }
             case RESISTS -> {
-                end(player);
+                end(player, Demands.End.SETTLED);
                 guard.voice().bark("resist");
                 Surrender.defied(guard, player);
             }
@@ -194,12 +253,13 @@ public final class Talks {
             return;
         }
         if (index < 0) {
-            end(player);
+            end(player, Demands.End.LEFT);
             return;
         }
         if (talk.trading || talk.answered || index >= talk.choices.size()) {
             return;
         }
+        talk.idle = 0;
         Dialogue.Choice choice = talk.choices.get(index);
         if (choice.opens().isPresent()) {
             talk.trading = true;
@@ -217,12 +277,12 @@ public final class Talks {
             }
         }
         if (to.isEmpty()) {
-            end(player);
+            end(player, Demands.End.LEFT);
             return;
         }
         List<Dialogue.Line> lines = talk.nodes.get(to).lines().stream().filter(line -> sayable(player, talk, line)).toList();
         if (lines.isEmpty()) {
-            end(player);
+            end(player, Demands.End.LEFT);
             return;
         }
         Dialogue.Line line = pick(lines, talk.person);
@@ -238,6 +298,7 @@ public final class Talks {
         if (talk == null || !talk.trading || talk.person.getId() != packet.person()) {
             return;
         }
+        talk.idle = 0;
         if (packet.leaves()) {
             talk.trading = false;
             offer(player, talk, Dialogue.START, said(talk.person, "bye"));
@@ -298,18 +359,36 @@ public final class Talks {
     }
 
     private static Component said(Person person, String occasion) {
-        return Component.translatable("trade.epos." + occasion + "." + (1 + person.getRandom().nextInt(2)));
+        return Component.translatable("trade.epos." + occasion + "." + (1 + person.getRandom().nextInt(TRADE_WORDS)));
     }
 
     static Dialogue.Line pick(List<Dialogue.Line> lines, Person person) {
-        List<Dialogue.Line> own = lines.stream().filter(line -> !line.natures().isEmpty()).toList();
-        List<Dialogue.Line> from = own.isEmpty() || own.size() < lines.size() && person.getRandom().nextFloat() < COMMONPLACE ? lines : own;
-        return from.get(person.getRandom().nextInt(from.size()));
+        List<Dialogue.Line> fresh = fresh(lines, SAID);
+        List<Dialogue.Line> own = fresh.stream().filter(Dialogue.Line::special).toList();
+        List<Dialogue.Line> from = own.isEmpty() || person.getRandom().nextFloat() < COMMONPLACE ? fresh : own;
+        Dialogue.Line line = from.get(person.getRandom().nextInt(from.size()));
+        SAID.remove(line.say());
+        SAID.add(line.say());
+        if (SAID.size() > REMEMBERED) {
+            SAID.remove(SAID.iterator().next());
+        }
+        return line;
+    }
+
+    static List<Dialogue.Line> fresh(List<Dialogue.Line> lines, Collection<String> said) {
+        List<Dialogue.Line> fresh = lines.stream().filter(line -> !said.contains(line.say())).toList();
+        return !fresh.isEmpty() ? fresh : said.stream().flatMap(old -> lines.stream().filter(line -> line.say().equals(old))).limit(1).toList();
+    }
+
+    static boolean fits(Person person, Dialogue.Line line) {
+        return (line.natures().isEmpty() || person.nature() != null && line.natures().contains(person.nature()))
+                && (line.factions().isEmpty() || person.faction() != null && line.factions().contains(person.faction()))
+                && line.hours().has(Math.floorMod(person.level().getDefaultClockTime(), DAY))
+                && line.rain().map(rain -> rain == person.level().isRaining()).orElse(true);
     }
 
     static boolean suits(Player player, Person person, Dialogue.Line line) {
-        return (line.natures().isEmpty() || person.nature() != null && line.natures().contains(person.nature()))
-                && line.opinion().has(person.attitude(player)) && line.met().has(person.met(player))
+        return fits(person, line) && line.opinion().has(person.attitude(player)) && line.met().has(person.met(player))
                 && line.reputation().has(Reputation.of(player, person.faction()));
     }
 
@@ -365,6 +444,8 @@ public final class Talks {
     private static void offer(ServerPlayer player, Talk talk, String node, Component line) {
         talk.choices = Dialogue.choices(talk.nodes, node, choice -> open(player, talk, choice), one -> sayable(player, talk, one));
         talk.answered = talk.choices.isEmpty();
+        talk.last = talk.answered;
+        talk.idle = 0;
         send(player, talk, line, talk.answered ? TalkS2C.Stage.LAST : TalkS2C.Stage.ASKS);
     }
 
@@ -376,15 +457,18 @@ public final class Talks {
 
     public static void end(Person person) {
         if (with(person) instanceof ServerPlayer player) {
-            end(player);
+            end(player, Demands.End.BROKEN);
         }
     }
 
-    private static void end(ServerPlayer player) {
+    private static void end(ServerPlayer player, Demands.End end) {
         Talk talk = TALKS.remove(player.getUUID());
         if (talk != null) {
             PacketDistributor.sendToPlayer(player, new TalkS2C(talk.person.getId(), Component.empty(), List.of(), TalkS2C.Stage.OVER, List.of()));
-            if (talk.person.outlaw() && Surrender.ransom(talk.person, player) > 0) {
+            if (talk.demands && !talk.person.outlaw()) {
+                Demands.ended(talk.person, player, end);
+            }
+            if (end != Demands.End.BROKEN && talk.person.outlaw() && Surrender.ransom(talk.person, player) > 0) {
                 Surrender.broken(talk.person, player);
             }
         }
